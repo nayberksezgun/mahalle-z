@@ -253,7 +253,7 @@ function merkezIntro(cb){
   ['',''],['sys','> Sicilini doğrulamak için dosyanı tamamla.'],['sys','> [HAT KAPANDI]']];
  SFX.init();try{SFX.play('radyo2',5)}catch(e){}
  let li=0;
- const line=()=>{if(dead)return;if(li>=L.length){tm=setTimeout(end,1100);return}
+ const line=()=>{if(dead)return;if(li>=L.length){const b=document.getElementById('mrkSk');if(b){b.textContent='DEVAM ›';b.style.cssText+=';border-color:#e8d9a8;color:#f4e6b4;animation:cfade .6s both'}return}
   const [k,t]=L[li++],d=document.createElement('div');d.style.cssText='margin-bottom:9px;'+(k==='m'?'color:#f4e6b4':k==='sys'?'color:#7a8a6a':'');T.appendChild(d);
   let i=0;const typ=()=>{if(dead)return;d.textContent=t.slice(0,++i);if(i<t.length)tm=setTimeout(typ,k==='m'?30:18);else tm=setTimeout(line,k==='m'?650:380)};
   if(!t){tm=setTimeout(line,300);return}typ()};

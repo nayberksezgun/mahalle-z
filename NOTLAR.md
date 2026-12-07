@@ -130,3 +130,5 @@ Playwright + headless Chrome ile; window.MZ içinde test kancaları var (finishI
 - NPC konuşma alanı `q.ln` (eskiden `q.say`; `q.say` CAPT konuşma balonu için ayrılmış).
 ## 0.2.33 - Dosya ekrani yeniden tasarim
 - Dosya ekrani koyu gradyan + fade-in, menudeki MAHALLE Z logosu (Z yanda), karakter yakin (FILEV d<=6), kilif meslek anlatimi Merkez ve Kurt-1 konusmasinda.
+
+## 0.2.34 - MERKEZ konusmasi bitince otomatik gecmez, DEVAM butonu bekler.
