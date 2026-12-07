@@ -915,11 +915,9 @@ let trans=false;
 const hasT=i=>tutS.crafted[i];
 const TUT=[
  {t:'Yerden 5 dal ve 3 taş topla',h:'Yere yaklaş, AL\'a bas.',chk:()=>inv.dal>=5&&inv.tas>=3,pr:()=>`Dal ${Math.min(5,inv.dal)}/5 · Taş ${Math.min(3,inv.tas)}/3`,tg:'pick'},
- {id:'auto',t:'Zombiyi yürüyerek vur',h:'Zombiye yaklaşınca otomatik vurur. Ayarlardan kapatılır.',chk:()=>tutS.auto>0},
- {t:'Haritayı aç',h:'Sağ üstteki haritaya dokun, sonra kapat.',chk:()=>tutS.map&&!IN&&$('modal').classList.contains('hide')},
  {t:'Menüyü aç, Taş Balta yap',h:'Menü > Üretim > Taş Balta.',chk:()=>hasT('tasBalta'),pr:()=>`Dal ${inv.dal}/3 · Taş ${inv.tas}/2`},
- {get t(){return 'Uçak enkazını bul: '+crateDir()+' yönünde'},get h(){return 'Uçak enkazı '+crateDir().toLowerCase().replace(/^./,c=>c)+' tarafında. Yaklaşınca çantaya dokun.'},chk:()=>tutS.crate>0},
  {t:'Baltayla ağaç kes: 5 odun topla',h:'Baltayı seç, ağaca yaklaş, vur.',chk:()=>inv.odun>=5,pr:()=>`Odun ${Math.min(5,inv.odun)}/5`,tg:'tree'},
+ {id:'auto',t:'Zombiyi yürüyerek vur',h:'Zombiye yaklaşınca otomatik vurur. Ayarlardan kapatılır.',chk:()=>tutS.auto>0},
  {t:'Mızrak yap: ilk silahın',h:'Menü > Üretim: Sap Yap (3 dal + 2 odun), sonra Mızrak (1 sap + 1 taş).',chk:()=>hasT('mizrak'),pr:()=>`Dal ${inv.dal} · Odun ${inv.odun} · Sap ${inv.sap}/1 · Taş ${inv.tas}/1`},
  {t:'Taş Kazma yap ve kayayı kır',h:'3 dal + 3 taş. Kaya taş ve demir verir.',chk:()=>hasT('tasKazma')&&tutS.rock>=2,pr:()=>hasT('tasKazma')?`Kaya ${Math.min(2,tutS.rock)}/2`:`Dal ${inv.dal}/3 · Taş ${inv.tas}/3`,tg:'rock'},
  {t:'Boş konserve kutusunu bul',h:'Yerde gri bir kutu var.',chk:()=>tutS.can>0||inv.bosKonserve>0||inv.kirliSu>0,tg:'can'},
@@ -930,6 +928,7 @@ const TUT=[
  {t:'Barakanın kapısına yürü, içeri gir',h:'Mavi okla gösterilen kapıya yürü.',chk:()=>!!IN&&IN.home,tg:'home'},
  {id:'nz',t:'Gürültüne dikkat et: eğil',h:'Sol üstte, can barının yanındaki çubuklar ne kadar ses çıkardığını gösterir. Çok çubuk = zombiler seni uzaktan duyar. Eğil ve çubukların 1’e düştüğünü gör.',chk:()=>tutS.crouch>0&&crouching&&NZL<=1},
  {t:'Bir tavuk yakala',h:'Tavuklar ürkek. Eğilip yavaşça yaklaş, YAKALA’ya bas. İleride kümes kurarsan her sabah yumurta verirler.',chk:()=>(inv.tavuk|0)>0||(BASE.hens|0)>0,tg:'hen'},
+ {t:'Haritayı aç',h:'Sağ üstteki haritaya dokun, sonra kapat.',chk:()=>tutS.map&&!IN&&$('modal').classList.contains('hide')},
  {t:'Şehre git ve bir binaya gir',h:'Kuzeye yürü, tabelayı izle. Kapıya yürü.',chk:()=>!!IN&&!IN.home,tg:'door'},
  {t:'İçeride dolap, raf ve kasaları ara',h:'Çanta simgesine dokun, al.',chk:()=>tutS.looted>=2,pr:()=>`Aranan ${Math.min(2,tutS.looted)}/2`,tg:'loot'},
  {t:'Kuzeydeki kampı bul',h:'Kuzey bölgede duman izle. Hatice Hanım’la konuş.',chk:()=>tutS.cmp>0,tg:'camp'}
