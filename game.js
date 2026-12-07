@@ -314,7 +314,7 @@ function startGame(){
 }
 function finishIntro(){voStop();window.IVH=false;
  introOn=false;introK=1;state='play';player.y=0;$('hcut').style.display='none';$('hpt').style.display='none';if(HELI&&HELI.t<5.6)HELI.t=5.6;$('ui').classList.remove('hide');$('cap').style.opacity=0;$('cap').style.top='';
- txHold=true;$('quest').classList.add('hide');setTimeout(()=>sayBubble('Vadi… Telsiz sustu. Önce hayatta kalmalıyım.',3600,0),700);setTimeout(()=>banner(J().id==='siv'?'Hayatta Kal':`${J().n} · ${J().ab}`,J().id==='siv'?SIVL[Math.random()*SIVL.length|0]:J().abd,3200),4500);setTimeout(ambStart,6000);setTimeout(()=>{if(AMB)return;txHold=false;if(tutI===0)tutShow();else dgShow();const q=$('quest');if(!q.classList.contains('hide')){q.classList.remove('qin');void q.offsetWidth;q.classList.add('qin');setTimeout(()=>q.classList.remove('qin'),900)}},8200);
+ try{ambKit()}catch(e){}txHold=true;$('quest').classList.add('hide');setTimeout(()=>sayBubble('Vadi… Telsiz sustu. Önce hayatta kalmalıyım.',3600,0),700);setTimeout(()=>banner(J().id==='siv'?'Hayatta Kal':`${J().n} · ${J().ab}`,J().id==='siv'?SIVL[Math.random()*SIVL.length|0]:J().abd,3200),4500);setTimeout(ambStart,6000);setTimeout(()=>{if(AMB)return;txHold=false;if(tutI===0)tutShow();else dgShow();const q=$('quest');if(!q.classList.contains('hide')){q.classList.remove('qin');void q.offsetWidth;q.classList.add('qin');setTimeout(()=>q.classList.remove('qin'),900)}},8200);
 }
 // ---------- helpers ----------
 function free(x,z,r,zb){if(IN){const S=IN.S||2;for(const [a,b] of[[0,0],[-r,-r],[r,-r],[-r,r],[r,r]]){const i=Math.floor((x+a)*S),j=Math.floor((z+b)*S);if(i<0||j<0||i>=IN.GW||j>=IN.GD||IN.sg[j*IN.GW+i])return false}return true}
@@ -490,6 +490,7 @@ function ambHorde(r0,r1){
 function introZ(dt){
  for(const z of zombies){if(!z.amb||z.dead)continue;const dx=player.x-z.x,dz=player.z-z.z,d=Math.hypot(dx,dz)||1;
   if(d>(z.stop||5)){moveEnt(z,dx/d*1.8*dt,dz/d*1.8*dt,.3,true);z.mv=1;z.walk+=dt*6;z.fx+=(dx/d-z.fx)*Math.min(1,dt*6);z.fz+=(dz/d-z.fz)*Math.min(1,dt*6)}else z.mv=0}}
+function ambKit(){if(tutS.amb||AMB||tools.some(t=>t.id==='tabanca'))return;tools.push({id:'tabanca',dur:0});eq=tools.length-1;P.mag=8;inv.sarjor=1;inv.mermi=0;updTool();updHud(true)} // iner inmez tabanca elde
 function ambStart(){
  if(AMB||tutS.amb||state!=='play'||IN)return;tutS.amb=1;
  if(!tools.some(t=>t.id==='tabanca'))tools.push({id:'tabanca',dur:0});
@@ -1370,7 +1371,7 @@ function survUpdate(dt){prisonUpdate(dt);whoUpdate();
  if(!sChip){sChip=document.createElement('div');sChip.style.cssText='position:absolute;left:10px;top:calc(128px + env(safe-area-inset-top));z-index:30;pointer-events:none;display:flex;gap:5px;flex-wrap:wrap;max-width:170px;font:800 11px Rubik,sans-serif';app.appendChild(sChip)}
  WX.t-=dt;if(WX.t<=0){WX.rain=!WX.rain;WX.t=WX.rain?60+Math.random()*80:180+Math.random()*220;if(WX.rain&&!IN)banner('Yağmur başladı','Dışarıda üşürsün. Ateşin yanına git.',2400)}
  if(P.noiseT>0)P.noiseT-=dt;
- if(P.bleed>0){P.bleed-=dt;P.hp-=dt*1.1;if(P.bleed<=0){P.bleed=0;tipMsg('Kanama durdu.')}}
+ P.bleed=0; // kanama kaldırıldı (eski kayıtlardan kalan da silinir)
  const nt=night();let rate=(IN?0:(nt>.5?.7:0)+(WX.rain?1.2:0)),warm=false;
  if(!IN){for(const it of BASE.items)if(it.k==='fire'&&Math.hypot(it.x-player.x,it.z-player.z)<5){warm=true;break}if(!warm)for(const f of FIRE_BARRELS)if(Math.hypot(f.x-player.x,f.z-player.z)<4){warm=true;break}}
  P.wet=Math.max(0,Math.min(100,(P.wet||0)+(WX.rain&&!IN?5:warm?-6:IN?-3:-1.2)*dt));P.slp=Math.min(100,(P.slp||0)+dt/6);{const cap=P.slp>85?60:P.slp>60?80:100;if(P.sta>cap)P.sta=cap;if(P.slp>60&&!P.sl6){P.sl6=1;tipMsg('Uykusuzsun. Bir yatakta uyu.')}if(P.slp<30)P.sl6=0}const dc=(warm?-4:IN?-2.5:rate>0?rate:-1.5)*(P.wet>40&&rate>0?1.6:1)*(rate>0&&J().id==='itf'&&jLv()>=2?.6:1);P.cold=Math.max(0,Math.min(100,(P.cold||0)+dc*dt));
@@ -1469,7 +1470,7 @@ window.updateGame=function(dt){BOATFIX=tutS.boat?1:0;
     if(!done){z.turn=-(z.turn||1);z.sideT=0}else{}}
    z.walk+=dt*6*z.spd;const l=Math.hypot(vx,vz)||1;z.fx=lerp(z.fx,vx/l,.2);z.fz=lerp(z.fz,vz/l,.2)}
   z.mv=st>0?.6:0;
-  if(d<.8&&z.ai!=='talk'&&z.ai!=='guard'&&z.cd<=0&&z.hit<=0&&free((z.x+player.x)/2,(z.z+player.z)/2,.05)){z.cd=z.human?.9:1.1;if(z.human){z.atkT=.32;z.sty=Math.random()*4|0}let dmg=z.dmg||(z.human?12:9);{const av=armorVal();if(av>0){dmg=Math.max(1,Math.ceil(dmg*(1-Math.min(.8,av/45))));if(P.vest>0)P.vest--;for(const k of GEARS)if(gLv(k)&&--P.g[k].d<=0){tipMsg(GEARN[k][gLv(k)-1]+' yırtıldı.');delete P.g[k]}}}P.hp-=dmg;P.hurt=.3;if(!P.bleed&&Math.random()<(z.human?.12:.05)){P.bleed=18;tipMsg('Kanıyorsun! Bandaj kullan.')}SFX.play('hurt');addFloat(player.x,player.z,'-'+dmg,'#ff5a4a')}
+  if(d<.8&&z.ai!=='talk'&&z.ai!=='guard'&&z.cd<=0&&z.hit<=0&&free((z.x+player.x)/2,(z.z+player.z)/2,.05)){z.cd=z.human?.9:1.1;if(z.human){z.atkT=.32;z.sty=Math.random()*4|0}let dmg=z.dmg||(z.human?12:9);{const av=armorVal();if(av>0){dmg=Math.max(1,Math.ceil(dmg*(1-Math.min(.8,av/45))));if(P.vest>0)P.vest--;for(const k of GEARS)if(gLv(k)&&--P.g[k].d<=0){tipMsg(GEARN[k][gLv(k)-1]+' yırtıldı.');delete P.g[k]}}}P.hp-=dmg;P.hurt=.3;SFX.play('hurt');addFloat(player.x,player.z,'-'+dmg,'#ff5a4a')}
  }
  for(const b of bags)b.ttl-=dt;bags=bags.filter(b=>b.ttl>0);if(IN){for(const b of IN.bags)b.ttl-=dt;IN.bags=IN.bags.filter(b=>b.ttl>0)}
  for(const f of floats)f.t+=dt;floats=floats.filter(f=>f.t<1.3);
