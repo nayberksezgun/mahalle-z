@@ -142,3 +142,5 @@ Playwright + headless Chrome ile; window.MZ içinde test kancaları var (finishI
 ## 0.2.38 - Uretim sekmesi yalniz yapilabilenleri gosterir; altinda insa (kurulabilenler) bolumu. Tam liste Insa sekmesinde. bindBuild() ortak.
 
 ## 0.2.39 - Cantada can/ac/susuz barlari (HUD) gorunur; kamp zombi siniri daraltildi (r=kamp yaricapi).
+
+## 0.2.40 - Oyun ici Yerel harita surukleyerek kaydirilir (vc merkezi); kisa dokunus isaret koyar.

@@ -871,9 +871,15 @@ function openMap(){tutS.map=1;
  const loc=()=>{const ZMAX=Math.min(N,90),ZMIN=14;if(!window.MAPVW)window.MAPVW=44;MAPVW=Math.max(ZMIN,Math.min(ZMAX,MAPVW));$('mapBody').innerHTML='<div id="bigWrap"><canvas id="big"></canvas></div><div class="mapz"><button class="bt" id="mzM" aria-label="Uzaklaştır">−</button><input type="range" id="mapZ" min="'+ZMIN+'" max="'+ZMAX+'" value="'+(ZMAX+ZMIN-MAPVW)+'"><button class="bt" id="mzP" aria-label="Yakınlaştır">+</button></div>';$('unping').style.display='';
   const sp=baseSpec(CUR_KEY),rc=rcoord(CUR_KEY);$('mapHint').textContent=tutOn?'Dokun: işaret koy. Gezmediğin yerler karanlık.':sp.name+' ('+rc[0]+', '+rc[1]+') · dokun: işaret koy';
   const cvs=$('big'),r=cvs.getBoundingClientRect(),S=Math.round(r.width*DPR);cvs.width=S;cvs.height=S;
-  let VW=Math.min(N,MAPVW);const pc=wp(),draw=()=>drawMap(cvs.getContext('2d'),pc.x,pc.z,S/VW,S,S,true);draw();
+  let VW=Math.min(N,MAPVW);const pc=wp(),vc={x:pc.x,z:pc.z},draw=()=>{vc.x=clamp(vc.x,0,N);vc.z=clamp(vc.z,0,N);drawMap(cvs.getContext('2d'),vc.x,vc.z,S/VW,S,S,true)};draw();
+  { // sürükleyerek haritada gez (kaydır); kısa dokunuş işaret koyar
+   let dr=null,moved=false;cvs.style.touchAction='none';
+   cvs.onpointerdown=e=>{dr={x:e.clientX,y:e.clientY,cx:vc.x,cz:vc.z};moved=false;try{cvs.setPointerCapture(e.pointerId)}catch(_){}};
+   cvs.onpointermove=e=>{if(!dr)return;const rr=cvs.getBoundingClientRect(),dx=e.clientX-dr.x,dy=e.clientY-dr.y;if(!moved&&Math.hypot(dx,dy)<8)return;moved=true;vc.x=dr.cx-dx/rr.width*VW;vc.z=dr.cz-dy/rr.height*VW;draw()};
+   cvs.onpointerup=cvs.onpointercancel=()=>{dr=null;if(moved)setTimeout(()=>{moved=false},60)};
+   cvs._moved=()=>moved}
   {const zs=$('mapZ'),setZ=v=>{v=Math.max(ZMIN,Math.min(ZMAX,v));zs.value=v;MAPVW=ZMAX+ZMIN-v;VW=Math.min(N,MAPVW);draw()};zs.oninput=()=>setZ(+zs.value);$('mzM').onclick=()=>setZ(+zs.value-6);$('mzP').onclick=()=>setZ(+zs.value+6)}
-  cvs.onclick=e=>{const rr=cvs.getBoundingClientRect(),x=pc.x-VW/2+(e.clientX-rr.left)/rr.width*VW,z=pc.z-VW/2+(e.clientY-rr.top)/rr.height*VW;
+  cvs.onclick=e=>{if(cvs._moved())return;const rr=cvs.getBoundingClientRect(),x=vc.x-VW/2+(e.clientX-rr.left)/rr.width*VW,z=vc.z-VW/2+(e.clientY-rr.top)/rr.height*VW;
    if(_adm){ping={x,z};ADM_PICK={x,z};$('admGo').disabled=false;$('admGo').textContent='⚙ Buraya ışınlan ('+Math.round(x)+', '+Math.round(z)+')'}else if(ping&&Math.hypot(ping.x-x,ping.z-z)<N/40)ping=null;else ping={x,z};$('unping').disabled=!ping;draw();drawMini()};
   $('unping').onclick=()=>{ping=null;draw();drawMini();$('unping').disabled=true}};
  loc();
