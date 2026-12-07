@@ -1,5 +1,5 @@
 // Sürüm: her yayında burayı artır (sw.js içindeki CACHE adını da aynı yap).
-window.GAME_VER='0.2.15';window.GAME_DATE='2026-12-07';
+window.GAME_VER='0.2.16';window.GAME_DATE='2026-12-07';
 if('serviceWorker' in navigator&&/^https?:$/.test(location.protocol))addEventListener('load',function(){navigator.serviceWorker.register('sw.js').catch(function(){})});
 // Menü başlığı: 4. harf (A) ayrı grup olur, el onu çekip götürür (index.html .aA animasyonu). Konum yazı tipinden ölçülür.
 function mzSplitA(){var g=document.getElementById('ttl');if(!g||g.querySelector('.aA'))return;var ts=g.querySelectorAll('text');
@@ -9,6 +9,6 @@ function mzSplitA(){var g=document.getElementById('ttl');if(!g||g.querySelector(
   c=document.createElementNS(NS,'text');c.setAttribute('x',p.x);c.setAttribute('y',t.getAttribute('y'));c.setAttribute('fill',t.getAttribute('fill'));
   if(t.getAttribute('opacity'))c.setAttribute('opacity',t.getAttribute('opacity'));c.setAttribute('text-anchor','start');c.textContent='A';a.appendChild(c);
   t.textContent='MAH';s=document.createElementNS(NS,'tspan');s.setAttribute('fill-opacity','0');s.textContent='A';t.appendChild(s);t.appendChild(document.createTextNode('LLE'))}
- g.appendChild(a)}
+ var w=document.createElementNS(NS,'g');w.setAttribute('clip-path','url(#chand)');w.appendChild(a);g.appendChild(w)}
 addEventListener('load',function(){(document.fonts&&document.fonts.ready?document.fonts.ready:Promise.resolve()).then(function(){setTimeout(mzSplitA,50)})});
 document.addEventListener('DOMContentLoaded',function(){var e=document.getElementById('verL');if(e)e.textContent='v'+GAME_VER+' · '+GAME_DATE});
