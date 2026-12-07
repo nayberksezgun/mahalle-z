@@ -422,6 +422,9 @@ button:focus-visible,input:focus-visible{outline:3px solid #f0b04a;outline-offse
 
 #snd{display:none!important}
 body.lefty #act{right:auto;left:4px}body.lefty #hand{right:auto;left:118px}body.lefty #run{right:auto;left:31px}body.lefty #crouch{right:auto;left:81px}body.lefty #qs{right:auto;left:14px}body.lefty #menu{left:calc(50% + 24px)}body.lefty #swap{right:auto;left:40px}
+#thr{right:104px;bottom:calc(77px + env(safe-area-inset-bottom));width:52px;height:52px;background:rgba(40,34,26,.92)}
+#thr span{position:absolute;bottom:-15px;font:800 10px/1 Rubik;text-shadow:0 1px 2px #000;white-space:nowrap}
+#thr.hide{display:none}body.lefty #thr{right:auto;left:104px}
 #hand:not(.on) #handL{opacity:0}
 /*zfx2*/
 .fx-hand{transform:translateY(48px)}
@@ -495,6 +498,7 @@ body.lefty #act{right:auto;left:4px}body.lefty #hand{right:auto;left:118px}body.
   <button class="ctl" id="swap" aria-label="Alet değiştir"><svg width="22" height="22" viewBox="0 0 22 22"><path d="M4 8h12l-3-3M18 14H6l3 3" stroke="#f1e8d6" stroke-width="2.2" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
   <button class="ctl hide" id="lootB" aria-label="Eşyaları gör"><svg width="26" height="26" viewBox="0 0 26 26"><path d="M7 9a6 6 0 0 1 12 0v12a2 2 0 0 1-2 2H9a2 2 0 0 1-2-2z" fill="#c9a060"/><rect x="9" y="13" width="8" height="5" rx="1" fill="#6a4e2e"/><path d="M10 9a3 3 0 0 1 6 0" stroke="#6a4e2e" stroke-width="1.6" fill="none"/></svg></button>
   <button class="ctl" id="hand" aria-label="Al / Ara"><svg width="28" height="28" viewBox="0 0 28 28"><path d="M9 14V6.5a1.6 1.6 0 0 1 3.2 0V13M12.2 12V5a1.6 1.6 0 0 1 3.2 0v7M15.4 12V6a1.6 1.6 0 0 1 3.2 0v7M18.6 13V9a1.5 1.5 0 0 1 3 0v6c0 5-3 8-7.5 8-3 0-4.6-1.5-6.3-4L5 15.5a1.6 1.6 0 0 1 2.7-1.7L9 15.5" stroke="#f1e8d6" stroke-width="1.9" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg><span id="handL">AL</span></button>
+  <button class="ctl hide" id="thr" aria-label="Mızrağı fırlat"><svg width="30" height="30" viewBox="0 0 30 30"><path d="M5 25L21 9" stroke="#c9a060" stroke-width="2.6" stroke-linecap="round"/><path d="M20 4l7 1-1 7-4-2.5z" fill="#d4d7d9"/><path d="M2 21l4 .6M4 27l.6-4" stroke="#f1e8d6" stroke-width="1.6" stroke-linecap="round" opacity=".7"/></svg><span>FIRLAT</span></button>
   <button class="ctl" id="act" aria-label="Vur / Topla"><canvas id="dur" width="184" height="184"></canvas><div id="actIco"></div><span id="actL">Tahta Sopa</span></button>
   <div id="place" class="hide"><div id="pt"></div><div class="pr"><button id="pL" aria-label="Sola döndür"><svg width="24" height="24" viewBox="0 0 24 24"><path d="M6 12a6.5 6.5 0 1 1 2 4.7" stroke="#f1e8d6" stroke-width="2.4" fill="none" stroke-linecap="round"/><path d="M3 8v5h5" stroke="#f1e8d6" stroke-width="2.4" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg></button><button id="pR" aria-label="Sağa döndür"><svg width="24" height="24" viewBox="0 0 24 24"><path d="M18 12a6.5 6.5 0 1 0-2 4.7" stroke="#f1e8d6" stroke-width="2.4" fill="none" stroke-linecap="round"/><path d="M21 8v5h-5" stroke="#f1e8d6" stroke-width="2.4" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg></button><button id="pOk" class="ok">Koy</button><button id="pNo" aria-label="Vazgeç">İptal</button></div></div>
   <div id="xp"><div id="xpf"></div></div><div id="xpl">SV 1</div>

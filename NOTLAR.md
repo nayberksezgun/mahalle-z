@@ -1,87 +1,87 @@
-# Mahalle Z — proje notları
+﻿# Mahalle Z â€” proje notlarÄ±
 
-Dikey mobil zombi hayatta kalma oyunu. Özel mini WebGL 1.0 motoru, derleme/paket yok: `index.html` dosyasını açmak yeter (olmazsa klasörde `python -m http.server`). Sunucusuz `file://` ile açınca ses için bir kez dokunmak gerekir (Edge'e `--autoplay-policy=no-user-gesture-required` verilebilir).
+Dikey mobil zombi hayatta kalma oyunu. Ã–zel mini WebGL 1.0 motoru, derleme/paket yok: `index.html` dosyasÄ±nÄ± aÃ§mak yeter (olmazsa klasÃ¶rde `python -m http.server`). Sunucusuz `file://` ile aÃ§Ä±nca ses iÃ§in bir kez dokunmak gerekir (Edge'e `--autoplay-policy=no-user-gesture-required` verilebilir).
 
-## Yayın ve çalışma kuralları (önce bunu oku)
-- Yayın adresi: https://nayberksezgun.github.io/mahalle-z/ — GitHub Pages, depo `nayberksezgun/mahalle-z`, dal `main`. `git push` sonrası ~1–2 dk içinde yayınlanır, link değişmez.
-- **Sadece kullanıcı "yükle" derse commit/push yap.** Önce yerelde göster/önizle, onay iste.
-- **Sürüm kuralı:** her yayında `version.js` içindeki `GAME_VER` ile `sw.js` içindeki `CACHE='mz-<sürüm>'` AYNI sayıya artırılır. Yeni dosya (ses, resim) eklenirse `sw.js` içindeki `FILES` listesine de eklenir. Sürüm oyun içinde `#verL` etiketinde ve menüde görünür. Son sürüm: **0.2.18**.
-- Service worker "önce ağ, olmazsa önbellek" çalışır; kullanıcı telefonda sayfayı yenileyince yeni sürüm gelir.
-- Commit mesajı sonuna eklenir: `Co-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>`. Commit mesajları ASCII, Türkçe karakter yok. Git yoksa: `C:\Program Files\Git\cmd\git.exe`.
-- **Türkçe karakter bozulması:** PowerShell 5.1'de `Get-Content`/`Set-Content` UTF-8'i bozar. Dosya düzenlerken Edit/Write araçlarını kullan ya da `[IO.File]::ReadAllText/WriteAllText` ile `UTF8Encoding($false)` ver. Commit öncesi kontrol: `Select-String -Pattern 'Ã.|Â·'` (eşleşme olmamalı).
-- Kullanıcı Türkçe konuşur, kısa ve net cevap sever. Tasarımda sık görüş değiştirir; küçük adımlarla önizleme göster.
-- Oyun tuşları: üretim menüsü `V` (eskiden `C`, çömelme ile çakışıyordu).
+## YayÄ±n ve Ã§alÄ±ÅŸma kurallarÄ± (Ã¶nce bunu oku)
+- YayÄ±n adresi: https://nayberksezgun.github.io/mahalle-z/ â€” GitHub Pages, depo `nayberksezgun/mahalle-z`, dal `main`. `git push` sonrasÄ± ~1â€“2 dk iÃ§inde yayÄ±nlanÄ±r, link deÄŸiÅŸmez.
+- **Sadece kullanÄ±cÄ± "yÃ¼kle" derse commit/push yap.** Ã–nce yerelde gÃ¶ster/Ã¶nizle, onay iste.
+- **SÃ¼rÃ¼m kuralÄ±:** her yayÄ±nda `version.js` iÃ§indeki `GAME_VER` ile `sw.js` iÃ§indeki `CACHE='mz-<sÃ¼rÃ¼m>'` AYNI sayÄ±ya artÄ±rÄ±lÄ±r. Yeni dosya (ses, resim) eklenirse `sw.js` iÃ§indeki `FILES` listesine de eklenir. SÃ¼rÃ¼m oyun iÃ§inde `#verL` etiketinde ve menÃ¼de gÃ¶rÃ¼nÃ¼r. Son sÃ¼rÃ¼m: **0.2.18**.
+- Service worker "Ã¶nce aÄŸ, olmazsa Ã¶nbellek" Ã§alÄ±ÅŸÄ±r; kullanÄ±cÄ± telefonda sayfayÄ± yenileyince yeni sÃ¼rÃ¼m gelir.
+- Commit mesajÄ± sonuna eklenir: `Co-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>`. Commit mesajlarÄ± ASCII, TÃ¼rkÃ§e karakter yok. Git yoksa: `C:\Program Files\Git\cmd\git.exe`.
+- **TÃ¼rkÃ§e karakter bozulmasÄ±:** PowerShell 5.1'de `Get-Content`/`Set-Content` UTF-8'i bozar. Dosya dÃ¼zenlerken Edit/Write araÃ§larÄ±nÄ± kullan ya da `[IO.File]::ReadAllText/WriteAllText` ile `UTF8Encoding($false)` ver. Commit Ã¶ncesi kontrol: `Select-String -Pattern 'Ãƒ.|Ã‚Â·'` (eÅŸleÅŸme olmamalÄ±).
+- KullanÄ±cÄ± TÃ¼rkÃ§e konuÅŸur, kÄ±sa ve net cevap sever. TasarÄ±mda sÄ±k gÃ¶rÃ¼ÅŸ deÄŸiÅŸtirir; kÃ¼Ã§Ã¼k adÄ±mlarla Ã¶nizleme gÃ¶ster.
+- Oyun tuÅŸlarÄ±: Ã¼retim menÃ¼sÃ¼ `V` (eskiden `C`, Ã§Ã¶melme ile Ã§akÄ±ÅŸÄ±yordu).
 
-## Dosyalar (yükleme sırası index.html'deki gibi)
-- engine.js: WebGL motoru (mesh builder MB, matrisler, E.draw, sis, ağaç/oyuncu dither gizleme)
-- world.js: ızgara dünya (N=64, şehir CITY=44, orman FOREST_Z=32), yollar, binalar, PC (başlangıç), PONDC (gölet), SIGN (şehir tabelası)
-- isle.js: Burgazada kara maskesi (104x104, 1 hücre = 1 m; 0 deniz, 1 kara, 2 orman) + mesafe alanı (ISLSDF). Şekil kullanıcının verdiği haritadan çıkarıldı
-- vehicles.js: araba/tır meshleri
-- nature.js: ağaç, kaya, dal/taş/mantar yerden toplananlar, gölet, başlangıç sandığı (START_CRATE)
-- chars.js: karakter ve zombi çizimi (drawChar, eğilme pozu CRV=1/2/3), alet meshleri
-- base.js: üs parçaları (çit, ateş, tezgah, bostan, yatak), yerleştirme, çit otomatik yanaşma game.js'te
-- interior.js: bina içleri ve ev içi (makeHome; kulübe 9x7, taş ev 11x8)
-- region.js: bölge dünyası — 4x4 bölge ızgarası (RGN=4, bölge boyutu 128–192), her bölge dünya tohumundan (WSEED) üretilir; START_KEY/CUR_KEY, tekneler (BOATS), kamera çarpanı CAMM/CZ
-- main.js: render döngüsü, kameralar (menu/create/intro/oyun), gün/gece ışığı (tod)
-- sounds.js: zombi sesleri (ZSND: g/n/h), kullanıcının `sesler` klasöründen mono mp3 32kHz, base64 gömülü
-- sfxlib.js: efekt kütüphanesi (SFXLIB; Meta Oculus Audio Pack CC BY 4.0 + Kenney CC0), base64 mp3
-- ambs.js: ortam döngüleri (AMBLIB, örn. forest), base64 mp3
-- musiclib.js: müzik parçaları (MUSLIB: menu, gunduz, gece, dalga), base64 mp3
-- audio.js: WebAudio; prosedürel sesler + yukarıdaki kütüphaneleri çözüp çalar (LB_load, AMB_load, MUS_load)
-- game.js: oyun mantığı, menüler, tarifler (RECIPES/BUILDS/ITEMS), öğretici (TUT), yabancı olayı, ölüm sıfırlama (resetGame), giriş sahnesi (intro), telsiz sesleri (VO, voPlay/voStop), window.MZ test API
-- version.js: sürüm, service worker kaydı, menü başlığındaki A harfi bölme kodu (`mzSplitA`)
-- sw.js: önbellek; manifest.webmanifest + icon-192/512.png: "ana ekrana ekle" (PWA)
-- vo_a.mp3, vo_b.mp3, vo_d.mp3: giriş sahnesi telsiz sesleri
+## Dosyalar (yÃ¼kleme sÄ±rasÄ± index.html'deki gibi)
+- engine.js: WebGL motoru (mesh builder MB, matrisler, E.draw, sis, aÄŸaÃ§/oyuncu dither gizleme)
+- world.js: Ä±zgara dÃ¼nya (N=64, ÅŸehir CITY=44, orman FOREST_Z=32), yollar, binalar, PC (baÅŸlangÄ±Ã§), PONDC (gÃ¶let), SIGN (ÅŸehir tabelasÄ±)
+- isle.js: Burgazada kara maskesi (104x104, 1 hÃ¼cre = 1 m; 0 deniz, 1 kara, 2 orman) + mesafe alanÄ± (ISLSDF). Åekil kullanÄ±cÄ±nÄ±n verdiÄŸi haritadan Ã§Ä±karÄ±ldÄ±
+- vehicles.js: araba/tÄ±r meshleri
+- nature.js: aÄŸaÃ§, kaya, dal/taÅŸ/mantar yerden toplananlar, gÃ¶let, baÅŸlangÄ±Ã§ sandÄ±ÄŸÄ± (START_CRATE)
+- chars.js: karakter ve zombi Ã§izimi (drawChar, eÄŸilme pozu CRV=1/2/3), alet meshleri
+- base.js: Ã¼s parÃ§alarÄ± (Ã§it, ateÅŸ, tezgah, bostan, yatak), yerleÅŸtirme, Ã§it otomatik yanaÅŸma game.js'te
+- interior.js: bina iÃ§leri ve ev iÃ§i (makeHome; kulÃ¼be 9x7, taÅŸ ev 11x8)
+- region.js: bÃ¶lge dÃ¼nyasÄ± â€” 4x4 bÃ¶lge Ä±zgarasÄ± (RGN=4, bÃ¶lge boyutu 128â€“192), her bÃ¶lge dÃ¼nya tohumundan (WSEED) Ã¼retilir; START_KEY/CUR_KEY, tekneler (BOATS), kamera Ã§arpanÄ± CAMM/CZ
+- main.js: render dÃ¶ngÃ¼sÃ¼, kameralar (menu/create/intro/oyun), gÃ¼n/gece Ä±ÅŸÄ±ÄŸÄ± (tod)
+- sounds.js: zombi sesleri (ZSND: g/n/h), kullanÄ±cÄ±nÄ±n `sesler` klasÃ¶rÃ¼nden mono mp3 32kHz, base64 gÃ¶mÃ¼lÃ¼
+- sfxlib.js: efekt kÃ¼tÃ¼phanesi (SFXLIB; Meta Oculus Audio Pack CC BY 4.0 + Kenney CC0), base64 mp3
+- ambs.js: ortam dÃ¶ngÃ¼leri (AMBLIB, Ã¶rn. forest), base64 mp3
+- musiclib.js: mÃ¼zik parÃ§alarÄ± (MUSLIB: menu, gunduz, gece, dalga), base64 mp3
+- audio.js: WebAudio; prosedÃ¼rel sesler + yukarÄ±daki kÃ¼tÃ¼phaneleri Ã§Ã¶zÃ¼p Ã§alar (LB_load, AMB_load, MUS_load)
+- game.js: oyun mantÄ±ÄŸÄ±, menÃ¼ler, tarifler (RECIPES/BUILDS/ITEMS), Ã¶ÄŸretici (TUT), yabancÄ± olayÄ±, Ã¶lÃ¼m sÄ±fÄ±rlama (resetGame), giriÅŸ sahnesi (intro), telsiz sesleri (VO, voPlay/voStop), window.MZ test API
+- version.js: sÃ¼rÃ¼m, service worker kaydÄ±, menÃ¼ baÅŸlÄ±ÄŸÄ±ndaki A harfi bÃ¶lme kodu (`mzSplitA`)
+- sw.js: Ã¶nbellek; manifest.webmanifest + icon-192/512.png: "ana ekrana ekle" (PWA)
+- vo_a.mp3, vo_b.mp3, vo_d.mp3: giriÅŸ sahnesi telsiz sesleri
 
-Not: ambs/musiclib/sfxlib/sounds.js base64 ses içerdiği için büyük (toplam ~3,8 MB); elle düzenlenmez, üretilip değiştirilir. Ses ekleme/kredi için `oyun-ses-muzik-kutuphanesi` skill'i var.
+Not: ambs/musiclib/sfxlib/sounds.js base64 ses iÃ§erdiÄŸi iÃ§in bÃ¼yÃ¼k (toplam ~3,8 MB); elle dÃ¼zenlenmez, Ã¼retilip deÄŸiÅŸtirilir. Ses ekleme/kredi iÃ§in `oyun-ses-muzik-kutuphanesi` skill'i var.
 
-## Menü logosu (index.html, `<svg class="on-pulse on-flicker on-hand">`)
-- Piksel sanat Z (`mz-z-logo.png`, 64x64 ızgara, x3 büyütülmüş) ve eller (`mz-hand.png` zombi, `mz-hand-human.png` insan: bilim insanı önlüğü kolluğu). Resimler `pixel-sprite` skill'inin Python aracıyla üretildi; üretim betikleri (z_icon.py, hand2.py, build_fx.py) depoda yok, yerel geçici klasördeydi. Resim değişikliği gerekiyorsa yeniden çizilir.
-- Başlık `MAHALLE` Anton yazı tipiyle, `<g id="ttl">` içinde iki `<text>` (gölge + dolgu).
-- Efektler: nabız (Z parlaması), titreyen neon, el. **Kaldırılanlar (kullanıcı istemedi, geri getirme):** Z'deki yarık/kıymıklar, akan kan damlaları, parçalanıp birleşme, kor, ışık süpürmesi.
-- 15 sn'lik el döngüsü (`.fx-hand`, CSS keyframes `zhand/zhz/zhh/zaA`): zombi eli çıkar, titrer → pikselleşerek insan eline döner → yukarı uzanıp **A harfini (MAHALLE'nin 4. harfi) ayağından tutar** → aşağı çeker; A eğilip yassılarak çizgide (clipPath `chand`, y<107) elle birlikte kaybolur → birkaç kez belli belirsiz yanıp sönerek geri gelir.
-- El altında kol var (`.hz`/`.hh` grupları, zombide kirli kol, insanda beyaz kol) — el yükselince boşluk kalmasın diye.
-- `mzSplitA()` (version.js): sayfa yazı tipiyle yüklenince A'yı ayrı `.aA` grubuna böler. **A'nın animasyon başlangıcı elin animasyonunun `startTime` değerine eşitlenir** (aksi halde döngüler kayar; geçmişte bu hata yaşandı).
-- Tagline: "Hayatta kal. / Kardeşini bul. / Sırları çöz." üç satır.
+## MenÃ¼ logosu (index.html, `<svg class="on-pulse on-flicker on-hand">`)
+- Piksel sanat Z (`mz-z-logo.png`, 64x64 Ä±zgara, x3 bÃ¼yÃ¼tÃ¼lmÃ¼ÅŸ) ve eller (`mz-hand.png` zombi, `mz-hand-human.png` insan: bilim insanÄ± Ã¶nlÃ¼ÄŸÃ¼ kolluÄŸu). Resimler `pixel-sprite` skill'inin Python aracÄ±yla Ã¼retildi; Ã¼retim betikleri (z_icon.py, hand2.py, build_fx.py) depoda yok, yerel geÃ§ici klasÃ¶rdeydi. Resim deÄŸiÅŸikliÄŸi gerekiyorsa yeniden Ã§izilir.
+- BaÅŸlÄ±k `MAHALLE` Anton yazÄ± tipiyle, `<g id="ttl">` iÃ§inde iki `<text>` (gÃ¶lge + dolgu).
+- Efektler: nabÄ±z (Z parlamasÄ±), titreyen neon, el. **KaldÄ±rÄ±lanlar (kullanÄ±cÄ± istemedi, geri getirme):** Z'deki yarÄ±k/kÄ±ymÄ±klar, akan kan damlalarÄ±, parÃ§alanÄ±p birleÅŸme, kor, Ä±ÅŸÄ±k sÃ¼pÃ¼rmesi.
+- 15 sn'lik el dÃ¶ngÃ¼sÃ¼ (`.fx-hand`, CSS keyframes `zhand/zhz/zhh/zaA`): zombi eli Ã§Ä±kar, titrer â†’ pikselleÅŸerek insan eline dÃ¶ner â†’ yukarÄ± uzanÄ±p **A harfini (MAHALLE'nin 4. harfi) ayaÄŸÄ±ndan tutar** â†’ aÅŸaÄŸÄ± Ã§eker; A eÄŸilip yassÄ±larak Ã§izgide (clipPath `chand`, y<107) elle birlikte kaybolur â†’ birkaÃ§ kez belli belirsiz yanÄ±p sÃ¶nerek geri gelir.
+- El altÄ±nda kol var (`.hz`/`.hh` gruplarÄ±, zombide kirli kol, insanda beyaz kol) â€” el yÃ¼kselince boÅŸluk kalmasÄ±n diye.
+- `mzSplitA()` (version.js): sayfa yazÄ± tipiyle yÃ¼klenince A'yÄ± ayrÄ± `.aA` grubuna bÃ¶ler. **A'nÄ±n animasyon baÅŸlangÄ±cÄ± elin animasyonunun `startTime` deÄŸerine eÅŸitlenir** (aksi halde dÃ¶ngÃ¼ler kayar; geÃ§miÅŸte bu hata yaÅŸandÄ±).
+- Tagline: "Hayatta kal. / KardeÅŸini bul. / SÄ±rlarÄ± Ã§Ã¶z." Ã¼Ã§ satÄ±r.
 
-## Giriş sahnesi (helikopter) — game.js `updateGame` içinde `state==='intro'`
-Zaman `T` (sn) = `introK*12`; `T<5` kısmı (kesit sahnesi) 2.4 kat yavaşlatıldı (ses sığsın diye). Ekrana dokunmak sahneyi atlar (`finishIntro`, sesi de keser).
+## GiriÅŸ sahnesi (helikopter) â€” game.js `updateGame` iÃ§inde `state==='intro'`
+Zaman `T` (sn) = `introK*12`; `T<5` kÄ±smÄ± (kesit sahnesi) 2.4 kat yavaÅŸlatÄ±ldÄ± (ses sÄ±ÄŸsÄ±n diye). Ekrana dokunmak sahneyi atlar (`finishIntro`, sesi de keser).
 
-| T | Konuşan | Metin | Ses |
+| T | KonuÅŸan | Metin | Ses |
 |---|---|---|---|
-| 0–1,7 | Kurt-1 · telsiz | Vadiye yaklaşıyoruz. Bırakma noktasına on saniye. | vo_a.mp3 |
-| 1,7–3,4 | Kurt-1 · telsiz | Karıştırıcı açık. Yere inince cevap veremezsin. | vo_b.mp3 |
-| 3,4–5 | Sen | Atlas… Geliyorum. | yok (kayıt bekleniyor) |
-| 5–9 | Kurt-1 · telsiz | Kardeşin bu vadide bir yerde. Bul onu. | vo_d.mp3 |
-| 9+ | Elinde hiçbir şey yok | Yerdeki dal ve taşlarla başla. | yok |
+| 0â€“1,7 | Kurt-1 Â· telsiz | Vadiye yaklaÅŸÄ±yoruz. BÄ±rakma noktasÄ±na on saniye. | vo_a.mp3 |
+| 1,7â€“3,4 | Kurt-1 Â· telsiz | KarÄ±ÅŸtÄ±rÄ±cÄ± aÃ§Ä±k. Yere inince cevap veremezsin. | vo_b.mp3 |
+| 3,4â€“5 | Sen | Atlasâ€¦ Geliyorum. | yok (kayÄ±t bekleniyor) |
+| 5â€“9 | Kurt-1 Â· telsiz | KardeÅŸin bu vadide bir yerde. Bul onu. | vo_d.mp3 |
+| 9+ | Elinde hiÃ§bir ÅŸey yok | Yerdeki dal ve taÅŸlarla baÅŸla. | yok |
 
-Sonra oyuncu: "Neredeyim ben? Etrafa bakınmalıyım…". Metinler `cp.innerHTML` nesnesinde (anahtarlar a–e), sesler `VO={a,b,d}`.
-- Sesler kullanıcının kendi kayıtları (`D:\Mahalle Z\KAYITLAR\Kayıt (10/11/12).m4a`, depoda yok). FFmpeg (winget `Gyan.FFmpeg`) ile: sessizlik kırpıldı, 900–2000 Hz bant, sert sıkıştırma, bit kırma, titreme, çınlama, kopmalar, yoğun statik; başta/sonda **sentetik** tuş "çak" + statik + bitiş bipi eklendi. Kullanıcı sentetik baş/son seslerini beğenmedi, "sonra bakarız": ileride Freesound/OpenGameArt'tan CC0 telsiz tuş/roger bip örneği ile değiştirilecek.
-- Metinler kullanıcı tarafından düzeltilecekti; değişirse sesler yeniden kaydedilmeli.
-- Konuşma sesi (TTS) için lisansı sorunsuz kaynak aranırsa: Piper `tr_TR-dfki` ticari DEĞİL (CC BY-NC-SA), XTTS v2 ticari değil. Apache-2.0 adaylar: FreyaTTS-small, Yazgı-tts-1, zerre-tts; ya da ücretli plan (ElevenLabs/Google/Azure) veya gerçek kayıt.
+Sonra oyuncu: "Neredeyim ben? Etrafa bakÄ±nmalÄ±yÄ±mâ€¦". Metinler `cp.innerHTML` nesnesinde (anahtarlar aâ€“e), sesler `VO={a,b,d}`.
+- Sesler kullanÄ±cÄ±nÄ±n kendi kayÄ±tlarÄ± (`D:\Mahalle Z\KAYITLAR\KayÄ±t (10/11/12).m4a`, depoda yok). FFmpeg (winget `Gyan.FFmpeg`) ile: sessizlik kÄ±rpÄ±ldÄ±, 900â€“2000 Hz bant, sert sÄ±kÄ±ÅŸtÄ±rma, bit kÄ±rma, titreme, Ã§Ä±nlama, kopmalar, yoÄŸun statik; baÅŸta/sonda **sentetik** tuÅŸ "Ã§ak" + statik + bitiÅŸ bipi eklendi. KullanÄ±cÄ± sentetik baÅŸ/son seslerini beÄŸenmedi, "sonra bakarÄ±z": ileride Freesound/OpenGameArt'tan CC0 telsiz tuÅŸ/roger bip Ã¶rneÄŸi ile deÄŸiÅŸtirilecek.
+- Metinler kullanÄ±cÄ± tarafÄ±ndan dÃ¼zeltilecekti; deÄŸiÅŸirse sesler yeniden kaydedilmeli.
+- KonuÅŸma sesi (TTS) iÃ§in lisansÄ± sorunsuz kaynak aranÄ±rsa: Piper `tr_TR-dfki` ticari DEÄÄ°L (CC BY-NC-SA), XTTS v2 ticari deÄŸil. Apache-2.0 adaylar: FreyaTTS-small, YazgÄ±-tts-1, zerre-tts; ya da Ã¼cretli plan (ElevenLabs/Google/Azure) veya gerÃ§ek kayÄ±t.
 
-## Harita düzenleyici (harita.html + mapov.js)
-- `harita.html`: oyunun kendi üreticisini (engine/world/isle/vehicles/nature/chars/base/interior/region .js) tarayıcıda çalıştırıp seçilen bölgenin binalarını sürüklenebilir kutular olarak gösterir. Bölge listesi (16 bölge, `baseSpec(k)`), taşı/boyutlandır/ekle/çoğalt/sil/geri al, tür, kat, durum (kirli/yıkık/yanık), kapı konumu, duvar-çatı rengi, dükkân adı. Fare tekerleği ya da iki parmakla yakınlaştırma, boş yeri sürükleyerek kaydırma. Kırmızı çerçeve: üst üste/kenarda, mavi: suda. Test için `harita.html?r=<bölge no>&sel=<bina no>` açar.
-- Düzenleyici taban arazi/yol/su/gölet/başlangıç noktasını OYUNDAN alır; yalnızca **bina listesi** değişir. Ağaç, kaya, araba, eşya yerleşimi yine rastgele üretilir ama binaların etrafından kaçınır.
-- Veri akışı: düzenleyici her değişiklikte tarayıcıya (`localStorage['mz_mapov']`) kaydeder. "Oyunda dene" → `index.html?harita=yerel` oyunu o kayıtla açar. "Dışa aktar" → `mapov.js` indirir/panoya kopyalar; kalıcı olması için dosya `oyun/` klasörüne konur ve commit edilir (telefondan çalışırken dosyayı Claude'a ver).
-- Oyun tarafı: `world.js` içinde `ovList(k)` + `placeOV(list)`. `window.MAPOV[bölge no]` varsa o bölgede rastgele bina üretimi atlanır (şehir blokları, ada evleri/dükkânları/ofisi) ve liste kullanılır. Her bina kendi `seed`'iyle yıkık görünümünü üretir; bir binayı değiştirmek diğerlerini oynatmaz. Bölge no'ları dünya tohumuna (`WSEED0`, sabit) bağlı; tohum değişirse haritalar kayar.
-- Kayıtlı oyunlarda bina sırası değişirse (ör. içeride yağmalanmış durumlar) eski kayıtlar uyumsuz olabilir.
-- Sonraki adımlar (yapılmadı): yol/arazi/su düzenleme, ağaç-eşya yerleştirme, NPC/görev noktası, bina içi düzenleme.
+## Harita dÃ¼zenleyici (harita.html + mapov.js)
+- `harita.html`: oyunun kendi Ã¼reticisini (engine/world/isle/vehicles/nature/chars/base/interior/region .js) tarayÄ±cÄ±da Ã§alÄ±ÅŸtÄ±rÄ±p seÃ§ilen bÃ¶lgenin binalarÄ±nÄ± sÃ¼rÃ¼klenebilir kutular olarak gÃ¶sterir. BÃ¶lge listesi (16 bÃ¶lge, `baseSpec(k)`), taÅŸÄ±/boyutlandÄ±r/ekle/Ã§oÄŸalt/sil/geri al, tÃ¼r, kat, durum (kirli/yÄ±kÄ±k/yanÄ±k), kapÄ± konumu, duvar-Ã§atÄ± rengi, dÃ¼kkÃ¢n adÄ±. Fare tekerleÄŸi ya da iki parmakla yakÄ±nlaÅŸtÄ±rma, boÅŸ yeri sÃ¼rÃ¼kleyerek kaydÄ±rma. KÄ±rmÄ±zÄ± Ã§erÃ§eve: Ã¼st Ã¼ste/kenarda, mavi: suda. Test iÃ§in `harita.html?r=<bÃ¶lge no>&sel=<bina no>` aÃ§ar.
+- DÃ¼zenleyici taban arazi/yol/su/gÃ¶let/baÅŸlangÄ±Ã§ noktasÄ±nÄ± OYUNDAN alÄ±r; yalnÄ±zca **bina listesi** deÄŸiÅŸir. AÄŸaÃ§, kaya, araba, eÅŸya yerleÅŸimi yine rastgele Ã¼retilir ama binalarÄ±n etrafÄ±ndan kaÃ§Ä±nÄ±r.
+- Veri akÄ±ÅŸÄ±: dÃ¼zenleyici her deÄŸiÅŸiklikte tarayÄ±cÄ±ya (`localStorage['mz_mapov']`) kaydeder. "Oyunda dene" â†’ `index.html?harita=yerel` oyunu o kayÄ±tla aÃ§ar. "DÄ±ÅŸa aktar" â†’ `mapov.js` indirir/panoya kopyalar; kalÄ±cÄ± olmasÄ± iÃ§in dosya `oyun/` klasÃ¶rÃ¼ne konur ve commit edilir (telefondan Ã§alÄ±ÅŸÄ±rken dosyayÄ± Claude'a ver).
+- Oyun tarafÄ±: `world.js` iÃ§inde `ovList(k)` + `placeOV(list)`. `window.MAPOV[bÃ¶lge no]` varsa o bÃ¶lgede rastgele bina Ã¼retimi atlanÄ±r (ÅŸehir bloklarÄ±, ada evleri/dÃ¼kkÃ¢nlarÄ±/ofisi) ve liste kullanÄ±lÄ±r. Her bina kendi `seed`'iyle yÄ±kÄ±k gÃ¶rÃ¼nÃ¼mÃ¼nÃ¼ Ã¼retir; bir binayÄ± deÄŸiÅŸtirmek diÄŸerlerini oynatmaz. BÃ¶lge no'larÄ± dÃ¼nya tohumuna (`WSEED0`, sabit) baÄŸlÄ±; tohum deÄŸiÅŸirse haritalar kayar.
+- KayÄ±tlÄ± oyunlarda bina sÄ±rasÄ± deÄŸiÅŸirse (Ã¶r. iÃ§eride yaÄŸmalanmÄ±ÅŸ durumlar) eski kayÄ±tlar uyumsuz olabilir.
+- Sonraki adÄ±mlar (yapÄ±lmadÄ±): yol/arazi/su dÃ¼zenleme, aÄŸaÃ§-eÅŸya yerleÅŸtirme, NPC/gÃ¶rev noktasÄ±, bina iÃ§i dÃ¼zenleme.
 
 ## Test
-Playwright + headless Chrome ile; window.MZ içinde test kancaları var (finishIntro, give, addTool, eh, pl...). window.MZhold=true giriş animasyonunu dondurur. Menü animasyonlarını önizlemek için gömülü tarayıcı panelinde betikler çalışmaz (statik görüntü); CSS animasyonları durdurulmuş `animation-delay:-Ns` ile kare kare görülür.
+Playwright + headless Chrome ile; window.MZ iÃ§inde test kancalarÄ± var (finishIntro, give, addTool, eh, pl...). window.MZhold=true giriÅŸ animasyonunu dondurur. MenÃ¼ animasyonlarÄ±nÄ± Ã¶nizlemek iÃ§in gÃ¶mÃ¼lÃ¼ tarayÄ±cÄ± panelinde betikler Ã§alÄ±ÅŸmaz (statik gÃ¶rÃ¼ntÃ¼); CSS animasyonlarÄ± durdurulmuÅŸ `animation-delay:-Ns` ile kare kare gÃ¶rÃ¼lÃ¼r.
 
-## Yapılacak
-- Karakter yetenekleri (her karaktere 1, kullanıcı yazacak)
-- Eşya açıklamalarının kullanıcı tarafından düzenlenmesi (game.js: ITEM_DS, TOOL_DS)
-- Giriş sahnesinde "Sen" repliği için kayıt (efektsiz, yakın ses) ve gerçek telsiz tuş sesleri
-- Giriş sahnesi metinlerinin kullanıcı düzeltmesi
-- v2 (0.2.20): araçlar Seç/taşı, Ağaç ekle (meşe/çürük/huş/akasya/ladin/kaya/ölü ağaç/hurda/karışık), Orman fırçası, Silgi, Göl ekle (rx/rz/açı/kıvrım), Toplanabilir (dal/taş/mantar/zehirli mantar), Zemin boya (çimen/yol/kaldırım/toprak/kum; deniz değişmez), Bina ekle; katman açma-kapama.
-- v2 veri biçimi: `MAPOV[k]={b:[binalar], n:[[tür,x,z,v?]] (tree/rock/dead/scrap; v: 0-1 meşe 2-3 çürük 4-5 huş 6-7 akasya 8-9 ladin), k:[[tür,x,z]], p:[göller {x,z,rx,rz,rot,lob,ph}], t:[[satır,sütun,uzunluk,zemin]] (tabana göre RLE fark)}`. Anahtar yoksa o şey rastgele üretilir; varsa listeler kullanılır (region.js göller + `applyTerrainOV`, nature.js `placeNature` n/k).
+## YapÄ±lacak
+- Karakter yetenekleri (her karaktere 1, kullanÄ±cÄ± yazacak)
+- EÅŸya aÃ§Ä±klamalarÄ±nÄ±n kullanÄ±cÄ± tarafÄ±ndan dÃ¼zenlenmesi (game.js: ITEM_DS, TOOL_DS)
+- GiriÅŸ sahnesinde "Sen" repliÄŸi iÃ§in kayÄ±t (efektsiz, yakÄ±n ses) ve gerÃ§ek telsiz tuÅŸ sesleri
+- GiriÅŸ sahnesi metinlerinin kullanÄ±cÄ± dÃ¼zeltmesi
+- v2 (0.2.20): araÃ§lar SeÃ§/taÅŸÄ±, AÄŸaÃ§ ekle (meÅŸe/Ã§Ã¼rÃ¼k/huÅŸ/akasya/ladin/kaya/Ã¶lÃ¼ aÄŸaÃ§/hurda/karÄ±ÅŸÄ±k), Orman fÄ±rÃ§asÄ±, Silgi, GÃ¶l ekle (rx/rz/aÃ§Ä±/kÄ±vrÄ±m), Toplanabilir (dal/taÅŸ/mantar/zehirli mantar), Zemin boya (Ã§imen/yol/kaldÄ±rÄ±m/toprak/kum; deniz deÄŸiÅŸmez), Bina ekle; katman aÃ§ma-kapama.
+- v2 veri biÃ§imi: `MAPOV[k]={b:[binalar], n:[[tÃ¼r,x,z,v?]] (tree/rock/dead/scrap; v: 0-1 meÅŸe 2-3 Ã§Ã¼rÃ¼k 4-5 huÅŸ 6-7 akasya 8-9 ladin), k:[[tÃ¼r,x,z]], p:[gÃ¶ller {x,z,rx,rz,rot,lob,ph}], t:[[satÄ±r,sÃ¼tun,uzunluk,zemin]] (tabana gÃ¶re RLE fark)}`. Anahtar yoksa o ÅŸey rastgele Ã¼retilir; varsa listeler kullanÄ±lÄ±r (region.js gÃ¶ller + `applyTerrainOV`, nature.js `placeNature` n/k).
 
 ## Bina dokulari (0.2.21)
 - Motora doku destegi eklendi (engine.js): `MB.tq` dokulu kare uretir, ayri tampona (`mesh.bt`, 11 float/vertex: konum, normal, renk, uv) yazilir; `draw` once duz tamponu, sonra dokulu tamponu cizer. Tek shader, `uUseT` ile acilir. Eski meshler (duz renk) aynen calisir.
-- Atlas: `tex.js` (data URI; file:// ile de calisir). Elle duzenlenmez; `python -I tools/mktex.py` ile uretilir (Pillow). Duvar karolari 16x24 px (1 m x 1 kat): duz/catlak/graffiti/sarmasik, cam/kirik cam/tahta/panjur/perde/bos pencere, kapilar (ev/market/ofis/depo/acik), yanik pencere-duvar; her biri sıva ve tugla. Cati karolari 16x16 (katran, cakil, kiremit, sac, beton, tahta, moloz).
+- Atlas: `tex.js` (data URI; file:// ile de calisir). Elle duzenlenmez; `python -I tools/mktex.py` ile uretilir (Pillow). Duvar karolari 16x24 px (1 m x 1 kat): duz/catlak/graffiti/sarmasik, cam/kirik cam/tahta/panjur/perde/bos pencere, kapilar (ev/market/ofis/depo/acik), yanik pencere-duvar; her biri sÄ±va ve tugla. Cati karolari 16x16 (katran, cakil, kiremit, sac, beton, tahta, moloz).
 - Alfa kurali: alfa=255 piksel duvar/cati rengiyle carpilir; alfa=0 piksel kendi rengini korur (cam, kapi, tahta). Yeni karo eklemek: mktex.py'ye fonksiyon ekle, world.js buildBuilding'de adini sec.
 - world.js buildBuilding: dis cephe kat kat karolanir (kat 0'da kapi, ust katlarda pencere turleri duruma gore: yikik binada kirik/bos, yanikta kor pencere). `b.seed%3==0` ya da depo ise tugla, digerleri siva. `window.TX` yoksa eski duz renkli cizime duser.
 - 0.2.22: ayni atlasa zemin (cimen/toprak/yol/kaldirim/kum, hucre hash'ine gore varyant; ince karelerde 8x8 alt karo), yaprak/igne/govde ve araba karolari eklendi. Motorda `MB.thexa`/`tbox` (hexa/kutu icin dokulu surum). Agac: nature.js blobM/trunkM/ladin; araba: vehicles.js carMesh (kaput, tavan, cam, kapi; yanik araba duz kalir); zemin: world.js buildGround. Kamyon (truckMesh) henuz dokusuz.
@@ -89,45 +89,45 @@ Playwright + headless Chrome ile; window.MZ içinde test kancaları var (finishI
 - 0.2.23 (devam): silindir yan yuzleri (`cyl`) auto'da malzeme karosu alir (kapaklar duz); ic mekan zemini `flq` ile tur'e gore doku (ev: f_plank, market: f_tile, ofis: f_carpet, depo: f_conc); alev `m_flame` dokulu. Dokusuz kalan: silindir kapaklari, cam, rug/kucuk dekor quad'lari.
 
 ## Kamplar ve 3D gezinti (0.2.24)
-- `camps.js`: harita düzenleyicideki "Kamp ekle" aracının kamp türleri (5 seviye, 13 çeşit) ve yerleşimleri. Veri: `MAPOV[bölge].c=[[tür,x,z,yaw]]`. Düzenleyici ve oyun aynı `campLayout()` fonksiyonunu kullanır.
-- Türler: Sv1 tek, avci · Sv2 gezgin, pusu(düşman) · Sv3 surv, nobet(silahlı nöbetçi), hurda · Sv4 karakol(düşman), koy, devriye(nöbetçi) · Sv5 kale(düşman), asker(düşman), sehir. Renk: yeşil zararsız, sarı nöbetçi (7.5 m'de uyarır, yaklaşırsan saldırır), kırmızı düşman (11 m).
-- Kampçılar `zombies` dizisine `human:true, ai:'guard', cg:grup` olarak oyuncu 46 m yaklaşınca eklenir (`ovCampTick`). `ai:'guard'` olduğunda yerinde durur; grup uyarılınca hepsi `hostile` olur (`campAlert`). `gun:1` olanlar tabancayla 11 m'den ateş eder (`ovCampAI`). Bölge yeniden üretilince kampçılar da yeniden doğar (kalıcı değil).
-- Kamp kasaları seviyeye göre ganimet verir (`CAMPLOOT`). Yeni prop türleri: sandbag, tower, flag, btent, lean, rack, logs (`CAMPMESH`, nature.js buildProps'tan çağrılır).
-- Kamp yarıçapındaki ağaç/kaya/toplanabilir üretilmez (nature.js `inPlot`, `OVN`, `OVK`).
-- Editör: "3D gez" düğmesi oyunu `?harita=yerel&gez=bölge,x,z` ile açar: o bölgeyi o noktada yükler, kayıt yapmaz, zombiler görmez. Seçili nesne varsa onun yanında, yoksa ekran ortasında başlar.
+- `camps.js`: harita dÃ¼zenleyicideki "Kamp ekle" aracÄ±nÄ±n kamp tÃ¼rleri (5 seviye, 13 Ã§eÅŸit) ve yerleÅŸimleri. Veri: `MAPOV[bÃ¶lge].c=[[tÃ¼r,x,z,yaw]]`. DÃ¼zenleyici ve oyun aynÄ± `campLayout()` fonksiyonunu kullanÄ±r.
+- TÃ¼rler: Sv1 tek, avci Â· Sv2 gezgin, pusu(dÃ¼ÅŸman) Â· Sv3 surv, nobet(silahlÄ± nÃ¶betÃ§i), hurda Â· Sv4 karakol(dÃ¼ÅŸman), koy, devriye(nÃ¶betÃ§i) Â· Sv5 kale(dÃ¼ÅŸman), asker(dÃ¼ÅŸman), sehir. Renk: yeÅŸil zararsÄ±z, sarÄ± nÃ¶betÃ§i (7.5 m'de uyarÄ±r, yaklaÅŸÄ±rsan saldÄ±rÄ±r), kÄ±rmÄ±zÄ± dÃ¼ÅŸman (11 m).
+- KampÃ§Ä±lar `zombies` dizisine `human:true, ai:'guard', cg:grup` olarak oyuncu 46 m yaklaÅŸÄ±nca eklenir (`ovCampTick`). `ai:'guard'` olduÄŸunda yerinde durur; grup uyarÄ±lÄ±nca hepsi `hostile` olur (`campAlert`). `gun:1` olanlar tabancayla 11 m'den ateÅŸ eder (`ovCampAI`). BÃ¶lge yeniden Ã¼retilince kampÃ§Ä±lar da yeniden doÄŸar (kalÄ±cÄ± deÄŸil).
+- Kamp kasalarÄ± seviyeye gÃ¶re ganimet verir (`CAMPLOOT`). Yeni prop tÃ¼rleri: sandbag, tower, flag, btent, lean, rack, logs (`CAMPMESH`, nature.js buildProps'tan Ã§aÄŸrÄ±lÄ±r).
+- Kamp yarÄ±Ã§apÄ±ndaki aÄŸaÃ§/kaya/toplanabilir Ã¼retilmez (nature.js `inPlot`, `OVN`, `OVK`).
+- EditÃ¶r: "3D gez" dÃ¼ÄŸmesi oyunu `?harita=yerel&gez=bÃ¶lge,x,z` ile aÃ§ar: o bÃ¶lgeyi o noktada yÃ¼kler, kayÄ±t yapmaz, zombiler gÃ¶rmez. SeÃ§ili nesne varsa onun yanÄ±nda, yoksa ekran ortasÄ±nda baÅŸlar.
 
-## Burgazada yeniden tasarım (0.2.26)
-- Ada bölgesi 104 → 192×192. Kıyı, yollar, binalar, iskeleler OpenStreetMap'ten (© OpenStreetMap contributors, ODbL). Ölçek ≈ 10.6 m/hücre. Eski ada tasarımı (placeTown: kulüp, kilise, harabe dükkânlar, rastgele evler) tamamen silindi.
-- `tools/osm2isle.py` (girdi: `tools/burgaz_osm.json`, `tools/burgaz_poi.json`; `tools/isle_tail.js` sabit kısım) `isle.js` üretir: `ISLM` (192×192 maske), `ISLP` (pz ana iskele z, jz ikinci iskele z, pc başlangıç noktası), `ISLO` (varsayılan bina listesi `b` ve zemin `t`). `mapov.js` içinde ada kaydı varsa o kullanılır; zemin için önce ISLO.t sonra MAPOV.t uygulanır.
-- Ana iskele gerçek Burgazada Vapur İskelesi'nin konumunda (doğu kıyı). Ikinci iskele (`jetty`, camps.js CAMPMESH) ana iskelenin 17 hücre kuzeyinde: iskeleden karaya çıkınca sağda.
-- Binalar 4 hücrelik bloklara kümelenir (186 bina; 3×3 – 5×4), kat sayısı OSM'den, bazı adlı yerler (müze, okul, restoran) dükkân adı alır. Orman bölgesi (`2`): kıyıdan ≥5 hücre, bina/yoldan ≥3 hücre uzak.
-- Ağaç üretimi: ada yolları ve kasaba çevresinde seyrek (yalnız orman hücrelerinde sık).
-- `?harita=yerel&gez=...` artık önce `setWorldSeed(WSEED0)` çağırır (editörle aynı bölge numaraları).
-- Bayraktepe (0.2.27): OSM zirvesi (157 m) hücresi ISLP.fl; orada iki direkte 6×4 m, iki yüzlü Türk bayrağı (flag, camps.js CAMPMESH). Çevresinde 9 hücre bina ve 7 hücre ağaç yok.
+## Burgazada yeniden tasarÄ±m (0.2.26)
+- Ada bÃ¶lgesi 104 â†’ 192Ã—192. KÄ±yÄ±, yollar, binalar, iskeleler OpenStreetMap'ten (Â© OpenStreetMap contributors, ODbL). Ã–lÃ§ek â‰ˆ 10.6 m/hÃ¼cre. Eski ada tasarÄ±mÄ± (placeTown: kulÃ¼p, kilise, harabe dÃ¼kkÃ¢nlar, rastgele evler) tamamen silindi.
+- `tools/osm2isle.py` (girdi: `tools/burgaz_osm.json`, `tools/burgaz_poi.json`; `tools/isle_tail.js` sabit kÄ±sÄ±m) `isle.js` Ã¼retir: `ISLM` (192Ã—192 maske), `ISLP` (pz ana iskele z, jz ikinci iskele z, pc baÅŸlangÄ±Ã§ noktasÄ±), `ISLO` (varsayÄ±lan bina listesi `b` ve zemin `t`). `mapov.js` iÃ§inde ada kaydÄ± varsa o kullanÄ±lÄ±r; zemin iÃ§in Ã¶nce ISLO.t sonra MAPOV.t uygulanÄ±r.
+- Ana iskele gerÃ§ek Burgazada Vapur Ä°skelesi'nin konumunda (doÄŸu kÄ±yÄ±). Ikinci iskele (`jetty`, camps.js CAMPMESH) ana iskelenin 17 hÃ¼cre kuzeyinde: iskeleden karaya Ã§Ä±kÄ±nca saÄŸda.
+- Binalar 4 hÃ¼crelik bloklara kÃ¼melenir (186 bina; 3Ã—3 â€“ 5Ã—4), kat sayÄ±sÄ± OSM'den, bazÄ± adlÄ± yerler (mÃ¼ze, okul, restoran) dÃ¼kkÃ¢n adÄ± alÄ±r. Orman bÃ¶lgesi (`2`): kÄ±yÄ±dan â‰¥5 hÃ¼cre, bina/yoldan â‰¥3 hÃ¼cre uzak.
+- AÄŸaÃ§ Ã¼retimi: ada yollarÄ± ve kasaba Ã§evresinde seyrek (yalnÄ±z orman hÃ¼crelerinde sÄ±k).
+- `?harita=yerel&gez=...` artÄ±k Ã¶nce `setWorldSeed(WSEED0)` Ã§aÄŸÄ±rÄ±r (editÃ¶rle aynÄ± bÃ¶lge numaralarÄ±).
+- Bayraktepe (0.2.27): OSM zirvesi (157 m) hÃ¼cresi ISLP.fl; orada iki direkte 6Ã—4 m, iki yÃ¼zlÃ¼ TÃ¼rk bayraÄŸÄ± (flag, camps.js CAMPMESH). Ã‡evresinde 9 hÃ¼cre bina ve 7 hÃ¼cre aÄŸaÃ§ yok.
 
-## Editör eklentileri (0.2.28)
-- **Yol çiz** (harita.html): sürükleyerek düz yol; genişlik 1–10, kaldırım var/yok. Yeni veri yok, mevcut zemin (`t`) yazılır (1 yol, 2 kaldırım). Diyagonal yollar kare ızgarada basamaklı çıkar.
-- **NPC ekle**: `MAPOV[k].u=[[x,z,yaw,ad,"cümle|cümle",görünüm]]`. Görünüm = CAMPJ anahtarı (hat, zey, cem, mur, ali). Oyunda `placeUNPC` (camps.js) kamp-tipi NPC'yi `CAPT`'a koyar; dokununca `campTalk` -> `q.say` varsa `cdSeq` ile sırayla konuşur. Saldırmaz, hareket etmez.
-- **İç mekân düzenle** (bina panelinde): `bina.fu=[[tür,x,z,dön]]` eşyalar (`INTFU`, interior.js: yatak, masa, sandalye, dolap, raf, kasa, koltuk, buzdolabı, tezgâh; bazıları yağmalanabilir), `bina.fe=1` türe özel varsayılan eşyaları kapatır. `placeOV` bu alanları taşır. Kapı önü (alt orta) boş bırakılır; oraya konan eşya oyunda atlanır.
-- Test kancaları: `MZ.ent(binaNo)`, `MZ.talk(i)`, `MZ.cpt()`.
+## EditÃ¶r eklentileri (0.2.28)
+- **Yol Ã§iz** (harita.html): sÃ¼rÃ¼kleyerek dÃ¼z yol; geniÅŸlik 1â€“10, kaldÄ±rÄ±m var/yok. Yeni veri yok, mevcut zemin (`t`) yazÄ±lÄ±r (1 yol, 2 kaldÄ±rÄ±m). Diyagonal yollar kare Ä±zgarada basamaklÄ± Ã§Ä±kar.
+- **NPC ekle**: `MAPOV[k].u=[[x,z,yaw,ad,"cÃ¼mle|cÃ¼mle",gÃ¶rÃ¼nÃ¼m]]`. GÃ¶rÃ¼nÃ¼m = CAMPJ anahtarÄ± (hat, zey, cem, mur, ali). Oyunda `placeUNPC` (camps.js) kamp-tipi NPC'yi `CAPT`'a koyar; dokununca `campTalk` -> `q.say` varsa `cdSeq` ile sÄ±rayla konuÅŸur. SaldÄ±rmaz, hareket etmez.
+- **Ä°Ã§ mekÃ¢n dÃ¼zenle** (bina panelinde): `bina.fu=[[tÃ¼r,x,z,dÃ¶n]]` eÅŸyalar (`INTFU`, interior.js: yatak, masa, sandalye, dolap, raf, kasa, koltuk, buzdolabÄ±, tezgÃ¢h; bazÄ±larÄ± yaÄŸmalanabilir), `bina.fe=1` tÃ¼re Ã¶zel varsayÄ±lan eÅŸyalarÄ± kapatÄ±r. `placeOV` bu alanlarÄ± taÅŸÄ±r. KapÄ± Ã¶nÃ¼ (alt orta) boÅŸ bÄ±rakÄ±lÄ±r; oraya konan eÅŸya oyunda atlanÄ±r.
+- Test kancalarÄ±: `MZ.ent(binaNo)`, `MZ.talk(i)`, `MZ.cpt()`.
 
-## Başlangıç yolu: 6 kamp, 5 NPC, yan görevler (0.2.29)
-- `mapov.js` artık gerçek veri taşıyor: bölge 6 (Sessiz Vadi, başlangıç, 136x136; oyuncu (72,129)'da doğar, şehir kuzeybatıda 0-44 x 0-32). Yalnızca `c` (kamplar) ve `u` (NPC) var; bina/ağaç/zemin yine rastgele üretilir (düzenleyici bölgeyi açınca eksik anahtarları tabandan doldurur, dışa aktarınca hepsini yazar).
-- Kamplar (sıra = `c` indeksi): 0 Avcı Sığınağı (56,112), 1 Gezgin Kampı (44,92), 2 Haydut Pususu (60,72, düşman), 3 Nöbetçi Kampı (28,62), 4 Hurdacı Kampı (58,48), 5 Hayatta Kalanlar Kampı (24,46). Uçak enkazı (77,107) civarında; kampı oraya koyma (START_CRATE sabit tohumda aynı yerde).
-- NPC görevleri (`u` 7. eleman, `uQuest` game.js): `t:'bring'` eşya getir, `t:'clear'` kamp temizle (`cid` = `c` indeksi). Durum `tutS.uq['bölge:id']` (0 yok, 1 kabul, 2 bitti), temizlenen kamplar `tutS.cc['bölge:kampNo']`: temizlenmiş kamp bölgeye dönünce yeniden doğmaz. Kayıtta saklanır (tutS).
-- Görevler: Recep 5 odun; Selma pusuyu temizle; Kazım 1 bandaj + 1 su; Sabri 3 kumaş + 4 çivi; Nuray 3 su (radyo ipucu verir).
-- Test: `?gez=6,x,z` ile aç; gömülü tarayıcı paneli gizliyken oyun kareleri ilerlemez (kamplar doğmaz), `mcp__ccd_view__show_pane preview` ya da ekran görüntüsü al. Kancalar: `MZ.kcg()` (kamp üyelerini öldür), `MZ.cgs()`, `MZ.uq()`.
-## Kimlik akışı (0.2.30): personel dosyası + Kurt-1 doğrulaması
-- Enkazda "Ben kimdim ben?" sahnesi artık tetiklenmiyor (kahraman kim olduğunu biliyor). `whoUpdate` yalnızca `look.job<0` iken çalışır; meslek artık girişte seçildiği için atlanır. Enkaz yine bıçak/kumaş/telefon veriyor. `openWho/finishWho` eski kayıtlar için duruyor.
-- Yeni oyun/Öğretici: önce **Gizli personel dosyası** ekranı (`openFile`, create paneli, meslek ve hikâye gizli, buton "Dosyayı onayla": ad, cinsiyet, ten, saç). Sonra helikopter girişi başlar, `window.IVH` ile giriş donar ve `introVerify` Kurt-1 doğrulamasını gösterir: "Sesimi alıyor musun?" → "Eski görevin neydi?" (6 meslek) → "Doğrulandı…" → "Tek yakının Atlas, kardeşin." Bitince giriş (vo_a…) kaldığı yerden sürer. Metin yalnızca yazı; ses kaydı yok (SFX 'radyo2' çalar).
-- finishIntro balonu: "Vadi… Telsiz sustu. Önce hayatta kalmalıyım."
+## BaÅŸlangÄ±Ã§ yolu: 6 kamp, 5 NPC, yan gÃ¶revler (0.2.29)
+- `mapov.js` artÄ±k gerÃ§ek veri taÅŸÄ±yor: bÃ¶lge 6 (Sessiz Vadi, baÅŸlangÄ±Ã§, 136x136; oyuncu (72,129)'da doÄŸar, ÅŸehir kuzeybatÄ±da 0-44 x 0-32). YalnÄ±zca `c` (kamplar) ve `u` (NPC) var; bina/aÄŸaÃ§/zemin yine rastgele Ã¼retilir (dÃ¼zenleyici bÃ¶lgeyi aÃ§Ä±nca eksik anahtarlarÄ± tabandan doldurur, dÄ±ÅŸa aktarÄ±nca hepsini yazar).
+- Kamplar (sÄ±ra = `c` indeksi): 0 AvcÄ± SÄ±ÄŸÄ±naÄŸÄ± (56,112), 1 Gezgin KampÄ± (44,92), 2 Haydut Pususu (60,72, dÃ¼ÅŸman), 3 NÃ¶betÃ§i KampÄ± (28,62), 4 HurdacÄ± KampÄ± (58,48), 5 Hayatta Kalanlar KampÄ± (24,46). UÃ§ak enkazÄ± (77,107) civarÄ±nda; kampÄ± oraya koyma (START_CRATE sabit tohumda aynÄ± yerde).
+- NPC gÃ¶revleri (`u` 7. eleman, `uQuest` game.js): `t:'bring'` eÅŸya getir, `t:'clear'` kamp temizle (`cid` = `c` indeksi). Durum `tutS.uq['bÃ¶lge:id']` (0 yok, 1 kabul, 2 bitti), temizlenen kamplar `tutS.cc['bÃ¶lge:kampNo']`: temizlenmiÅŸ kamp bÃ¶lgeye dÃ¶nÃ¼nce yeniden doÄŸmaz. KayÄ±tta saklanÄ±r (tutS).
+- GÃ¶revler: Recep 5 odun; Selma pusuyu temizle; KazÄ±m 1 bandaj + 1 su; Sabri 3 kumaÅŸ + 4 Ã§ivi; Nuray 3 su (radyo ipucu verir).
+- Test: `?gez=6,x,z` ile aÃ§; gÃ¶mÃ¼lÃ¼ tarayÄ±cÄ± paneli gizliyken oyun kareleri ilerlemez (kamplar doÄŸmaz), `mcp__ccd_view__show_pane preview` ya da ekran gÃ¶rÃ¼ntÃ¼sÃ¼ al. Kancalar: `MZ.kcg()` (kamp Ã¼yelerini Ã¶ldÃ¼r), `MZ.cgs()`, `MZ.uq()`.
+## Kimlik akÄ±ÅŸÄ± (0.2.30): personel dosyasÄ± + Kurt-1 doÄŸrulamasÄ±
+- Enkazda "Ben kimdim ben?" sahnesi artÄ±k tetiklenmiyor (kahraman kim olduÄŸunu biliyor). `whoUpdate` yalnÄ±zca `look.job<0` iken Ã§alÄ±ÅŸÄ±r; meslek artÄ±k giriÅŸte seÃ§ildiÄŸi iÃ§in atlanÄ±r. Enkaz yine bÄ±Ã§ak/kumaÅŸ/telefon veriyor. `openWho/finishWho` eski kayÄ±tlar iÃ§in duruyor.
+- Yeni oyun/Ã–ÄŸretici: Ã¶nce **Gizli personel dosyasÄ±** ekranÄ± (`openFile`, create paneli, meslek ve hikÃ¢ye gizli, buton "DosyayÄ± onayla": ad, cinsiyet, ten, saÃ§). Sonra helikopter giriÅŸi baÅŸlar, `window.IVH` ile giriÅŸ donar ve `introVerify` Kurt-1 doÄŸrulamasÄ±nÄ± gÃ¶sterir: "Sesimi alÄ±yor musun?" â†’ "Eski gÃ¶revin neydi?" (6 meslek) â†’ "DoÄŸrulandÄ±â€¦" â†’ "Tek yakÄ±nÄ±n Atlas, kardeÅŸin." Bitince giriÅŸ (vo_aâ€¦) kaldÄ±ÄŸÄ± yerden sÃ¼rer. Metin yalnÄ±zca yazÄ±; ses kaydÄ± yok (SFX 'radyo2' Ã§alar).
+- finishIntro balonu: "Vadiâ€¦ Telsiz sustu. Ã–nce hayatta kalmalÄ±yÄ±m."
 ## MERKEZ animasyonu (0.2.31)
-- Yeni oyun/Öğretici: önce `merkezIntro` (game.js): siyah ekran, tarama çizgileri, daktilo yazısıyla MERKEZ şifreli hat konuşması (~20 sn, "GEÇ ›" tuşu), sonra personel dosyası ekranı. Merkez (devletin komuta yeri) ile Ana Merkez (bilim kenti) karışabilir; gerekirse Karargâh yapılır.
-- Kurt-1 doğrulaması beklerken (`window.IVH`) arkada artık havadan harita yerine helikopter kesiti (`cutDraw`) görünür.
-## Meslek seçimi geri geldi (0.2.32)
-- Personel dosyası ekranı artık eski karakter seçme ekranı: ad, cinsiyet, ten, saç ve **meslek listesi** (hikâye, artı ve eksi yetenekler görünür). Kurt-1 doğrulaması artık soru sormaz: seçilen mesleği teyit eder ("Kimlik doğrulaması: Asker…").
-- MERKEZ animasyonu: ekran baştan opak (sahne görünmez), çıkışta önce dosya ekranının kamerası hazırlanır sonra perde kalkar. Dosya ekranında (state 'create') NPC isim yazıları çizilmez.
-- NPC konuşma alanı `q.ln` (eskiden `q.say`; `q.say` CAPT konuşma balonu için ayrılmış).
+- Yeni oyun/Ã–ÄŸretici: Ã¶nce `merkezIntro` (game.js): siyah ekran, tarama Ã§izgileri, daktilo yazÄ±sÄ±yla MERKEZ ÅŸifreli hat konuÅŸmasÄ± (~20 sn, "GEÃ‡ â€º" tuÅŸu), sonra personel dosyasÄ± ekranÄ±. Merkez (devletin komuta yeri) ile Ana Merkez (bilim kenti) karÄ±ÅŸabilir; gerekirse KarargÃ¢h yapÄ±lÄ±r.
+- Kurt-1 doÄŸrulamasÄ± beklerken (`window.IVH`) arkada artÄ±k havadan harita yerine helikopter kesiti (`cutDraw`) gÃ¶rÃ¼nÃ¼r.
+## Meslek seÃ§imi geri geldi (0.2.32)
+- Personel dosyasÄ± ekranÄ± artÄ±k eski karakter seÃ§me ekranÄ±: ad, cinsiyet, ten, saÃ§ ve **meslek listesi** (hikÃ¢ye, artÄ± ve eksi yetenekler gÃ¶rÃ¼nÃ¼r). Kurt-1 doÄŸrulamasÄ± artÄ±k soru sormaz: seÃ§ilen mesleÄŸi teyit eder ("Kimlik doÄŸrulamasÄ±: Askerâ€¦").
+- MERKEZ animasyonu: ekran baÅŸtan opak (sahne gÃ¶rÃ¼nmez), Ã§Ä±kÄ±ÅŸta Ã¶nce dosya ekranÄ±nÄ±n kamerasÄ± hazÄ±rlanÄ±r sonra perde kalkar. Dosya ekranÄ±nda (state 'create') NPC isim yazÄ±larÄ± Ã§izilmez.
+- NPC konuÅŸma alanÄ± `q.ln` (eskiden `q.say`; `q.say` CAPT konuÅŸma balonu iÃ§in ayrÄ±lmÄ±ÅŸ).
 ## 0.2.33 - Dosya ekrani yeniden tasarim
 - Dosya ekrani koyu gradyan + fade-in, menudeki MAHALLE Z logosu (Z yanda), karakter yakin (FILEV d<=6), kilif meslek anlatimi Merkez ve Kurt-1 konusmasinda.
 
@@ -150,3 +150,9 @@ Playwright + headless Chrome ile; window.MZ içinde test kancaları var (finishI
 ## 0.2.42 - Ogretici: Ucak enkazini bul adimi kaldirildi (enkaz dunyada kasa olarak duruyor: kumas, bicak, telefon); sira hayatta kalma once: dal/tas, balta, odun, zombi, mizrak, kazma, konserve, su, ates, kaynat, baraka, egil, tavuk, harita, sehir, ara, kamp.
 
 ## 0.2.43 - Erisim kodu kapisi: Ogretici/Yeni oyun oncesi kod sorar (kodlar.js ozetleri, KODLAR bos ise kapi acik). Kod ekle/sil: python kod-uret.py <adet> | sil KOD | liste. Acik kodlar kodlar-gizli.txt (gitignore). Not: istemci tarafi, gercek guvenlik degil.
+
+## 0.2.45 - ANA GOREV paneli (mainQ): ogretici sonrasi gunluk hedefin yerine; zincir Hatice > Cemal > Hapishane (Kemal, gizli oda, Atlas notu) > Liman (Tarkan Kaptan, seviye 15, tekne tamiri) > Burgaz adasi (tutS.arr). Sonu acik. Ucak enkazi = Atlas'in ucagi: telefonda son mesaj kuzey kampi gosterir. Kurt-1 telsizi kuzeydeki dumani soyler. Cemal metni Liman laboratuvari yerine hapishane + Kaptan.
+Ogretici sirasi (0.2.45): dal/tas, balta, odun, zombi, gurultu(egil), mizrak, kazma, konserve, su, ates, kaynat, tavuk, harita, baraka, iceri gir, sehir, ara, kamp. Ana Merkez ada DEGIL: ayri harita olacak (Burgaz adasi sadece ara durak). Olu kod: look.job<0 'kimdim ben' sahnesi ve ILK HEDEF enkaz yazisi hic calismiyor (eski kayitlar icin birakildi).
+FIRLATILAN MIZRAK (0.2.45): mizrak secili iken FIRLAT butonu (#thr) / F tusu. Duz ucar (28 b/s, menzil 9), zombiye 2.2x hasar, saplanir (STK); zombi olunce ya da menzil/duvar sonunda yere duser (tutS.gsp, kayda girer); uzerinden gecince otomatik geri alinir. Her atis dayanikliligi 2 dusurur. Binada atilmaz. Test kancalari: MZ.sp, MZ.zo, MZ.pz, MZ.mq, MZ.ts.
+
+Mizrak firlatma SESSIZ: gurultu (noiseAt) ve savurma sesi yok; zombileri cekmez. Yalniz isabet sesi (zhit) kalir.
