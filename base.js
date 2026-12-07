@@ -37,7 +37,7 @@ function upgradeHome(lv){const o=HHALF[BASE.home],n=HHALF[lv];setSolid(BASE.hx,B
  BASE.home=lv;setSolid(BASE.hx,BASE.hz,n[0],n[1],BASE.hyaw,1,false);return true}
 const homeDoor=()=>{const h=HHALF[BASE.home],L=h[1]+.45,s=Math.sin(BASE.hyaw),c=Math.cos(BASE.hyaw);return{x:BASE.hx+s*L,z:BASE.hz+c*L,nx:s,nz:c}};
 function buildBaseMeshes(gl){
- const mk=f=>{const mb=new MB();f(mb);return mb.up(gl)};
+ const mk=f=>{const mb=new MB();mb.auto=1;f(mb);return mb.up(gl)};
  const plank=[H('#6a5036'),H('#5e4630'),H('#73583b')],tin=H('#4a3a2e');
  MESH.home=[
   mk(mb=>{ // baraka: plank shack, tin roof
@@ -101,8 +101,8 @@ MESH.fenceSeg=mk(mb=>{const c=H('#5e4630');mb.box(-.06,0,-.06,.06,1.1,.06,mulc(c
   for(let k=0;k<4;k++){const x=-.4+k*.26;mb.hexa([[x-.05,0,-.04],[x+.05,0,-.04],[x+.05,0,.04],[x-.05,0,.04],[x-.05,.95,-.04],[x+.05,.95,-.04],[x,1.1,0],[x,1.1,0]],k%2?c:mulc(c,.85))}});
  MESH.fire=mk(mb=>{for(let k=0;k<9;k++){const a=k/9*6.28;mb.cbox(Math.cos(a)*.42,0,Math.sin(a)*.42,.2,.16,.2,H('#6b6a64'),{ao:.7})}
   for(const a of[0,1.57,.78]){const p=mb.push(m4.Ry(a));mb.box(-.35,.02,-.05,.35,.12,.05,H('#3a2a1c'));mb.m=p}});
- MESH.flame=mk(mb=>{mb.hexa([[-.18,0,-.18],[.18,0,-.18],[.18,0,.18],[-.18,0,.18],[-.02,.6,-.02],[.02,.6,-.02],[.02,.6,.02],[-.02,.6,.02]],H('#ff7a1a'));
-  mb.hexa([[-.1,0,-.1],[.1,0,-.1],[.1,0,.1],[-.1,0,.1],[0,.42,0],[0,.42,0],[0,.42,0],[0,.42,0]].map(p=>[p[0]+.05,p[1]+.02,p[2]+.05]),H('#ffd24a'))});
+ MESH.flame=mk(mb=>{mb.auto=0;const fr=window.TX&&{top:TX.m_flame,s:[TX.m_flame,TX.m_flame,TX.m_flame,TX.m_flame]};mb.thexa([[-.18,0,-.18],[.18,0,-.18],[.18,0,.18],[-.18,0,.18],[-.02,.6,-.02],[.02,.6,-.02],[.02,.6,.02],[-.02,.6,.02]],H('#ff7a1a'),{},fr);
+  mb.thexa([[-.1,0,-.1],[.1,0,-.1],[.1,0,.1],[-.1,0,.1],[0,.42,0],[0,.42,0],[0,.42,0],[0,.42,0]].map(p=>[p[0]+.05,p[1]+.02,p[2]+.05]),H('#ffd24a'),{},fr)});
  MESH.bench=mk(mb=>{const c=H('#6a5036');mb.box(-.7,.7,-.35,.7,.8,.35,c,{ao:.8});for(const [x,z] of[[-.6,-.25],[.6,-.25],[-.6,.25],[.6,.25]])mb.box(x-.05,0,z-.05,x+.05,.7,z+.05,mulc(c,.8));
   mb.box(.3,.8,-.1,.5,.95,.1,H('#555'));mb.box(-.5,.8,-.2,-.1,.82,.15,H('#9a9a95'));mb.box(-.55,.8,.2,-.05,.84,.24,H('#7a5a38'))});
  MESH.garden2=mk(mb=>{const w=H('#8a6a42');for(const [x,z] of[[-.86,-.66],[.86,-.66],[-.86,.66],[.86,.66],[0,-.66],[0,.66]])mb.box(x-.05,0,z-.05,x+.05,.42,z+.05,w);mb.box(-.88,.3,-.68,.88,.36,-.62,w);mb.box(-.88,.3,.62,.88,.36,.68,w)});

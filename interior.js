@@ -1,3 +1,5 @@
+// zemin karosu: tur -> doku (ahsap/fayans/hali/beton); doku yoksa duz renk
+function flq(mb,i,j,c,type){const nm={ev:'f_plank',market:'f_tile',ofis:'f_carpet',depo:'f_conc'}[type],r=window.TX&&nm&&TX[nm];if(r)mb.tq([i,0,j],[i,0,j+1],[i+1,0,j+1],[i+1,0,j],c,c,c,c,[i,-1,j],r);else mb.quad([i,0,j],[i,0,j+1],[i+1,0,j+1],[i+1,0,j],c,c,c,c,[i,-1,j])}
 // ===== Building interiors (cut-away rooms, enter through the door) =====
 let IN=null;const INTC={};
 const ZLOOK=(R)=>({g:R()<.5?'m':'f',job:R()*6|0,skin:H(['#7d9a6a','#8a9a78'][R()*2|0]),hair:H(['#2b2a24','#4a3a2a'][R()*2|0]),si:R()*2|0,hi:R()*2|0,nohat:R()<.35});
@@ -8,12 +10,12 @@ function makeInterior(bi){
  const I={bi,b,type,W,D,GW,GD,S:8,sg,r:[],loot:[],zs:[],bags:[],mesh:null,win:null,lamp:burn?0:1,exit:{x:W/2,z:D-.2},dw:{x:b.door+.5,z:b.z+b.d+.95},done:false};
  const solid=(x0,z0,x1,z1)=>{I.r.push([x0,z0,x1,z1]);for(let j=Math.floor(z0*8);j<Math.ceil(z1*8);j++)for(let i=Math.floor(x0*8);i<Math.ceil(x1*8);i++)if(i>=0&&j>=0&&i<GW&&j<GD)sg[j*GW+i]=1};
  const isFree=(x0,z0,x1,z1)=>{for(let j=Math.floor(z0*8);j<Math.ceil(z1*8);j++)for(let i=Math.floor(x0*8);i<Math.ceil(x1*8);i++){if(i<0||j<0||i>=GW||j>=GD||sg[j*GW+i])return false}return true};
- const mb=new MB(),wb=new MB();
+ const mb=Object.assign(new MB(),{auto:1}),wb=new MB();
  const dim=burn?.52:ruin?.82:1;
  const wallC=mulc(mixc(b.wall,H('#c8c0b0'),.3),burn?.32:ruin?.78:.92);
  const base=mulc(wallC,.6);
  const fl={ev:[H('#6b5338'),H('#5e4830')],market:[H('#8d8d86'),H('#7a7a74')],ofis:[H('#47505e'),H('#3f4752')],depo:[H('#6c6a64'),H('#625f59')]}[type];
- for(let j=0;j<D;j++)for(let i=0;i<W;i++){const c=mulc(fl[(i+j)&1],dim*(.9+R()*.16));mb.quad([i,0,j],[i,0,j+1],[i+1,0,j+1],[i+1,0,j],c,c,c,c,[i,-1,j])}
+ for(let j=0;j<D;j++)for(let i=0;i<W;i++){const c=mulc(fl[(i+j)&1],dim*(.9+R()*.16));flq(mb,i,j,c,type)}
  // walls
  const wh=()=>ruin?1.5+R()*1.2:2.6;
  for(let i=0;i<W;i++){const h=wh();mb.box(i,0,-.3,i+1,h,0,mulc(wallC,.94+R()*.1),{ao:.75,top:mulc(wallC,1.2)});mb.box(i,0,0,i+1,.14,.06,base)}
@@ -91,9 +93,9 @@ function makeHome(lv){
  const [W,D]=[[6,5],[9,7],[11,8]][lv],S=4,GW=W*S,GD=D*S,sg=new Uint8Array(GW*GD),R=mulberry32(77+lv);
  const wallC=[H('#7a5c3c'),H('#6b4e33'),H('#8a8780')][lv],base=mulc(wallC,.6);
  const I={bi:-1,home:true,type:'home',b:{st:0,wall:wallC},W,D,GW,GD,S,sg,loot:[],zs:[],bags:[],mesh:null,win:null,lamp:1,exit:{x:W/2,z:D-.2},bed:null,done:true};
- const mb=new MB(),wb=new MB();
+ const mb=Object.assign(new MB(),{auto:1}),wb=new MB();
  const f0=[H('#6b5338'),H('#5e4830')];
- for(let j=0;j<D;j++)for(let i=0;i<W;i++){const c=mulc(f0[(i+j)&1],.9+R()*.14);mb.quad([i,0,j],[i,0,j+1],[i+1,0,j+1],[i+1,0,j],c,c,c,c,[i,-1,j])}
+ for(let j=0;j<D;j++)for(let i=0;i<W;i++){const c=mulc(f0[(i+j)&1],.9+R()*.14);flq(mb,i,j,c,"ev")}
  const wh=2.5;
  for(let i=0;i<W;i++){mb.box(i,0,-.3,i+1,wh,0,mulc(wallC,.94+R()*.1),{ao:.75,top:mulc(wallC,1.2)});mb.box(i,0,0,i+1,.14,.06,base)}
  for(let j=0;j<D;j++){mb.box(-.3,0,j,0,wh,j+1,mulc(wallC,.9+R()*.1),{ao:.75,top:mulc(wallC,1.2)});mb.box(W,0,j,W+.3,wh,j+1,mulc(wallC,.9+R()*.1),{ao:.75,top:mulc(wallC,1.2)});mb.box(0,0,j,.06,.14,j+1,base);mb.box(W-.06,0,j,W,.14,j+1,base)}

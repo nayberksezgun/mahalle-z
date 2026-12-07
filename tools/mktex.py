@@ -4,7 +4,7 @@
 import base64, io, json, os, random
 from PIL import Image
 
-W, H = 128, 160
+W, H = 128, 240
 TW, TH = 16, 24          # duvar karosu: 1 m genislik, 1 kat (1.5 m)
 img = Image.new('RGBA', (W, H), (255, 255, 255, 255))
 px = img.load()
@@ -257,6 +257,171 @@ for i, (n, f) in enumerate([('r_tar', f_tar), ('r_gravel', f_gravel), ('r_tile',
                             ('r_concrete', f_concrete), ('r_plank', f_plank), ('r_rubble', f_rubble)]):
     roof(n, i, f)
 
+
+# ---- zemin, yaprak, govde ve araba karolari (16x16) ----
+def mini(name, x, y, fn, seed):
+    TX[name] = [x, y, 16, 16]
+    r = rnd(seed)
+    for yy in range(16):
+        for xx in range(16):
+            px[x + xx, y + yy] = fn(r, xx, yy)
+
+def clampv(v): return max(0, min(255, int(v)))
+def g(v, a=255): v = clampv(v); return (v, v, v, a)
+
+def gr_grass(r, x, y):
+    v = 226 + r.randint(-7, 7)
+    if r.random() < .05: v = 190
+    if r.random() < .03: v = 244
+    return g(v)
+def gr_dirt(r, x, y):
+    v = 224 + r.randint(-9, 9)
+    if r.random() < .04: v = 248
+    if r.random() < .04: v = 188
+    return g(v)
+def gr_road(r, x, y):
+    v = 222 + r.randint(-6, 6)
+    if r.random() < .05: v = 192
+    if r.random() < .02: v = 240
+    return g(v)
+def gr_walk(r, x, y):
+    v = 232 + r.randint(-5, 5) + (6 if (x // 8 + y // 8) % 2 else -4)
+    if x % 8 == 7 or y % 8 == 7: v = 182
+    return g(v)
+def gr_sand(r, x, y):
+    v = 230 + r.randint(-7, 7)
+    if (x + y * 2) % 7 == 0: v -= 14
+    return g(v)
+gy = 144
+for i in range(4): mini('g_grass%d' % i, i * 16, gy, gr_grass, 600 + i)
+for i in range(2): mini('g_dirt%d' % i, (4 + i) * 16, gy, gr_dirt, 620 + i)
+for i in range(2): mini('g_road%d' % i, (6 + i) * 16, gy, gr_road, 640 + i)
+for i in range(2): mini('g_walk%d' % i, i * 16, gy + 16, gr_walk, 660 + i)
+for i in range(2): mini('g_sand%d' % i, (2 + i) * 16, gy + 16, gr_sand, 680 + i)
+
+def leaf(seed):
+    def f(r, x, y): return g(214 + r.randint(-6, 6))
+    return f
+def mk_leaf(name, x, y, seed):
+    mini(name, x, y, leaf(seed), seed)
+    r = rnd(seed + 1)
+    for _ in range(11):                    # yaprak kumeleri: acik uc, koyu alt
+        cx, cy = r.randint(0, 13), r.randint(0, 13)
+        for dx in range(3):
+            for dy in range(2):
+                px[x + (cx + dx) % 16, y + (cy + dy) % 16] = g(246 - dy * 6)
+        for dx in range(3): px[x + (cx + dx) % 16, y + (cy + 2) % 16] = g(168)
+    for _ in range(7): px[x + r.randint(0, 15), y + r.randint(0, 15)] = g(140)
+my = 176
+mk_leaf('leaf_a', 0, my, 700); mk_leaf('leaf_b', 16, my, 710)
+def needle(r, x, y):
+    v = 226 + r.randint(-5, 5)
+    if y % 3 == 2: v = 172 if (x + y) % 5 else 200
+    return g(v)
+mini('needle', 32, my, needle, 720)
+def bark(r, x, y):
+    v = 222 + r.randint(-8, 8)
+    if x % 4 == 0: v = 160
+    if r.random() < .03: v = 120
+    return g(v)
+mini('bark', 48, my, bark, 730)
+def birch(r, x, y):
+    v = 240 + r.randint(-5, 5)
+    if r.random() < .09 and y % 3 == 1: v = 110
+    return g(v)
+mini('birch', 64, my, birch, 740)
+
+def car_hood(r, x, y):
+    v = 234 + r.randint(-3, 3)
+    if x in (0, 15) or y in (0, 15): v = 205
+    if x in (7, 8): v = 216
+    if y in (3, 4, 5) and (x in (3, 4, 5) or x in (10, 11, 12)): v = 172
+    return g(v)
+mini('car_hood', 80, my, car_hood, 750)
+def car_roof(r, x, y):
+    v = 238 + r.randint(-3, 3)
+    if x in (0, 15) or y in (0, 15): v = 210
+    if x in (3, 12): v = 188
+    if (x, y) == (8, 8): v = 120
+    return g(v)
+mini('car_roof', 96, my, car_roof, 760)
+def car_glass(r, x, y):
+    if y in (0, 15): return g(205)
+    t = y / 15
+    c = (int(38 + 34 * (1 - t)), int(54 + 38 * (1 - t)), int(66 + 40 * (1 - t)), 0)
+    if (x + y) % 9 in (0, 1): c = (min(255, c[0] + 58), min(255, c[1] + 62), min(255, c[2] + 60), 0)
+    return c
+mini('car_glass', 112, my, car_glass, 770)
+def car_win(r, x, y):
+    if y >= 13 or x in (0, 1, 7, 8, 14, 15) or y == 0: return g(216)
+    return car_glass(r, x, y)
+mini('car_win', 0, my + 16, car_win, 780)
+def car_door(r, x, y):
+    v = 234 + r.randint(-3, 3)
+    if x in (0, 7, 15): v = 172
+    if y >= 13: v = 192
+    if (x, y) in ((4, 5), (5, 5), (11, 5), (12, 5)): v = 252
+    return g(v)
+mini('car_door', 16, my + 16, car_door, 790)
+
+# ---- genel malzeme karolari (otomatik: hexa/kutu yuzlerine renge gore uygulanir) ----
+def m_wood(r, x, y):
+    v = 226 + r.randint(-8, 8)
+    if y % 4 == 3: v = 168
+    if (x * 3 + (y // 4) * 7) % 16 == 0: v = 190
+    return g(v)
+def m_metal(r, x, y):
+    v = 232 + r.randint(-5, 5)
+    if x % 8 == 0: v = 196
+    if r.random() < .06: v = 172
+    if y == 0: v = 206
+    return g(v)
+def m_stone(r, x, y):
+    v = 228 + r.randint(-10, 10)
+    if r.random() < .05: v = 170
+    if r.random() < .04: v = 250
+    return g(v)
+yy2 = 208
+mini('m_wood', 0, yy2, m_wood, 800)
+mini('m_metal', 16, yy2, m_metal, 810)
+mini('m_stone', 32, yy2, m_stone, 820)
+
+def m_skin(r, x, y):
+    v = 244 + r.randint(-4, 4)
+    if r.random() < .05: v = 228
+    return g(v)
+def m_cloth(r, x, y):
+    v = 238 + (6 if (x + y) % 2 else -2) + r.randint(-3, 3)
+    if y % 4 == 3: v -= 10
+    return g(v)
+mini('m_skin', 48, yy2, m_skin, 830)
+mini('m_cloth', 64, yy2, m_cloth, 840)
+
+def f_plank(r, x, y):
+    v = 228 + r.randint(-6, 6)
+    if y % 5 == 4: v = 170
+    if (x + (y // 5) * 9) % 16 == 0 and y % 5 != 4: v = 176
+    return g(v)
+def f_tile(r, x, y):
+    v = 236 + r.randint(-4, 4)
+    if x % 8 == 7 or y % 8 == 7: v = 188
+    return g(v)
+def f_carpet(r, x, y):
+    v = 232 + r.randint(-7, 7)
+    return g(v)
+def f_conc(r, x, y):
+    v = 226 + r.randint(-9, 9)
+    if r.random() < .04: v = 170
+    if x == 15 or y == 15: v = 186
+    return g(v)
+def m_flame(r, x, y):
+    v = 255 if (x + y // 2) % 3 else 200
+    return g(v)
+mini('f_plank', 80, yy2, f_plank, 850)
+mini('f_tile', 96, yy2, f_tile, 860)
+mini('f_carpet', 112, yy2, f_carpet, 870)
+mini('f_conc', 0, yy2 + 16, f_conc, 880)
+mini('m_flame', 16, yy2 + 16, m_flame, 890)
 here = os.path.dirname(os.path.abspath(__file__))
 out = os.path.dirname(here)
 img.save(os.path.join(out, 'tex.png'))

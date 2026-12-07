@@ -9,11 +9,14 @@ function carMesh(mb,R,v,col){
  const lowY=burn?.08:.22;
  const crushF=v===2?.45:0;
  // lower body hexa
- mb.hexa([[-Wd,lowY,-L],[Wd,lowY,-L],[Wd,lowY,L-crushF],[-Wd,lowY,L-crushF],[-Wd,.66,-L+.05],[Wd,.66,-L+.05],[Wd,.62-crushF*.4,L-.12-crushF],[-Wd,.62-crushF*.4,L-.12-crushF]],body,{ao:.7,sides:[mulc(body,.9),body,mulc(body,.95),body]});
+ const X=window.TX,TD=X?{top:X.car_hood,s:[null,X.car_door,null,X.car_door]}:null;
+ mb.thexa([[-Wd,lowY,-L],[Wd,lowY,-L],[Wd,lowY,L-crushF],[-Wd,lowY,L-crushF],[-Wd,.66,-L+.05],[Wd,.66,-L+.05],[Wd,.62-crushF*.4,L-.12-crushF],[-Wd,.62-crushF*.4,L-.12-crushF]],body,{ao:.7,sides:[mulc(body,.9),body,mulc(body,.95),body]},TD);
  // cabin
  const g=burn?H('#0c0b0a'):v===2?H('#1c2326'):H('#2a3740');
  const cy0=.64-crushF*.3,cy1=burn?1.0:1.08-crushF*.35;
- mb.hexa([[-Wd+.04,cy0,-.82],[Wd-.04,cy0,-.82],[Wd-.04,cy0,.38-crushF*.5],[-Wd+.04,cy0,.38-crushF*.5],[-Wd+.1,cy1,-.62],[Wd-.1,cy1,-.62],[Wd-.1,cy1,.08-crushF*.4],[-Wd+.1,cy1,.08-crushF*.4]],g,{top:burn?mulc(body,.8):mulc(body,1.05)});
+ const CP=[[-Wd+.04,cy0,-.82],[Wd-.04,cy0,-.82],[Wd-.04,cy0,.38-crushF*.5],[-Wd+.04,cy0,.38-crushF*.5],[-Wd+.1,cy1,-.62],[Wd-.1,cy1,-.62],[Wd-.1,cy1,.08-crushF*.4],[-Wd+.1,cy1,.08-crushF*.4]];
+ if(X&&!burn)mb.thexa(CP,body,{top:mulc(body,1.05)},{top:X.car_roof,s:[X.car_glass,X.car_win,X.car_glass,X.car_win]});
+ else mb.hexa(CP,g,{top:burn?mulc(body,.8):mulc(body,1.05)});
  // pillars
  const pc=mulc(body,.85);
  for(const sx of[-1,1]){mb.box(sx*(Wd-.12)-.03,cy0,-.84,sx*(Wd-.12)+.03,cy1,-.76,pc);}

@@ -42,19 +42,42 @@ class MB{
   const n=[nx,ny,nz];cb=cb||ca;cc=cc||ca;cd=cd||cc;
   this.v(a,n,ca);this.v(b,n,cb);this.v(c,n,cc);this.v(a,n,ca);this.v(c,n,cc);this.v(d,n,cd)}
  hexa(P,col,o={}){
+  if(this.auto&&window.TX&&!o.notex){let big=0;const th=this.auto===2?.14:.28;for(let i=0;i<8&&!big;i++)for(let j=i+1;j<8;j++)if(Math.hypot(P[i][0]-P[j][0],P[i][1]-P[j][1],P[i][2]-P[j][2])>th){big=1;break}
+   if(big){const r=this.autoRect(col);return this.thexa(P,col,o,{top:r,s:[r,r,r,r]})}}
   const ref=[0,0,0];for(const p of P){ref[0]+=p[0]/8;ref[1]+=p[1]/8;ref[2]+=p[2]/8}
   const cb=o.ao?mulc(col,o.ao):col,top=o.top||col;
   this.quad(P[4],P[5],P[6],P[7],top,top,top,top,ref);
   const F=[[0,1,5,4],[1,2,6,5],[2,3,7,6],[3,0,4,7]];
   F.forEach((f,k)=>{if(o.skip&&o.skip[k])return;const c=o.sides?o.sides[k]:col,b=o.ao?mulc(c,o.ao):c;this.quad(P[f[0]],P[f[1]],P[f[2]],P[f[3]],b,b,c,c,ref)});
   if(o.bottom)this.quad(P[3],P[2],P[1],P[0],cb,cb,cb,cb,ref)}
+ // buyuk yuzleri ~1 m'lik karolara boler (doku yogunlugu bina ile ayni kalir); a=sol alt, b=sag alt, c=sag ust, d=sol ust
+ tqs(a,b,c,d,ca,cb,cc,cd,ref,r){
+  const L=(p,q)=>Math.hypot(p[0]-q[0],p[1]-q[1],p[2]-q[2]),nu=Math.min(8,Math.max(1,Math.round(L(a,b)/1))),nv=Math.min(8,Math.max(1,Math.round(L(a,d)/1)));
+  if(nu===1&&nv===1)return this.tq(a,b,c,d,ca,cb,cc||ca,cd||cc||ca,ref,r);cb=cb||ca;cc=cc||ca;cd=cd||cc;
+  const P=(s,t)=>[0,1,2].map(k=>a[k]*(1-s)*(1-t)+b[k]*s*(1-t)+c[k]*s*t+d[k]*(1-s)*t),C=(s,t)=>[0,1,2].map(k=>ca[k]*(1-s)*(1-t)+cb[k]*s*(1-t)+cc[k]*s*t+cd[k]*(1-s)*t);
+  for(let i=0;i<nu;i++)for(let j=0;j<nv;j++){const s0=i/nu,s1=(i+1)/nu,t0=j/nv,t1=(j+1)/nv;
+   this.tq(P(s0,t0),P(s1,t0),P(s1,t1),P(s0,t1),C(s0,t0),C(s1,t0),C(s1,t1),C(s0,t1),ref,r)}}
+ // malzeme sec: kahverengi -> ahsap, gri -> tas, digerleri -> boyali metal
+ autoRect(c){if(this.auto===2){const mx=Math.max(c[0],c[1],c[2]),mn=Math.min(c[0],c[1],c[2]),s=mx>0?(mx-mn)/mx:0;
+  return window.TX[((c[0]>=c[1]&&c[1]>=c[2]&&s>.18&&s<.7&&mx>.5)||(c[1]>c[0]&&c[1]>=c[2]&&s<.42&&mx>.33))?'m_skin':'m_cloth']}
+  const mx=Math.max(c[0],c[1],c[2]),mn=Math.min(c[0],c[1],c[2]),s=mx>0?(mx-mn)/mx:0;let n='m_metal';
+  if(s<.2)n='m_stone';else if(c[0]>=c[1]&&c[1]>=c[2]&&mx<.62&&c[1]/Math.max(.001,c[0])>.45&&c[1]/Math.max(.001,c[0])<.85&&s>.25)n='m_wood';return window.TX[n]}
+ // dokulu hexa: tr={top:rect,s:[4 yan rect],bottom:rect}; rect yoksa o yuz duz renkli cizilir, tr/TX yoksa hexa ile ayni
+ thexa(P,col,o,tr){o=o||{};if(!tr||!window.TX)return this.hexa(P,col,o);
+  const ref=[0,0,0];for(const p of P){ref[0]+=p[0]/8;ref[1]+=p[1]/8;ref[2]+=p[2]/8}
+  const cb=o.ao?mulc(col,o.ao):col,top=o.top||col,Q=(a,b,c,d,ca,cb2,cc,cd,r)=>r?this.tqs(a,b,c,d,ca,cb2,cc,cd,ref,r):this.quad(a,b,c,d,ca,cb2,cc,cd,ref);
+  Q(P[4],P[5],P[6],P[7],top,top,top,top,tr.top);
+  [[0,1,5,4],[1,2,6,5],[2,3,7,6],[3,0,4,7]].forEach((f,k)=>{if(o.skip&&o.skip[k])return;const c=o.sides?o.sides[k]:col,b=o.ao?mulc(c,o.ao):c;Q(P[f[0]],P[f[1]],P[f[2]],P[f[3]],b,b,c,c,tr.s&&tr.s[k])});
+  if(o.bottom)this.quad(P[3],P[2],P[1],P[0],cb,cb,cb,cb,ref)}
+ tbox(x0,y0,z0,x1,y1,z1,col,o,tr){this.thexa([[x0,y0,z0],[x1,y0,z0],[x1,y0,z1],[x0,y0,z1],[x0,y1,z0],[x1,y1,z0],[x1,y1,z1],[x0,y1,z1]],col,o,tr)}
  box(x0,y0,z0,x1,y1,z1,col,o){this.hexa([[x0,y0,z0],[x1,y0,z0],[x1,y0,z1],[x0,y0,z1],[x0,y1,z0],[x1,y1,z0],[x1,y1,z1],[x0,y1,z1]],col,o)}
  cbox(cx,y,cz,w,h,d,col,o){this.box(cx-w/2,y,cz-d/2,cx+w/2,y+h,cz+d/2,col,o)}
  cyl(axis,cx,cy,cz,r,len,sides,col,capc){
   const pts=a=>{const c=Math.cos(a)*r,s=Math.sin(a)*r;return axis==='x'?[[cx-len/2,cy+c,cz+s],[cx+len/2,cy+c,cz+s]]:axis==='z'?[[cx+c,cy+s,cz-len/2],[cx+c,cy+s,cz+len/2]]:[[cx+c,cy,cz+s],[cx+c,cy+len,cz+s]]};
   const ref=axis==='y'?[cx,cy+len/2,cz]:[cx,cy,cz];
   const c0=axis==='x'?[cx-len/2,cy,cz]:axis==='z'?[cx,cy,cz-len/2]:[cx,cy,cz],c1=axis==='x'?[cx+len/2,cy,cz]:axis==='z'?[cx,cy,cz+len/2]:[cx,cy+len,cz];
-  for(let k=0;k<sides;k++){const a=pts(k/sides*6.2832),b=pts((k+1)/sides*6.2832);this.quad(a[0],b[0],b[1],a[1],col,col,col,col,ref);
+  const cr=this.auto&&window.TX&&!(r<.06&&len<.14)?this.autoRect(col):null;
+  for(let k=0;k<sides;k++){const a=pts(k/sides*6.2832),b=pts((k+1)/sides*6.2832);if(cr)this.tq(a[0],b[0],b[1],a[1],col,col,col,col,ref,cr);else this.quad(a[0],b[0],b[1],a[1],col,col,col,col,ref);
    const cc=capc||mulc(col,1.1);this.quad(c1,a[1],b[1],b[1],cc,cc,cc,cc,[ref[0]-(c1[0]-ref[0]),ref[1]-(c1[1]-ref[1]),ref[2]-(c1[2]-ref[2])]);
    this.quad(c0,b[0],a[0],a[0],cc,cc,cc,cc,[ref[0]-(c0[0]-ref[0]),ref[1]-(c0[1]-ref[1]),ref[2]-(c0[2]-ref[2])])}}
  push(m){const prev=this.m;this.m=prev?m4.mul(prev,m):m;return prev}

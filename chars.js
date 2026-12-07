@@ -110,12 +110,12 @@ function specFor(look,z){
 function getParts(look,z){
  const key=[z?'z':'s',look.jobObj?(look.ck||'cap'):'',look.g,look.job,look.si,look.hi,look.nohat?1:0].join('|');if(PARTS[key])return PARTS[key];
  const S=specFor(look,z),f=look.g==='f',R=mulberry32(7+look.job*13+(z?5:0));
- const mk=fn=>{const mb=new MB();fn(mb);return mb.up(GLC)};
+ const mk=fn=>{const mb=Object.assign(new MB(),{auto:2});fn(mb);return mb.up(GLC)};
  return PARTS[key]={leg:mk(mb=>buildLeg(mb,S,z)),torso:mk(mb=>buildTorso(mb,S,f,z,R)),arm:mk(mb=>buildArm(mb,S,f,z)),head:mk(mb=>buildHead(mb,S,f,z,R))};}
 function pickHd(mb,c,c2,band,L){const z0=.58;for(const s of[-1,1]){let py=0,pz=z0;for(let k=0;k<5;k++){const t=(k+1)/5,ny=s*L*t,nz=z0+.04-.15*t*t,w=.06*(1-t*.9),h=.05*(1-t*.7);mb.hexa([[-.06,Math.min(py,ny),pz-.05],[.06,Math.min(py,ny),pz-.05],[.06,Math.max(py,ny),pz-.05],[-.06,Math.max(py,ny),pz-.05],[-w,Math.min(py,ny),nz+.035],[w,Math.min(py,ny),nz+.035],[w,Math.max(py,ny),nz+.035],[-w,Math.max(py,ny),nz+.035]],k>2?c2:c);py=ny;pz=nz}}mb.box(-.05,-.06,z0-.05,.05,.06,z0+.07,c);mb.box(-.05,-.05,z0-.08,.05,.05,z0-.04,band)}
 function buildCharMeshes(gl){
  GLC=gl;
- const mk=f=>{const mb=new MB();f(mb);return mb.up(gl)};
+ const mk=f=>{const mb=Object.assign(new MB(),{auto:1});f(mb);return mb.up(gl)};
  // tools: grip at origin, extends +z
  const wood=H('#7a5a38'),stone=H('#7c7b75'),iron=H('#9aa0a4');
  MESH.tool={
@@ -144,7 +144,7 @@ MESH.book=mk(mb=>{const cv=H('#5a3a22'),pg=H('#efe6cc'),ln=H('#8a8068');
   mb.box(.02,-.215,-.02,.045,-.09,-.011,H('#b03a2a'));
   mb.box(-.27,-.19,.05,.27,.19,.056,H('#7a5030'));mb.box(-.014,-.2,.05,.014,.2,.062,H('#3a2414'));mb.box(-.11,-.06,.056,.11,.09,.064,H('#e6d8b4'));mb.box(-.08,.0,.064,.08,.014,.068,H('#6a5a3a'));mb.box(-.08,.04,.064,.04,.054,.068,H('#6a5a3a'));
   for(const sx of[-1,1])for(const sy of[-1,1])mb.box(sx*.23-.04,sy*.15-.04,.056,sx*.23+.04,sy*.15+.04,.066,H('#2e1c10'))});
-  {const mc=fn=>{const mb=new MB();fn(mb);return mb.up(gl)},K=(h)=>C(h);
+  {const mc=fn=>{const mb=Object.assign(new MB(),{auto:1});fn(mb);return mb.up(gl)},K=(h)=>C(h);
    MESH.gK=[null,mc(mb=>{mb.cbox(0,.27,0,.31,.14,.31,K('#4a5a48'));mb.cbox(0,.2,0,.32,.07,.32,K('#3a4838'));mb.cbox(0,.37,0,.07,.07,.07,K('#6a7c64'));mb.cbox(0,.29,.13,.1,.04,.05,K('#6a7c64'))}),
     mc(mb=>{mb.cbox(0,.22,-.01,.34,.4,.35,K('#5a6068'));mb.cbox(0,.4,0,.3,.06,.3,K('#8a929a'));mb.cbox(0,.2,.18,.27,.11,.03,K('#1c2530'));mb.cbox(.06,.22,.195,.1,.03,.01,K('#7cb0d0'));mb.cbox(0,.05,.1,.3,.1,.22,K('#3e4348'))}),
     mc(mb=>{mb.cbox(0,.29,0,.34,.2,.34,K('#8a929a'));mb.cbox(0,.2,0,.36,.05,.36,K('#5a6068'));mb.cbox(0,.4,0,.05,.05,.32,K('#6a727a'));mb.cbox(0,.16,.18,.045,.17,.03,K('#6a727a'));mb.cbox(0,.33,.17,.14,.06,.02,K('#c4cad0'))})];
@@ -203,7 +203,7 @@ const DOGT=[.88,1,1.12],DOGM={};
 function getDogMesh(type,tone){
  const key=type*3+tone;if(DOGM[key])return DOGM[key];
  const B=DOGB[type],f=DOGT[tone],c=h=>mulc(H(h),f),b=c(B.b),l=mulc(H(B.l),Math.min(1.05,f)),d=c(B.d),nose=H('#141414'),w=B.w,fl=B.fluff?.025:0;
- const mk=fn=>{const mb=new MB();fn(mb);return mb.up(GLC)};
+ const mk=fn=>{const mb=Object.assign(new MB(),{auto:2});fn(mb);return mb.up(GLC)};
  const bodyC=b,chestC=B.white?l:b,maskC=B.mask?d:l;
  const M={};
  M.body=mk(mb=>{mb.box(-w-fl,.3,-.27,w+fl,.52+fl,.25,bodyC);mb.box(-w+.01,.3,.1,w-.01,.5,.26,chestC);mb.box(-w+.02,.28,-.2,w-.02,.32,.18,l);
@@ -245,20 +245,20 @@ function drawDog(d,fl){
 }
 // ikmal / gizli sandık
 let DROPM=null;
-function getDropMesh(){if(DROPM)return DROPM;const mk=fn=>{const mb=new MB();fn(mb);return mb.up(GLC)};
+function getDropMesh(){if(DROPM)return DROPM;const mk=fn=>{const mb=Object.assign(new MB(),{auto:1});fn(mb);return mb.up(GLC)};
  DROPM={ikmal:mk(mb=>{const g=H('#4f5a34'),d=H('#353d22'),w=H('#e6e2d2');mb.box(-.45,0,-.32,.45,.55,.32,g);mb.box(-.47,.5,-.34,.47,.6,.34,d);mb.box(-.47,0,-.34,-.4,.6,.34,d);mb.box(.4,0,-.34,.47,.6,.34,d);mb.box(-.12,.18,.322,.12,.42,.33,w);mb.box(-.04,.22,.33,.04,.38,.335,H('#c0392b'));mb.box(-.14,.26,.33,.14,.34,.335,H('#c0392b'))}),
   gizli:mk(mb=>{const c=H('#6a4a2c'),d=H('#3e2a18'),m=H('#b89a52');mb.box(-.4,0,-.28,.4,.42,.28,c);mb.box(-.42,.38,-.3,.42,.5,.3,d);mb.box(-.06,.22,.28,.06,.36,.31,m)}),
   kamp:mk(mb=>{const c=H('#7a6040'),b=H('#2a5a7a');mb.box(-.4,0,-.28,.4,.42,.28,c);mb.box(-.42,.4,-.3,.42,.46,.3,b);mb.box(-.42,.2,-.3,.42,.26,.3,b)})};return DROPM}
 // ===== Tavuk + kümes =====
 const HENC=[['#efe9dc','#cfc6b2'],['#b07040','#86522c'],['#3a3634','#24201e']],HENM={};
-function getHenMesh(c){if(HENM[c])return HENM[c];const mk=fn=>{const mb=new MB();fn(mb);return mb.up(GLC)};const b=H(HENC[c][0]),d=H(HENC[c][1]),r=H('#d0342a'),y=H('#e8b43a');
+function getHenMesh(c){if(HENM[c])return HENM[c];const mk=fn=>{const mb=Object.assign(new MB(),{auto:2});fn(mb);return mb.up(GLC)};const b=H(HENC[c][0]),d=H(HENC[c][1]),r=H('#d0342a'),y=H('#e8b43a');
  return HENM[c]={body:mk(mb=>{mb.box(-.09,.12,-.13,.09,.28,.1,b);mb.box(-.1,.15,-.1,-.085,.26,.06,d);mb.box(.085,.15,-.1,.1,.26,.06,d);mb.box(-.06,.22,-.2,.06,.36,-.11,d)}),
   head:mk(mb=>{mb.box(-.05,.26,.06,.05,.38,.15,b);mb.box(-.015,.37,.07,.015,.42,.14,r);mb.box(-.02,.31,.15,.02,.34,.2,y);mb.box(-.015,.27,.13,.015,.3,.16,r);mb.box(-.052,.33,.11,-.048,.35,.13,H('#111'));mb.box(.048,.33,.11,.052,.35,.13,H('#111'))}),
   leg:mk(mb=>{mb.box(-.012,-.12,-.012,.012,0,.012,y);mb.box(-.025,-.12,-.01,.025,-.11,.04,y)})}}
 function drawHen(h){const M=getHenMesh(h.c),base=chain(m4.T(h.x,0,h.z),m4.Ry(Math.atan2(h.fx,h.fz)));const bob=h.mv?Math.abs(Math.sin(h.walk))*.02:0,pk=h.peck>0?Math.sin(h.peck*14)*.35+.4:0;
  E.draw(M.body,chain(base,m4.T(0,bob,0)));E.draw(M.head,chain(base,m4.T(0,.28+bob,.06),m4.Rx(pk),m4.T(0,-.28,-.06)));
  const sw=h.mv?Math.sin(h.walk)*.6:0;E.draw(M.leg,chain(base,m4.T(-.04,.12,0),m4.Rx(sw)));E.draw(M.leg,chain(base,m4.T(.04,.12,0),m4.Rx(-sw)))}
-let COOPM=null;function getCoopMesh(){if(COOPM)return COOPM;const mb=new MB(),w=H('#9a6e44'),d=H('#6e4c2c'),r=H('#a8402e');
+let COOPM=null;function getCoopMesh(){if(COOPM)return COOPM;const mb=Object.assign(new MB(),{auto:1}),w=H('#9a6e44'),d=H('#6e4c2c'),r=H('#a8402e');
  mb.box(-.6,0,-.45,.6,.75,.45,w);for(const x of[-.3,0,.3])mb.box(x-.02,0,.45,x+.02,.75,.47,d);mb.box(-.14,0,.45,.14,.36,.48,H('#2c2018'));
  mb.hexa([[-.7,.75,-.55],[.7,.75,-.55],[.7,.75,0],[-.7,.75,0],[-.7,1.05,0],[.7,1.05,0],[.7,1.05,.0],[-.7,1.05,0]],r);
  mb.hexa([[-.7,.75,0],[.7,.75,0],[.7,.75,.55],[-.7,.75,.55],[-.7,1.05,0],[.7,1.05,0],[.7,1.05,0],[-.7,1.05,0]],mulc(r,.8));

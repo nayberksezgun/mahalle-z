@@ -172,7 +172,12 @@ function buildGround(mbAt,glob,hi){
   const vi1=Math.min(V-1,vi+st),vj1=Math.min(V-1,vj+st);
   const x0=vi/S,z0=vj/S,x1=vi1/S,z1=vj1/S;
   if(ISL&&isSea(x0+.1,z0+.1)&&isSea(x1-.1,z0+.1)&&isSea(x0+.1,z1-.1)&&isSea(x1-.1,z1-.1)&&isSea((x0+x1)/2,(z0+z1)/2))continue;
-  mbAt(x0,z0).quad([x0,0,z0],[x0,0,z1],[x1,0,z1],[x1,0,z0],cols[vj*V+vi],cols[vj1*V+vi],cols[vj1*V+vi1],cols[vj*V+vi1],[x0,-1,z0])}
+  const c0=cols[vj*V+vi],c1=cols[vj1*V+vi],c2=cols[vj1*V+vi1],c3=cols[vj*V+vi1];
+  if(window.TX){ // zemin dokusu: tur ve hucreye gore karo; ince kareler 8x8 alt karo, kaba kareler tam karo
+   const ci=Math.floor(x0+.01),cj=Math.floor(z0+.01),tt=T[id(clamp(ci,0,N-1),clamp(cj,0,N-1))],hh=((ci*73856093)^(cj*19349663))>>>0;
+   const nm=tt===1?'g_road'+(hh&1):tt===2?'g_walk'+(hh&1):tt===5?'g_sand'+(hh&1):(tt===3||tt===6)?'g_dirt'+(hh&1):'g_grass'+(hh&3),r=TX[nm];
+   if(r){const rr=st===1?[r[0]+((vi&1)?8:0),r[1]+((vj&1)?8:0),8,8]:r;mbAt(x0,z0).tq([x0,0,z0],[x0,0,z1],[x1,0,z1],[x1,0,z0],c0,c1,c2,c3,[x0,-1,z0],rr);continue}}
+  mbAt(x0,z0).quad([x0,0,z0],[x0,0,z1],[x1,0,z1],[x1,0,z0],c0,c1,c2,c3,[x0,-1,z0])}
 }
 function buildRoads(mbAt,R){
  // curbs
@@ -288,7 +293,7 @@ function buildSea(gl){
 const CK=32;let CHK=[],CHN=1;
 function buildStatic(gl){
  CHN=Math.ceil(N/CK);const mbs=new Array(CHN*CHN).fill(null),glob=new MB();
- const mbAt=(x,z)=>{const cx=Math.max(0,Math.min(CHN-1,Math.floor(x/CK))),cz=Math.max(0,Math.min(CHN-1,Math.floor(z/CK))),k=cz*CHN+cx;return mbs[k]||(mbs[k]=new MB())};
+ const mbAt=(x,z)=>{const cx=Math.max(0,Math.min(CHN-1,Math.floor(x/CK))),cz=Math.max(0,Math.min(CHN-1,Math.floor(z/CK))),k=cz*CHN+cx;return mbs[k]||(mbs[k]=Object.assign(new MB(),{auto:1}))};
  const R=mulberry32(77);
  const hs=new Set();for(let cz=0;cz*CK<N;cz++)for(let cx=0;cx*CK<N;cx++){if((cx*CK<OX+CITY+CK&&(cx+1)*CK>OX-CK&&cz*CK<OZ+FOREST_Z+CK&&(cz+1)*CK>OZ-CK&&CITY>8)||(Math.abs((cx+.5)*CK-PC.x)<CK*1.2&&Math.abs((cz+.5)*CK-PC.z)<CK*1.2))hs.add(cz*CHN+cx)}
  for(const p of PATH)hs.add(Math.floor(p[1]/CK)*CHN+Math.floor(p[0]/CK));

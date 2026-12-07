@@ -949,6 +949,28 @@ function strangerUpdate(dt){
 }
 function showLine(){const l=SLINES[ev.l],t=typeof l==='function'?l():l;$('dn').textContent='Yabancı';$('dt').textContent=t;$('dlg').classList.remove('hide')}
 function endStranger(){const won=ev.z&&ev.z.dead;ev={st:3,t:0,l:0,z:null,done:true};evQ=null;$('dlg').classList.add('hide');$('quest').classList.remove('warn');tutShow();if(won)banner('Yabancı düştü','Herkese güvenme. En tehlikeli şey bazen insan.',3200)}
+// ---------- harita düzenleyicideki kamplar: zararsız / silahlı nöbetçi / düşman kampçılar ----------
+const CAMPSAY={h:['Burası bizim! Defol!','Yanlış yere geldin, yabancı.','Çantanı bırak, belki yaşarsın.'],n:['Dur! Daha fazla yaklaşma!','Burası bizim bölgemiz. Geri çekil!','Silahım hazır, yabancı.'],f:['Selam, yabancı.','Ateşin başına gel, ısın.','Geceleri zombiler çoğalıyor. Dikkat et.','Burada güvendesin.','Uzun yoldan mı geliyorsun?']};
+function ovCampTick(){
+ if(IN||!CAMPG.length)return;
+ for(const q of CAMPG){if(q.sp||Math.abs(q.x-player.x)>46||Math.abs(q.z-player.z)>46)continue;q.sp=1;if(!free(q.x,q.z,.3,true))continue;
+  const R=Math.random,zz={x:q.x,z:q.z,fx:0,fz:1,hp:q.hp,max:q.hp,cd:1.2,hit:0,walk:0,spd:1.5,wander:0,wt:0,turn:1,human:true,ai:'guard',mv:0,nm:q.nm,tool:q.tool,gun:q.gun,dmg:q.dmg,rs:1.1,home:{x:q.x,z:q.z},lr:q.lr,xp:q.xp,drop:q.drop,cg:q.g,look:{g:R()<.8?'m':'f',job:1,jobObj:q.out,nohat:false,skin:H(SKINS[R()*4|0]),hair:H(HAIRS[R()*5|0]),si:1,hi:R()*4|0}};
+  q.g.list.push(zz);zombies.push(zz)}}
+function campAlert(g,src,now){
+ if(!g.al){g.al=1;g.t0=performance.now()+(now?0:1500);const A=CAMPSAY[g.k];sayBubble(now?'Saldırın!':A[Math.random()*A.length|0],2200,0,()=>{},src)}
+ else if(now)g.t0=0}
+function ovCampAI(z,d,dx,dz,dt){
+ const g=z.cg;if(z.dead)return;
+ if(z.ai==='guard'){
+  const ag=g.k==='h'?11:g.k==='n'?7.5:0;
+  if(z.hp<z.max||z.hit>0)campAlert(g,z,1);
+  else if(ag&&d<ag&&!ADM.inv&&!menuOn)campAlert(g,z,0);
+  if(g.al&&performance.now()>=g.t0){for(const o of g.list)if(!o.dead&&o.ai==='guard'){o.ai='hostile';o.cd=.7}banner(g.k==='f'?'Kampçılar saldırıyor!':'Kamp saldırıya geçti!',null,1400)}
+  else if(!g.al&&g.k==='f'&&d<4.2&&!z.said&&!IN){z.said=1;const A=CAMPSAY.f;sayBubble(A[Math.random()*A.length|0],2400,0,()=>{},z)}}
+ else if(z.ai==='hostile'&&d>34){for(const o of g.list)if(!o.dead)o.ai='guard';g.al=0}
+ if(z.ai==='hostile'&&z.gun&&d<11&&!IN){z.fx=dx/d;z.fz=dz/d;z.gt=(z.gt==null?1.1:z.gt)-dt;
+  if(z.gt<=0&&free((z.x+player.x)/2,(z.z+player.z)/2,.05)){z.gt=1.5+Math.random()*.7;GUNFX={x0:z.x,z0:z.z,x1:player.x,z1:player.z,t:.09};noiseAt(z.x,z.z,26);SFX.play('swing');
+   if(Math.random()<Math.max(.35,.78-d*.04)){let dm=z.dmg;const av=armorVal();if(av>0)dm=Math.max(1,Math.ceil(dm*(1-Math.min(.8,av/45))));P.hp-=dm;P.hurt=.3;SFX.play('hurt');addFloat(player.x,player.z,'-'+dm,'#ff5a4a')}}}}
 // ---------- kamp konuşmaları ----------
 let cdOn=false;
 function cdSay(nm,txt,choices,done){ // choices: [[label,fn],...] ; yoksa tek 'Devam'
@@ -1116,16 +1138,16 @@ window.updateGame=function(dt){BOATFIX=tutS.boat?1:0;
  // nodes hit timers
  for(const n of nodes)if(n.hit>0)n.hit-=dt;
  // zombies
- const target=Math.round(8+dayN*2+nt*(10+dayN*2));lastSpawn-=dt;
+ ovCampTick();const target=Math.round(8+dayN*2+nt*(10+dayN*2));lastSpawn-=dt;
  if(!IN&&zombies.length<target&&lastSpawn<=0){spawnZombie(false);lastSpawn=nt>.5?1.5:4}
  const noise=crouching?(player.mv?.4:.28):player.mv?1:.8,sense=(lerp(6.5,10,nt)*noise+(running?(J().id==='isz'&&jLv()>=3?1:3):0)+(P.noiseT>0?4:0)+(P.fon?3:0))*(J().id==='isz'?.85:1)*(ADM.inv?0:1),safe=false;updNz(sense);const zl=ZL();
  for(const z of zl){
   if(z.snd)z.snd.t-=dt;z.cd=Math.max(0,z.cd-dt);z.hit=Math.max(0,z.hit-dt);if(z.atkT>0)z.atkT-=dt;
-  const dx=player.x-z.x,dz=player.z-z.z,d=Math.hypot(dx,dz);let vx,vz,sp;
+  const dx=player.x-z.x,dz=player.z-z.z,d=Math.hypot(dx,dz);let vx,vz,sp;if(z.cg)ovCampAI(z,d,dx,dz,dt);
   if(d<sense){if(!z.ch&&!z.human&&!menuOn&&(window.__nT||0)<performance.now()){SFX.play('notice');window.__nT=performance.now()+2500}z.ch=1}else if(z.ch&&!z.wave&&d>sense*1.5+1.5)z.ch=0;
   const hd=z.home?Math.hypot(z.x-z.home.x,z.z-z.home.z):0;
   if(z.home&&(hd>z.lr||(z.lash&&d>24&&hd>3))){vx=(z.home.x-z.x)/(hd||1);vz=(z.home.z-z.z)/(hd||1);sp=(z.spd||1)*1.1;z.ch=0}
-  else if(z.human){if(z.ai==='talk'){if(d>3.4){vx=dx/d;vz=dz/d;sp=1.3}else{vx=vz=0;sp=0;z.fx=dx/d;z.fz=dz/d}}else{vx=dx/d;vz=dz/d;sp=2.0*(z.rs||1)}}
+  else if(z.human){if(z.ai==='guard'){vx=vz=0;sp=0}else if(z.ai==='talk'){if(d>3.4){vx=dx/d;vz=dz/d;sp=1.3}else{vx=vz=0;sp=0;z.fx=dx/d;z.fz=dz/d}}else{vx=dx/d;vz=dz/d;sp=z.gun&&d<6.5?0:2.0*(z.rs||1)}}
   else if(z.ch){vx=dx/d;vz=dz/d;sp=z.spd*lerp(1,1.4,nt)}
   else if(z.snd&&z.snd.t>0){const sx=z.snd.x-z.x,sz=z.snd.z-z.z,sd=Math.hypot(sx,sz);if(sd<1.6){z.snd=null;vx=vz=0;sp=0}else{vx=sx/sd;vz=sz/sd;sp=z.spd*.85}}
   else{z.wt-=dt;if(z.wt<=0){z.wander+=(Math.random()-.5)*2.4;z.wt=1+Math.random()*2.5}vx=Math.cos(z.wander);vz=Math.sin(z.wander);sp=z.spd*.35}
@@ -1138,7 +1160,7 @@ window.updateGame=function(dt){BOATFIX=tutS.boat?1:0;
     if(!done){z.turn=-(z.turn||1);z.sideT=0}else{}}
    z.walk+=dt*6*z.spd;const l=Math.hypot(vx,vz)||1;z.fx=lerp(z.fx,vx/l,.2);z.fz=lerp(z.fz,vz/l,.2)}
   z.mv=st>0?.6:0;
-  if(d<.8&&z.ai!=='talk'&&z.cd<=0&&z.hit<=0&&free((z.x+player.x)/2,(z.z+player.z)/2,.05)){z.cd=z.human?.9:1.1;if(z.human){z.atkT=.32;z.sty=Math.random()*4|0}let dmg=z.dmg||(z.human?12:9);{const av=armorVal();if(av>0){dmg=Math.max(1,Math.ceil(dmg*(1-Math.min(.8,av/45))));if(P.vest>0)P.vest--;for(const k of GEARS)if(gLv(k)&&--P.g[k].d<=0){tipMsg(GEARN[k][gLv(k)-1]+' yırtıldı.');delete P.g[k]}}}P.hp-=dmg;P.hurt=.3;if(!P.bleed&&Math.random()<(z.human?.35:.22)){P.bleed=35;tipMsg('Kanıyorsun! Bandaj kullan.')}SFX.play('hurt');addFloat(player.x,player.z,'-'+dmg,'#ff5a4a')}
+  if(d<.8&&z.ai!=='talk'&&z.ai!=='guard'&&z.cd<=0&&z.hit<=0&&free((z.x+player.x)/2,(z.z+player.z)/2,.05)){z.cd=z.human?.9:1.1;if(z.human){z.atkT=.32;z.sty=Math.random()*4|0}let dmg=z.dmg||(z.human?12:9);{const av=armorVal();if(av>0){dmg=Math.max(1,Math.ceil(dmg*(1-Math.min(.8,av/45))));if(P.vest>0)P.vest--;for(const k of GEARS)if(gLv(k)&&--P.g[k].d<=0){tipMsg(GEARN[k][gLv(k)-1]+' yırtıldı.');delete P.g[k]}}}P.hp-=dmg;P.hurt=.3;if(!P.bleed&&Math.random()<(z.human?.35:.22)){P.bleed=35;tipMsg('Kanıyorsun! Bandaj kullan.')}SFX.play('hurt');addFloat(player.x,player.z,'-'+dmg,'#ff5a4a')}
  }
  for(const b of bags)b.ttl-=dt;bags=bags.filter(b=>b.ttl>0);if(IN){for(const b of IN.bags)b.ttl-=dt;IN.bags=IN.bags.filter(b=>b.ttl>0)}
  for(const f of floats)f.t+=dt;floats=floats.filter(f=>f.t<1.3);
@@ -1687,6 +1709,12 @@ function drawDogs(){const out=[];if(IN){if(DOG&&DOG.inside)out.push(DOG)}else{if
 function dogSave(){const f=d=>({x:+(d.inside?d.ox:d.x).toFixed(1),z:+(d.inside?d.oz:d.z).toFixed(1),type:d.type,tone:d.tone,trust:d.trust,name:d.name,hurt:d.hurt|0,reg:d.reg,hp:d.hp,fed:d.fed});const reg={};for(const k in DOGREG)reg[k]=DOGREG[k].map(f);return{pet:DOG?f(DOG):null,reg}}
 function dogLoad(o){DOG=null;DOGREG={};dKey='';if(!o)return;if(o.pet)DOG=Object.assign(mkDog(o.pet.x,o.pet.z,o.pet.type,o.pet.tone),{trust:100,name:o.pet.name,st:'pet',hurt:o.pet.hurt|0,lie:o.pet.hurt|0,reg:o.pet.reg,hp:o.pet.hp==null?DOGHP:o.pet.hp,fed:o.pet.fed});for(const k in o.reg||{})DOGREG[k]=o.reg[k].map(q=>Object.assign(mkDog(q.x,q.z,q.type,q.tone),{trust:q.trust||0,name:q.name}))}
 
-window.MZ={zp:(dx,dz)=>{const R=Math.random;zombies.length=0;zombies.push({x:player.x+dx,z:player.z+dz,fx:0,fz:1,hp:3,max:3,cd:0,hit:0,walk:0,spd:0,wander:0,wt:0,turn:1,look:ZLOOK(R)})},zn:()=>zombies.map(z=>z.hp).join(),bg:v=>{MBGV=v;window.__fixBG=1;menuScene();window.__fixBG=0},save:()=>saveGame(),load:()=>loadGame(),sav:()=>localStorage.getItem(SAVE_KEY)?localStorage.getItem(SAVE_KEY).length:0,pause:()=>$('mnuB').click(),dirty:()=>dirtyT,eh:(lv)=>{BASE.home=lv;BASE.hx=PC.x+3;BASE.hz=PC.z-4;BASE.hyaw=0;enterB('home')},dbg:()=>[camMode,menuOn,state,introK,player.x,player.z].join(),pl:(k,mx,mz)=>{if(!build)startPlace(k);build.manual={x:mx,z:mz};placeUpd();return JSON.stringify({s:build.snap,x:build.x,z:build.z,y:build.yaw,ok:build.ok})},fnc:(x,z,y)=>addPiece('fence',x,z,y,false),frz:()=>{paused=true},fr:(a)=>{P.atkT=a;paused=true},tl:()=>({tools:JSON.stringify(tools),eq}),addTool:id=>{tools.push({id,dur:TOOLS[id].max});eq=tools.length-1;updTool()},inter:()=>interact(),eat:id=>useItem(id),setDay:v=>{dayN=v},crouch:v=>setCrouch(v),get ev(){return ev},zs:()=>zombies.filter(z=>z.human).map(z=>({x:z.x,z:z.z,ai:z.ai,hp:z.hp})),pond:()=>{player.x=PONDC.x+PONDC.rx+.9;player.z=PONDC.z;cam.x=player.x;cam.z=player.z},crate:()=>{player.x=START_CRATE.x+1;player.z=START_CRATE.z+1;cam.x=player.x;cam.z=player.z},start:startGame,cp:canPlace,free,bt:()=>buildings.map(b=>b.type),keys,pm:(x,z,y)=>{build.manual={x,z};if(y!=null)build.yaw=y;placeUpd();return build.ok},place:startPlace,pconf:placeConfirm,get build(){return build},openBuild,sleep:sleepNow,loot:()=>{const n=nearestInteract(true);if(n)openLoot(n.o,n.kind);return n&&n.kind},lootables:()=>LS(),use:()=>interact(),act:()=>act(),job:k=>{look.job=k;showJob()},introT:v=>{introK=v},IN:()=>IN,enter:i=>enterB(buildings[i]),exit:exitB,nearDoor:()=>{const b=nearestDoor();player.x=b.door+.5;player.z=b.z+b.d+1.2;cam.x=player.x;cam.z=player.z;return buildings.indexOf(b)},tut:i=>{tutI=i;tutShow()},finishIntro,skip:()=>{state='intro';introK=.99},get P(){return P},inv:()=>inv,give:(k,n)=>{inv[k]+=n;updHud(true)},tools:()=>tools,setTod:v=>tod=v,BASE,player,look,explore:()=>explored.fill(1),setPing:(x,z)=>ping={x,z},openMap,openCraft,openBuild,openPack,closeModal,
+// ---------- harita düzenleyiciden 3D gezinti: ?harita=yerel&gez=bölge,x,z (kayıt yapılmaz, zombiler seni görmez) ----------
+{const q=/[?&]gez=(\d+),(-?[\d.]+),(-?[\d.]+)/.exec(location.search);if(q)addEventListener('load',()=>setTimeout(()=>{try{
+ saveGame=function(){};startGame();finishIntro();menuOn=false;$('mainMenu').classList.add('hide');
+ const k=Math.min(RGN*RGN-1,+q[1]);genRegion(k,false);WORLD=buildStatic(gl);zombies.length=0;explored=new Uint8Array(N*N);
+ player.x=+q[2];player.z=+q[3];cam.x=player.x;cam.z=player.z;ADM.inv=1;ADM.inf=1;tod=.3;
+ banner('Harita önizleme','Gezinti modu: kayıt yapılmaz, zombiler seni görmez.',3600)}catch(e){console.log('gez '+e.message)}},900))}
+window.MZ={mo:()=>{menuOn=false},tp:(x,z)=>{player.x=x;player.z=z;cam.x=x;cam.z=z},camp:l=>{window.MAPOV=window.MAPOV||{};MAPOV[START_KEY]={c:l};genRegion(START_KEY,false);WORLD=buildStatic(gl);zombies.length=0;explored=new Uint8Array(N*N)},adm:()=>{ADM.inv=1},cg:()=>CAMPG.map(q=>q.sp).join(),zl:()=>zombies.map(z=>[z.nm,z.ai,Math.round(z.hp)].join(":")).join(" "),zp:(dx,dz)=>{const R=Math.random;zombies.length=0;zombies.push({x:player.x+dx,z:player.z+dz,fx:0,fz:1,hp:3,max:3,cd:0,hit:0,walk:0,spd:0,wander:0,wt:0,turn:1,look:ZLOOK(R)})},zn:()=>zombies.map(z=>z.hp).join(),bg:v=>{MBGV=v;window.__fixBG=1;menuScene();window.__fixBG=0},save:()=>saveGame(),load:()=>loadGame(),sav:()=>localStorage.getItem(SAVE_KEY)?localStorage.getItem(SAVE_KEY).length:0,pause:()=>$('mnuB').click(),dirty:()=>dirtyT,eh:(lv)=>{BASE.home=lv;BASE.hx=PC.x+3;BASE.hz=PC.z-4;BASE.hyaw=0;enterB('home')},dbg:()=>[camMode,menuOn,state,introK,player.x,player.z].join(),pl:(k,mx,mz)=>{if(!build)startPlace(k);build.manual={x:mx,z:mz};placeUpd();return JSON.stringify({s:build.snap,x:build.x,z:build.z,y:build.yaw,ok:build.ok})},fnc:(x,z,y)=>addPiece('fence',x,z,y,false),frz:()=>{paused=true},fr:(a)=>{P.atkT=a;paused=true},tl:()=>({tools:JSON.stringify(tools),eq}),addTool:id=>{tools.push({id,dur:TOOLS[id].max});eq=tools.length-1;updTool()},inter:()=>interact(),eat:id=>useItem(id),setDay:v=>{dayN=v},crouch:v=>setCrouch(v),get ev(){return ev},zs:()=>zombies.filter(z=>z.human).map(z=>({x:z.x,z:z.z,ai:z.ai,hp:z.hp})),pond:()=>{player.x=PONDC.x+PONDC.rx+.9;player.z=PONDC.z;cam.x=player.x;cam.z=player.z},crate:()=>{player.x=START_CRATE.x+1;player.z=START_CRATE.z+1;cam.x=player.x;cam.z=player.z},start:startGame,cp:canPlace,free,bt:()=>buildings.map(b=>b.type),keys,pm:(x,z,y)=>{build.manual={x,z};if(y!=null)build.yaw=y;placeUpd();return build.ok},place:startPlace,pconf:placeConfirm,get build(){return build},openBuild,sleep:sleepNow,loot:()=>{const n=nearestInteract(true);if(n)openLoot(n.o,n.kind);return n&&n.kind},lootables:()=>LS(),use:()=>interact(),act:()=>act(),job:k=>{look.job=k;showJob()},introT:v=>{introK=v},IN:()=>IN,enter:i=>enterB(buildings[i]),exit:exitB,nearDoor:()=>{const b=nearestDoor();player.x=b.door+.5;player.z=b.z+b.d+1.2;cam.x=player.x;cam.z=player.z;return buildings.indexOf(b)},tut:i=>{tutI=i;tutShow()},finishIntro,skip:()=>{state='intro';introK=.99},get P(){return P},inv:()=>inv,give:(k,n)=>{inv[k]+=n;updHud(true)},tools:()=>tools,setTod:v=>tod=v,BASE,player,look,explore:()=>explored.fill(1),setPing:(x,z)=>ping={x,z},openMap,openCraft,openBuild,openPack,closeModal,
  near:()=>{zombies.slice(0,3).forEach((z,k)=>{z.x=player.x+1.8+k*.6;z.z=player.z-1.5+k;})},lvl:v=>{lvl=v;updHud(true)},tp:(x,z)=>{player.x=x;player.z=z;cam.x=x;cam.z=z},hit:()=>{P.cd=0;act()},bag:()=>bags.push({x:player.x+1,z:player.z+.5,items:{kumas:2,konserve:1},ttl:99})};
 }

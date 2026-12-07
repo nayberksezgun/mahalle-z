@@ -71,6 +71,6 @@ function genRegion(k,noGates){
  if(sp.camp)campNPCs(sp.camp);
  {const pk=!sp.start&&!sp.island&&k===prisonKey();sp.prison=pk?{x:Math.round(sp.S/2),z:Math.round(sp.S/2)}:null;PRISONC=sp.prison;if(pk){sp.ponds=(sp.ponds||[]).filter(p=>Math.abs(p.x-sp.prison.x)>62||Math.abs(p.z-sp.prison.z)>50);CAPT.push({x:sp.prison.x-19.5,z:sp.prison.z-19.4,y:0,fx:0,fz:1,walk:0,mv:0,camp:1,id:'kemal',nm:'MAHKUM KEMAL',look:{g:'m',job:1,jobObj:PRIJ.pris,ck:'pris',skin:H('#c89878'),hair:H('#2a2218'),si:1,hi:1,nohat:true}})}}
  SIGNS=[];if(sp.sign.x>0)SIGNS.push({x:sp.sign.x,z:sp.sign.z,t:'ŞEHİR MERKEZİ',s:1});if(sp.start)SIGNS.push({x:Math.max(8,Math.min(sp.S-8,sp.pc.x-37)),z:Math.max(8,Math.min(sp.S-8,sp.pc.z-76)),t:'ŞEHİR MERKEZİ ↖',arrow:1,s:.8});ZIP=null;
-genWorld(sp);if(typeof applyTerrainOV==='function')applyTerrainOV(k);if(sp.prison)prisonReserve(sp);placeVehicles(sp);placeNature(sp);placeExtras(sp);placeProps(sp);if(sp.prison)placePrison(sp);
+genWorld(sp);if(typeof applyTerrainOV==='function')applyTerrainOV(k);if(sp.prison)prisonReserve(sp);placeVehicles(sp);placeNature(sp);placeExtras(sp);placeProps(sp);if(sp.prison)placePrison(sp);if(typeof placeCamps==='function')placeCamps(sp);
 for(const g of SIGNS)markRect(g.x-2.2*g.s,g.z-.2,g.x+2.2*g.s,g.z+.2,0,1);
 return sp}

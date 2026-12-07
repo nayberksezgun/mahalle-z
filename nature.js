@@ -1,26 +1,27 @@
 // ===== Nature, resource nodes, props =====
 const MESH={};let START_CRATE=null,EXPONDS=[];
 function buildNodeMeshes(gl){
- const mk=f=>{const mb=new MB();f(mb);return mb.up(gl)};
+ const mk=f=>{const mb=new MB();mb.auto=1;f(mb);return mb.up(gl)};
  const R=mulberry32(5);
  const leafy=(seed,dark)=>mk(mb=>{const R=mulberry32(seed);const tr=H('#4a3524');
   mb.hexa([[-.16,0,-.16],[.16,0,-.16],[.16,0,.16],[-.16,0,.16],[-.1,1.3,-.1],[.1,1.3,-.1],[.1,1.3,.1],[-.1,1.3,.1]],tr,{ao:.6});
   const g=[H('#3a4a24'),H('#45552a'),H('#4e5c2c'),H('#36421f')];
   for(let k=0;k<4;k++){const s=.75-k*.1+R()*.2,y=1+k*.38;const p=mb.push(chain(m4.T((R()-.5)*.5,y,(R()-.5)*.5),m4.Ry(R()*3),m4.Rx((R()-.5)*.3)));
    mb.box(-s,0,-s,s,s*1.05,s,mulc(g[k%4],dark?.8:1),{ao:.75,top:mulc(g[k%4],1.2)});mb.m=p}});
-const trunkM=(mb,r,h,col)=>mb.hexa([[-r,0,-r],[r,0,-r],[r,0,r],[-r,0,r],[-r*.65,h,-r*.65],[r*.65,h,-r*.65],[r*.65,h,r*.65],[-r*.65,h,r*.65]],col,{ao:.6});
- const blobM=(mb,R,x,y,z,s,col,h)=>{const p=mb.push(chain(m4.T(x,y,z),m4.Ry(R()*3)));mb.box(-s,-s*(h||.8),-s,s,s*(h||.8),s,col,{ao:.7,top:mulc(col,1.2)});mb.m=p};
- const oakT=seed=>mk(mb=>{const R=mulberry32(seed);trunkM(mb,.2,1.5,H('#5a4128'));const g=[H('#5f8a34'),H('#6b9640'),H('#52782c'),H('#74a048')];
+const TT=n=>window.TX&&TX[n]?{top:TX[n],s:[TX[n],TX[n],TX[n],TX[n]]}:null,LT=()=>window.TX?{top:TX.leaf_a,s:[TX.leaf_b,TX.leaf_a,TX.leaf_b,TX.leaf_a]}:null;
+const trunkM=(mb,r,h,col,tn)=>mb.thexa([[-r,0,-r],[r,0,-r],[r,0,r],[-r,0,r],[-r*.65,h,-r*.65],[r*.65,h,-r*.65],[r*.65,h,r*.65],[-r*.65,h,r*.65]],col,{ao:.6},TT(tn||'bark'));
+ const blobM=(mb,R,x,y,z,s,col,h)=>{const p=mb.push(chain(m4.T(x,y,z),m4.Ry(R()*3)));mb.tbox(-s,-s*(h||.8),-s,s,s*(h||.8),s,col,{ao:.7,top:mulc(col,1.12)},LT());mb.m=p};
+ const oakT=seed=>mk(mb=>{const R=mulberry32(seed);trunkM(mb,.2,1.5,H('#5a4128'));const g=[H('#55803a'),H('#5f8a42'),H('#4a7034'),H('#688f46')];
   [[0,2.3,0,.95],[.6,2.0,.2,.7],[-.6,2.1,-.2,.7],[.1,2.0,.65,.65],[-.1,2.1,-.65,.65],[0,2.9,0,.6]].forEach(([x,y,z,s],k)=>blobM(mb,R,x,y,z,s,g[k%4]))});
  const decayT=seed=>mk(mb=>{const R=mulberry32(seed);const tr=H('#3e3026');trunkM(mb,.18,2.2,tr);
   for(const [a,y,l] of[[.3,1.2,1.1],[2.2,1.6,1.0],[4.0,1.9,.9],[5.2,1.4,1.0]]){const p=mb.push(chain(m4.T(0,y,0),m4.Ry(a),m4.Rz(-.75)));mb.box(0,-.05,-.05,l,.05,.05,tr);mb.m=p}
   const g=[H('#6a6a34'),H('#7a6a30'),H('#5a5a2c'),H('#8a5a28')];for(let k=0;k<5;k++){const a=R()*6.28,d=.5+R()*.4,s=.28+R()*.18;blobM(mb,R,Math.cos(a)*d,1.5+R()*1.0,Math.sin(a)*d,s,g[k%4],.6)}});
- const birchT=seed=>mk(mb=>{const R=mulberry32(seed);trunkM(mb,.11,2.0,H('#d8d4c8'));for(let k=0;k<5;k++)mb.box(-.115,.25+k*.38,-.115,.115,.31+k*.38,.115,H('#2a2824'));
-  const g=[H('#8aa83a'),H('#9ab444'),H('#7a9a32')];[[0,2.3,0,.7],[.45,1.9,.15,.5],[-.45,2.0,-.1,.5],[0,2.8,.05,.45]].forEach(([x,y,z,s],k)=>blobM(mb,R,x,y,z,s,g[k%3],.9))});
+ const birchT=seed=>mk(mb=>{const R=mulberry32(seed);trunkM(mb,.11,2.0,H('#d8d4c8'),'birch');for(let k=0;k<5;k++)mb.box(-.115,.25+k*.38,-.115,.115,.31+k*.38,.115,H('#2a2824'));
+  const g=[H('#7c9a40'),H('#889f48'),H('#6e8c3a')];[[0,2.3,0,.7],[.45,1.9,.15,.5],[-.45,2.0,-.1,.5],[0,2.8,.05,.45]].forEach(([x,y,z,s],k)=>blobM(mb,R,x,y,z,s,g[k%3],.9))});
  const acaciaT=seed=>mk(mb=>{const R=mulberry32(seed);const tr=H('#5a4630');trunkM(mb,.16,2.3,tr);const p=mb.push(chain(m4.T(.2,1.4,0),m4.Rz(-.5)));mb.box(0,0,-.07,.9,.1,.07,tr);mb.m=p;
   const g=[H('#7a8a34'),H('#869640'),H('#6a7a2e')];for(const [x,z,s] of[[0,0,1.25],[.9,.2,.7],[-.8,-.3,.75],[.1,.9,.65],[-.2,-.9,.7]])blobM(mb,R,x,2.6+R()*.15,z,s,g[R()*3|0],.28)});
  const spruceT=seed=>mk(mb=>{const R=mulberry32(seed);mb.box(-.1,0,-.1,.1,1.0,.1,H('#3e2e20'),{ao:.6});const g=[H('#243a28'),H('#2c4430'),H('#1f3223')];
-  for(let k=0;k<8;k++){const s=.62-k*.065,y=.55+k*.42;for(const a of[0,.785]){const p=mb.push(chain(m4.T(0,y,0),m4.Ry(a+k*.5)));mb.box(-s,0,-s,s,.34,s,g[k%3],{ao:.75,top:mulc(g[k%3],1.3)});mb.m=p}}
+  for(let k=0;k<8;k++){const s=.62-k*.065,y=.55+k*.42;for(const a of[0,.785]){const p=mb.push(chain(m4.T(0,y,0),m4.Ry(a+k*.5)));mb.tbox(-s,0,-s,s,.34,s,g[k%3],{ao:.75,top:mulc(g[k%3],1.2)},TT('needle'));mb.m=p}}
   mb.box(-.07,3.9,-.07,.07,4.4,.07,H('#2c4430'))});
  MESH.tree=[oakT(1),oakT(2),decayT(3),decayT(4),birchT(5),birchT(6),acaciaT(7),acaciaT(8),spruceT(9),spruceT(10)];
  MESH.deadTree=mk(mb=>{const c=H('#4f4639');mb.hexa([[-.14,0,-.14],[.14,0,-.14],[.14,0,.14],[-.14,0,.14],[-.07,2,-.07],[.07,2,-.07],[.07,2,.07],[-.07,2,.07]],c,{ao:.6});
@@ -114,7 +115,7 @@ function placeNature(sp){
  const freeCell=(x,z,r)=>(!PATH.length||pathD(x,z)>2.1)&&hmAt(x,z)===0&&hmAt(x-r,z-r)===0&&hmAt(x+r,z+r)===0&&hmAt(x-r,z+r)===0&&hmAt(x+r,z-r)===0;
  const clearB=(x,z,r)=>{for(let a=0;a<8;a++){if(hmAt(x+Math.cos(a*.785)*r,z+Math.sin(a*.785)*r)>0)return false}return true};
  for(const s of SIGNS)markRect(s.x-2.5*s.s,s.z-.8,s.x+2.5*s.s,s.z+.8,.01,0);
- const inPlot=(x,z,m=0)=>(sp.ponds&&sp.ponds.some(p=>Math.hypot(x-p.x,z-p.z)<Math.max(p.rx,p.rz)*1.25+1.4+m))||(sp.camp&&Math.hypot(x-sp.camp.x,z-sp.camp.z)<9+m)||(sp.prison&&Math.abs(x-sp.prison.x)<52+m&&Math.abs(z-sp.prison.z)<40+m)||(x>PLOT.x0-m&&x<PLOT.x1+m&&z>PLOT.z0-m&&z<PLOT.z1+m)||(sp.pier&&!sp.island&&x>sp.pier.px-1&&x<sp.pier.px+10&&Math.abs(z-sp.pier.pz)<4.5+m);
+ const inPlot=(x,z,m=0)=>(sp.ponds&&sp.ponds.some(p=>Math.hypot(x-p.x,z-p.z)<Math.max(p.rx,p.rz)*1.25+1.4+m))||(sp.camp&&Math.hypot(x-sp.camp.x,z-sp.camp.z)<9+m)||(typeof inCampOV==='function'&&inCampOV(sp.k,x,z,m))||(sp.prison&&Math.abs(x-sp.prison.x)<52+m&&Math.abs(z-sp.prison.z)<40+m)||(x>PLOT.x0-m&&x<PLOT.x1+m&&z>PLOT.z0-m&&z<PLOT.z1+m)||(sp.pier&&!sp.island&&x>sp.pier.px-1&&x<sp.pier.px+10&&Math.abs(z-sp.pier.pz)<4.5+m);
  const treeV=(x,z,R)=>{const sp=fbm(x*.022+7,z*.022+3),dc=fbm(x*.045+20,z*.045+9),r=R();if(sp>.56)return r<.92?8+(R()*2|0):(R()*2|0);if(dc>.6&&r<.55)return 2+(R()*2|0);if(r<.3)return R()*2|0;if(r<.55)return 4+(R()*2|0);if(r<.75)return 6+(R()*2|0);if(r<.88)return 8+(R()*2|0);return 2+(R()*2|0)};
  const add=(type,x,z,extra)=>{const n=Object.assign({type,x,z,yaw:R()*6.28,s:.85+R()*.35,hp:0,alive:true,v:R()*3|0},extra);if(type==='tree')n.v=treeV(x,z,R);
   n.max=n.hp=type==='tree'?6:type==='rock'?6:5;nodes.push(n);markRect(x-.35,z-.35,x+.35,z+.35,type==='tree'?2.6:.6,1,true);return n};
@@ -132,8 +133,8 @@ function placeNature(sp){
  if(!OVN)for(let t=0;t<(CITY>8?900*F:0);t++){const x=1.5+R()*(N-3),z=1.5+R()*(N-3);const tt=T[id(Math.floor(x),Math.floor(z))];
   if(tt!==0||inForest(x,z)||inPlot(x,z,2)||nearExit(x,z,5))continue;if(!freeCell(x,z,.8)||!clearB(x,z,1.9))continue;if(R()<.6)continue;
   const r=R();add(r<.55?(R()<.25?'dead':'tree'):r<.8?'rock':'scrap',x,z)}
- if(OVN)for(const q of OVN){const x=q[1],z=q[2];if(x<.5||z<.5||x>N-.5||z>N-.5)continue;const bi=BI[id(Math.floor(x),Math.floor(z))];if(bi>=0)continue;const nd=add(q[0],x,z);if(q[0]==='tree'&&q[3]!=null)nd.v=q[3]}
- if(OVK)for(const q of OVK)pickups.push({x:q[1],z:q[2],kind:q[0],yaw:R()*6,alive:true});
+ if(OVN)for(const q of OVN){const x=q[1],z=q[2];if(x<.5||z<.5||x>N-.5||z>N-.5)continue;if(typeof inCampOV==='function'&&inCampOV(sp.k,x,z,0))continue;const bi=BI[id(Math.floor(x),Math.floor(z))];if(bi>=0)continue;const nd=add(q[0],x,z);if(q[0]==='tree'&&q[3]!=null)nd.v=q[3]}
+ if(OVK)for(const q of OVK){if(typeof inCampOV==='function'&&inCampOV(sp.k,q[1],q[2],0))continue;pickups.push({x:q[1],z:q[2],kind:q[0],yaw:R()*6,alive:true})}
  // pickups
  if(!OVK)for(let t=0,k=0;t<900*F&&k<5+7*F;t++){const a=R()*6.28,d=2+R()*9,x=k<6?PC.x+Math.cos(a)*d:1.8+R()*(N-3.6),z=k<6?PC.z+Math.sin(a)*d:1.8+R()*(N-3.6);if(x<1.5||z<1.5||x>N-1.5||z>N-1.5)continue;if(k>=6&&!inForest(x,z))continue;if(!freeCell(x,z,.3)||Math.hypot(x-PONDC.x,z-PONDC.z)<3.6)continue;pickups.push({x,z,kind:R()<.08?'zmantar':'mantar',yaw:R()*6,alive:true});k++}
  if(!OVK)for(let t=0;t<600*F&&pickups.length<30*FC;t++){const x=1.5+R()*(N-3),z=1.5+R()*(N-3);if(inForest(x,z)||!freeCell(x,z,.3))continue;if(T[id(Math.floor(x),Math.floor(z))]===1&&R()<.7)continue;
@@ -319,6 +320,7 @@ function buildProps(mbAt){
    for(let a=0;a<4;a++){const q=mb.push(chain(m4.Ry(a*.785),m4.Rz(.5)));mb.box(-.5,.1,-.07,.5,.2,.07,wd);mb.m=q}mb.box(-.2,.1,-.2,.2,.45,.2,H('#e8801c'));mb.box(-.1,.4,-.1,.1,.7,.1,H('#f4c030'))}
   else if(p.t==='barr'){const wd=H('#5a4630'),wd2=H('#7a6444'),L=p.len/2;for(let x=-L;x<L;x+=1.1){const h=.9+((x*7.3)%1+1)%1*.7;mb.box(x,0,-.1,x+.18,h,.1,x*3%2?wd:wd2);if(((x*5)%3+3)%3>1.2)mb.box(x-.1,h*.35,-.14,x+.5,h*.35+.1,.14,wd)}
    mb.box(-L,.5,-.06,L,.6,.06,H('#888888'))}
+  else if(typeof CAMPMESH!=='undefined'&&CAMPMESH[p.t])CAMPMESH[p.t](mb,p);
   else if(p.t==='club'){const wl=H('#dfe3e5'),bl=H('#2f6fa8'),dk=H('#233a52'),gr=H('#8b9094');
    mb.box(-5.5,0,-3,5.5,4.2,3,wl,{ao:.7});mb.box(-5.7,4.1,-3.2,5.7,4.4,3.2,gr);mb.box(-5.55,2.0,-3.05,5.55,2.5,3.05,bl);
    for(let k=0;k<6;k++){mb.box(-4.8+k*1.8,.7,3,-3.8+k*1.8,1.7,3.06,dk);mb.box(-4.8+k*1.8,2.9,3,-3.8+k*1.8,3.8,3.06,dk)}
