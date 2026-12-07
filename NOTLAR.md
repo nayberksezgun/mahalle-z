@@ -165,3 +165,15 @@ Merkez sonuna eklendi: MERKEZ: Atlama izni onaylandi. Bol sans.
 ## 0.2.47 - Radyo yan gorevi (Ara: Apartman Bodrumu) artik yalniz Hatice ile konusulduktan sonra (tutS.cmp) baslar; oyun basinda tek gorev ANA GOREV (Kuzeydeki kampa git). Meslek gorevi radyodan sonra geldigi icin o da sonra.
 
 0.2.47 GOREV ZINCIRI (mainQ, tek panel): Hatice(cmp) > radyo bul (rq yan gorevi panelde ana gorev adimi) > radyoyu ac (atlas) > Cemal(cem) > meslek sandigi (jq0 artik cem ile tetiklenir, rq===2 degil) > silah hazirla (mizrak ya da dmg>=1.7/silah) > Hapishane Kemal(kemal) > gizli oda Atlas notu(dnot) > Liman: Tarkan Kaptan (seviye 15 + odun8/kumas4/civi10, panel eksikleri ve Ali takasi/Zeynep ipucunu yazar) > tekneyle Burgaz (arr). Eski MESLEK GOREVI ve YAN GOREV paneli dgShow'dan kaldirildi. Hatice radyo ipucu verir. Not: ada adi sabit 'Burgaz' ve RNAMES[5] da 'Burgaz' (bazi dunya tohumlarinda ayni isim).
+
+## 0.2.48 - STEAMPUNK SILAHLAR (TOOLS rng:1, act() basinda rngFire): Zipkin Atici (zip; mermi 'zipkin', SPF ty:'zip' 42 b/s menzil 16, dmg 4.2, saplanir, yerden geri alinir %25 kirilir, sessiz), Buharli Civi Atar (nail; civi + basinc P.bas, ateşin yaninda hizli dolar, dmg 1.5/atis, dusuk ses), Semaver Alev Atar (flame; yakit odun, P.fuel 24/odun, koni 3.5, yanma z.burn 3.2s, basili tut = holdAct tekrar). Yeni malzemeler: boru, disli, bakir (hurda %42, araba/kamyon yagma, boru/disli demirden atolyede de yapilir; bakir sadece bulunur). Tarifler hepsi tezgah (bench), seviye 3-6. Elde modeller chars.js MESH.tool, ikonlar icon0 shapes/tl. Silah olarak rng:1 sayilir (mainQ silah kontrolu); autoHit rng silahlarda kapali.
+
+## 0.2.49 - Giris: inis pususu, Murat, Elif gorevi
+- Yeni oyun: inis noktasinda 14 zombi (hp 6), elde tabanca + 2 sarjor. Mermi bitince (ya da 75 sn) Murat zipkin atici ile gelip temizler, sohbet eder (AMB, ambStart/ambTick/ambTalk). Pusu sirasinda can %28 altina inmez.
+- Murat kardesi Elif'i (8 yas, Hatice'nin kizi) arar: tutS.elf 1=kabul, elfH=Hatice konustu, 2=bulundu (Elif takip eder), 3=teslim. Elif kamp bolgesinde en yakin agacin yaninda saklanir (elifPlace, region.js sonunda cagrilir); yere yakin mesafede kucuk ayak izi (FPR, drawFoot), buyuk iz yanlis yol.
+- ANA GOREV: elf<3 iken Elif basamaklari, sonra eski zincir (Hatice > radyo > Cemal ...). Hatice Atlas konusmasi Elif teslim edilince baslar.
+- Tabanca gerekcesi: devlet vadiye silah sokmamis. Mermi/sarjor URETILEMEZ: Mermi Dok tarifi ve Ali'nin deri>mermi takasi silindi. Susturucu (pet sise x2 + bos konserve + bez) tek uretilen sey.
+- Kamp sandiklarindan tabanca kaldirildi; hapishane arac tabancasi 1 sarjor, Askeri Sandik 8 mermi.
+- Kanama: sans %5 (insan %12), sure 18 sn.
+- chars.js drawChar: c.sc ile boy olcegi (Elif .62).
+- Test kancalari: MZ.amb(), MZ.adv(n,dt), MZ.er(k), MZ.sk(), MZ.cap().

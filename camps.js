@@ -31,7 +31,7 @@ const CAMPLOOT=[
  [{konserve:1,su:1},{kumas:2,civi:2},{bandaj:1,su:1}],
  [{konserve:2,bandaj:1},{mermi:3,civi:3},{su:2,kumas:2,pil:1}],
  [{konserve:2,bandaj:2,mermi:4},{sarjor:1,pil:1,civi:3},{su:2,konserve:2,fener:1}],
- [{sarjor:2,mermi:6,bandaj:3},{__tool:'tabanca',sarjor:1,pil:2},{konserve:3,su:3,bandaj:3,pil:2}]];
+ [{sarjor:2,mermi:6,bandaj:3},{konserve:2,bandaj:2,pil:2},{konserve:3,su:3,bandaj:3,pil:2}]];
 const CAMPMELEE=['sopa','levye','beysbol','mizrak','demirBalta'];
 let CAMPG=[],CAMPC=[]; // CAMPC: zombi girmeyen kamp merkezleri {x,z,r}
 function campList(k){const o=typeof MAPOV!=='undefined'&&MAPOV&&MAPOV[k];return(o&&o.c)||null}

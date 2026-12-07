@@ -225,7 +225,7 @@ function placePrison(sp){
  const rr=mulberry32((typeof WSEED!=='undefined'?WSEED:7)+777),pick=(rr()*4)|0;
  [[-26,31,0,'#8a3a2a'],[-14,31.5,1,'#4a5a6a'],[14,31,0,'#a8a290'],[26,32,1,'#5a4a3a']].forEach(([x,z,v,col],k)=>{
   const w=v?1.9:4.4,d=v?4.4:1.9;B(x-w/2,z-d/2,x+w/2,z+d/2,.9,col);B(x-w/2+(v?.15:1),z-d/2+(v?1:.15),x+w/2-(v?.15:1),z+d/2-(v?1:.15),1.5,'#2a3238',0,.9);B(x-w/2,z-d/2,x+w/2,z+d/2,.25,'#1a1a1a',0,0);
-  const cont=k===pick?{__tool:'tabanca',fener:1,sarjor:3,pil:1}:[{konserve:1},{su:1,kumas:1},{civi:2}][k%3];
+  const cont=k===pick?{__tool:'tabanca',fener:1,sarjor:1,pil:1}:[{konserve:1},{su:1,kumas:1},{civi:2}][k%3];
   lootables.push({x:cx+x,z:cz+z+(v?0:2.0),kind:'carwreck',full:true,r:2.4,name:'Terk Edilmiş Araç',cont0:cont,cont:JSON.parse(JSON.stringify(cont)),once:1,keep:1})});
  for(const [x,z] of[[-12,30],[12,28],[-36,-31],[36,-31],[-40,20],[40,10]])B(x-.5,z-.5,x+.5,z+.5,1.0,'#6a2a20');
  // loot (az, tek seferlik)
