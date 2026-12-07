@@ -156,3 +156,8 @@ Ogretici sirasi (0.2.45): dal/tas, balta, odun, zombi, gurultu(egil), mizrak, ka
 FIRLATILAN MIZRAK (0.2.45): mizrak secili iken FIRLAT butonu (#thr) / F tusu. Duz ucar (28 b/s, menzil 9), zombiye 2.2x hasar, saplanir (STK); zombi olunce ya da menzil/duvar sonunda yere duser (tutS.gsp, kayda girer); uzerinden gecince otomatik geri alinir. Her atis dayanikliligi 2 dusurur. Binada atilmaz. Test kancalari: MZ.sp, MZ.zo, MZ.pz, MZ.mq, MZ.ts.
 
 Mizrak firlatma SESSIZ: gurultu (noiseAt) ve savurma sesi yok; zombileri cekmez. Yalniz isabet sesi (zhit) kalir.
+
+Giris (Merkez ekrani) yeni acilis: SEN: Merkez, beni duyuyor musunuz? Atlamak icin izin istiyorum. > MERKEZ: Tam zamanında. Hat güvenli, seni net duyuyorum. 'Saha gorevlisi' hitabi kaldirildi. Replik turu 's' mavi renk. Sen repligi icin ses kaydi hala bekliyor (vo_*.mp3 duzeni).
+Merkez sonuna eklendi: MERKEZ: Atlama izni onaylandi. Bol sans.
+
+## 0.2.46 - Giris (Merkez) metni: SEN atlama izni istegi, Merkez cevabi ve izin onayi.

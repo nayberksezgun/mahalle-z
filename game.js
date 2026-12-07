@@ -258,18 +258,20 @@ function merkezIntro(cb){
  const sig=setInterval(()=>{sg++;const s=document.getElementById('mrkSg');if(s)s.textContent=['▂▄▆█','▂▄▆▇','▂▄▅▇','▂▄▆█'][sg%4]},420);
  const end=()=>{if(dead)return;dead=true;clearTimeout(tm);clearInterval(sig);voStop();cb();setTimeout(()=>{el.style.opacity=0;setTimeout(()=>el.remove(),520)},120)}; // önce dosya ekranının kamerası hazırlanır, sonra siyah perde kalkar (arada sahne görünmez)
  const L=[['sys','> Bağlantı kuruluyor…'],['sys','> Hat doğrulandı. Kayıt: KAPALI.'],['',''],
-  ['m','MERKEZ: Saha görevlisi, sesin net geliyor.'],
+  ['s','SEN: Merkez, beni duyuyor musunuz? Atlamak için izin istiyorum.'],
+  ['m','MERKEZ: Tam zamanında. Hat güvenli, seni net duyuyorum.'],
   ['m','MERKEZ: Atlas’tan kırk bir gündür haber alamıyoruz. Son sinyali Sessiz Vadi’den geldi, sonra hat kesildi.'],
   ['m','MERKEZ: Emir basit. Vadiye in, Atlas’ı bul. Ana Merkez’deki belgeleri güvene al.'],
   ['m','MERKEZ: Bir şey daha. Sen aslında saha ajanısın. Kimliğini saklamak için sivil bir işte de çalışıyorsun.'],
   ['m','MERKEZ: Dosyana o kılıf mesleğini yaz. Vadide herkes seni onunla tanıyacak.'],
   ['m','MERKEZ: Bu görüşme hiçbir yere yazılmıyor. Sana güveniyoruz.'],
+  ['m','MERKEZ: Atlama izni onaylandı. Bol şans.'],
   ['',''],['sys','> Sicilini doğrulamak için dosyanı tamamla.'],['sys','> [HAT KAPANDI]']];
  SFX.init();try{SFX.play('radyo2',5)}catch(e){}
  let li=0;
  const line=()=>{if(dead)return;if(li>=L.length){const b=document.getElementById('mrkSk');if(b){b.textContent='DEVAM ›';b.style.cssText+=';border-color:#e8d9a8;color:#f4e6b4;animation:cfade .6s both'}return}
-  const [k,t]=L[li++],d=document.createElement('div');d.style.cssText='margin-bottom:9px;'+(k==='m'?'color:#f4e6b4':k==='sys'?'color:#7a8a6a':'');T.appendChild(d);
-  let i=0;const typ=()=>{if(dead)return;d.textContent=t.slice(0,++i);if(i<t.length)tm=setTimeout(typ,k==='m'?30:18);else tm=setTimeout(line,k==='m'?650:380)};
+  const [k,t]=L[li++],d=document.createElement('div');d.style.cssText='margin-bottom:9px;'+(k==='m'?'color:#f4e6b4':k==='s'?'color:#a9d3ff':k==='sys'?'color:#7a8a6a':'');T.appendChild(d);
+  let i=0;const typ=()=>{if(dead)return;d.textContent=t.slice(0,++i);if(i<t.length)tm=setTimeout(typ,k!=='sys'?30:18);else tm=setTimeout(line,k!=='sys'?650:380)};
   if(!t){tm=setTimeout(line,300);return}typ()};
  tm=setTimeout(line,900);
  document.getElementById('mrkSk').onclick=end}
