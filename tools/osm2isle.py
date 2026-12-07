@@ -87,6 +87,8 @@ _,pz=ll(vap['lat'],vap['lon']);pz=int(round(pz))
 px=max(i for i in range(N) if land[pz][i])-1
 jz=pz-17
 print('iskele pz',pz,'px',px,'ikinci iskele z',jz)
+fx,fz=ll(40.8777801,29.0598571);FL=[int(round(fx)),int(round(fz))]  # Bayraktepe (157 m zirve, OSM natural=peak)
+print('Bayraktepe hucre',FL,'kara' if isl(*FL) else 'DENIZ')
 def clear(x,z,w,dd):return all(isl(i,j) for j in range(z,z+dd+1) for i in range(x,x+w))
 # ---- baslangic noktasi (pc): iskeleye yakin, bina/yola uzak acik kara ----
 def free_spot(cx,cz):
@@ -105,6 +107,7 @@ WP=['#9a9080','#8f7c68','#858c86','#a39580','#767f78','#92735f','#9d988a','#d9c9
 RP=['#5f5c56','#6a645a','#57524c','#6c6155','#a14630','#8c3b2a','#b25a38','#9a4a34']
 pc=None
 def excluded(x,z,w,dd):
+    if x-9<FL[0]<x+w+9 and z-9<FL[1]<z+dd+9:return True
     if x+w>px-20 and z<pz+12 and z+dd>pz-12:return True
     if x+w>px-8 and z<jz+4 and z+dd>jz-4:return True
     return False
@@ -169,7 +172,7 @@ for j in range(N):
         rle.append([j,i,l,ty]);i+=l
 js='// Burgazada kara maskesi (0 deniz, 1 kara, 2 orman), 192x192, 1 hucre = 1 m (~10.5 m gercek). tools/osm2isle.py uretir.\n// Kaynak: (c) OpenStreetMap contributors, ODbL (kiyi cizgisi, binalar, yollar, iskeleler).\n'
 js+='const ISLM=['+', '.join('"'+r+'"' for r in rows)+'];\n'
-js+='// Ada parametreleri: pz ana iskele (Vapur iskelesi) z, jz ikinci iskele z, pc baslangic/kamp noktasi\nconst ISLP={pz:%d,jz:%d,pc:[%d,%d]};\n'%(pz,jz,pc[0],pc[1])
+js+='// Ada parametreleri: pz ana iskele (Vapur iskelesi) z, jz ikinci iskele z, pc baslangic/kamp noktasi, fl Bayraktepe bayragi\nconst ISLP={pz:%d,jz:%d,pc:[%d,%d],fl:[%d,%d]};\n'%(pz,jz,pc[0],pc[1],FL[0],FL[1])
 js+='// Varsayilan bina ve zemin (MAPOV[ada] varsa o kullanilir)\nconst ISLO={b:[\n'+',\n'.join(json.dumps(b,ensure_ascii=False) for b in out)+'\n],t:'+json.dumps(rle)+'};\n'
 tail=open(os.path.join(HERE,'isle_tail.js'),encoding='utf8').read()
 open(os.path.join(HERE,'..','isle.js'),'w',encoding='utf8').write(js+tail)

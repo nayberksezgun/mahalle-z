@@ -75,6 +75,15 @@ function placeCamps(sp){
     drop:D.k==='f'?{konserve:1,su:1,bandaj:1}:{konserve:2,su:1,bandaj:1+(lv>2?1:0),mermi:gun?2+lv:0,kumas:2},sp:0})}}}
 // ---- Mesh'ler (nature.js buildProps içinden çağrılır; mb yerel koordinatta, yaw uygulanmış) ----
 const CAMPMESH={
+ bflag(mb){ // Bayraktepe: iki direkte buyuk Turk bayragi (6x4 m, iki yuzlu)
+  const red=H('#d8281e'),red2=H('#b8200f'),wh=H('#f2eee6'),st=H('#5a5d62'),cy=3.7;
+  for(const s of[-1,1]){mb.box(s*3.2-.09,0,-.09,s*3.2+.09,6.1,.09,st,{ao:.7});mb.box(s*3.2-.2,0,-.2,s*3.2+.2,.4,.2,H('#6a6a64'),{ao:.7})}
+  mb.box(-3.1,cy-2,-.035,3.1,cy+2,.035,red,{ao:.6});mb.box(-3.1,cy-2,-.035,3.1,cy-1.92,.035,red2);
+  const ox=-1.1,or=1.2,ix=-.78,ir=.97,g=.17;
+  for(let y=-or;y<=or;y+=g)for(let x=ox-or;x<=ox+or;x+=g){const px=x+g/2,py=y+g/2;if(Math.hypot(px-ox,py)<=or&&Math.hypot(px-ix,py)>ir){for(const z of[.035,-.075])mb.box(x,cy+y,z,x+g,cy+y+g,z+.04,wh)}}
+  const sx=1.05,sr=.62,pts=[];for(let k=0;k<5;k++){const a=Math.PI/2+k*Math.PI*2/5;pts.push([Math.cos(a)*sr,Math.sin(a)*sr])}
+  const inStar=(px,py)=>{const q=[];for(let k=0;k<5;k++){const a=Math.PI/2+k*Math.PI*2/5;q.push([Math.cos(a)*sr,Math.sin(a)*sr]);const b=a+Math.PI/5;q.push([Math.cos(b)*sr*.382,Math.sin(b)*sr*.382])}let c=false;for(let i=0,j=q.length-1;i<q.length;j=i++){if((q[i][1]>py)!==(q[j][1]>py)&&px<(q[j][0]-q[i][0])*(py-q[i][1])/(q[j][1]-q[i][1])+q[i][0])c=!c}return c};
+  const sg=.11;for(let y=-sr;y<=sr;y+=sg)for(let x=-sr;x<=sr;x+=sg)if(inStar(x+sg/2,y+sg/2)){for(const z of[.035,-.075])mb.box(sx+x,cy+y,z,sx+x+sg,cy+y+sg,z+.04,wh)}},
  jetty(mb){const a=H('#6a5238'),b=H('#7a6244'),d=H('#3a2c1c'),r=H('#8a7a5a');for(let x=0,k=0;x<13.4;x+=.6,k++)mb.box(x,-.04,-1.15,x+.57,.12,1.15,k%2?a:b,{ao:.7});
   for(let x=.3;x<13.4;x+=2.4)for(const s of[-1,1])mb.box(x,-1.3,s*1.1-.07,x+.15,.75,s*1.1+.07,d);for(const s of[-1,1])mb.box(0,.7,s*1.1-.03,13.4,.76,s*1.1+.03,r);
   for(const x of[.2,6.8,13.1])mb.cyl('y',x,.12,0,.12,.34,6,H('#2a2a2a'),H('#2a2a2a'))},

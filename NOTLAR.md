@@ -103,3 +103,4 @@ Playwright + headless Chrome ile; window.MZ içinde test kancaları var (finishI
 - Binalar 4 hücrelik bloklara kümelenir (186 bina; 3×3 – 5×4), kat sayısı OSM'den, bazı adlı yerler (müze, okul, restoran) dükkân adı alır. Orman bölgesi (`2`): kıyıdan ≥5 hücre, bina/yoldan ≥3 hücre uzak.
 - Ağaç üretimi: ada yolları ve kasaba çevresinde seyrek (yalnız orman hücrelerinde sık).
 - `?harita=yerel&gez=...` artık önce `setWorldSeed(WSEED0)` çağırır (editörle aynı bölge numaraları).
+- Bayraktepe (0.2.27): OSM zirvesi (157 m) hücresi ISLP.fl; orada iki direkte 6×4 m, iki yüzlü Türk bayrağı (flag, camps.js CAMPMESH). Çevresinde 9 hücre bina ve 7 hücre ağaç yok.
