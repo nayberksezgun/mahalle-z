@@ -124,3 +124,7 @@ Playwright + headless Chrome ile; window.MZ içinde test kancaları var (finishI
 ## MERKEZ animasyonu (0.2.31)
 - Yeni oyun/Öğretici: önce `merkezIntro` (game.js): siyah ekran, tarama çizgileri, daktilo yazısıyla MERKEZ şifreli hat konuşması (~20 sn, "GEÇ ›" tuşu), sonra personel dosyası ekranı. Merkez (devletin komuta yeri) ile Ana Merkez (bilim kenti) karışabilir; gerekirse Karargâh yapılır.
 - Kurt-1 doğrulaması beklerken (`window.IVH`) arkada artık havadan harita yerine helikopter kesiti (`cutDraw`) görünür.
+## Meslek seçimi geri geldi (0.2.32)
+- Personel dosyası ekranı artık eski karakter seçme ekranı: ad, cinsiyet, ten, saç ve **meslek listesi** (hikâye, artı ve eksi yetenekler görünür). Kurt-1 doğrulaması artık soru sormaz: seçilen mesleği teyit eder ("Kimlik doğrulaması: Asker…").
+- MERKEZ animasyonu: ekran baştan opak (sahne görünmez), çıkışta önce dosya ekranının kamerası hazırlanır sonra perde kalkar. Dosya ekranında (state 'create') NPC isim yazıları çizilmez.
+- NPC konuşma alanı `q.ln` (eskiden `q.say`; `q.say` CAPT konuşma balonu için ayrılmış).

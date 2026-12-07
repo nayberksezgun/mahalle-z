@@ -229,20 +229,20 @@ function voStop(){if(voCur){try{voCur.pause()}catch(e){}voCur=null}}
 function voPlay(k){if(!VO[k])return;voStop();try{if(window.SFX&&!SFX.on)return;if(typeof cfg!=='undefined'&&cfg&&cfg.sfx===0)return;const a=new Audio(VO[k]);a.volume=Math.min(1,.95*((typeof cfg!=='undefined'&&cfg&&cfg.vol!=null)?cfg.vol/.85:1));voCur=a;const p=a.play();if(p&&p.catch)p.catch(()=>{})}catch(e){}}
 // ---- giriş: "gizli personel dosyası" (ad + görünüm), sonra helikopterde Kurt-1'in kimlik doğrulaması (meslek) ----
 let FILEM=false;
-function fileUI(on){const p=document.querySelector('#create .top p');$('jobs').style.display=on?'none':'';$('story').style.display=on?'none':'';$('go').textContent=on?'Dosyayı onayla':'Hayatta kalmaya başla';if(p)p.textContent=on?'Gizli personel dosyası. Kimliğini kayda geç.':'Kıyametten sonraki ilk sabah. Eskiden kimdin?'}
-function openFile(){FILEM=true;WHO=false;WHOV=0;state='create';paused=false;fileUI(true);$('ui').classList.add('hide');$('create').classList.remove('hide');camMode='create'}
+function fileUI(on){const p=document.querySelector('#create .top p');$('go').textContent=on?'Dosyayı onayla':'Hayatta kalmaya başla';if(p)p.textContent=on?'Gizli personel dosyası. Adını, görünüşünü ve eski görevini kayda geç.':'Kıyametten sonraki ilk sabah. Eskiden kimdin?'}
+function openFile(){FILEM=true;WHO=false;WHOV=0;state='create';paused=false;fileUI(true);look.job=0;showJob();$('jobs').querySelectorAll('button').forEach((x,i)=>x.classList.toggle('on',i===0));$('ui').classList.add('hide');$('create').classList.remove('hide');camMode='create'}
 // oyuna başla -> önce MERKEZ ile şifreli hat konuşması (daktilo animasyonu), bitince personel dosyası ekranı
 function merkezIntro(cb){
  let el=document.getElementById('mrk');if(el)el.remove();
- el=document.createElement('div');el.id='mrk';el.style.cssText='position:fixed;inset:0;z-index:9999;background:#04070a;color:#e8d9a8;display:flex;flex-direction:column;justify-content:center;padding:0 7vw;font:600 15px/1.55 "Courier New",monospace;opacity:0;transition:opacity .6s;touch-action:manipulation';
+ el=document.createElement('div');el.id='mrk';el.style.cssText='position:fixed;inset:0;z-index:9999;background:#04070a;color:#e8d9a8;display:flex;flex-direction:column;justify-content:center;padding:0 7vw;font:600 15px/1.55 "Courier New",monospace;opacity:1;transition:opacity .5s;touch-action:manipulation';
  el.innerHTML='<div style="position:absolute;inset:0;pointer-events:none;background:repeating-linear-gradient(0deg,rgba(0,0,0,.28) 0 2px,transparent 2px 4px)"></div>'
   +'<div style="position:absolute;left:7vw;right:7vw;top:calc(20px + env(safe-area-inset-top));display:flex;justify-content:space-between;font:700 11px Rubik,sans-serif;letter-spacing:.16em;color:#8a7a52"><span>MERKEZ · ŞİFRELİ HAT 7</span><span id="mrkSg">▂▄▆█</span></div>'
   +'<div id="mrkT" style="white-space:pre-wrap;max-width:560px;margin:0 auto;width:100%;min-height:46vh"></div>'
   +'<button id="mrkSk" style="position:absolute;right:7vw;bottom:calc(24px + env(safe-area-inset-bottom));border:1px solid #5a4e30;background:transparent;color:#a8985f;font:700 12px Rubik,sans-serif;padding:8px 14px;border-radius:10px;letter-spacing:.1em">GEÇ ›</button>';
- document.body.appendChild(el);requestAnimationFrame(()=>{el.style.opacity=1});
+ document.body.appendChild(el);
  const T=document.getElementById('mrkT');let dead=false,tm=null,sg=0;
  const sig=setInterval(()=>{sg++;const s=document.getElementById('mrkSg');if(s)s.textContent=['▂▄▆█','▂▄▆▇','▂▄▅▇','▂▄▆█'][sg%4]},420);
- const end=()=>{if(dead)return;dead=true;clearTimeout(tm);clearInterval(sig);voStop();el.style.opacity=0;setTimeout(()=>{el.remove();cb()},520)};
+ const end=()=>{if(dead)return;dead=true;clearTimeout(tm);clearInterval(sig);voStop();cb();setTimeout(()=>{el.style.opacity=0;setTimeout(()=>el.remove(),520)},120)}; // önce dosya ekranının kamerası hazırlanır, sonra siyah perde kalkar (arada sahne görünmez)
  const L=[['sys','> Bağlantı kuruluyor…'],['sys','> Hat doğrulandı. Kayıt: KAPALI.'],['',''],
   ['m','MERKEZ: Saha görevlisi, sesin net geliyor.'],
   ['m','MERKEZ: Atlas’tan kırk bir gündür haber alamıyoruz. Son sinyali Sessiz Vadi’den geldi, sonra hat kesildi.'],
@@ -259,12 +259,12 @@ function merkezIntro(cb){
  document.getElementById('mrkSk').onclick=end}
 function introVerify(){
  window.IVH=true;SFX.init();SFX.play('radyo2',5);const K='KURT-1 · TELSİZ',fin=()=>{cdEnd();window.IVH=false};
- const pickJ=i=>{look.job=i;const j=JOBS[i];SFX.play('radyo2',5);
-  cdSay(K,j.id==='isz'?'Kayıtlarda işsiz görünüyorsun. Garip, dosyanın üstü kapatılmış. Neyse, kayıt alındı: '+name+'.':'Doğrulandı: '+j.n+'. Kayıtlarla uyuşuyor, '+name+'.',[['Devam',()=>cdSay(K,'Dosyanda tek yakın kayıtlı: Atlas, kardeşin. Onu bulmak için gönderildin. Sinyal kesiliyor, dinle.',[['Dinliyorum',fin]])]])};
- cdSay(K,'Hayatta Kalan, burası Kurt-1. Sesimi alıyor musun?',[['Alıyorum.',()=>cdSay(K,'İyi. Karıştırıcı devreye girmeden kimlik doğrulaması yapmam lazım. Sicil kaydında eski görevin eksik görünüyor. Teyit et, neydin?',JOBS.map((j,i)=>[j.n,()=>pickJ(i)]))]])}
+ const j=JOBS[look.job]||JOBS[0];
+ cdSay(K,'Hayatta Kalan, burası Kurt-1. Sesimi alıyor musun?',[['Alıyorum.',()=>{SFX.play('radyo2',5);
+  cdSay(K,j.id==='isz'?'Kimlik doğrulaması: kayıtlarda işsiz görünüyorsun. Garip, dosyanın üstü kapatılmış. Neyse, kayıt alındı: '+name+'.':'Kimlik doğrulaması: '+j.n+'. Kayıtlarla uyuşuyor, '+name+'.',[['Devam',()=>cdSay(K,'Dosyanda tek yakın kayıtlı: Atlas, kardeşin. Onu bulmak için gönderildin. Sinyal kesiliyor, dinle.',[['Dinliyorum',fin]])]])}]])}
 function startGame(){
  if(WHO){finishWho();return}
- if(FILEM){FILEM=false;fileUI(false)}
+ const fromFile=FILEM;if(FILEM){FILEM=false;fileUI(false)}
  name=($('nm').value||'Hayatta Kalan').trim().slice(0,16);
  resetGame(false);
  $('create').classList.add('hide');state='intro';camMode='far';introK=0;introOn=true;cam.x=player.x;cam.z=player.z;
@@ -272,7 +272,7 @@ function startGame(){
  for(let j=Math.floor(PC.z-7);j<Math.floor(PC.z+6);j++)for(let i=Math.floor(PC.x-7);i<Math.floor(PC.x+7);i++)if(inb(i,j))explored[id(i,j)]=1;drawMini();
  updHud(true);updTool();$('cap').innerHTML='<b>1. Gün</b><span>Sessiz Vadi</span>';$('cap').style.opacity=1;$('cap').style.top='62%';
  HELI={t:0,x:player.x,z:player.z,seg:0};player.y=HELI_H;heliSnd(true);
- if(look.job<0){window.IVH=true;setTimeout(introVerify,500)}
+ if(fromFile){window.IVH=true;setTimeout(introVerify,500)}
 }
 function finishIntro(){voStop();window.IVH=false;
  introOn=false;introK=1;state='play';player.y=0;$('hcut').style.display='none';$('hpt').style.display='none';if(HELI&&HELI.t<5.6)HELI.t=5.6;$('ui').classList.remove('hide');$('cap').style.opacity=0;$('cap').style.top='';
@@ -1025,7 +1025,7 @@ function uQuest(q){
  const items=Q.t==='bring'&&Q.it?Object.entries(Q.it).map(([k,n])=>n+' '+ITEMS[k][0]).join(', '):'';
  const rw=Q.rw?Object.entries(Q.rw).map(([k,n])=>n+' '+ITEMS[k][0]).join(', '):'';
  if(s===2){cdSay(nm,Q.done||'Sağ ol, yabancı. Yolun açık olsun.',null,cdEnd);return}
- if(s===0){cdSeq(nm,q.say,()=>cdSay(nm,Q.a+(items?'<br><i style="font-weight:700">İstediği: '+items+'</i>':'')+(rw?'<br><i style="font-weight:700">Karşılığı: '+rw+'</i>':''),[['Kabul ediyorum',()=>{st[key]=1;banner('Yan görev: '+Q.n,Q.h||'',3600);tutShow();cdEnd()}],['Şimdi değil',cdEnd]]));return}
+ if(s===0){cdSeq(nm,q.ln,()=>cdSay(nm,Q.a+(items?'<br><i style="font-weight:700">İstediği: '+items+'</i>':'')+(rw?'<br><i style="font-weight:700">Karşılığı: '+rw+'</i>':''),[['Kabul ediyorum',()=>{st[key]=1;banner('Yan görev: '+Q.n,Q.h||'',3600);tutShow();cdEnd()}],['Şimdi değil',cdEnd]]));return}
  const ok=Q.t==='clear'?!!(tutS.cc&&tutS.cc[CUR_KEY+':'+Q.cid]):Object.entries(Q.it||{}).every(([k,n])=>(inv[k]|0)>=n);
  if(!ok){cdSay(nm,Q.r||'Henüz değil.',null,cdEnd);return}
  if(Q.t==='bring')for(const [k,n] of Object.entries(Q.it))inv[k]-=n;
@@ -1033,7 +1033,7 @@ function uQuest(q){
  cdSay(nm,Q.ok||'Teşekkürler.',null,cdEnd)}
 function campTalk(q){
  if(cdOn)return;
- if(q.say){q.fx=player.x-q.x;q.fz=player.z-q.z;const l=Math.hypot(q.fx,q.fz)||1;q.fx/=l;q.fz/=l;if(q.qst){uQuest(q);return}if(q.say.length)cdSeq(q.nm,q.say);else cdSay(q.nm,'...',null,cdEnd);return}
+ if(q.ln){q.fx=player.x-q.x;q.fz=player.z-q.z;const l=Math.hypot(q.fx,q.fz)||1;q.fx/=l;q.fz/=l;if(q.qst){uQuest(q);return}if(q.ln.length)cdSeq(q.nm,q.ln);else cdSay(q.nm,'...',null,cdEnd);return}
  if(q.id==='kemal'){kemalTalk(q);return}const tn=q.id==='hatice'?'HATİCE HANIM':q.nm;
  q.fx=player.x-q.x;q.fz=player.z-q.z;const l=Math.hypot(q.fx,q.fz)||1;q.fx/=l;q.fz/=l;
  if(q.id==='hatice'){
@@ -1298,7 +1298,7 @@ window.drawGame=function(t,L){
   for(const f of floats){const m=lastVP,x=f.x,y=f.y+f.t*.9,z=f.z;const cx=m[0]*x+m[4]*y+m[8]*z+m[12],cy=m[1]*x+m[5]*y+m[9]*z+m[13],cw=m[3]*x+m[7]*y+m[11]*z+m[15];
    const sx=(cx/cw*.5+.5)*W,sy=(1-(cy/cw*.5+.5))*Hh;fctx.globalAlpha=1-f.t/1.3;fctx.fillStyle='rgba(0,0,0,.6)';fctx.fillText(f.text,sx+1,sy+2);fctx.fillStyle=f.col;fctx.fillText(f.text,sx,sy)}
   fctx.globalAlpha=1;
-  if(!IN)for(const q of CAPT)if(!q.hid&&Math.abs(q.x-player.x)<16){const m=lastVP,x=q.x,y=2.1,zz=q.z,cx=m[0]*x+m[4]*y+m[8]*zz+m[12],cy=m[1]*x+m[5]*y+m[9]*zz+m[13],cw=m[3]*x+m[7]*y+m[11]*zz+m[15],sx=(cx/cw*.5+.5)*W,sy=(1-(cy/cw*.5+.5))*Hh;fctx.font='800 12px Rubik,sans-serif';fctx.fillStyle='rgba(0,0,0,.6)';fctx.fillText(q.nm||'TARKAN KAPTAN',sx+1,sy+1);fctx.fillStyle='#f0c860';fctx.fillText(q.nm||'TARKAN KAPTAN',sx,sy);if(q.say&&q.sayT>0){fctx.save();fctx.textAlign='center';fctx.font='700 13px Rubik,sans-serif';const tw=fctx.measureText(q.say).width+16,by=sy-34;fctx.fillStyle='rgba(244,236,214,.95)';fctx.fillRect(sx-tw/2,by-14,tw,22);fctx.fillStyle='#2a2418';fctx.fillText(q.say,sx,by+2);fctx.restore()}}
+  if(!IN&&state!=='create')for(const q of CAPT)if(!q.hid&&Math.abs(q.x-player.x)<16){const m=lastVP,x=q.x,y=2.1,zz=q.z,cx=m[0]*x+m[4]*y+m[8]*zz+m[12],cy=m[1]*x+m[5]*y+m[9]*zz+m[13],cw=m[3]*x+m[7]*y+m[11]*zz+m[15],sx=(cx/cw*.5+.5)*W,sy=(1-(cy/cw*.5+.5))*Hh;fctx.font='800 12px Rubik,sans-serif';fctx.fillStyle='rgba(0,0,0,.6)';fctx.fillText(q.nm||'TARKAN KAPTAN',sx+1,sy+1);fctx.fillStyle='#f0c860';fctx.fillText(q.nm||'TARKAN KAPTAN',sx,sy);if(q.say&&q.sayT>0){fctx.save();fctx.textAlign='center';fctx.font='700 13px Rubik,sans-serif';const tw=fctx.measureText(q.say).width+16,by=sy-34;fctx.fillStyle='rgba(244,236,214,.95)';fctx.fillRect(sx-tw/2,by-14,tw,22);fctx.fillStyle='#2a2418';fctx.fillText(q.say,sx,by+2);fctx.restore()}}
   if(!IN)for(const q of bags)if(q.dead&&Math.abs(q.x-player.x)<18){const m=lastVP,x=q.x,y=1.4+Math.sin(performance.now()/420)*.08,zz=q.z,cx=m[0]*x+m[4]*y+m[8]*zz+m[12],cy=m[1]*x+m[5]*y+m[9]*zz+m[13],cw=m[3]*x+m[7]*y+m[11]*zz+m[15],sx=(cx/cw*.5+.5)*W,sy=(1-(cy/cw*.5+.5))*Hh;fctx.save();fctx.textAlign='center';fctx.font='26px sans-serif';fctx.shadowColor='rgba(0,0,0,.7)';fctx.shadowBlur=6;fctx.fillText('💀',sx,sy);fctx.restore()}
   for(const z of ZL())if((z.human||z.nm)&&Math.abs(z.x-player.x)<16){const m=lastVP,x=z.x,y=2.1,zz=z.z,cx=m[0]*x+m[4]*y+m[8]*zz+m[12],cy=m[1]*x+m[5]*y+m[9]*zz+m[13],cw=m[3]*x+m[7]*y+m[11]*zz+m[15],sx=(cx/cw*.5+.5)*W,sy=(1-(cy/cw*.5+.5))*Hh;
    fctx.font='800 12px Rubik,sans-serif';fctx.fillStyle='rgba(0,0,0,.6)';const LB=z.nm||(z.pr?'Yağmacı':'Yabancı');fctx.fillText(LB,sx+1,sy+1);fctx.fillStyle=z.ai==='hostile'?'#ff7a60':'#f1e8d6';fctx.fillText(LB,sx,sy);fctx.fillStyle='rgba(0,0,0,.55)';fctx.fillRect(sx-16,sy+4,32,4);fctx.fillStyle='#e0483a';fctx.fillRect(sx-16,sy+4,32*Math.max(0,z.hp/z.max),4)}
