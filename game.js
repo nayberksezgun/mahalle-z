@@ -232,6 +232,20 @@ let FILEM=false;
 function fileUI(on){const p=document.querySelector('#create .top p');$('go').textContent=on?'Dosyayı onayla':'Hayatta kalmaya başla';if(p)p.textContent=on?'Gizli personel dosyası. Adını, görünüşünü ve kılıf mesleğini kayda geç.':'Kıyametten sonraki ilk sabah. Eskiden kimdin?'}
 function openFile(){FILEM=true;window.FILEV=1;cfT=0;WHO=false;WHOV=0;state='create';paused=false;fileUI(true);look.job=0;showJob();$('jobs').querySelectorAll('button').forEach((x,i)=>x.classList.toggle('on',i===0));$('ui').classList.add('hide');$('create').classList.remove('hide');camMode='create'}
 // oyuna başla -> önce MERKEZ ile şifreli hat konuşması (daktilo animasyonu), bitince personel dosyası ekranı
+// ---- Erişim kodu kapısı: kodlar.js içindeki özetlerden biri tutmalı (kodlar boşsa kapı açık) ----
+function kodHash(s){const imul=Math.imul,c53=(str,seed)=>{let h1=0xdeadbeef^seed,h2=0x41c6ce57^seed;for(let i=0;i<str.length;i++){const ch=str.charCodeAt(i);h1=imul(h1^ch,2654435761);h2=imul(h2^ch,1597334677)}
+  h1=imul(h1^(h1>>>16),2246822507);h1^=imul(h2^(h2>>>13),3266489909);h2=imul(h2^(h2>>>16),2246822507);h2^=imul(h1^(h1>>>13),3266489909);return 4294967296*(2097151&h2)+(h1>>>0)};
+ const c='mz-z-kod:'+s.trim().toUpperCase();return c53(c,0).toString(36)+c53(c,7).toString(36)}
+function kodGecerli(h){return !!h&&(window.KODLAR||[]).includes(h)}
+function kodKapi(cb){
+ const L=window.KODLAR||[];if(!L.length)return cb();
+ try{if(kodGecerli(localStorage.getItem('mz_kod')))return cb()}catch(e){}
+ let el=document.getElementById('kodK');if(el)el.remove();
+ el=document.createElement('div');el.id='kodK';el.style.cssText='position:fixed;inset:0;z-index:9998;background:rgba(4,7,10,.94);display:flex;align-items:center;justify-content:center;padding:0 8vw;font:600 15px Rubik,sans-serif;color:#e8d9a8';
+ el.innerHTML='<div style="width:100%;max-width:340px;text-align:center"><div style="font:700 11px Rubik,sans-serif;letter-spacing:.2em;color:#8a7a52;margin-bottom:14px">ERİŞİM KODU</div><div style="margin-bottom:14px;color:#cfc29a">Bu oyun şimdilik yalnızca davetlilere açık. Sana verilen kodu gir.</div><input id="kodI" type="text" autocomplete="off" autocapitalize="characters" spellcheck="false" maxlength="16" style="width:100%;box-sizing:border-box;text-align:center;letter-spacing:.3em;font:700 20px Rubik,sans-serif;padding:11px;border-radius:10px;border:2px solid #5a4e30;background:#14110d;color:#f4e6b4;text-transform:uppercase"><div id="kodE" style="height:20px;margin:8px 0;color:#e0654a;font-size:13px"></div><button id="kodG" style="width:100%;padding:12px;border-radius:10px;border:0;background:#c9922e;color:#1c1408;font:700 15px Rubik,sans-serif">Gir</button><button id="kodV" style="margin-top:10px;background:none;border:0;color:#8a7a52;font:600 13px Rubik,sans-serif">Vazgeç</button></div>';
+ document.body.appendChild(el);const I=document.getElementById('kodI'),E=document.getElementById('kodE');setTimeout(()=>I.focus(),50);
+ const go=()=>{const h=kodHash(I.value);if(I.value.trim()&&kodGecerli(h)){try{localStorage.setItem('mz_kod',h)}catch(e){}el.remove();cb()}else{E.textContent='Kod geçersiz.';I.select()}};
+ document.getElementById('kodG').onclick=go;I.onkeydown=e=>{if(e.key==='Enter')go()};document.getElementById('kodV').onclick=()=>el.remove()}
 function merkezIntro(cb){
  let el=document.getElementById('mrk');if(el)el.remove();
  el=document.createElement('div');el.id='mrk';el.style.cssText='position:fixed;inset:0;z-index:9999;background:#04070a;color:#e8d9a8;display:flex;flex-direction:column;justify-content:center;padding:0 7vw;font:600 15px/1.55 "Courier New",monospace;opacity:1;transition:opacity .5s;touch-action:manipulation';
@@ -353,7 +367,7 @@ $('feedBag').onclick=()=>openPack();
   const an=svg.animate([{transform:'scale(1) translate(0,0)'},{transform:'scale(1.05) translate(2px,-1px)',offset:.07},{transform:'scale(1.04) translate(-2px,2px)',offset:.14},{transform:'scale(1.12) translate(1px,-2px)',offset:.24},{transform:'scale(80) translate(0,0)'}],{duration:1400,easing:'cubic-bezier(.55,0,.9,.55)',fill:'forwards'});
   setTimeout(()=>{blk.style.transition='opacity .25s';blk.style.opacity=1},1130);
   setTimeout(()=>{done();an.cancel();mm.getAnimations({subtree:true}).forEach(a=>a.cancel());svg.style.transformOrigin=''},1450)};
- $('mOgr').onclick=()=>pick(true);$('mNew').onclick=()=>pick(false);
+ $('mOgr').onclick=()=>kodKapi(()=>pick(true));$('mNew').onclick=()=>kodKapi(()=>pick(false));
  $('mSet').onclick=()=>{$('mMain').classList.add('hide');$('mSetP').classList.remove('hide')};$('mBack').onclick=()=>{$('mSetP').classList.add('hide');$('mMain').classList.remove('hide')};
  cfg={mus:1,sfx:1,vol:.85,auto:1,mvol:.7};try{Object.assign(cfg,JSON.parse(localStorage.getItem('mz_cfg')||'{}'))}catch(e){}
  const tg=(ids,on)=>ids.forEach(i=>{const e=$(i);e.classList.toggle('on',!!on);e.textContent=on?'Açık':'Kapalı'});

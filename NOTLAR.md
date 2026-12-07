@@ -148,3 +148,5 @@ Playwright + headless Chrome ile; window.MZ içinde test kancaları var (finishI
 ## 0.2.41 - Evde UYKU bari (sleepLevel, #sleepBar; %70 esik = yatilabilir). Vurusta yon yardimi: en yakin zombi/dugume doner (act() icinde).
 
 ## 0.2.42 - Ogretici: Ucak enkazini bul adimi kaldirildi (enkaz dunyada kasa olarak duruyor: kumas, bicak, telefon); sira hayatta kalma once: dal/tas, balta, odun, zombi, mizrak, kazma, konserve, su, ates, kaynat, baraka, egil, tavuk, harita, sehir, ara, kamp.
+
+## 0.2.43 - Erisim kodu kapisi: Ogretici/Yeni oyun oncesi kod sorar (kodlar.js ozetleri, KODLAR bos ise kapi acik). Kod ekle/sil: python kod-uret.py <adet> | sil KOD | liste. Acik kodlar kodlar-gizli.txt (gitignore). Not: istemci tarafi, gercek guvenlik degil.
