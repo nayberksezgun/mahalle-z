@@ -266,7 +266,7 @@ function merkezIntro(cb){
  document.body.appendChild(el);
  const T=document.getElementById('mrkT');let dead=false,tm=null,sg=0;
  const sig=setInterval(()=>{sg++;const s=document.getElementById('mrkSg');if(s)s.textContent=['▂▄▆█','▂▄▆▇','▂▄▅▇','▂▄▆█'][sg%4]},420);
- const end=()=>{if(dead)return;dead=true;clearTimeout(tm);clearInterval(sig);voStop();try{SFX.bedSet({st:0,dr:0,ro:.12,k:.5})}catch(e){}cb();setTimeout(()=>{el.style.opacity=0;setTimeout(()=>el.remove(),520)},120)}; // önce dosya ekranının kamerası hazırlanır, sonra siyah perde kalkar (arada sahne görünmez)
+ const end=()=>{if(dead)return;dead=true;clearTimeout(tm);clearInterval(sig);voStop();try{SFX.bedSet({st:0,dr:0,ro:.12,k:.5});SFX.ambForce(null);SFX.musForce(null)}catch(e){}cb();setTimeout(()=>{el.style.opacity=0;setTimeout(()=>el.remove(),520)},120)}; // önce dosya ekranının kamerası hazırlanır, sonra siyah perde kalkar (arada sahne görünmez)
  const L=[['sys','> Bağlantı kuruluyor…'],['sys','> Hat doğrulandı. Kayıt: KAPALI.'],['',''],
    ['s','SEN: Hermes-1, beni duyuyor musunuz? İniş noktasına vardık, halat için izin istiyorum.'],
    ['m','HERMES-1: Tam zamanında. Hat güvenli, seni net duyuyorum.'],
@@ -278,7 +278,7 @@ function merkezIntro(cb){
    ['m','HERMES-1: Bu görüşme hiçbir yere yazılmıyor. Sana güveniyoruz.'],
    ['m','HERMES-1: İniş izni onaylandı. Bol şans.'],
   ['',''],['sys','> Sicilini doğrulamak için dosyanı tamamla.'],['sys','> [HAT KAPANDI]']];
- SFX.init();try{SFX.play('radyo2',5);SFX.bedSet({st:.035,dr:.05,ro:0})}catch(e){}
+ SFX.init();try{SFX.play('radyo2',5);SFX.ambForce('none');SFX.musForce('none');SFX.bedSet({st:.035,dr:.05,ro:0})}catch(e){}
  const sn=(n,v)=>{try{SFX.play(n,v)}catch(e){}},bd=o=>{try{SFX.bedSet(o)}catch(e){}};
  let li=0;
  const line=()=>{if(dead)return;if(li>=L.length){const b=document.getElementById('mrkSk');if(b){b.textContent='DEVAM ›';b.style.cssText+=';border-color:#e8d9a8;color:#f4e6b4;animation:cfade .6s both'}return}
@@ -309,7 +309,7 @@ function startGame(){
  for(let k=0;k<8;k++)spawnZombie(true);ambHorde(17,25);
  for(let j=Math.floor(PC.z-7);j<Math.floor(PC.z+6);j++)for(let i=Math.floor(PC.x-7);i<Math.floor(PC.x+7);i++)if(inb(i,j))explored[id(i,j)]=1;drawMini();
  updHud(true);updTool();$('cap').innerHTML='<b>1. Gün</b><span>Sessiz Vadi</span>';$('cap').style.opacity=1;$('cap').style.top='62%';
- HELI={t:0,x:player.x,z:player.z,seg:0};player.y=HELI_H;heliSnd(true);try{SFX.bedSet(null)}catch(e){}
+ HELI={t:0,x:player.x,z:player.z,seg:0};player.y=HELI_H;heliSnd(true);try{SFX.bedSet(null);SFX.ambForce(null);SFX.musForce(null)}catch(e){}
  if(fromFile){window.IVH=true;setTimeout(introVerify,500)}
 }
 function finishIntro(){voStop();window.IVH=false;
@@ -431,7 +431,7 @@ function setMBG(v){MBG.v=v;
   if(v===1){MBG.fn=6;MBG.ff=23;MBG.fire=null;MBG.tod=.585}
   else if(v===2){MBG.fn=5;MBG.ff=19;MBG.fire={x:MNU.x+4.6,z:MNU.z+.9};MBG.tod=.9}
   else{MBG.fn=3;MBG.ff=16;MBG.fire=null;MBG.tod=.035}}}
-function menuScene(){if(!window.__fixBG)MBGV=1+Math.floor(Math.random()*3);setMBG(MBGV);$('mainMenu').dataset.v=MBGV;menuOn=true;camMode='menu';player.x=MNU.x;player.z=MNU.z;cam.x=MNU.x;cam.z=MNU.z;tod=MBG.tod;zombies=[];const R=Math.random;
+function menuScene(){try{SFX.bedSet(null);if(SFX.af==='none')SFX.ambForce(null);if(SFX.mf==='none')SFX.musForce(null)}catch(e){}if(!window.__fixBG)MBGV=1+Math.floor(Math.random()*3);setMBG(MBGV);$('mainMenu').dataset.v=MBGV;menuOn=true;camMode='menu';player.x=MNU.x;player.z=MNU.z;cam.x=MNU.x;cam.z=MNU.z;tod=MBG.tod;zombies=[];const R=Math.random;
  const combos=[];for(let j=0;j<6;j++)for(const g of['m','f'])combos.push([j,g]);for(let i=combos.length-1;i>0;i--){const k=R()*(i+1)|0;[combos[i],combos[k]]=[combos[k],combos[i]]}
  for(let i=0;i<11;i++){const dir=R()<.72?-1:1,cm=combos[i%combos.length];const lk=ZLOOK(R);lk.job=cm[0];lk.g=cm[1];
   const x=MBG.v?MNU.x+7+i*1.3+R()*.6:9+i*1.9+R()*1.2,z=MBG.v?MNU.z-1.15+R()*2.3:12.3+R()*2.5;
