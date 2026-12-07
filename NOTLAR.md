@@ -132,3 +132,5 @@ Playwright + headless Chrome ile; window.MZ içinde test kancaları var (finishI
 - Dosya ekrani koyu gradyan + fade-in, menudeki MAHALLE Z logosu (Z yanda), karakter yakin (FILEV d<=6), kilif meslek anlatimi Merkez ve Kurt-1 konusmasinda.
 
 ## 0.2.34 - MERKEZ konusmasi bitince otomatik gecmez, DEVAM butonu bekler.
+
+## 0.2.35 - Zombi ve kamp insanlari birbirine saldirir (zfight, game.js). Test kancalari MZ.za(x,z) / MZ.zq().
