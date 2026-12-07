@@ -990,14 +990,18 @@ const DGL=[{k:'odun',n:8,t:'Odun topla',h:'8 odun kes. Ağaç ve balta lazım.'}
 function dgCur(){let d=tutS.dg;if(!d||d.d!==dayN){d=tutS.dg={d:dayN,i:(dayN*5+(dayN>>1))%DGL.length,p:0,ok:0}}return d}
 function dgAdd(k,n){const d=dgCur(),g=DGL[d.i];if(d.ok||g.k!==k)return;d.p+=n;if(d.p>=g.n){d.p=g.n;d.ok=1;addXP(20);give(dayN%2?'konserve':'bandaj',1);banner('Günün hedefi tamam!','+20 tecrübe, +1 '+(dayN%2?'konserve':'bandaj'),2200)}dgShow()}
 function crateDir(){if(!START_CRATE)return'yakında';const dx=START_CRATE.x-player.x,dz=START_CRATE.z-player.z,a=(Math.atan2(dx,-dz)*180/Math.PI+360)%360,n=['Kuzey','Kuzeydoğu','Doğu','Güneydoğu','Güney','Güneybatı','Batı','Kuzeybatı'];return n[Math.round(a/45)%8]}
-function dgShow(){const q=$('quest');if(!q)return;if(txHold){q.classList.add('hide');return}if(evQ||tutI<TUT.length)return;if(state==='menu'||menuOn){q.classList.add('hide');return}if(look.job<0&&!tutS.who&&!(tutS.crate>0)&&START_CRATE&&CUR_KEY===START_KEY){q.classList.remove('hide','warn');$('qn').textContent='İLK HEDEF';$('qt').textContent='Uçak enkazını bul: '+crateDir()+' yönünde';$('qh').textContent='Uçak enkazı '+crateDir()+' tarafında. Yaklaşınca çantaya dokun.';$('qp').textContent='0/1';return}if(tutS.jq0&&!tutS.jqDone&&jx()&&tutS.rq!==1){q.classList.remove('hide','warn');$('qn').textContent='MESLEK GÖREVİ';$('qt').textContent=jx().q;$('qh').textContent='Haritada 📦 ile işaretli bölgeye git.';$('qp').textContent='0/1';return}if(tutS.rq===1){q.classList.remove('hide','warn');$('qn').textContent='YAN GÖREV';$('qt').textContent='Ara: '+(tutS.rqN||'işaretli bina');$('qh').textContent='İçindeki dolapları ara. Haritada işaretli.';$('qp').textContent='0/1';return}const d=dgCur(),g=DGL[d.i],m=mainQ();q.classList.remove('hide','warn');$('qn').textContent='ANA GÖREV';$('qt').textContent=m.t;$('qh').textContent=m.h+'  ·  Günlük hedef: '+g.t+(d.ok?' ✓':' '+d.p+'/'+g.n);$('qp').textContent=m.p||''}
+function dgShow(){const q=$('quest');if(!q)return;if(txHold){q.classList.add('hide');return}if(evQ||tutI<TUT.length)return;if(state==='menu'||menuOn){q.classList.add('hide');return}if(look.job<0&&!tutS.who&&!(tutS.crate>0)&&START_CRATE&&CUR_KEY===START_KEY){q.classList.remove('hide','warn');$('qn').textContent='İLK HEDEF';$('qt').textContent='Uçak enkazını bul: '+crateDir()+' yönünde';$('qh').textContent='Uçak enkazı '+crateDir()+' tarafında. Yaklaşınca çantaya dokun.';$('qp').textContent='0/1';return}const d=dgCur(),g=DGL[d.i],m=mainQ();q.classList.remove('hide','warn');$('qn').textContent='ANA GÖREV';$('qt').textContent=m.t;$('qh').textContent=m.h+'  ·  Günlük hedef: '+g.t+(d.ok?' ✓':' '+d.p+'/'+g.n);$('qp').textContent=m.p||''}
 let mqK='';
 function mainQ(){if(tutS.boat&&CUR_KEY===START_KEY-1)tutS.arr=1;
  const cp=baseSpec(START_KEY-RGN).name,pr=baseSpec(prisonKey()).name;
  if(!tutS.cmp)return{t:'Kuzeydeki kampa git',h:'Hatice Hanım Atlas hakkında bir şey biliyor. Kamp '+cp+' bölgesinde, kuzeyde.'};
- if(!tutS.cem)return{t:'Cemal Amca ile konuş',h:'Hatice’nin kampındaki ayağı kırık yaşlı adam. Ana Merkez’e giden yolu biliyor.'};
- if(!tutS.dnot)return tutS.kemal?{t:'Atlas’ın bıraktığı notu bul',h:'Hapishane A blok koridorunun kuzey ucundaki dolabı it. Arkasında gizli oda var.'}:{t:'Hapishane’de mahkum Kemal’i bul',h:'Atlas oradan geçmiş. Hapishane '+pr+' bölgesinde.'};
- if(!tutS.arr)return{t:'Liman’da Tarkan Kaptan’ı bul',h:'Sessiz Vadi’nin güneyindeki iskele. Tekneyi kullanmak için 15. seviye ve tamir malzemesi (8 odun, 4 kumaş, 10 çivi) gerekli. Sonra tekneyle Burgaz adasına geç.',p:'Seviye '+Math.min(lvl,15)+'/15'};
+ if(!tutS.atlas)return inv.radyo>0?{t:'Radyoyu aç',h:'Çantayı aç, radyoya dokun. Atlas yayın yapıyor olabilir.'}:{t:'Bir radyo bul',h:'Hatice Hanım telsizden söz etti. '+(tutS.rq===1?(tutS.rqN||'İşaretli bina')+' içindeki dolapları ara. Haritada işaretli.':'Binalarda dolap ve raf ara.'),p:'0/1'};
+ if(!tutS.cem)return{t:'Cemal Amca ile konuş',h:'Atlas Ana Merkez’den yayın yapıyor. Hatice’nin kampındaki yaşlı adam oraya giden yolu biliyor.'};
+ if(jx()&&!tutS.jqDone)return{t:'Yola çıkmadan hazırlan: '+jx().q,h:tutS.jq0?'Haritada 📦 ile işaretli bölgeye git. Hapishane öncesi ekipmanını al.':'Ekipman yeri birazdan haritada işaretlenecek.',p:'0/1'};
+ if(!tutS.dnot){if(!tutS.kemal){const sil=tools.some(t=>{const T=TOOLS[t.id];return t.id!=='el'&&T&&(T.gun||T.dmg>=1.7)});if(!sil)return{t:'Silah hazırla',h:'Hapishane tehlikeli. Menü > Üretim: Mızrak yap ya da daha güçlü bir silah bul.'};return{t:'Hapishane’de mahkum Kemal’i bul',h:'Atlas oradan geçmiş. Hapishane '+pr+' bölgesinde.'}}return{t:'Atlas’ın bıraktığı notu bul',h:'Hapishane A blok koridorunun kuzey ucundaki dolabı it. Arkasında gizli oda var.'}}
+ if(!tutS.arr){if(tutS.boat)return{t:'Tekneyle Burgaz adasına geç',h:'Liman iskelesindeki tekneye bin. Tekne tamir edildi.'};
+  const need={odun:8,kumas:4,civi:10},miss=Object.keys(need).filter(k=>(inv[k]|0)<need[k]).map(k=>(need[k]-(inv[k]|0))+' '+ITEMS[k][0]),lv=lvl>=15;
+  return{t:'Liman’da Tarkan Kaptan’ı bul',h:'Sessiz Vadi’nin güneyindeki iskele. Atlas Ana Merkez’e deniz yoluyla gitmiş. '+(lv?'':'15. seviye gerekli. ')+(miss.length?'Tekne tamiri için eksik: '+miss.join(', ')+'. Ali’yle takas yap (dal karşılığı çivi), Zeynep’e yardım et.':'Tamir malzemen tamam, tekneyi onar.'),p:'Seviye '+Math.min(lvl,15)+'/15'}}
  return{t:'Burgaz’da Atlas’ın izini sür',h:'Atlas buradan geçmiş olabilir. Adayı araştır. (Hikâye burada devam edecek.)'}}
 let dgT=0,dgRd=0;
 const ROT=[['balik',1],['hamsi',1],['istavrit',1],['cipura',1],['palamut',1],['lufer',1],['pBalik',.45],['pHamsi',.45],['pIstavrit',.45],['pCipura',.45],['pPalamut',.45],['pLufer',.45],['sebze',1],['mantar',.7]],ROTAGE=600;
@@ -1141,8 +1145,8 @@ function campTalk(q){
  q.fx=player.x-q.x;q.fz=player.z-q.z;const l=Math.hypot(q.fx,q.fz)||1;q.fx/=l;q.fz/=l;
  if(q.id==='hatice'){
   if(!tutS.cmp){cdSeq(tn,['Sen… onlardan değilsin, değil mi? Kurt Sürüsü dün gece geldi. Elimizde ne varsa aldılar.','Telsizi dinliyor musun? Bir genç her iki günde bir yayın yapıyor. Atlas diyor kendine. Ana Merkez’denmiş.'],()=>cdSay(tn,'Onu tanıyor musun?',[
-    ['O benim kardeşim!',()=>{tutS.cmp=1;tutS.hmap=1;addXP(20);give('bandaj',2);give('konserve',1);banner('Harita parçası alındı','Ana Merkez’e giden yol Liman’dan geçiyor.',3200);cdSeq(tn,['Allah kavuştursun evladım… Al, bu harita parçası sende dursun.','Ana Merkez’e giden yol Liman’dan geçiyormuş derler. Bandajla biraz yiyecek de al, yolun uzun. Ali’yle takas yapabilir, Zeynep’e de yardım edebilirsin.'])}],
-    ['Bilmiyorum…',()=>{tutS.cmp=2;addXP(20);cdSeq(tn,['Anlıyorum… Kimse kimseyi tanımıyor artık.','(fısıldar) Kurt Sürüsü de o yayını dinliyor. Onların kampı doğuda, ormanın içinde. Ana Merkez’e ulaşmadan onlara yakalanma.'],()=>{cdEnd();setTimeout(()=>sayBubble('Atlas… sesini duyduğumda içim titredi. Onu bulmalıyım.',3200),400)})}]]))}
+    ['O benim kardeşim!',()=>{tutS.cmp=1;tutS.hmap=1;addXP(20);give('bandaj',2);give('konserve',1);banner('Harita parçası alındı','Ana Merkez’e giden yol Liman’dan geçiyor.',3200);cdSeq(tn,['Allah kavuştursun evladım… Al, bu harita parçası sende dursun.','Yayını sen de dinlemek istersen şehirdeki binalarda bir radyo bul. Dolap ve raflara bak.','Ana Merkez’e giden yol Liman’dan geçiyormuş derler. Bandajla biraz yiyecek de al, yolun uzun. Ali’yle takas yapabilir, Zeynep’e de yardım edebilirsin.'])}],
+    ['Bilmiyorum…',()=>{tutS.cmp=2;addXP(20);cdSeq(tn,['Anlıyorum… Kimse kimseyi tanımıyor artık.','(fısıldar) Kurt Sürüsü de o yayını dinliyor. Onların kampı doğuda, ormanın içinde. Ana Merkez’e ulaşmadan onlara yakalanma.','Yayını duymak istersen şehirdeki binalarda bir radyo bul. Dolap ve raflara bak.'],()=>{cdEnd();setTimeout(()=>sayBubble('Atlas… sesini duyduğumda içim titredi. Onu bulmalıyım.',3200),400)})}]]))}
   else cdSay(tn,tutS.cmp===1?'Dikkat et evladım. Liman’a gitmeden önce hazırlığını yap. Ali’yle takas yapabilirsin, Zeynep’in de işleri var.':'Fikrini değiştirirsen buradayım. Ali’yle takas yapabilir, Zeynep’e yardım edebilirsin.',null,cdEnd);return}
  if(!tutS.cmp){cdSay(tn,'Önce Hatice Hanım’la konuş evlat. O bizim sözcümüz.',null,cdEnd);return}
  if(q.id==='cemal'){
@@ -1624,9 +1628,9 @@ try{if(/[?&]admin/.test(location.search)||localStorage.getItem('mz_adm')==='1'){
 // ---------- YAN GÖREV: Radyoyu bul ----------
 function rqName(){const b=tutS.rqB&&buildings[tutS.rqB.bi];return b?(b.nm||BTN[b.type]||'bina'):'bina'}
 function rqTick(){if(tutOn&&tutI<TUT.length)return;if(!tutS.rq&&(look.job<0||paused||cdOn||WHO))return;
- if(!tutS.rq&&!tutS.atlas&&!(inv.radyo>0)&&!IN&&!trans&&!evQ){let best=null,bd=1e9;buildings.forEach((b,i)=>{if(b.nodoor||b.st===2)return;const d=Math.hypot(b.door+.5-player.x,b.z+b.d-player.z),sc=d<10?d+40:d;if(sc<bd){bd=sc;best=i}});if(best==null)return;
+ if(!tutS.rq&&tutS.cmp&&!tutS.atlas&&!(inv.radyo>0)&&!IN&&!trans&&!evQ){let best=null,bd=1e9;buildings.forEach((b,i)=>{if(b.nodoor||b.st===2)return;const d=Math.hypot(b.door+.5-player.x,b.z+b.d-player.z),sc=d<10?d+40:d;if(sc<bd){bd=sc;best=i}});if(best==null)return;
   tutS.rq=1;tutS.rqB={k:CUR_KEY,bi:best};const b=buildings[best];ping={x:b.door+.5,z:b.z+b.d+.4};drawMini();
-  const bn=rqName();tutS.rqN=bn;sayBubble('Tek başıma kalamam… Birilerine ulaşmanın bir yolunu bulmalıyım.',3400,0,()=>sayBubble('Şuradaki '+bn+'… Orada işime yarayacak bir şey bulabilirim.',3400));setTimeout(()=>banner('Yan görev: '+bn,'İçindeki dolapları ara. Yeri haritada işaretli.',4600),3600);dgShow();return}
+  const bn=rqName();tutS.rqN=bn;sayBubble('Hatice Hanım telsizden söz etti… Atlas’ın sesini yakalamak için bir radyo bulmalıyım.',3600,0,()=>sayBubble('Şuradaki '+bn+'… Orada işime yarayacak bir şey bulabilirim.',3400));setTimeout(()=>banner('Yan görev: '+bn,'İçindeki dolapları ara. Yeri haritada işaretli.',4600),3600);dgShow();return}
  if(tutS.rq===1){if(inv.radyo>0||tutS.atlas){tutS.rq=2;banner('Radyo bulundu!','Aç bakalım, biri yayın yapıyor mu…',3200);addXP(15);if(ping&&tutS.rqB&&CUR_KEY===tutS.rqB.k)ping=null;dgShow();return}
   if(!IN&&!ping&&tutS.rqB&&CUR_KEY===tutS.rqB.k){const b=buildings[tutS.rqB.bi];if(b)ping={x:b.door+.5,z:b.z+b.d+.4}}}}
 
@@ -1644,7 +1648,7 @@ function jx(){return JOBX[J().id]}
 function jLv(){const x=tutS.jxp|0;return x>=JLV[2]?3:x>=JLV[1]?2:1}
 function jAdd(id,n){if(!jx()||J().id!==id||!tutS.jqDone)return;const b=jLv();tutS.jxp=(tutS.jxp|0)+n;const a=jLv();if(a>b){SFX.play('level');banner(J().n+' · Meslek seviyesi '+a,jx().perk[a-2],4200)}}
 function jobQTick(){const X=jx();if(!X||look.job<0)return;
- if(!tutS.jq0&&tutS.rq===2&&!IN&&!trans&&!evQ){tutS.jq0=1;const k=neighborKey();const d=addDrop('job',k);d.cont=Object.assign({},X.cont);tutS.jqId=d.id;sayBubble(X.say,3800);setTimeout(()=>banner('Meslek görevi: '+X.q,baseSpec(k).name+' bölgesinde. Haritada 📦 işaretli.',4600),4000);dgShow();return}
+ if(!tutS.jq0&&tutS.cem&&!IN&&!trans&&!evQ){tutS.jq0=1;const k=neighborKey();const d=addDrop('job',k);d.cont=Object.assign({},X.cont);tutS.jqId=d.id;sayBubble(X.say,3800);setTimeout(()=>banner('Meslek görevi: '+X.q,baseSpec(k).name+' bölgesinde. Haritada 📦 işaretli.',4600),4000);dgShow();return}
  if(tutS.jq0&&!tutS.jqDone){const d=drops().find(q=>q.id===tutS.jqId);if(!d||d.taken){tutS.jqDone=1;addXP(40);SFX.play('level');banner('Açıldı: '+X.un,J().n+' mesleğin artık seviye atlıyor. ('+X.xp+')',4600);dgShow()}}}
 
 // ---------- BARİKAT + ZOMBİ DALGASI ----------
@@ -1736,7 +1740,7 @@ function noteDropFor(id){const f=tutS.nd||(tutS.nd={});if(f[id]||!DROPC[id])retu
 function radioDay(){return !tutS.atlas||(dayN%2===0)}
 function atlasScene(){tutS.atlas=1;SFX.play('radyo2',5);const L=['“…kşşt… burası Ana Merkez… sağ kalan varsa… kşşşt…”','“…adım Atlas. Burada güvendeyiz. Yiyecek ve ilaç var…”','“…telsizinizi açık tutun. İki günde bir yayındayım. Kşşt…”'];
  L.forEach((t,i)=>setTimeout(()=>banner('📻 Radyo',t,4300),i*4500));
- setTimeout(()=>sayBubble('Bu ses… Atlas?!',2600,0,()=>sayBubble('Kardeşim… yaşıyor! Ana Merkez’e ulaşmalıyım.',3400,0,()=>{addXP(30);banner('Yeni hedef: Ana Merkez','Atlas’ın yayınlarını takip et. Her yayın bir şey gösterecek.',4200)})),L.length*4500)}
+ setTimeout(()=>sayBubble('Bu ses… Atlas?!',2600,0,()=>sayBubble('Kardeşim… yaşıyor! Ana Merkez’e ulaşmalıyım.',3400,0,()=>{addXP(30);banner('Yeni hedef: Ana Merkez','Atlas’ın yayınlarını takip et. Hatice’nin kampındaki Cemal Amca yolu biliyor.',4200)})),L.length*4500)}
 function radioPlay(manual){if(!tutS.atlas){atlasScene();tutS.rd=dayN;return}
  if(tutS.rd===dayN&&tutS.rmsg){banner('📻 Atlas',tutS.rmsg,4200);return}
  tutS.rd=dayN;const n=tutS.rn=(tutS.rn||0)+1,ty=['ikmal','tehlike','ikmal','kamp'][(n-1)%4];let msg;

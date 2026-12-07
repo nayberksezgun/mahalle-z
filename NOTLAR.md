@@ -161,3 +161,7 @@ Giris (Merkez ekrani) yeni acilis: SEN: Merkez, beni duyuyor musunuz? Atlamak ic
 Merkez sonuna eklendi: MERKEZ: Atlama izni onaylandi. Bol sans.
 
 ## 0.2.46 - Giris (Merkez) metni: SEN atlama izni istegi, Merkez cevabi ve izin onayi.
+
+## 0.2.47 - Radyo yan gorevi (Ara: Apartman Bodrumu) artik yalniz Hatice ile konusulduktan sonra (tutS.cmp) baslar; oyun basinda tek gorev ANA GOREV (Kuzeydeki kampa git). Meslek gorevi radyodan sonra geldigi icin o da sonra.
+
+0.2.47 GOREV ZINCIRI (mainQ, tek panel): Hatice(cmp) > radyo bul (rq yan gorevi panelde ana gorev adimi) > radyoyu ac (atlas) > Cemal(cem) > meslek sandigi (jq0 artik cem ile tetiklenir, rq===2 degil) > silah hazirla (mizrak ya da dmg>=1.7/silah) > Hapishane Kemal(kemal) > gizli oda Atlas notu(dnot) > Liman: Tarkan Kaptan (seviye 15 + odun8/kumas4/civi10, panel eksikleri ve Ali takasi/Zeynep ipucunu yazar) > tekneyle Burgaz (arr). Eski MESLEK GOREVI ve YAN GOREV paneli dgShow'dan kaldirildi. Hatice radyo ipucu verir. Not: ada adi sabit 'Burgaz' ve RNAMES[5] da 'Burgaz' (bazi dunya tohumlarinda ayni isim).
