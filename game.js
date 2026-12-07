@@ -227,8 +227,18 @@ function heliSnd(on){clearInterval(heliTm);if(!on||typeof tone!=='function')retu
 const VO={a:'vo_a.mp3',b:'vo_b.mp3',d:'vo_d.mp3'};let voCur=null;
 function voStop(){if(voCur){try{voCur.pause()}catch(e){}voCur=null}}
 function voPlay(k){if(!VO[k])return;voStop();try{if(window.SFX&&!SFX.on)return;if(typeof cfg!=='undefined'&&cfg&&cfg.sfx===0)return;const a=new Audio(VO[k]);a.volume=Math.min(1,.95*((typeof cfg!=='undefined'&&cfg&&cfg.vol!=null)?cfg.vol/.85:1));voCur=a;const p=a.play();if(p&&p.catch)p.catch(()=>{})}catch(e){}}
+// ---- giriş: "gizli personel dosyası" (ad + görünüm), sonra helikopterde Kurt-1'in kimlik doğrulaması (meslek) ----
+let FILEM=false;
+function fileUI(on){const p=document.querySelector('#create .top p');$('jobs').style.display=on?'none':'';$('story').style.display=on?'none':'';$('go').textContent=on?'Dosyayı onayla':'Hayatta kalmaya başla';if(p)p.textContent=on?'Gizli personel dosyası. Kimliğini kayda geç.':'Kıyametten sonraki ilk sabah. Eskiden kimdin?'}
+function openFile(){FILEM=true;WHO=false;WHOV=0;state='create';paused=false;fileUI(true);$('ui').classList.add('hide');$('create').classList.remove('hide');camMode='create'}
+function introVerify(){
+ window.IVH=true;SFX.init();SFX.play('radyo2',5);const K='KURT-1 · TELSİZ',fin=()=>{cdEnd();window.IVH=false};
+ const pickJ=i=>{look.job=i;const j=JOBS[i];SFX.play('radyo2',5);
+  cdSay(K,j.id==='isz'?'Kayıtlarda işsiz görünüyorsun. Garip, dosyanın üstü kapatılmış. Neyse, kayıt alındı: '+name+'.':'Doğrulandı: '+j.n+'. Kayıtlarla uyuşuyor, '+name+'.',[['Devam',()=>cdSay(K,'Dosyanda tek yakın kayıtlı: Atlas, kardeşin. Onu bulmak için gönderildin. Sinyal kesiliyor, dinle.',[['Dinliyorum',fin]])]])};
+ cdSay(K,'Hayatta Kalan, burası Kurt-1. Sesimi alıyor musun?',[['Alıyorum.',()=>cdSay(K,'İyi. Karıştırıcı devreye girmeden kimlik doğrulaması yapmam lazım. Sicil kaydında eski görevin eksik görünüyor. Teyit et, neydin?',JOBS.map((j,i)=>[j.n,()=>pickJ(i)]))]])}
 function startGame(){
  if(WHO){finishWho();return}
+ if(FILEM){FILEM=false;fileUI(false)}
  name=($('nm').value||'Hayatta Kalan').trim().slice(0,16);
  resetGame(false);
  $('create').classList.add('hide');state='intro';camMode='far';introK=0;introOn=true;cam.x=player.x;cam.z=player.z;
@@ -236,10 +246,11 @@ function startGame(){
  for(let j=Math.floor(PC.z-7);j<Math.floor(PC.z+6);j++)for(let i=Math.floor(PC.x-7);i<Math.floor(PC.x+7);i++)if(inb(i,j))explored[id(i,j)]=1;drawMini();
  updHud(true);updTool();$('cap').innerHTML='<b>1. Gün</b><span>Sessiz Vadi</span>';$('cap').style.opacity=1;$('cap').style.top='62%';
  HELI={t:0,x:player.x,z:player.z,seg:0};player.y=HELI_H;heliSnd(true);
+ if(look.job<0){window.IVH=true;setTimeout(introVerify,500)}
 }
-function finishIntro(){voStop();
+function finishIntro(){voStop();window.IVH=false;
  introOn=false;introK=1;state='play';player.y=0;$('hcut').style.display='none';$('hpt').style.display='none';if(HELI&&HELI.t<5.6)HELI.t=5.6;$('ui').classList.remove('hide');$('cap').style.opacity=0;$('cap').style.top='';
- txHold=true;$('quest').classList.add('hide');setTimeout(()=>sayBubble('Neredeyim ben? Etrafa bakınmalıyım…',3600,0),700);setTimeout(()=>banner(J().id==='siv'?'Hayatta Kal':`${J().n} · ${J().ab}`,J().id==='siv'?SIVL[Math.random()*SIVL.length|0]:J().abd,3200),4500);setTimeout(()=>{txHold=false;if(tutI===0)tutShow();else dgShow();const q=$('quest');if(!q.classList.contains('hide')){q.classList.remove('qin');void q.offsetWidth;q.classList.add('qin');setTimeout(()=>q.classList.remove('qin'),900)}},8200);
+ txHold=true;$('quest').classList.add('hide');setTimeout(()=>sayBubble('Vadi… Telsiz sustu. Önce hayatta kalmalıyım.',3600,0),700);setTimeout(()=>banner(J().id==='siv'?'Hayatta Kal':`${J().n} · ${J().ab}`,J().id==='siv'?SIVL[Math.random()*SIVL.length|0]:J().abd,3200),4500);setTimeout(()=>{txHold=false;if(tutI===0)tutShow();else dgShow();const q=$('quest');if(!q.classList.contains('hide')){q.classList.remove('qin');void q.offsetWidth;q.classList.add('qin');setTimeout(()=>q.classList.remove('qin'),900)}},8200);
 }
 // ---------- helpers ----------
 function free(x,z,r,zb){if(IN){const S=IN.S||2;for(const [a,b] of[[0,0],[-r,-r],[r,-r],[-r,r],[r,r]]){const i=Math.floor((x+a)*S),j=Math.floor((z+b)*S);if(i<0||j<0||i>=IN.GW||j>=IN.GD||IN.sg[j*IN.GW+i])return false}return true}
@@ -306,7 +317,7 @@ $('feedBag').onclick=()=>openPack();
   const o=c.createOscillator(),og=c.createGain();o.type='sine';o.frequency.setValueAtTime(70,t);o.frequency.exponentialRampToValueAtTime(28,t+1.4);og.gain.setValueAtTime(.0001,t);og.gain.exponentialRampToValueAtTime(.5,t+1.2);og.gain.exponentialRampToValueAtTime(.0001,t+1.5);o.connect(og);og.connect(c.destination);o.start(t);o.stop(t+1.6);setTimeout(()=>c.close(),2200)}catch(e){}};
  const pick=t=>{if(busy||performance.now()-menuT<900)return;busy=true;SFX.init();
   const done=()=>{menuOn=false;mm.classList.add('hide');tutOn=t;resetGame(true);if(!t){tutI=TUT.length;$('quest').classList.add('hide')}else tutI=0;
-   look.job=-1;look.g='m';$('nm').value='Hayatta Kalan';startGame()
+   look.job=-1;look.g='m';$('nm').value='Hayatta Kalan';openFile()
    blk.style.transition='opacity .9s';blk.style.opacity=0;busy=false};
   if(t){blk.style.transition='opacity .3s';blk.style.opacity=1;setTimeout(()=>{done();blk.style.transition='opacity .35s'},320);return}
   const svg=mm.querySelector('h1 svg');svg.style.transformOrigin='50.7% 53.2%';whoosh();
@@ -1112,7 +1123,7 @@ window.updateGame=function(dt){BOATFIX=tutS.boat?1:0;
  if(menuOn){menuUpdate(dt);return}
  if(state==='create'){player.fx=Math.sin(performance.now()/1600)*.5;player.fz=(WHOV?1:-1)*(Math.cos(performance.now()/1600*.7)*.3+.95);const l=Math.hypot(player.fx,player.fz);player.fx/=l;player.fz/=l;return}
  if(HELI&&state!=='intro'){HELI.t+=dt;if(HELI.t>10)HELI=null}
- if(state==='intro'){if(!window.MZhold){introK+=dt/12/(introK*12<5?2.4:1)}const T=introK*12,T2=Math.max(0,T-5);if(HELI)HELI.t=T2;const k=Math.min(1,Math.max(0,(T2-.6)/4.2));player.y=HELI_H*(1-k*k*(3-2*k));if(HELI&&T2>0&&player.y>.02){const hy_=HELI_H+1.8+Math.sin(T2*2)*.08,ln=hy_-(player.y+1.95),th=Math.sin(T2*1.7)*.09*(1-k*.6);HELI.th=th;player.x=HELI.x+ln*Math.sin(th);player.walk=T2*3.2;player.fx=0;player.fz=-1}else if(HELI){HELI.th=0;player.x=HELI.x}cam.x=player.x;cam.z=player.z;const hc=$('hcut');if(T<5.2){hc.style.display='block';hc.style.opacity=T<4.6?1:0;cutDraw(T)}else if(hc.style.display!=='none'){hc.style.opacity=0;if(T>6)hc.style.display='none'}$('hpt').style.display=(T>=1.7&&T<5)?'block':'none';const cp=$('cap'),sg=T<1.7?'a':T<3.4?'b':T<5?'c':T<9?'d':'e';if(cp.dataset.s!==sg){cp.dataset.s=sg;voPlay(sg);cp.style.opacity=1;cp.innerHTML={a:'<b>Kurt-1 · telsiz</b><span>Vadiye yaklaşıyoruz. Bırakma noktasına on saniye.</span>',b:'<b>Kurt-1 · telsiz</b><span>Karıştırıcı açık. Yere inince cevap veremezsin.</span>',c:'<b>Sen</b><span>Atlas… Geliyorum.</span>',d:'<b>Kurt-1 · telsiz</b><span>Kardeşin bu vadide bir yerde. Bul onu.</span>',e:'<b>Elinde hiçbir şey yok</b><span>Yerdeki dal ve taşlarla başla.</span>'}[sg]}if(introK>=1){$('cap').dataset.s='';finishIntro()}return}
+ if(state==='intro'){if(window.IVH){cam.x=player.x;cam.z=player.z;return}if(!window.MZhold){introK+=dt/12/(introK*12<5?2.4:1)}const T=introK*12,T2=Math.max(0,T-5);if(HELI)HELI.t=T2;const k=Math.min(1,Math.max(0,(T2-.6)/4.2));player.y=HELI_H*(1-k*k*(3-2*k));if(HELI&&T2>0&&player.y>.02){const hy_=HELI_H+1.8+Math.sin(T2*2)*.08,ln=hy_-(player.y+1.95),th=Math.sin(T2*1.7)*.09*(1-k*.6);HELI.th=th;player.x=HELI.x+ln*Math.sin(th);player.walk=T2*3.2;player.fx=0;player.fz=-1}else if(HELI){HELI.th=0;player.x=HELI.x}cam.x=player.x;cam.z=player.z;const hc=$('hcut');if(T<5.2){hc.style.display='block';hc.style.opacity=T<4.6?1:0;cutDraw(T)}else if(hc.style.display!=='none'){hc.style.opacity=0;if(T>6)hc.style.display='none'}$('hpt').style.display=(T>=1.7&&T<5)?'block':'none';const cp=$('cap'),sg=T<1.7?'a':T<3.4?'b':T<5?'c':T<9?'d':'e';if(cp.dataset.s!==sg){cp.dataset.s=sg;voPlay(sg);cp.style.opacity=1;cp.innerHTML={a:'<b>Kurt-1 · telsiz</b><span>Vadiye yaklaşıyoruz. Bırakma noktasına on saniye.</span>',b:'<b>Kurt-1 · telsiz</b><span>Karıştırıcı açık. Yere inince cevap veremezsin.</span>',c:'<b>Sen</b><span>Atlas… Geliyorum.</span>',d:'<b>Kurt-1 · telsiz</b><span>Kardeşin bu vadide bir yerde. Bul onu.</span>',e:'<b>Elinde hiçbir şey yok</b><span>Yerdeki dal ve taşlarla başla.</span>'}[sg]}if(introK>=1){$('cap').dataset.s='';finishIntro()}return}
  if(state!=='play'||paused){player.mv=0;return}
  saveT-=dt;if(saveT<=0){saveT=6;saveGame();if(saveErr&&!saveErrShown){saveErrShown=true;tipMsg('Kayıt tarayıcıya yazılamadı! Ayarlar > Kaydı dışa aktar ile kodu sakla.')}}
  if(P.mes>0){P.mes-=dt;if(P.mes<=0){P.mes=0;tipMsg('Meşale söndü.')}if(!IN){mesNT-=dt;if(mesNT<=0){mesNT=2.2;noiseAt(player.x,player.z,11)}}}
@@ -1359,7 +1370,7 @@ function toMenu(){
  menuT=performance.now();saveGame();regTrans=false;paused=false;newWorld(true);$('pauseM').classList.add('hide');$('modal').classList.add('hide');IN=null;state='create';$('ui').classList.add('hide');
  menuScene();$('mainMenu').classList.remove('hide');$('mMain').classList.remove('hide');$('mSetP').classList.add('hide');refreshCont();menuT=performance.now()}
 $('mCont').onclick=()=>{if(performance.now()-menuT<900)return;if(!loadGame())refreshCont()};
-$('cBack').onclick=()=>{if(state==='play')return;menuT=performance.now();newWorld(true);state='create';menuScene();$('create').classList.add('hide');$('mainMenu').classList.remove('hide');$('mMain').classList.remove('hide');$('mSetP').classList.add('hide');refreshCont();menuT=performance.now()};
+$('cBack').onclick=()=>{if(state==='play')return;FILEM=false;fileUI(false);menuT=performance.now();newWorld(true);state='create';menuScene();$('create').classList.add('hide');$('mainMenu').classList.remove('hide');$('mMain').classList.remove('hide');$('mSetP').classList.add('hide');refreshCont();menuT=performance.now()};
 $('mnuB').onclick=()=>{if(state!=='play'||paused||trans)return;paused=true;$('pauseM').classList.remove('hide');$('pMain').classList.remove('hide');$('pSetP').classList.add('hide')};
 $('pUn').onclick=()=>{const px=player.x,pz=player.z;let best=null;for(let r=1.1;r<=9&&!best;r+=.45){for(let a=0;a<28;a++){const x=px+Math.cos(a*.2244)*r,z=pz+Math.sin(a*.2244)*r;if(!IN&&(x<1||z<1||x>N-1||z>N-1))continue;if(free(x,z,.62)&&free(x,z,.3)){best={x,z};break}}}
  if(best){player.x=best.x;player.z=best.z;cam.x=best.x;cam.z=best.z}$('pauseM').classList.add('hide');paused=false;tipMsg(best?'Serbest bir yere taşındın.':'Uygun boş yer bulunamadı.')};
