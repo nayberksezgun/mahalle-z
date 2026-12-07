@@ -2,6 +2,11 @@
 function flq(mb,i,j,c,type){const nm={ev:'f_plank',market:'f_tile',ofis:'f_carpet',depo:'f_conc'}[type],r=window.TX&&nm&&TX[nm];if(r)mb.tq([i,0,j],[i,0,j+1],[i+1,0,j+1],[i+1,0,j],c,c,c,c,[i,-1,j],r);else mb.quad([i,0,j],[i,0,j+1],[i+1,0,j+1],[i+1,0,j],c,c,c,c,[i,-1,j])}
 // ===== Building interiors (cut-away rooms, enter through the door) =====
 let IN=null;const INTC={};
+// harita düzenleyicisinde bina içine konan eşyalar: bina.fu=[[tür,x,z,dön(0/1)]]; bina.fe=1 ise türe özel varsayılan eşyalar konmaz
+const INTFU={yatak:{n:'Yatak',w:1.4,d:2.1,h:.5,c:'#6a4e30',top:'#c9bfae',loot:'bed'},masa:{n:'Masa',w:1.7,d:1.0,h:.78,c:'#7a5a38'},sandalye:{n:'Sandalye',w:.5,d:.5,h:.5,c:'#5e4630'},
+ dolap:{n:'Dolap',w:1.1,d:.6,h:1.8,c:'#5a4028',loot:'cabinet'},raf:{n:'Raf',w:2.0,d:.5,h:1.6,c:'#707a80',loot:'shelf'},kasa:{n:'Kasa',w:.8,d:.8,h:.8,c:'#6e5232',loot:'crateI'},
+ koltuk:{n:'Koltuk',w:2.0,d:.9,h:.8,c:'#3a5470',top:'#2f4560'},buzdolabi:{n:'Buzdolabı',w:.9,d:.8,h:1.8,c:'#d8d6cf',loot:'fridge'},tezgah:{n:'Tezgâh',w:2.2,d:.7,h:.95,c:'#8a8a84',loot:'kitchen'}};
+function intDims(b){return[Math.round(8+(b.w-3)*1.4),Math.round(7+(b.d-3)*1.3)]}
 const ZLOOK=(R)=>({g:R()<.5?'m':'f',job:R()*6|0,skin:H(['#7d9a6a','#8a9a78'][R()*2|0]),hair:H(['#2b2a24','#4a3a2a'][R()*2|0]),si:R()*2|0,hi:R()*2|0,nohat:R()<.35});
 function makeInterior(bi){
  if(INTC[bi])return INTC[bi];
@@ -40,7 +45,8 @@ function makeInterior(bi){
  const WOODC=H('#6a4e30'),WHF=H('#d8d6cf'),METAL=H('#707a80'),CLOTH=[H('#7a3a34'),H('#3a5470'),H('#5a6a3a'),H('#8a7a4a')];
  const fridge=(x,z,sx)=>{blk(x-.45,z-.4,x+.45,z+.4,1.8,WHF);dec(x-.4,z+.4,x+.4,z+.42,1.0,1.03,H('#3a3a38'));dec(x+(sx||.3),z+.4,x+(sx||.3)+.05,z+.45,.4,1.4,H('#8a8a86'));lt('fridge','Buzdolabı',x,z,1.5)};
  const goods=(x0,z0,x1,z1,y)=>{for(let k=0;k<5;k++){const gx=x0+R()*(x1-x0-.3),gz=z0+R()*(z1-z0-.2);mb.box(gx,y,gz,gx+.28,y+.22+R()*.2,gz+.18,mulc([H('#c0463a'),H('#d8a43a'),H('#4a8a5a'),H('#3a6aa0'),H('#c8c0b0')][R()*5|0],dim))}};
- if(type==='ev'){
+ if(b.fe){}
+ else if(type==='ev'){
   blk(.3,.3,1.7,2.4,.45,WOODC);dec(.35,.35,1.65,2.35,.45,.6,H('#c9bfae'));dec(.45,.4,1.55,.85,.6,.72,H('#e8e4dc'));lt('bed','Yatak',1.0,1.4,1.7);
   blk(2.4,.3,2.95,.85,.62,WOODC);lt('cabinet','Komodin',2.65,.6,1.2);
   blk(W-2.1,.3,W-.4,1.0,2.0,H('#5a4028'));dec(W-1.3,1.0,W-1.2,1.02,.2,1.9,H('#2a2018'));lt('wardrobe','Gardırop',W-1.25,.95,1.6);
@@ -66,6 +72,9 @@ function makeInterior(bi){
   blk(.3,D-4.2,1.1,D-2.0,.9,H('#6a5036'));dec(.4,D-3.4,.8,D-2.8,.9,1.1,H('#a8352c'));lt('toolbox','Alet Çantası',.7,D-3.1,1.6);
   for(const [x,z] of[[W-1.1,D-1.4],[W-1.1,D-2.8],[W-2.4,D-1.4]]){solid(x-.28,z-.28,x+.28,z+.28);mb.cyl('y',x,0,z,.28,.8,10,mulc(H('#2f4f6e'),dim),mulc(H('#2f4f6e'),dim*1.2))}
  }
+ // düzenleyiciden gelen eşyalar
+ if(b.fu)for(const f of b.fu){const F=INTFU[f[0]];if(!F)continue;const sw=f[3]?F.d:F.w,sd=f[3]?F.w:F.d,x=Math.max(sw/2,Math.min(W-sw/2,f[1])),z=Math.max(sd/2,Math.min(D-sd/2,f[2]));
+  if(Math.abs(x-W/2)<1.1+sw/2&&z+sd/2>D-1.5)continue;const c=H(F.c);blk(x-sw/2,z-sd/2,x+sw/2,z+sd/2,F.h,c);if(F.top)dec(x-sw/2+.05,z-sd/2+.05,x+sw/2-.05,z+sd/2-.05,F.h,F.h+.08,H(F.top));if(F.loot)lt(F.loot,F.n,x,z,Math.max(1.4,Math.min(sw,sd)+1))}
  // extra crates for taller buildings
  for(let k=0;k<b.floors-1;k++)for(let t=0;t<40;t++){const x=1+R()*(W-3),z=1+R()*(D-4);if(!isFree(x-.75,z-.75,x+1.55,z+1.55)||(z>D-3.4&&Math.abs(x+.4-W/2)<2))continue;blk(x,z,x+.8,z+.8,.8,H('#6e5232'));lt('crateI','Kasa',x+.4,z+.4,1.5);break}
  // rubble in ruined / burned rooms

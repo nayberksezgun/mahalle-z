@@ -104,3 +104,9 @@ Playwright + headless Chrome ile; window.MZ içinde test kancaları var (finishI
 - Ağaç üretimi: ada yolları ve kasaba çevresinde seyrek (yalnız orman hücrelerinde sık).
 - `?harita=yerel&gez=...` artık önce `setWorldSeed(WSEED0)` çağırır (editörle aynı bölge numaraları).
 - Bayraktepe (0.2.27): OSM zirvesi (157 m) hücresi ISLP.fl; orada iki direkte 6×4 m, iki yüzlü Türk bayrağı (flag, camps.js CAMPMESH). Çevresinde 9 hücre bina ve 7 hücre ağaç yok.
+
+## Editör eklentileri (0.2.28)
+- **Yol çiz** (harita.html): sürükleyerek düz yol; genişlik 1–10, kaldırım var/yok. Yeni veri yok, mevcut zemin (`t`) yazılır (1 yol, 2 kaldırım). Diyagonal yollar kare ızgarada basamaklı çıkar.
+- **NPC ekle**: `MAPOV[k].u=[[x,z,yaw,ad,"cümle|cümle",görünüm]]`. Görünüm = CAMPJ anahtarı (hat, zey, cem, mur, ali). Oyunda `placeUNPC` (camps.js) kamp-tipi NPC'yi `CAPT`'a koyar; dokununca `campTalk` -> `q.say` varsa `cdSeq` ile sırayla konuşur. Saldırmaz, hareket etmez.
+- **İç mekân düzenle** (bina panelinde): `bina.fu=[[tür,x,z,dön]]` eşyalar (`INTFU`, interior.js: yatak, masa, sandalye, dolap, raf, kasa, koltuk, buzdolabı, tezgâh; bazıları yağmalanabilir), `bina.fe=1` türe özel varsayılan eşyaları kapatır. `placeOV` bu alanları taşır. Kapı önü (alt orta) boş bırakılır; oraya konan eşya oyunda atlanır.
+- Test kancaları: `MZ.ent(binaNo)`, `MZ.talk(i)`, `MZ.cpt()`.

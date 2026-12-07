@@ -45,7 +45,7 @@ function ovList(k){const o=typeof MAPOV!=='undefined'&&MAPOV&&MAPOV[k];if(o&&o.b
 // el yapımı zemin: MAPOV[k].t = [[satır j, başlangıç sütun i, uzunluk, zemin türü], ...] (0 çimen 1 yol 2 kaldırım 3 toprak 5 kum)
 function applyTerrainOV(k){const o=typeof MAPOV!=='undefined'&&MAPOV&&MAPOV[k];for(const L of[isIslK(k)?ISLO.t:null,o&&o.t])if(L)for(const [j,i0,len,ty] of L)for(let i=i0;i<i0+len;i++)if(inb(i,j)&&T[id(i,j)]!==4)T[id(i,j)]=ty}
 function placeOV(list){for(const o of list){const b={x:o.x,z:o.z,w:o.w,d:o.d,floors:o.floors,st:o.st|0,type:o.type,h:o.floors*FH+.25,wall:H(o.wall),roof:H(o.roof),door:o.door!=null?o.door:o.x+(o.w>>1),seed:o.seed|0,island:!!o.island};
-  const bi=buildings.push(b)-1,RR=mulberry32(b.seed+11),ruinSide=RR()<.5;if(o.nm!==undefined)b.nm=o.nm||null;else nmB(b);
+  const bi=buildings.push(b)-1,RR=mulberry32(b.seed+11),ruinSide=RR()<.5;if(o.nm!==undefined)b.nm=o.nm||null;else nmB(b);if(o.fu&&o.fu.length)b.fu=o.fu;if(o.fe)b.fe=1;
   for(let j=b.z;j<b.z+b.d;j++)for(let i=b.x;i<b.x+b.w;i++){if(!inb(i,j))continue;let h=b.h;
    if(b.st===1){const bk=j===b.z,sd1=ruinSide?i===b.x:i===b.x+b.w-1,fr=j===b.z+b.d-1,sd2=ruinSide?i===b.x+b.w-1:i===b.x;
     if(bk||sd1)h=b.h-(RR()<.35?.4+RR()*.6:0);else if(fr||sd2)h=Math.min(b.h,.5+RR()*.55);else h=.2+RR()*.25;if(fr&&i===b.door)h=.2;h=Math.round(h*5)/5}
