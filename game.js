@@ -275,7 +275,7 @@ function stickHome(){const r=app.getBoundingClientRect();stick.x0=(typeof cfg!==
 window.onResize=()=>{fx.width=W*DPR;fx.height=Hh*DPR;stickHome()};onResize();
 addEventListener('keydown',e=>{keys[e.code]=true;if(state!=='play'||paused)return;
  if(e.code==='Space'){act();e.preventDefault()}if(e.code==='KeyE')interact();if(e.code==='KeyQ')swapTool();if(e.code==='ShiftLeft')setRun(!running);if(e.code==='KeyC')setCrouch(!crouching);
- if(e.code==='KeyI')openPack();if(e.code==='KeyC')openCraft('craft');if(e.code==='KeyB'&&canBuildHere())openBuild();if(e.code==='KeyM')openMap()});
+ if(e.code==='KeyI')openPack();if(e.code==='KeyV')openCraft('craft');if(e.code==='KeyB'&&canBuildHere())openBuild();if(e.code==='KeyM')openMap()});
 addEventListener('keyup',e=>keys[e.code]=false);
 app.addEventListener('pointerdown',e=>{if(state==='intro'&&introK>.05&&e.target.closest('#ui')===null){introK=1;return}if(state!=='play'||paused||e.target!==fx&&e.target!==$('c'))return;
  const r=app.getBoundingClientRect(),x=e.clientX-r.left,y=e.clientY-r.top;if((cfg.lefty?x<W*.42:x>W*.58)||y<Hh*.3)return;
