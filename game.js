@@ -735,7 +735,7 @@ function openCraft(mode,keep){
  const _sc=keep?document.querySelector('#sheet .cl'):null,_st=_sc?_sc.scrollTop:0;
  if(mode)craftMode=mode;const bm=craftMode==='bench';lastTab=bm?'craft':craftMode;
  const now=performance.now(),cd=craftUntil>now,near=benchNear();
- const list=RECIPES.map((r,i)=>[r,i]).filter(([r])=>!!r.bench===bm&&(!r.job||(r.job===J().id&&tutS.jqDone)));
+ const list=RECIPES.map((r,i)=>[r,i]).filter(([r])=>!!r.bench===bm&&(!r.job||(r.job===J().id&&tutS.jqDone))&&(bm||(lvl>=r.lvl&&has(r.req)))); // Üretim sekmesi: yalnız üstündekilerle yapılabilenler
  const cats=CATS.filter(c=>c[0]==='hepsi'||list.some(([r])=>r.cat===c[0]));if(!cats.some(c=>c[0]===craftCat))craftCat='hepsi';
  const SH={hepsi:'Hepsi',alet:'Alet',olta:'Olta',saglik:'Sağlık',malz:'Malz.'};
  const rail=`<div class="rail">${cats.map(c=>`<button class="rl ${c[0]===craftCat?'on':''}" data-cat="${c[0]}">${SH[c[0]]}</button>`).join('')}</div>`;
@@ -744,8 +744,15 @@ function openCraft(mode,keep){
   const inv0=r.gear?(gLv(r.gear[0])===r.gear[1]?1:0):r.id==='bandaj'?inv.bandaj:r.res?inv[r.res]:r.vest?(P.vest?1:0):tools.filter(t=>t.id===r.id).length;
   const act=lock?`<span class="lk">Sv.${r.lvl}</span>`:(can&&!blk&&!cd)?`<button class="bt go" data-r="${i}">Üret</button>`:cd&&can&&!blk?`<button class="bt go" data-r="${i}" disabled>${Math.ceil((craftUntil-now)/1000)} sn</button>`:`<span class="dot ${can?'':'no'}"></span>`;
   return `<div class="r6 ${lock?'lock':''}"><div class="ico">${icon(r.res||r.id)}</div><div class="m"><div class="nm">${rName(r)}${inv0?`<span class="inv">×${inv0}</span>`:''}</div><div class="ds">${lock?`Seviye ${r.lvl} gerekli`:(r.id==='bandaj'&&J().id==='dok'?'+70 can (Şifacı yeteneği).':r.ds)}</div>${reqHtml(r.req)}</div>${act}</div>`}).join('');
+ let brows='';
+ if(!bm&&craftCat==='hepsi'){ // İnşa yanında: üstündekilerle kurulabilenler
+  const ok=BUILDS.map((b,i)=>[b,i]).filter(([b])=>!(b.job&&!(b.job===J().id&&tutS.jqDone))&&!buildDone(b)&&!bLock(b)&&has(b.req));
+  const ic={kumes:'ib_kumes',barikat:'ib_barikat',barikat2:'ib_barikat',tuzak:'ib_tuzak',alarm:'ib_alarm',kapan:'ib_kapan',garden2:'ib_bostan',garden3:'ib_bostan',home:'ib_baraka',fire:'ib_kamp',fence:'ib_cit',bed:'ib_yatak',collector:'ib_toplayici',garden:'ib_bostan',bench:'ib_masa',chest:'sandik',chest2:'sandik2',home1:'ib_kulube',home2:'ib_tasev'};
+  if(ok.length)brows=`<div class="bnote ok">İnşa · üstündekilerle kurabileceklerin</div>`+ok.map(([b,i])=>{const up=b.k==='home1'||b.k==='home2'||b.k==='garden2'||b.k==='garden3',wrong=b.inside===2?(!IN&&!canBuildHere()):(!canBuildHere()||(b.inside?!IN:(IN&&!up)));
+   return `<div class="r6"><div class="ico">${icon(ic[b.k]||'tas')}</div><div class="m"><div class="nm">${b.n}</div><div class="ds">${wrong?(b.inside?'Evin içine girip kur':IN?'Dışarıda kur':'Ormanda kur'):b.ds}</div>${reqHtml(b.req)}</div><button class="bt go" data-b="${i}" ${wrong?'disabled':''}>${up?'Yükselt':'Yerleştir'}</button></div>`}).join('')}
+ const empty=(!bm&&!rows&&!brows)?`<p class="ds" style="padding:10px">Üzerindekilerle şu an üretebileceğin ya da kurabileceğin bir şey yok. Malzeme topla.</p>`:'';
  const qrow=`<div class="qtyr"><span>Adet</span><button class="qb" data-qd="-1">−</button><input class="qn" id="qN" type="number" inputmode="numeric" min="1" max="99" value="${craftQty||1}"><button class="qb" data-qd="1">+</button><button class="qb ${craftQty===0?'on':''}" data-qty="0">Maks</button></div>`;
- openModal(`${tabsH(bm?'bench':'craft')}${note}${qrow}<div class="cw">${rail}<div class="cl">${rows}</div></div>`,'cft');BOOK=true;
+ openModal(`${tabsH(bm?'bench':'craft')}${note}${qrow}<div class="cw">${rail}<div class="cl">${rows}${brows}${empty}</div></div>`,'cft');BOOK=true;if(!bm)bindBuild();
  {const _c=$('sheet').querySelector('.cl');if(_c&&keep)_c.scrollTop=_st}
  $('sheet').querySelectorAll('[data-qty]').forEach(b=>b.onclick=()=>{craftQty=craftQty===0?1:0;openCraft(undefined,true)});
  $('sheet').querySelectorAll('[data-qd]').forEach(b=>b.onclick=()=>{craftQty=Math.max(1,Math.min(99,(craftQty||1)+(+b.dataset.qd)));openCraft(undefined,true)});
@@ -769,6 +776,8 @@ function openBuild(){
  <div class="cw"><div class="cl">${BUILDS.map((b,i)=>{if(b.job&&!(b.job===J().id&&tutS.jqDone))return '';const done=buildDone(b),lock=bLock(b),up=b.k==='home1'||b.k==='home2'||b.k==='garden2'||b.k==='garden3',wrong=!done&&!lock&&(b.inside===2?(!IN&&!canBuildHere()):(!canBuildHere()||(b.inside?!IN:(IN&&!up)))),cnt=b.max>1?` (${BASE[b.k]||0}/${b.max})`:'';
   const ic={kumes:'ib_kumes',barikat:'ib_barikat',barikat2:'ib_barikat',tuzak:'ib_tuzak',alarm:'ib_alarm',kapan:'ib_kapan',garden2:'ib_bostan',garden3:'ib_bostan',home:'ib_baraka',fire:'ib_kamp',fence:'ib_cit',bed:'ib_yatak',collector:'ib_toplayici',garden:'ib_bostan',bench:'ib_masa',chest:'sandik',chest2:'sandik2',home1:'ib_kulube',home2:'ib_tasev'}[b.k]||'tas';
   return `<div class="row ${(lock||wrong)&&!done?'lock':''}"><div class="ico">${icon(ic)}</div><div><div class="nm">${b.n}${cnt}</div><div class="ds">${done?'Yapıldı':lock?(b.k==='bed'||b.k==='chest'||b.k==='chest2'||b.k.startsWith('home')?'Önce ev gerekli':`Seviye ${b.lvl} gerekli`):wrong?(b.inside?'Evin içine girip kur':IN?'Dışarıda kur':'Ormanda kur'):b.ds}</div>${done?'':reqHtml(b.req)}</div>${done?'<span class="ds">✓</span>':`<button class="bt" data-b="${i}" ${lock||wrong||!has(b.req)?'disabled':''}>${up?'Yükselt':'Yerleştir'}</button>`}</div>`}).join('')}</div></div>`,'cft');BOOK=true;
+ bindBuild()}
+function bindBuild(){
  $('sheet').querySelectorAll('[data-b]').forEach(bt=>bt.onclick=()=>{const b=BUILDS[+bt.dataset.b];if(!has(b.req))return;noiseAt(player.x,player.z,J().id==='ins'?28:14);P.noiseT=Math.max(P.noiseT,2);
   if(b.k==='garden2'||b.k==='garden3'){pay(b.req);BASE.gl=b.k==='garden2'?1:2;addXP(15);SFX.play('place');banner(b.n+' tamam!','Daha çok tohum, daha hızlı hasat.');closeModal();dirtyT=1;return}
   if(b.k==='home1'||b.k==='home2'){pay(b.req);if(upgradeHome(b.k==='home1'?1:2)){if(b.k==='home2')P.hp=maxHp();addXP(20);banner(b.n+' tamam!');closeModal()}else{for(const k in RQ(b.req))inv[k]+=RQ(b.req)[k];tipMsg('Evin çevresinde boş yer yok.');closeModal()}}
