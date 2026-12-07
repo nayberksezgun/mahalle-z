@@ -152,12 +152,12 @@ START_CRATE=null;
 for(const sg of SIGNS)markRect(sg.x-1.75*sg.s-.2,sg.z-.2,sg.x-1.75*sg.s+.2,sg.z+.2,3,1);
 if(sp.start){ // plane wreck near the start: holds cloth, a knife and a broken phone
  const R=mulberry32(9),fr=(x,z)=>{for(let dx=-4.6;dx<=3;dx+=.5)for(let dz=-2.4;dz<=2.4;dz+=.5)if(hmAt(x+dx,z+dz)!==0)return false;return true};
- for(let t=0;t<3000;t++){const a=R()*6.2832,d=24+R()*7+t/150,x=PC.x+Math.cos(a)*d,z=PC.z+Math.sin(a)*d;if(x<8||x>N-5||z<5||z>N-8)continue;
+ for(let t=0;t<3000;t++){const a=R()*6.2832,d=46+R()*8+t/150,x=PC.x+Math.cos(a)*d,z=PC.z+Math.sin(a)*d;if(x<8||x>N-5||z<5||z>N-8)continue;
   if(x-4.8<PLOT.x1+1&&x+3.2>PLOT.x0-1&&z-2.6<PLOT.z1+1&&z+2.6>PLOT.z0-1)continue;
   if(!fr(x,z)||Math.hypot(x-PONDC.x,z-PONDC.z)<7)continue;
   props.push({t:'wreck',x,z,yaw:0});markRect(x-2.2,z-.8,x+1.7,z+.8,1.3,1);markRect(x-4.3,z-.55,x-2.7,z+.55,1.3,1);markRect(x-.6,z+.7,x+.5,z+2.2,.4,1);
   const lx=x-.4,lz=z+1.7+.7;lootables.push({x:lx,z:lz,kind:'wreck',full:true,r:1.5,name:'Uçak Enkazı',start:true,cont:{kumas:4,__tool:'bicak',telefon:1},cont0:{kumas:4,__tool:'bicak',telefon:1},keep:1});START_CRATE={x:lx,z:lz};break}
- if(!START_CRATE)for(let t=0;t<4000;t++){const a=R()*6.2832,d=38+R()*10+t/120,x=PC.x+Math.cos(a)*d,z=PC.z+Math.sin(a)*d;if(x<8||x>N-5||z<5||z>N-8)continue;if(x-4.8<PLOT.x1+1&&x+3.2>PLOT.x0-1&&z-2.6<PLOT.z1+1&&z+2.6>PLOT.z0-1)continue;if(hmAt(x,z)!==0||hmAt(x-2,z)!==0||hmAt(x+1,z)!==0||hmAt(x-.4,z+2.3)!==0||hmAt(x-3.5,z)!==0)continue;
+ if(!START_CRATE)for(let t=0;t<4000;t++){const a=R()*6.2832,d=56+R()*10+t/120,x=PC.x+Math.cos(a)*d,z=PC.z+Math.sin(a)*d;if(x<8||x>N-5||z<5||z>N-8)continue;if(x-4.8<PLOT.x1+1&&x+3.2>PLOT.x0-1&&z-2.6<PLOT.z1+1&&z+2.6>PLOT.z0-1)continue;if(hmAt(x,z)!==0||hmAt(x-2,z)!==0||hmAt(x+1,z)!==0||hmAt(x-.4,z+2.3)!==0||hmAt(x-3.5,z)!==0)continue;
   props.push({t:'wreck',x,z,yaw:0});markRect(x-2.2,z-.8,x+1.7,z+.8,1.3,1);markRect(x-4.3,z-.55,x-2.7,z+.55,1.3,1);const lx=x-.4,lz=z+2.4;lootables.push({x:lx,z:lz,kind:'wreck',full:true,r:1.5,name:'Uçak Enkazı',start:true,cont:{kumas:4,__tool:'bicak',telefon:1},cont0:{kumas:4,__tool:'bicak',telefon:1},keep:1});START_CRATE={x:lx,z:lz};break}}
 }
 const FIRE_BARRELS=[];
