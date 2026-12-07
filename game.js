@@ -417,6 +417,10 @@ function act(){
  // zombies first
  let hit=false;const dmg=T.dmg*(1+(tutS.kdmg||0)+(J().id==='ask'&&jLv()>=3?.15:0))*(J().id==='dok'&&!T.gun?.85:1)*(J().id==='ask'?1.25:1)*(curTool().id==='el'&&gLv('eldiven')?1+.3*gLv('eldiven'):1);
  if(T.gun){if(!(P.mag>0)){if((inv.sarjor|0)>0){inv.sarjor--;P.mag=8;tipMsg('Şarjör değişti.');P.cd=.8;updHud(true);return}if((inv.mermi|0)>0){const q=Math.min(8,inv.mermi);inv.mermi-=q;P.mag=q;tipMsg('Mermi dolduruldu.');P.cd=.8;updHud(true);return}tipMsg('Mermi bitti.');P.cd=.4;return}P.mag--;noiseAt(player.x,player.z,30),P.noiseT=4.5;P.cd=.45;P.atkT=.2;P.gunT=.12;let bz=null,bd=11;for(const z of ZL()){const dx=z.x-player.x,dz=z.z-player.z,d=Math.hypot(dx,dz);if(d>10||d<.3)continue;const dt=(dx*player.fx+dz*player.fz)/d;if(dt<.9||d>bd)continue;bz=z;bd=d}GUNFX={x0:player.x,z0:player.z,x1:player.x+player.fx*(bz?bd:9),z1:player.z+player.fz*(bz?bd:9),t:.09};SFX.play('swing');if(bz){SFX.play('zhit');bz.hp-=dmg;bz.hit=.2;if(bz.hp<=0)killZ(bz)}setZL(ZL().filter(z=>!z.dead));updHud(true);return}
+ { // yön yardımı: vuruş anında yakındaki en yakın hedefe dön (çapraz/yan hedefler kaçmasın)
+  let az=null,ad=rch+.2;for(const z of ZL()){if(z.dead)continue;const d=Math.hypot(z.x-player.x,z.z-player.z);if(d<ad){ad=d;az=z}}
+  if(!az&&!IN){ad=1.7;for(const n of nodes){if(!n.alive)continue;const d=Math.hypot(n.x-player.x,n.z-player.z);if(d<ad){ad=d;az=n}}}
+  if(az&&ad>.35){player.fx=(az.x-player.x)/ad;player.fz=(az.z-player.z)/ad}}
  for(const z of ZL()){const dx=z.x-player.x,dz=z.z-player.z,d=Math.hypot(dx,dz);if(d>rch)continue;if(d>.35&&(dx*player.fx+dz*player.fz)/d<(T.reach?.55:.2))continue;
   hit=true;SFX.play(z.human?'hit':'zhit');z.hp-=dmg;z.hit=.2;const k=(T.reach?.7:.5)/(d||1);moveEnt(z,dx*k,dz*k,.3,true);
   if(z.hp<=0)killZ(z)}
@@ -813,6 +817,15 @@ app.addEventListener('pointerdown',e=>{tapS=build&&(e.target===fx||e.target===$(
 app.addEventListener('pointerup',e=>{if(!tapS||!build)return;const d=Math.hypot(e.clientX-tapS.x,e.clientY-tapS.y),dt=performance.now()-tapS.t;tapS=null;if(d>10||dt>350)return;
  const r=app.getBoundingClientRect(),p=groundAt(e.clientX-r.left,e.clientY-r.top);if(p&&Math.hypot(p.x-player.x,p.z-player.z)<9){build.manual=p;placeUpd()}});
 // ---------- sleeping ----------
+// Uyku barı: evin içindeyken görünür; gün boyu dolar, %70'ten sonra yatılabilir (night()>.4)
+function sleepLevel(){const n=night();return n>0?.5+n*.5:tod<.06?1:Math.max(0,(tod-.06)/.58*.5)}
+setInterval(()=>{let el=document.getElementById('sleepBar');const on=state==='play'&&IN&&IN.home&&!menuOn;
+ if(!on){if(el)el.style.display='none';return}
+ if(!el){el=document.createElement('div');el.id='sleepBar';el.style.cssText='position:absolute;left:10px;top:calc(104px + env(safe-area-inset-top));width:118px;padding:5px 8px;background:rgba(32,28,22,.78);box-shadow:0 0 0 2px #14110d,inset 0 0 0 2px rgba(120,108,84,.55);font:700 10px Rubik,sans-serif;color:#d8cfae;z-index:6;pointer-events:none';
+  el.innerHTML='<div style="display:flex;justify-content:space-between;margin-bottom:3px"><span>UYKU</span><span id="sbT"></span></div><div style="position:relative;height:7px;background:#14110d"><div id="sbF" style="height:100%;background:#7a8fe0"></div><i style="position:absolute;left:70%;top:-2px;bottom:-2px;width:2px;background:#e8d9a8"></i></div>';
+  const ui=document.getElementById('ui');(ui||document.body).appendChild(el)}
+ el.style.display='block';const v=sleepLevel(),ok=night()>.4;
+ document.getElementById('sbF').style.width=Math.round(v*100)+'%';document.getElementById('sbF').style.background=ok?'#9fb4ff':'#7a8fe0';document.getElementById('sbT').textContent=ok?'Yatabilirsin':'Henüz erken'},400);
 function sleepNow(){if(trans)return;if(WV){tipMsg('Dışarıda sürü var! Şimdi uyuyamazsın.');return}SFX.play('sleep');if(night()<=.4){tipMsg('Uykun yok. Akşam gel.');return}
  trans=true;paused=true;const f=$('fade');f.style.opacity=1;
  setTimeout(()=>{P.slp=0;tod=.06;dayN++;P.hp=maxHp();P.food=Math.max(5,P.food-20);P.water=Math.max(5,P.water-20);zombies=zombies.filter(z=>Math.hypot(z.x-PC.x,z.z-PC.z)>14);f.style.opacity=0;paused=false;trans=false;banner(dayN+'. Gün','Dinlenmiş uyandın. Canın doldu.');updHud(true)},900)}

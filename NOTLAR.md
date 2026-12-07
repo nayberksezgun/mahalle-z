@@ -144,3 +144,5 @@ Playwright + headless Chrome ile; window.MZ içinde test kancaları var (finishI
 ## 0.2.39 - Cantada can/ac/susuz barlari (HUD) gorunur; kamp zombi siniri daraltildi (r=kamp yaricapi).
 
 ## 0.2.40 - Oyun ici Yerel harita surukleyerek kaydirilir (vc merkezi); kisa dokunus isaret koyar.
+
+## 0.2.41 - Evde UYKU bari (sleepLevel, #sleepBar; %70 esik = yatilabilir). Vurusta yon yardimi: en yakin zombi/dugume doner (act() icinde).
