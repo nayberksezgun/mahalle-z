@@ -121,3 +121,6 @@ Playwright + headless Chrome ile; window.MZ içinde test kancaları var (finishI
 - Enkazda "Ben kimdim ben?" sahnesi artık tetiklenmiyor (kahraman kim olduğunu biliyor). `whoUpdate` yalnızca `look.job<0` iken çalışır; meslek artık girişte seçildiği için atlanır. Enkaz yine bıçak/kumaş/telefon veriyor. `openWho/finishWho` eski kayıtlar için duruyor.
 - Yeni oyun/Öğretici: önce **Gizli personel dosyası** ekranı (`openFile`, create paneli, meslek ve hikâye gizli, buton "Dosyayı onayla": ad, cinsiyet, ten, saç). Sonra helikopter girişi başlar, `window.IVH` ile giriş donar ve `introVerify` Kurt-1 doğrulamasını gösterir: "Sesimi alıyor musun?" → "Eski görevin neydi?" (6 meslek) → "Doğrulandı…" → "Tek yakının Atlas, kardeşin." Bitince giriş (vo_a…) kaldığı yerden sürer. Metin yalnızca yazı; ses kaydı yok (SFX 'radyo2' çalar).
 - finishIntro balonu: "Vadi… Telsiz sustu. Önce hayatta kalmalıyım."
+## MERKEZ animasyonu (0.2.31)
+- Yeni oyun/Öğretici: önce `merkezIntro` (game.js): siyah ekran, tarama çizgileri, daktilo yazısıyla MERKEZ şifreli hat konuşması (~20 sn, "GEÇ ›" tuşu), sonra personel dosyası ekranı. Merkez (devletin komuta yeri) ile Ana Merkez (bilim kenti) karışabilir; gerekirse Karargâh yapılır.
+- Kurt-1 doğrulaması beklerken (`window.IVH`) arkada artık havadan harita yerine helikopter kesiti (`cutDraw`) görünür.
