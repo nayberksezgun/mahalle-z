@@ -1,6 +1,16 @@
 # Mahalle Z — proje notları
 
-Dikey mobil zombi hayatta kalma oyunu. Özel mini WebGL 1.0 motoru, derleme/paket yok: `index.html` dosyasını açmak yeter (olmazsa klasörde `python -m http.server`).
+Dikey mobil zombi hayatta kalma oyunu. Özel mini WebGL 1.0 motoru, derleme/paket yok: `index.html` dosyasını açmak yeter (olmazsa klasörde `python -m http.server`). Sunucusuz `file://` ile açınca ses için bir kez dokunmak gerekir (Edge'e `--autoplay-policy=no-user-gesture-required` verilebilir).
+
+## Yayın ve çalışma kuralları (önce bunu oku)
+- Yayın adresi: https://nayberksezgun.github.io/mahalle-z/ — GitHub Pages, depo `nayberksezgun/mahalle-z`, dal `main`. `git push` sonrası ~1–2 dk içinde yayınlanır, link değişmez.
+- **Sadece kullanıcı "yükle" derse commit/push yap.** Önce yerelde göster/önizle, onay iste.
+- **Sürüm kuralı:** her yayında `version.js` içindeki `GAME_VER` ile `sw.js` içindeki `CACHE='mz-<sürüm>'` AYNI sayıya artırılır. Yeni dosya (ses, resim) eklenirse `sw.js` içindeki `FILES` listesine de eklenir. Sürüm oyun içinde `#verL` etiketinde ve menüde görünür. Son sürüm: **0.2.18**.
+- Service worker "önce ağ, olmazsa önbellek" çalışır; kullanıcı telefonda sayfayı yenileyince yeni sürüm gelir.
+- Commit mesajı sonuna eklenir: `Co-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>`. Commit mesajları ASCII, Türkçe karakter yok. Git yoksa: `C:\Program Files\Git\cmd\git.exe`.
+- **Türkçe karakter bozulması:** PowerShell 5.1'de `Get-Content`/`Set-Content` UTF-8'i bozar. Dosya düzenlerken Edit/Write araçlarını kullan ya da `[IO.File]::ReadAllText/WriteAllText` ile `UTF8Encoding($false)` ver. Commit öncesi kontrol: `Select-String -Pattern 'Ã.|Â·'` (eşleşme olmamalı).
+- Kullanıcı Türkçe konuşur, kısa ve net cevap sever. Tasarımda sık görüş değiştirir; küçük adımlarla önizleme göster.
+- Oyun tuşları: üretim menüsü `V` (eskiden `C`, çömelme ile çakışıyordu).
 
 ## Dosyalar (yükleme sırası index.html'deki gibi)
 - engine.js: WebGL motoru (mesh builder MB, matrisler, E.draw, sis, ağaç/oyuncu dither gizleme)
@@ -17,19 +27,44 @@ Dikey mobil zombi hayatta kalma oyunu. Özel mini WebGL 1.0 motoru, derleme/pake
 - sfxlib.js: efekt kütüphanesi (SFXLIB; Meta Oculus Audio Pack CC BY 4.0 + Kenney CC0), base64 mp3
 - ambs.js: ortam döngüleri (AMBLIB, örn. forest), base64 mp3
 - musiclib.js: müzik parçaları (MUSLIB: menu, gunduz, gece, dalga), base64 mp3
-- audio.js: WebAudio; prosedürel sesler + yukarıdaki kütüphaneleri çözüp çalar (LB_load, AMB_load, MUS_load). Not: eski "müzik YOK" notu artık geçersiz, müzik var
-- game.js: oyun mantığı, menüler, tarifler (RECIPES/BUILDS/ITEMS), öğretici (TUT), yabancı olayı, ölüm sıfırlama (resetGame), window.MZ test API
+- audio.js: WebAudio; prosedürel sesler + yukarıdaki kütüphaneleri çözüp çalar (LB_load, AMB_load, MUS_load)
+- game.js: oyun mantığı, menüler, tarifler (RECIPES/BUILDS/ITEMS), öğretici (TUT), yabancı olayı, ölüm sıfırlama (resetGame), giriş sahnesi (intro), telsiz sesleri (VO, voPlay/voStop), window.MZ test API
+- version.js: sürüm, service worker kaydı, menü başlığındaki A harfi bölme kodu (`mzSplitA`)
+- sw.js: önbellek; manifest.webmanifest + icon-192/512.png: "ana ekrana ekle" (PWA)
+- vo_a.mp3, vo_b.mp3, vo_d.mp3: giriş sahnesi telsiz sesleri
 
 Not: ambs/musiclib/sfxlib/sounds.js base64 ses içerdiği için büyük (toplam ~3,8 MB); elle düzenlenmez, üretilip değiştirilir. Ses ekleme/kredi için `oyun-ses-muzik-kutuphanesi` skill'i var.
 
-## Test
-Playwright + headless Chrome ile; window.MZ içinde test kancaları var (finishIntro, give, addTool, eh, pl...). window.MZhold=true giriş animasyonunu dondurur.
+## Menü logosu (index.html, `<svg class="on-pulse on-flicker on-hand">`)
+- Piksel sanat Z (`mz-z-logo.png`, 64x64 ızgara, x3 büyütülmüş) ve eller (`mz-hand.png` zombi, `mz-hand-human.png` insan: bilim insanı önlüğü kolluğu). Resimler `pixel-sprite` skill'inin Python aracıyla üretildi; üretim betikleri (z_icon.py, hand2.py, build_fx.py) depoda yok, yerel geçici klasördeydi. Resim değişikliği gerekiyorsa yeniden çizilir.
+- Başlık `MAHALLE` Anton yazı tipiyle, `<g id="ttl">` içinde iki `<text>` (gölge + dolgu).
+- Efektler: nabız (Z parlaması), titreyen neon, el. **Kaldırılanlar (kullanıcı istemedi, geri getirme):** Z'deki yarık/kıymıklar, akan kan damlaları, parçalanıp birleşme, kor, ışık süpürmesi.
+- 15 sn'lik el döngüsü (`.fx-hand`, CSS keyframes `zhand/zhz/zhh/zaA`): zombi eli çıkar, titrer → pikselleşerek insan eline döner → yukarı uzanıp **A harfini (MAHALLE'nin 4. harfi) ayağından tutar** → aşağı çeker; A eğilip yassılarak çizgide (clipPath `chand`, y<107) elle birlikte kaybolur → birkaç kez belli belirsiz yanıp sönerek geri gelir.
+- El altında kol var (`.hz`/`.hh` grupları, zombide kirli kol, insanda beyaz kol) — el yükselince boşluk kalmasın diye.
+- `mzSplitA()` (version.js): sayfa yazı tipiyle yüklenince A'yı ayrı `.aA` grubuna böler. **A'nın animasyon başlangıcı elin animasyonunun `startTime` değerine eşitlenir** (aksi halde döngüler kayar; geçmişte bu hata yaşandı).
+- Tagline: "Hayatta kal. / Kardeşini bul. / Sırları çöz." üç satır.
 
-## Git
-- 2026-12-07: Git 2.56 kuruldu (winget), depo `D:\Mahalle Z\oyun` içinde başlatıldı, dal `main`, ilk commit devralınan durumu içerir. Uzak depo (remote) yok.
-- Commit kimliği yalnızca bu depoya özel (local config). `.gitignore`: node_modules, *.log, .claude/
-- Yeni git oturumunda PATH yoksa: `C:\Program Files\Git\cmd\git.exe`
+## Giriş sahnesi (helikopter) — game.js `updateGame` içinde `state==='intro'`
+Zaman `T` (sn) = `introK*12`; `T<5` kısmı (kesit sahnesi) 2.4 kat yavaşlatıldı (ses sığsın diye). Ekrana dokunmak sahneyi atlar (`finishIntro`, sesi de keser).
+
+| T | Konuşan | Metin | Ses |
+|---|---|---|---|
+| 0–1,7 | Kurt-1 · telsiz | Vadiye yaklaşıyoruz. Bırakma noktasına on saniye. | vo_a.mp3 |
+| 1,7–3,4 | Kurt-1 · telsiz | Karıştırıcı açık. Yere inince cevap veremezsin. | vo_b.mp3 |
+| 3,4–5 | Sen | Atlas… Geliyorum. | yok (kayıt bekleniyor) |
+| 5–9 | Kurt-1 · telsiz | Kardeşin bu vadide bir yerde. Bul onu. | vo_d.mp3 |
+| 9+ | Elinde hiçbir şey yok | Yerdeki dal ve taşlarla başla. | yok |
+
+Sonra oyuncu: "Neredeyim ben? Etrafa bakınmalıyım…". Metinler `cp.innerHTML` nesnesinde (anahtarlar a–e), sesler `VO={a,b,d}`.
+- Sesler kullanıcının kendi kayıtları (`D:\Mahalle Z\KAYITLAR\Kayıt (10/11/12).m4a`, depoda yok). FFmpeg (winget `Gyan.FFmpeg`) ile: sessizlik kırpıldı, 900–2000 Hz bant, sert sıkıştırma, bit kırma, titreme, çınlama, kopmalar, yoğun statik; başta/sonda **sentetik** tuş "çak" + statik + bitiş bipi eklendi. Kullanıcı sentetik baş/son seslerini beğenmedi, "sonra bakarız": ileride Freesound/OpenGameArt'tan CC0 telsiz tuş/roger bip örneği ile değiştirilecek.
+- Metinler kullanıcı tarafından düzeltilecekti; değişirse sesler yeniden kaydedilmeli.
+- Konuşma sesi (TTS) için lisansı sorunsuz kaynak aranırsa: Piper `tr_TR-dfki` ticari DEĞİL (CC BY-NC-SA), XTTS v2 ticari değil. Apache-2.0 adaylar: FreyaTTS-small, Yazgı-tts-1, zerre-tts; ya da ücretli plan (ElevenLabs/Google/Azure) veya gerçek kayıt.
+
+## Test
+Playwright + headless Chrome ile; window.MZ içinde test kancaları var (finishIntro, give, addTool, eh, pl...). window.MZhold=true giriş animasyonunu dondurur. Menü animasyonlarını önizlemek için gömülü tarayıcı panelinde betikler çalışmaz (statik görüntü); CSS animasyonları durdurulmuş `animation-delay:-Ns` ile kare kare görülür.
 
 ## Yapılacak
 - Karakter yetenekleri (her karaktere 1, kullanıcı yazacak)
 - Eşya açıklamalarının kullanıcı tarafından düzenlenmesi (game.js: ITEM_DS, TOOL_DS)
+- Giriş sahnesinde "Sen" repliği için kayıt (efektsiz, yakın ses) ve gerçek telsiz tuş sesleri
+- Giriş sahnesi metinlerinin kullanıcı düzeltmesi
