@@ -15,7 +15,7 @@ let cfT=0,cfV={d:6.6,ey:1.3,ty:-.55};
 function createFrame(){if(window.BAGV)return{d:8.6,ey:1.05,ty:-.8};const now=performance.now();if(now-cfT>200&&Hh){cfT=now;
  const pn=document.querySelector('#create .panel'),tp=document.querySelector('#create .top');
  if(pn&&tp&&pn.offsetHeight){const top=tp.getBoundingClientRect().bottom,bot=pn.getBoundingClientRect().top,gap=Math.max(110,bot-top),fy=(top+bot)/2/Hh;
-  const Vh=1.95/clamp(gap/Hh*.8,.12,.62),d=clamp(Vh*1.33,4.6,11),vis=2*d*Math.tan(.36),ty=.95+(fy-.5)*vis;cfV={d,ty,ey:ty+1.85}}}
+  const Vh=1.95/clamp(gap/Hh*.8,.12,.62),d=clamp(Vh*1.33*.62,2.7,window.FILEV?6:11),vis=2*d*Math.tan(.36),ty=.95+(fy-.5)*vis;cfV={d,ty,ey:ty+1.85}}}
  return cfV}
 function lightState(){
  const nt=tod<.06?1-tod/.06:tod<.64?0:tod<.76?(tod-.64)/.12:1;

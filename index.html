@@ -87,7 +87,7 @@ canvas{display:block}
 #big{width:100%;height:100%;cursor:crosshair}
 .mapbar{display:flex;gap:8px;justify-content:space-between;align-items:center;margin-top:10px;font:600 12px/1.3 Rubik;opacity:.9}
 #create{position:absolute;inset:0;display:flex;flex-direction:column;justify-content:space-between;z-index:4;pointer-events:none}
-#create .top{padding:calc(18px + env(safe-area-inset-top)) 18px 0;text-align:center}
+#create::before{content:"";position:absolute;inset:0;pointer-events:none;background:radial-gradient(ellipse at 50% 38%,rgba(6,8,6,.15),rgba(4,6,4,.62) 78%),linear-gradient(rgba(4,6,4,.35),rgba(4,6,4,.5));animation:cfade 1.1s ease-out both}#create .top,#create .panel{animation:cfade 1.1s ease-out both}@keyframes cfade{from{opacity:0}to{opacity:1}}#create .clogo{filter:drop-shadow(0 3px 10px rgba(0,0,0,.8))}#create .top{position:relative;z-index:1;padding:calc(18px + env(safe-area-inset-top)) 18px 0;text-align:center}
 #create h1{margin:0;font:900 40px/1 Rubik;color:var(--parch);text-shadow:0 3px 0 #000,0 0 24px rgba(0,0,0,.8);letter-spacing:-.5px}
 #create h1 em{font-style:normal;color:#9cb84a}
 #create .top p{margin:6px 0 0;font:600 13px/1.3 Rubik;text-shadow:0 1px 3px #000;opacity:.9}
@@ -508,7 +508,7 @@ body.lefty #act{right:auto;left:4px}body.lefty #hand{right:auto;left:118px}body.
   <div class="mfoot">Öğretici: görevlerle öğrenerek başla · Yeni oyun: görevsiz</div>
  </div>
  <div id="create" class="hide">
-  <div class="top"><button id="cBack" style="pointer-events:auto;position:absolute;left:12px;top:calc(14px + env(safe-area-inset-top));font:800 14px Rubik;padding:9px 14px;border-radius:12px;border:1px solid var(--line);background:rgba(18,16,14,.85);color:var(--parch);cursor:pointer">← Geri</button><h1>Mahalle <em>Z</em></h1><p>Kıyametten sonraki ilk sabah. Eskiden kimdin?</p></div>
+  <div class="top"><button id="cBack" style="pointer-events:auto;position:absolute;left:12px;top:calc(14px + env(safe-area-inset-top));font:800 14px Rubik;padding:9px 14px;border-radius:12px;border:1px solid var(--line);background:rgba(18,16,14,.85);color:var(--parch);cursor:pointer">← Geri</button><h1 aria-label="Mahalle Z" class="clogo"><svg width="300" height="78" viewBox="0 0 300 78" style="display:block;margin:0 auto;overflow:visible"><defs><filter id="rgc"><feTurbulence baseFrequency=".09" numOctaves="2" seed="9" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale="2.5"/></filter></defs><g filter="url(#rgc)" font-family="Anton,Rubik,sans-serif" font-weight="900" font-size="46" letter-spacing="5"><text x="5" y="58" fill="#000" opacity=".7" textLength="212" lengthAdjust="spacingAndGlyphs">MAHALLE</text><text x="2" y="55" fill="#f1e5cf" textLength="212" lengthAdjust="spacingAndGlyphs">MAHALLE</text><text x="238" y="63" fill="#000" opacity=".7" font-size="64">Z</text><text x="235" y="60" fill="#e0483a" font-size="64">Z</text></g></svg></h1><p>Kıyametten sonraki ilk sabah. Kılıf mesleğin ne?</p></div>
   <div class="panel">
    <input id="nm" maxlength="16" value="Hayatta Kalan" aria-label="İsim">
    <div class="seg" id="gSeg"><button data-g="m" class="on">Erkek</button><button data-g="f">Kadın</button></div>

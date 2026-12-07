@@ -229,8 +229,8 @@ function voStop(){if(voCur){try{voCur.pause()}catch(e){}voCur=null}}
 function voPlay(k){if(!VO[k])return;voStop();try{if(window.SFX&&!SFX.on)return;if(typeof cfg!=='undefined'&&cfg&&cfg.sfx===0)return;const a=new Audio(VO[k]);a.volume=Math.min(1,.95*((typeof cfg!=='undefined'&&cfg&&cfg.vol!=null)?cfg.vol/.85:1));voCur=a;const p=a.play();if(p&&p.catch)p.catch(()=>{})}catch(e){}}
 // ---- giriş: "gizli personel dosyası" (ad + görünüm), sonra helikopterde Kurt-1'in kimlik doğrulaması (meslek) ----
 let FILEM=false;
-function fileUI(on){const p=document.querySelector('#create .top p');$('go').textContent=on?'Dosyayı onayla':'Hayatta kalmaya başla';if(p)p.textContent=on?'Gizli personel dosyası. Adını, görünüşünü ve eski görevini kayda geç.':'Kıyametten sonraki ilk sabah. Eskiden kimdin?'}
-function openFile(){FILEM=true;WHO=false;WHOV=0;state='create';paused=false;fileUI(true);look.job=0;showJob();$('jobs').querySelectorAll('button').forEach((x,i)=>x.classList.toggle('on',i===0));$('ui').classList.add('hide');$('create').classList.remove('hide');camMode='create'}
+function fileUI(on){const p=document.querySelector('#create .top p');$('go').textContent=on?'Dosyayı onayla':'Hayatta kalmaya başla';if(p)p.textContent=on?'Gizli personel dosyası. Adını, görünüşünü ve kılıf mesleğini kayda geç.':'Kıyametten sonraki ilk sabah. Eskiden kimdin?'}
+function openFile(){FILEM=true;window.FILEV=1;cfT=0;WHO=false;WHOV=0;state='create';paused=false;fileUI(true);look.job=0;showJob();$('jobs').querySelectorAll('button').forEach((x,i)=>x.classList.toggle('on',i===0));$('ui').classList.add('hide');$('create').classList.remove('hide');camMode='create'}
 // oyuna başla -> önce MERKEZ ile şifreli hat konuşması (daktilo animasyonu), bitince personel dosyası ekranı
 function merkezIntro(cb){
  let el=document.getElementById('mrk');if(el)el.remove();
@@ -247,6 +247,8 @@ function merkezIntro(cb){
   ['m','MERKEZ: Saha görevlisi, sesin net geliyor.'],
   ['m','MERKEZ: Atlas’tan kırk bir gündür haber alamıyoruz. Son sinyali Sessiz Vadi’den geldi, sonra hat kesildi.'],
   ['m','MERKEZ: Emir basit. Vadiye in, Atlas’ı bul. Ana Merkez’deki belgeleri güvene al.'],
+  ['m','MERKEZ: Bir şey daha. Sen aslında saha ajanısın. Kimliğini saklamak için sivil bir işte de çalışıyorsun.'],
+  ['m','MERKEZ: Dosyana o kılıf mesleğini yaz. Vadide herkes seni onunla tanıyacak.'],
   ['m','MERKEZ: Bu görüşme hiçbir yere yazılmıyor. Sana güveniyoruz.'],
   ['',''],['sys','> Sicilini doğrulamak için dosyanı tamamla.'],['sys','> [HAT KAPANDI]']];
  SFX.init();try{SFX.play('radyo2',5)}catch(e){}
@@ -261,10 +263,10 @@ function introVerify(){
  window.IVH=true;SFX.init();SFX.play('radyo2',5);const K='KURT-1 · TELSİZ',fin=()=>{cdEnd();window.IVH=false};
  const j=JOBS[look.job]||JOBS[0];
  cdSay(K,'Hayatta Kalan, burası Kurt-1. Sesimi alıyor musun?',[['Alıyorum.',()=>{SFX.play('radyo2',5);
-  cdSay(K,j.id==='isz'?'Kimlik doğrulaması: kayıtlarda işsiz görünüyorsun. Garip, dosyanın üstü kapatılmış. Neyse, kayıt alındı: '+name+'.':'Kimlik doğrulaması: '+j.n+'. Kayıtlarla uyuşuyor, '+name+'.',[['Devam',()=>cdSay(K,'Dosyanda tek yakın kayıtlı: Atlas, kardeşin. Onu bulmak için gönderildin. Sinyal kesiliyor, dinle.',[['Dinliyorum',fin]])]])}]])}
+  cdSay(K,j.id==='isz'?'Kılıf mesleğin: işsiz. Dikkat çekmemenin en sade yolu. Kayıt alındı, '+name+'.':'Kılıf mesleğin: '+j.n+'. Kayıtlarla uyuşuyor, '+name+'. Ajan kimliğini yanında taşıma.',[['Devam',()=>cdSay(K,'Dosyanda tek yakın kayıtlı: Atlas, kardeşin. Onu bulmak için gönderildin. Sinyal kesiliyor, dinle.',[['Dinliyorum',fin]])]])}]])}
 function startGame(){
  if(WHO){finishWho();return}
- const fromFile=FILEM;if(FILEM){FILEM=false;fileUI(false)}
+ const fromFile=FILEM;if(FILEM){FILEM=false;window.FILEV=0;fileUI(false)}
  name=($('nm').value||'Hayatta Kalan').trim().slice(0,16);
  resetGame(false);
  $('create').classList.add('hide');state='intro';camMode='far';introK=0;introOn=true;cam.x=player.x;cam.z=player.z;
@@ -1396,7 +1398,7 @@ function toMenu(){
  menuT=performance.now();saveGame();regTrans=false;paused=false;newWorld(true);$('pauseM').classList.add('hide');$('modal').classList.add('hide');IN=null;state='create';$('ui').classList.add('hide');
  menuScene();$('mainMenu').classList.remove('hide');$('mMain').classList.remove('hide');$('mSetP').classList.add('hide');refreshCont();menuT=performance.now()}
 $('mCont').onclick=()=>{if(performance.now()-menuT<900)return;if(!loadGame())refreshCont()};
-$('cBack').onclick=()=>{if(state==='play')return;FILEM=false;fileUI(false);menuT=performance.now();newWorld(true);state='create';menuScene();$('create').classList.add('hide');$('mainMenu').classList.remove('hide');$('mMain').classList.remove('hide');$('mSetP').classList.add('hide');refreshCont();menuT=performance.now()};
+$('cBack').onclick=()=>{if(state==='play')return;FILEM=false;window.FILEV=0;fileUI(false);menuT=performance.now();newWorld(true);state='create';menuScene();$('create').classList.add('hide');$('mainMenu').classList.remove('hide');$('mMain').classList.remove('hide');$('mSetP').classList.add('hide');refreshCont();menuT=performance.now()};
 $('mnuB').onclick=()=>{if(state!=='play'||paused||trans)return;paused=true;$('pauseM').classList.remove('hide');$('pMain').classList.remove('hide');$('pSetP').classList.add('hide')};
 $('pUn').onclick=()=>{const px=player.x,pz=player.z;let best=null;for(let r=1.1;r<=9&&!best;r+=.45){for(let a=0;a<28;a++){const x=px+Math.cos(a*.2244)*r,z=pz+Math.sin(a*.2244)*r;if(!IN&&(x<1||z<1||x>N-1||z>N-1))continue;if(free(x,z,.62)&&free(x,z,.3)){best={x,z};break}}}
  if(best){player.x=best.x;player.z=best.z;cam.x=best.x;cam.z=best.z}$('pauseM').classList.add('hide');paused=false;tipMsg(best?'Serbest bir yere taşındın.':'Uygun boş yer bulunamadı.')};

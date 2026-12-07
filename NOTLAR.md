@@ -128,3 +128,5 @@ Playwright + headless Chrome ile; window.MZ içinde test kancaları var (finishI
 - Personel dosyası ekranı artık eski karakter seçme ekranı: ad, cinsiyet, ten, saç ve **meslek listesi** (hikâye, artı ve eksi yetenekler görünür). Kurt-1 doğrulaması artık soru sormaz: seçilen mesleği teyit eder ("Kimlik doğrulaması: Asker…").
 - MERKEZ animasyonu: ekran baştan opak (sahne görünmez), çıkışta önce dosya ekranının kamerası hazırlanır sonra perde kalkar. Dosya ekranında (state 'create') NPC isim yazıları çizilmez.
 - NPC konuşma alanı `q.ln` (eskiden `q.say`; `q.say` CAPT konuşma balonu için ayrılmış).
+## 0.2.33 - Dosya ekrani yeniden tasarim
+- Dosya ekrani koyu gradyan + fade-in, menudeki MAHALLE Z logosu (Z yanda), karakter yakin (FILEV d<=6), kilif meslek anlatimi Merkez ve Kurt-1 konusmasinda.
