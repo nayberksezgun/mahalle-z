@@ -21,11 +21,18 @@ const m4={
 };
 const chain=(...ms)=>ms.reduce((a,b)=>m4.mul(a,b));
 class MB{
- constructor(){this.d=[];this.m=null}
- v(p,n,c){let x=p[0],y=p[1],z=p[2],nx=n[0],ny=n[1],nz=n[2];const m=this.m;
+ constructor(){this.d=[];this.t=[];this.m=null}
+ v(p,n,c,tu,tv){let x=p[0],y=p[1],z=p[2],nx=n[0],ny=n[1],nz=n[2];const m=this.m;
   if(m){const X=m[0]*x+m[4]*y+m[8]*z+m[12],Y=m[1]*x+m[5]*y+m[9]*z+m[13],Z=m[2]*x+m[6]*y+m[10]*z+m[14];x=X;y=Y;z=Z;
    const NX=m[0]*nx+m[4]*ny+m[8]*nz,NY=m[1]*nx+m[5]*ny+m[9]*nz,NZ=m[2]*nx+m[6]*ny+m[10]*nz;nx=NX;ny=NY;nz=NZ}
-  this.d.push(x,y,z,nx,ny,nz,c[0],c[1],c[2])}
+  if(tu===undefined)this.d.push(x,y,z,nx,ny,nz,c[0],c[1],c[2]);else this.t.push(x,y,z,nx,ny,nz,c[0],c[1],c[2],tu,tv)}
+ // dokulu kare: a=sol alt, b=sag alt, c=sag ust, d=sol ust; r=TX[ad] karosu; (u0,v0..u1,v1) ile karonun bir kismi da alinabilir
+ tq(a,b,c,d,ca,cb,cc,cd,ref,r,fv){
+  const ux=b[0]-a[0],uy=b[1]-a[1],uz=b[2]-a[2],vx=c[0]-a[0],vy=c[1]-a[1],vz=c[2]-a[2];
+  let nx=uy*vz-uz*vy,ny=uz*vx-ux*vz,nz=ux*vy-uy*vx;const l=Math.hypot(nx,ny,nz)||1;nx/=l;ny/=l;nz/=l;
+  if(ref){const cx=(a[0]+c[0])/2-ref[0],cy=(a[1]+c[1])/2-ref[1],cz=(a[2]+c[2])/2-ref[2];if(cx*nx+cy*ny+cz*nz<0){nx=-nx;ny=-ny;nz=-nz}}
+  const n=[nx,ny,nz],W=window.TEXW,Hh=window.TEXH,u0=(r[0]+.5)/W,u1=(r[0]+r[2]-.5)/W,t0=(r[1]+.5)/Hh,t1=(r[1]+(fv==null?r[3]:r[3]*fv)-.5)/Hh;
+  this.v(a,n,ca,u0,t1);this.v(b,n,cb,u1,t1);this.v(c,n,cc,u1,t0);this.v(a,n,ca,u0,t1);this.v(c,n,cc,u1,t0);this.v(d,n,cd,u0,t0)}
  quad(a,b,c,d,ca,cb,cc,cd,ref){
   const ux=b[0]-a[0],uy=b[1]-a[1],uz=b[2]-a[2],vx=c[0]-a[0],vy=c[1]-a[1],vz=c[2]-a[2];
   let nx=uy*vz-uz*vy,ny=uz*vx-ux*vz,nz=ux*vy-uy*vx;
@@ -51,11 +58,12 @@ class MB{
    const cc=capc||mulc(col,1.1);this.quad(c1,a[1],b[1],b[1],cc,cc,cc,cc,[ref[0]-(c1[0]-ref[0]),ref[1]-(c1[1]-ref[1]),ref[2]-(c1[2]-ref[2])]);
    this.quad(c0,b[0],a[0],a[0],cc,cc,cc,cc,[ref[0]-(c0[0]-ref[0]),ref[1]-(c0[1]-ref[1]),ref[2]-(c0[2]-ref[2])])}}
  push(m){const prev=this.m;this.m=prev?m4.mul(prev,m):m;return prev}
- up(gl){const a=new Float32Array(this.d);const b=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,b);gl.bufferData(gl.ARRAY_BUFFER,a,gl.STATIC_DRAW);return{b,n:a.length/9}}
+ up(gl){const a=new Float32Array(this.d);const b=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,b);gl.bufferData(gl.ARRAY_BUFFER,a,gl.STATIC_DRAW);const o={b,n:a.length/9};
+  if(this.t.length){const t=new Float32Array(this.t),bt=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,bt);gl.bufferData(gl.ARRAY_BUFFER,t,gl.STATIC_DRAW);o.bt=bt;o.nt=t.length/11}return o}
 }
-const VS=`attribute vec3 aP;attribute vec3 aN;attribute vec3 aC;uniform mat4 uVP;uniform mat4 uM;varying vec3 vC;varying vec3 vN;varying vec3 vW;
-void main(){vec4 w=uM*vec4(aP,1.0);vW=w.xyz;vN=(uM*vec4(aN,0.0)).xyz;vC=aC;gl_Position=uVP*w;}`;
-const FS=`precision mediump float;varying vec3 vC;varying vec3 vN;varying vec3 vW;
+const VS=`attribute vec3 aP;attribute vec3 aN;attribute vec3 aC;attribute vec2 aT;uniform mat4 uVP;uniform mat4 uM;varying vec3 vC;varying vec3 vN;varying vec3 vW;varying vec2 vT;
+void main(){vec4 w=uM*vec4(aP,1.0);vW=w.xyz;vN=(uM*vec4(aN,0.0)).xyz;vC=aC;vT=aT;gl_Position=uVP*w;}`;
+const FS=`precision mediump float;varying vec3 vC;varying vec3 vN;varying vec3 vW;varying vec2 vT;uniform sampler2D uTx;uniform float uUseT;
 uniform vec3 uL;uniform vec3 uSun;uniform vec3 uAmb;uniform vec3 uFogC;uniform vec3 uCam;uniform vec3 uPly;uniform vec3 uTint;
 uniform vec3 uPLp[4];uniform vec3 uPLc[4];uniform float uPLr[4];
 uniform float uFogN;uniform float uFogF;uniform float uAlpha;uniform float uFlash;uniform float uEmit;uniform float uOcc;
@@ -64,23 +72,30 @@ void main(){
  vec3 n=normalize(vN);
  vec3 lit=uAmb*(0.72+0.28*n.y)+uSun*max(dot(n,-uL),0.0);
  for(int i=0;i<4;i++){vec3 lp=uPLp[i]-vW;float d=length(lp);float a=max(0.0,1.0-d/uPLr[i]);a*=a;lit+=uPLc[i]*a*(0.4+0.6*max(dot(n,lp/max(d,0.001)),0.0));}
- vec3 base=vC*uTint;vec3 col=mix(base*lit,base,uEmit);col=mix(col,vec3(1.0,0.96,0.9),uFlash);
+ vec3 base=vC*uTint;if(uUseT>0.5){vec4 tx=texture2D(uTx,vT);float lm=clamp(dot(vC,vec3(0.333))*1.5,0.35,1.0);base=mix(tx.rgb*lm*uTint,vC*uTint*tx.rgb*1.12,tx.a);}vec3 col=mix(base*lit,base,uEmit);col=mix(col,vec3(1.0,0.96,0.9),uFlash);
  float f=clamp((distance(vW,uCam)-uFogN)/(uFogF-uFogN),0.0,1.0);col=mix(col,uFogC,f);
  gl_FragColor=vec4(col,uAlpha);}`;
 function makeGL(cv){
  const gl=cv.getContext('webgl',{antialias:true,alpha:false});
  const sh=(t,s)=>{const o=gl.createShader(t);gl.shaderSource(o,s);gl.compileShader(o);if(!gl.getShaderParameter(o,gl.COMPILE_STATUS))throw gl.getShaderInfoLog(o);return o};
  const p=gl.createProgram();gl.attachShader(p,sh(gl.VERTEX_SHADER,VS));gl.attachShader(p,sh(gl.FRAGMENT_SHADER,FS));gl.linkProgram(p);gl.useProgram(p);
- const U={};for(const n of['uVP','uM','uL','uSun','uAmb','uFogC','uCam','uPly','uTint','uPLp','uPLc','uPLr','uFogN','uFogF','uAlpha','uFlash','uEmit','uOcc'])U[n]=gl.getUniformLocation(p,n);
- const A={P:gl.getAttribLocation(p,'aP'),N:gl.getAttribLocation(p,'aN'),C:gl.getAttribLocation(p,'aC')};
+ const U={};for(const n of['uVP','uM','uL','uSun','uAmb','uFogC','uCam','uPly','uTint','uPLp','uPLc','uPLr','uFogN','uFogF','uAlpha','uFlash','uEmit','uOcc','uTx','uUseT'])U[n]=gl.getUniformLocation(p,n);
+ const A={P:gl.getAttribLocation(p,'aP'),N:gl.getAttribLocation(p,'aN'),C:gl.getAttribLocation(p,'aC'),T:gl.getAttribLocation(p,'aT')};
  gl.enableVertexAttribArray(A.P);gl.enableVertexAttribArray(A.N);gl.enableVertexAttribArray(A.C);
  gl.enable(gl.DEPTH_TEST);
+ // bina dokusu atlasi (tex.js, data URI). Yuklenene kadar dokulu parcalar cizilmez.
+ let TEXOK=false;{const tx=gl.createTexture();gl.activeTexture(gl.TEXTURE0);gl.bindTexture(gl.TEXTURE_2D,tx);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,1,1,0,gl.RGBA,gl.UNSIGNED_BYTE,new Uint8Array([255,255,255,255]));
+  gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.NEAREST);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MAG_FILTER,gl.NEAREST);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE);
+  gl.uniform1i(U.uTx,0);gl.uniform1f(U.uUseT,0);
+  if(window.TEXURL){const im=new Image();im.onload=()=>{gl.activeTexture(gl.TEXTURE0);gl.bindTexture(gl.TEXTURE_2D,tx);gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL,false);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,im);TEXOK=true};im.src=window.TEXURL}}
  const ONE=[1,1,1];
  function draw(mesh,M,tint,emit,alpha,flash,occ){
   gl.bindBuffer(gl.ARRAY_BUFFER,mesh.b);
   gl.vertexAttribPointer(A.P,3,gl.FLOAT,false,36,0);gl.vertexAttribPointer(A.N,3,gl.FLOAT,false,36,12);gl.vertexAttribPointer(A.C,3,gl.FLOAT,false,36,24);
   gl.uniformMatrix4fv(U.uM,false,M||IDM);gl.uniform3fv(U.uTint,tint||ONE);gl.uniform1f(U.uEmit,emit||0);gl.uniform1f(U.uAlpha,alpha==null?1:alpha);gl.uniform1f(U.uFlash,flash||0);gl.uniform1f(U.uOcc,occ||0);
-  gl.drawArrays(gl.TRIANGLES,0,mesh.n)}
+  if(mesh.n)gl.drawArrays(gl.TRIANGLES,0,mesh.n);
+  if(mesh.bt){gl.bindBuffer(gl.ARRAY_BUFFER,mesh.bt);gl.vertexAttribPointer(A.P,3,gl.FLOAT,false,44,0);gl.vertexAttribPointer(A.N,3,gl.FLOAT,false,44,12);gl.vertexAttribPointer(A.C,3,gl.FLOAT,false,44,24);gl.vertexAttribPointer(A.T,2,gl.FLOAT,false,44,36);
+   gl.enableVertexAttribArray(A.T);gl.uniform1f(U.uUseT,1);gl.drawArrays(gl.TRIANGLES,0,mesh.nt);gl.uniform1f(U.uUseT,0);gl.disableVertexAttribArray(A.T)}}
  const IDM=m4.I();
  return{gl,U,draw};
 }

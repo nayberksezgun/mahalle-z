@@ -197,12 +197,15 @@ function buildBuilding(mb,b){
  const R=mulberry32(b.seed);
  const wallC=b.st===2?mixc(b.wall,SOOT,.55):b.wall;
  const roofC=b.st===2?H('#262220'):b.st===1?H('#6d665b'):b.roof;
+ const TXO=typeof TX!=='undefined'&&window.TX,sty=(b.type==='depo'||b.seed%3===0)?'brick':'plaster';
  const hAt=(i,j)=>(inb(i,j)&&BI[id(i,j)]===buildings.indexOf(b))?BH[id(i,j)]:0;
  const dirs=[[1,0],[-1,0],[0,1],[0,-1]];
  for(let j=b.z;j<b.z+b.d;j++)for(let i=b.x;i<b.x+b.w;i++){
   const h=BH[id(i,j)];
   const tc=b.st===1&&h<b.h-.1?mixc(H('#6b6559'),wallC,.3):mulc(roofC,.92+R()*.12);
-  mb.quad([i,h,j],[i+1,h,j],[i+1,h,j+1],[i,h,j+1],tc,tc,tc,tc,[i+.5,h-1,j+.5]);
+  if(TXO){const rk=b.st===1?(R()<.5?'r_rubble':'r_gravel'):b.st===2?'r_rubble':b.type==='depo'?'r_metal':b.type==='ofis'?'r_concrete':b.type==='ev'&&b.seed%2?'r_tile':(R()<.25?'r_gravel':'r_tar');
+   mb.tq([i,h,j],[i+1,h,j],[i+1,h,j+1],[i,h,j+1],tc,tc,tc,tc,[i+.5,h-1,j+.5],TX[rk])}
+  else mb.quad([i,h,j],[i+1,h,j],[i+1,h,j+1],[i,h,j+1],tc,tc,tc,tc,[i+.5,h-1,j+.5]);
   for(const [dx,dz] of dirs){
    const nh=hAt(i+dx,j+dz);if(nh>=h)continue;
    let a,bq,c,d;
@@ -211,11 +214,27 @@ function buildBuilding(mb,b){
    else if(dz===1){a=[i+1,nh,j+1];bq=[i,nh,j+1];c=[i,h,j+1];d=[i+1,h,j+1]}
    else{a=[i,nh,j];bq=[i+1,nh,j];c=[i+1,h,j];d=[i,h,j]}
    const wc=mulc(wallC,.94+R()*.1),top=b.st===2?mixc(wc,SOOT,.35):wc,bot=mulc(wc,nh===0?.55:.8);
-   mb.quad(a,bq,c,d,bot,bot,top,top,[i+.5,h/2,j+.5]);
+   if(!TXO||nh>0)mb.quad(a,bq,c,d,bot,bot,top,top,[i+.5,h/2,j+.5]);
    if(nh>0)continue;
    // windows & door on exterior faces
    const out=.02,P=(u,y)=>dx===1?[i+1+out,y,j+u]:dx===-1?[i-out,y,j+1-u]:dz===1?[i+1-u,y,j+1+out]:[i+u,y,j-out];
    const face=(u0,u1,y0,y1,col,col2)=>mb.quad(P(u0,y0),P(u1,y0),P(u1,y1),P(u0,y1),col,col,col2||col,col2||col,[i+.5,y0,j+.5]);
+   if(TXO){ // dokulu cephe: her kat icin bir karo (pencere/kapi/duz), sol->sag dis gorunum
+    const PT=(u,y)=>dx===1?[i+1,y,j+1-u]:dx===-1?[i,y,j+u]:dz===1?[i+u,y,j+1]:[i+1-u,y,j],cl=y=>mixc(bot,top,Math.min(1,y/h)),T=k=>TX[sty+'_'+k];
+    const pk=(...a)=>a[R()*a.length|0];
+    for(let f=0,y0=0;y0<h-.02;f++,y0=f*FH){const y1=Math.min(h,y0+FH),fr=(y1-y0)/FH;let k;
+     if(f===0&&dz===1&&i===b.door&&!b.nodoor)k=R()<.3?'d_open':'d_'+b.type;
+     else if(fr<.9||f>=b.floors)k='plain'+(R()*2|0);
+     else{const r=R();
+      if(b.st===2)k=r<.7?'burnwin':'burnwall';
+      else if(b.st===1)k=r<.3?'hole0':r<.5?'broken0':r<.65?'board0':r<.75?'crack0':r<.85?'glass1':'plain0';
+      else k=r<.12?'hole'+(R()*2|0):r<.26?'broken0':r<.36?'board0':r<.46?'shutter0':r<.56?'curtain0':r<.62?'crack0':r<.66?'graf0':(f===0&&r<.7)?'vines0':'glass'+(R()*2|0)}
+     mb.tq(PT(0,y0),PT(1,y0),PT(1,y1),PT(0,y1),cl(y0),cl(y0),cl(y1),cl(y1),[i+.5,y0,j+.5],T(k),fr)}
+    if(R()<.16){const u0=.05+R()*.4;face(u0,u0+.3+R()*.4,.04,.25+R()*.7,R()<.5?H('#6b4033'):mulc(wallC,.5))}
+    if(dz===1&&i===b.door&&!b.nodoor){const aw={market:H('#3f5f3a'),ofis:H('#2c3c5c'),depo:H('#6a6c6e'),ev:null}[b.type];
+     if(aw){const ac=b.st===2?mulc(aw,.3):aw;mb.box(i-.25,1.4,j+1,i+1.25,1.5,j+1.5,ac,{ao:.8});for(let q=0;q<4;q++)mb.box(i-.25+q*.4,1.4,j+1.5,i-.25+q*.4+.2,1.5,j+1.52,mulc(ac,1.3))}
+     else mb.box(i+.1,0,j+1,i+.9,.1,j+1.35,H('#6a675f'),{ao:.8})}
+    continue}
    for(let f=0;f<b.floors;f++){
     const y0=f*FH+.55,y1=y0+.62;if(y1>h-.12)break;
     if(f===0&&dz===1&&i===b.door&&!b.nodoor){ // door

@@ -78,3 +78,9 @@ Playwright + headless Chrome ile; window.MZ içinde test kancaları var (finishI
 - Giriş sahnesi metinlerinin kullanıcı düzeltmesi
 - v2 (0.2.20): araçlar Seç/taşı, Ağaç ekle (meşe/çürük/huş/akasya/ladin/kaya/ölü ağaç/hurda/karışık), Orman fırçası, Silgi, Göl ekle (rx/rz/açı/kıvrım), Toplanabilir (dal/taş/mantar/zehirli mantar), Zemin boya (çimen/yol/kaldırım/toprak/kum; deniz değişmez), Bina ekle; katman açma-kapama.
 - v2 veri biçimi: `MAPOV[k]={b:[binalar], n:[[tür,x,z,v?]] (tree/rock/dead/scrap; v: 0-1 meşe 2-3 çürük 4-5 huş 6-7 akasya 8-9 ladin), k:[[tür,x,z]], p:[göller {x,z,rx,rz,rot,lob,ph}], t:[[satır,sütun,uzunluk,zemin]] (tabana göre RLE fark)}`. Anahtar yoksa o şey rastgele üretilir; varsa listeler kullanılır (region.js göller + `applyTerrainOV`, nature.js `placeNature` n/k).
+
+## Bina dokulari (0.2.21)
+- Motora doku destegi eklendi (engine.js): `MB.tq` dokulu kare uretir, ayri tampona (`mesh.bt`, 11 float/vertex: konum, normal, renk, uv) yazilir; `draw` once duz tamponu, sonra dokulu tamponu cizer. Tek shader, `uUseT` ile acilir. Eski meshler (duz renk) aynen calisir.
+- Atlas: `tex.js` (data URI; file:// ile de calisir). Elle duzenlenmez; `python -I tools/mktex.py` ile uretilir (Pillow). Duvar karolari 16x24 px (1 m x 1 kat): duz/catlak/graffiti/sarmasik, cam/kirik cam/tahta/panjur/perde/bos pencere, kapilar (ev/market/ofis/depo/acik), yanik pencere-duvar; her biri sıva ve tugla. Cati karolari 16x16 (katran, cakil, kiremit, sac, beton, tahta, moloz).
+- Alfa kurali: alfa=255 piksel duvar/cati rengiyle carpilir; alfa=0 piksel kendi rengini korur (cam, kapi, tahta). Yeni karo eklemek: mktex.py'ye fonksiyon ekle, world.js buildBuilding'de adini sec.
+- world.js buildBuilding: dis cephe kat kat karolanir (kat 0'da kapi, ust katlarda pencere turleri duruma gore: yikik binada kirik/bos, yanikta kor pencere). `b.seed%3==0` ya da depo ise tugla, digerleri siva. `window.TX` yoksa eski duz renkli cizime duser.
