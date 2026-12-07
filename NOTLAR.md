@@ -76,3 +76,5 @@ Playwright + headless Chrome ile; window.MZ içinde test kancaları var (finishI
 - Eşya açıklamalarının kullanıcı tarafından düzenlenmesi (game.js: ITEM_DS, TOOL_DS)
 - Giriş sahnesinde "Sen" repliği için kayıt (efektsiz, yakın ses) ve gerçek telsiz tuş sesleri
 - Giriş sahnesi metinlerinin kullanıcı düzeltmesi
+- v2 (0.2.20): araçlar Seç/taşı, Ağaç ekle (meşe/çürük/huş/akasya/ladin/kaya/ölü ağaç/hurda/karışık), Orman fırçası, Silgi, Göl ekle (rx/rz/açı/kıvrım), Toplanabilir (dal/taş/mantar/zehirli mantar), Zemin boya (çimen/yol/kaldırım/toprak/kum; deniz değişmez), Bina ekle; katman açma-kapama.
+- v2 veri biçimi: `MAPOV[k]={b:[binalar], n:[[tür,x,z,v?]] (tree/rock/dead/scrap; v: 0-1 meşe 2-3 çürük 4-5 huş 6-7 akasya 8-9 ladin), k:[[tür,x,z]], p:[göller {x,z,rx,rz,rot,lob,ph}], t:[[satır,sütun,uzunluk,zemin]] (tabana göre RLE fark)}`. Anahtar yoksa o şey rastgele üretilir; varsa listeler kullanılır (region.js göller + `applyTerrainOV`, nature.js `placeNature` n/k).

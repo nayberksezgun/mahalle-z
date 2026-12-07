@@ -121,21 +121,25 @@ function placeNature(sp){
  // little pond (solid ellipse, built first so trees stay out)
  for(let dz=-PONDC.rz*.92;dz<PONDC.rz*.92;dz+=.5){const f=1-(dz/(PONDC.rz*.95))**2;if(f<=0)continue;const hw=PONDC.rx*.9*Math.sqrt(f);markRect(PONDC.x-hw,PONDC.z+dz,PONDC.x+hw,PONDC.z+dz+.5,.1,1)}
  EXPONDS=sp.ponds||[];for(const p of EXPONDS){if(!p.m)p.m=MESH.pondMesh(p.rx,p.rz,p.lob,p.ph);markPondE(p)}
+ // el yapımı harita: MAPOV[k].n (ağaç/kaya/ölü ağaç/hurda) ve .k (dal/taş/mantar) listeleri varsa rastgele üretim yerine onlar kullanılır
+ const _ov=(typeof MAPOV!=='undefined'&&MAPOV&&MAPOV[sp.k])||null,OVN=_ov&&_ov.n,OVK=_ov&&_ov.k;
  // dense forest in the south & east (player start)
- for(let t=0;t<700*F;t++){const x=1.6+R()*(N-3.2),z=1.6+R()*(N-3.2);if(!inForest(x,z)||inPlot(x,z,1.4))continue;if(Math.hypot(x-PC.x,z-PC.z)<14&&R()<.7)continue;if(sp.island&&!isleForest(x,z,N)&&R()<.55)continue;if(Math.hypot(x-PONDC.x,z-PONDC.z)<5.2)continue;if(!freeCell(x,z,.7)||!clearB(x,z,1.9))continue;
+ if(!OVN)for(let t=0;t<700*F;t++){const x=1.6+R()*(N-3.2),z=1.6+R()*(N-3.2);if(!inForest(x,z)||inPlot(x,z,1.4))continue;if(Math.hypot(x-PC.x,z-PC.z)<14&&R()<.7)continue;if(sp.island&&!isleForest(x,z,N)&&R()<.55)continue;if(Math.hypot(x-PONDC.x,z-PONDC.z)<5.2)continue;if(!freeCell(x,z,.7)||!clearB(x,z,1.9))continue;
   const r=R();add(r<.66?'tree':r<.88?'rock':r<.94?'dead':'scrap',x,z)}
  // guaranteed rocks & trees near the start clearing
- for(let k=0;k<13;k++){const a=R()*6.28,d=5.6+R()*3.2,x=PC.x+Math.cos(a)*d,z=PC.z+Math.sin(a)*d;if(inPlot(x,z,.6)||!freeCell(x,z,.8))continue;add(k%3===0?'rock':'tree',x,z)}
+ if(!OVN)for(let k=0;k<13;k++){const a=R()*6.28,d=5.6+R()*3.2,x=PC.x+Math.cos(a)*d,z=PC.z+Math.sin(a)*d;if(inPlot(x,z,.6)||!freeCell(x,z,.8))continue;add(k%3===0?'rock':'tree',x,z)}
  // scattered in the city
- for(let t=0;t<(CITY>8?900*F:0);t++){const x=1.5+R()*(N-3),z=1.5+R()*(N-3);const tt=T[id(Math.floor(x),Math.floor(z))];
+ if(!OVN)for(let t=0;t<(CITY>8?900*F:0);t++){const x=1.5+R()*(N-3),z=1.5+R()*(N-3);const tt=T[id(Math.floor(x),Math.floor(z))];
   if(tt!==0||inForest(x,z)||inPlot(x,z,2)||nearExit(x,z,5))continue;if(!freeCell(x,z,.8)||!clearB(x,z,1.9))continue;if(R()<.6)continue;
   const r=R();add(r<.55?(R()<.25?'dead':'tree'):r<.8?'rock':'scrap',x,z)}
+ if(OVN)for(const q of OVN){const x=q[1],z=q[2];if(x<.5||z<.5||x>N-.5||z>N-.5)continue;const bi=BI[id(Math.floor(x),Math.floor(z))];if(bi>=0)continue;const nd=add(q[0],x,z);if(q[0]==='tree'&&q[3]!=null)nd.v=q[3]}
+ if(OVK)for(const q of OVK)pickups.push({x:q[1],z:q[2],kind:q[0],yaw:R()*6,alive:true});
  // pickups
- for(let t=0,k=0;t<900*F&&k<5+7*F;t++){const a=R()*6.28,d=2+R()*9,x=k<6?PC.x+Math.cos(a)*d:1.8+R()*(N-3.6),z=k<6?PC.z+Math.sin(a)*d:1.8+R()*(N-3.6);if(x<1.5||z<1.5||x>N-1.5||z>N-1.5)continue;if(k>=6&&!inForest(x,z))continue;if(!freeCell(x,z,.3)||Math.hypot(x-PONDC.x,z-PONDC.z)<3.6)continue;pickups.push({x,z,kind:R()<.08?'zmantar':'mantar',yaw:R()*6,alive:true});k++}
- for(let t=0;t<600*F&&pickups.length<30*FC;t++){const x=1.5+R()*(N-3),z=1.5+R()*(N-3);if(inForest(x,z)||!freeCell(x,z,.3))continue;if(T[id(Math.floor(x),Math.floor(z))]===1&&R()<.7)continue;
+ if(!OVK)for(let t=0,k=0;t<900*F&&k<5+7*F;t++){const a=R()*6.28,d=2+R()*9,x=k<6?PC.x+Math.cos(a)*d:1.8+R()*(N-3.6),z=k<6?PC.z+Math.sin(a)*d:1.8+R()*(N-3.6);if(x<1.5||z<1.5||x>N-1.5||z>N-1.5)continue;if(k>=6&&!inForest(x,z))continue;if(!freeCell(x,z,.3)||Math.hypot(x-PONDC.x,z-PONDC.z)<3.6)continue;pickups.push({x,z,kind:R()<.08?'zmantar':'mantar',yaw:R()*6,alive:true});k++}
+ if(!OVK)for(let t=0;t<600*F&&pickups.length<30*FC;t++){const x=1.5+R()*(N-3),z=1.5+R()*(N-3);if(inForest(x,z)||!freeCell(x,z,.3))continue;if(T[id(Math.floor(x),Math.floor(z))]===1&&R()<.7)continue;
   pickups.push({x,z,kind:R()<.55?'dal':'tas',yaw:R()*6,alive:true})}
- for(let t=0,k=0;t<500&&k<20;t++){const a=R()*6.28,d=1.4+R()*7,x=PC.x+Math.cos(a)*d,z=PC.z+Math.sin(a)*d;if(x<1.5||z<1.5||x>N-1.5||z>N-1.5||!freeCell(x,z,.3))continue;pickups.push({x,z,kind:k%2?'tas':'dal',yaw:R()*6,alive:true});k++}
- for(let t=0,k=0;t<500*F&&k<26*F;t++){const x=1.8+R()*(N-3.6),z=1.8+R()*(N-3.6);if(!inForest(x,z)||!freeCell(x,z,.3))continue;pickups.push({x,z,kind:R()<.55?'dal':'tas',yaw:R()*6,alive:true});k++}
+ if(!OVK)for(let t=0,k=0;t<500&&k<20;t++){const a=R()*6.28,d=1.4+R()*7,x=PC.x+Math.cos(a)*d,z=PC.z+Math.sin(a)*d;if(x<1.5||z<1.5||x>N-1.5||z>N-1.5||!freeCell(x,z,.3))continue;pickups.push({x,z,kind:k%2?'tas':'dal',yaw:R()*6,alive:true});k++}
+ if(!OVK)for(let t=0,k=0;t<500*F&&k<26*F;t++){const x=1.8+R()*(N-3.6),z=1.8+R()*(N-3.6);if(!inForest(x,z)||!freeCell(x,z,.3))continue;pickups.push({x,z,kind:R()<.55?'dal':'tas',yaw:R()*6,alive:true});k++}
 }
 function placeExtras(sp){
 START_CRATE=null;

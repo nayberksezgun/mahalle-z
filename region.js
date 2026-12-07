@@ -60,6 +60,7 @@ function campNPCs(c){
  mk('murat','MURAT',7,2,-1,0,'m','mur','#c89878','#2a2018',2,'sopa');const hm=CAPT[CAPT.length-1];CAPT.forEach(q=>{if(q.camp)q.cc={x:c.x,z:c.z}})}
 function genRegion(k,noGates){
  const sp=Object.assign({},baseSpec(k),{gates:regGates(k,noGates)});
+ const ov=(typeof MAPOV!=='undefined'&&MAPOV&&MAPOV[k])||null;if(ov&&ov.p)sp.ponds=ov.p.map(p=>Object.assign({},p)); // el yapımı göller
  CUR_KEY=k;PATH=[];if(sp.start&&sp.ch<N-30){const pc=sp.pc,sx=pc.x-5,sz=pc.z-15,pts=[[30.5,sp.ch],[33.5,sp.ch+13],[sx-6,sz-8],[sx,sz],[pc.x-1,pc.z-6],[pc.x,pc.z-3]];for(let t=0;t<=1.0001;t+=.01){const q=t*(pts.length-1),i=Math.min(pts.length-2,Math.floor(q)),f=q-i,a=pts[i],b=pts[i+1];PATH.push([a[0]+(b[0]-a[0])*f+Math.sin(t*14)*1.4*Math.min(1,t*6),a[1]+(b[1]-a[1])*f])}}
  BOATS=[];SUNK=[];CAPT=[];BAYZ=-1;if(sp.start){const bz=Math.min(sp.S-20,sp.ch+18);sp.bay={z:bz};BAYZ=bz;let px=9;for(let x=0;x<30;x+=.5)if(sD(x,bz,sp.S)>1.5){px=x;break}sp.pier={px:px+.6,pz:bz,yaw:1.5708,x0:px-13.4,x1:px+1.8,z0:bz-1.2,z1:bz+1.2};BOATS.push({x:px-4.6,z:bz+2.1,ax:px-2.6,az:bz,sea:1,start:1});CAPT.push({x:px-1.1,z:bz-.5,y:.4,fx:-.45,fz:.9,walk:0,mv:0,look:{g:'m',job:1,jobObj:CAPJOB,skin:H('#d8a47e'),hair:H('#cfcfd2'),si:1,hi:3,nohat:false}})}
  if(sp.island){let px=sp.S-1;const pz=58;for(let x=sp.S;x>0;x-=.5)if(sD(x,pz,sp.S)>1.5){px=x;break}sp.pier={px:px-1,pz,yaw:0,x0:px-2,x1:px+13.8,z0:pz-7.6,z1:pz+7.6};BOATS.push({x:px+15.4,z:pz,ax:px+12.4,az:pz,yaw:0,dock:1});
@@ -70,6 +71,6 @@ function genRegion(k,noGates){
  if(sp.camp)campNPCs(sp.camp);
  {const pk=!sp.start&&!sp.island&&k===prisonKey();sp.prison=pk?{x:Math.round(sp.S/2),z:Math.round(sp.S/2)}:null;PRISONC=sp.prison;if(pk){sp.ponds=(sp.ponds||[]).filter(p=>Math.abs(p.x-sp.prison.x)>62||Math.abs(p.z-sp.prison.z)>50);CAPT.push({x:sp.prison.x-19.5,z:sp.prison.z-19.4,y:0,fx:0,fz:1,walk:0,mv:0,camp:1,id:'kemal',nm:'MAHKUM KEMAL',look:{g:'m',job:1,jobObj:PRIJ.pris,ck:'pris',skin:H('#c89878'),hair:H('#2a2218'),si:1,hi:1,nohat:true}})}}
  SIGNS=[];if(sp.sign.x>0)SIGNS.push({x:sp.sign.x,z:sp.sign.z,t:'ŞEHİR MERKEZİ',s:1});if(sp.start)SIGNS.push({x:Math.max(8,Math.min(sp.S-8,sp.pc.x-37)),z:Math.max(8,Math.min(sp.S-8,sp.pc.z-76)),t:'ŞEHİR MERKEZİ ↖',arrow:1,s:.8});ZIP=null;
-genWorld(sp);if(sp.prison)prisonReserve(sp);placeVehicles(sp);placeNature(sp);placeExtras(sp);placeProps(sp);if(sp.prison)placePrison(sp);
+genWorld(sp);if(typeof applyTerrainOV==='function')applyTerrainOV(k);if(sp.prison)prisonReserve(sp);placeVehicles(sp);placeNature(sp);placeExtras(sp);placeProps(sp);if(sp.prison)placePrison(sp);
 for(const g of SIGNS)markRect(g.x-2.2*g.s,g.z-.2,g.x+2.2*g.s,g.z+.2,0,1);
 return sp}

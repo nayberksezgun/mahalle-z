@@ -41,6 +41,8 @@ const BTYPES=['ev','market','ofis','depo'];
 const BTN={ev:'Ev',market:'Market',ofis:'Ofis',depo:'Depo'};
 // ---- el yapımı bina yerleşimi (harita.html düzenleyicisinin çıktısı: mapov.js -> window.MAPOV[bölgeNo].b) ----
 function ovList(k){return (typeof MAPOV!=='undefined'&&MAPOV&&MAPOV[k]&&MAPOV[k].b)||null}
+// el yapımı zemin: MAPOV[k].t = [[satır j, başlangıç sütun i, uzunluk, zemin türü], ...] (0 çimen 1 yol 2 kaldırım 3 toprak 5 kum)
+function applyTerrainOV(k){const o=typeof MAPOV!=='undefined'&&MAPOV&&MAPOV[k];if(!o||!o.t)return;for(const [j,i0,len,ty] of o.t)for(let i=i0;i<i0+len;i++)if(inb(i,j)&&T[id(i,j)]!==4)T[id(i,j)]=ty}
 function placeOV(list){for(const o of list){const b={x:o.x,z:o.z,w:o.w,d:o.d,floors:o.floors,st:o.st|0,type:o.type,h:o.floors*FH+.25,wall:H(o.wall),roof:H(o.roof),door:o.door!=null?o.door:o.x+(o.w>>1),seed:o.seed|0,island:!!o.island};
   const bi=buildings.push(b)-1,RR=mulberry32(b.seed+11),ruinSide=RR()<.5;if(o.nm!==undefined)b.nm=o.nm||null;else nmB(b);
   for(let j=b.z;j<b.z+b.d;j++)for(let i=b.x;i<b.x+b.w;i++){if(!inb(i,j))continue;let h=b.h;
