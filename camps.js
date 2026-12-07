@@ -62,7 +62,7 @@ function placeUNPC(sp){
    look:{g:(jo==='hat'||jo==='zey')?'f':'m',job:1,jobObj:CAMPJ[jo],ck:jo,skin:H(SK[n%3]),hair:H(HR[n%4]),si:1,hi:n%4,nohat:true}})})}
 function placeCamps(sp){
  placeUNPC(sp);CAMPG=[];CAMPC=[];const L=campList(sp.k);if(!L)return;
- for(const c of L){const cid=c[0],cx=c[1],cz=c[2],D=CAMPD[cid];if(!D)continue;if(D.k!=='h')CAMPC.push({x:cx,z:cz,r:D.r+2.5});const Ly=campLayout(cid,c[3]||0),lv=D.lv,g={id:cid,i:L.indexOf(c),lv,k:D.k,al:0,list:[]};
+ for(const c of L){const cid=c[0],cx=c[1],cz=c[2],D=CAMPD[cid];if(!D)continue;if(D.k!=='h')CAMPC.push({x:cx,z:cz,r:D.r});const Ly=campLayout(cid,c[3]||0),lv=D.lv,g={id:cid,i:L.indexOf(c),lv,k:D.k,al:0,list:[]};
   const ok=(x,z)=>x>1&&z>1&&x<N-1&&z<N-1&&!isSea(x,z)&&T[id(Math.floor(x),Math.floor(z))]!==4&&!(typeof BI!=='undefined'&&BI[id(Math.floor(x),Math.floor(z))]>=0);
   for(const p of Ly.P){const x=cx+p.x,z=cz+p.z;if(!ok(x,z))continue;const q={t:p.t,x,z,yaw:p.yaw};if(p.c!=null)q.c=p.c;if(p.len)q.len=p.len;q.fall=0;props.push(q);
    const t=p.t,yw=p.yaw+1.5708;

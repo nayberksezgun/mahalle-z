@@ -1003,7 +1003,7 @@ const CAMPSAY={h:['Burası bizim! Defol!','Yanlış yere geldin, yabancı.','Ça
 function zfight(dt){
  if(IN||menuOn)return;
  { // kamplara zombi girmez: sınırdaki zombiyi dışarı iter
-  const cs=CAMPC.slice();for(const q of CAPT)if(q.camp&&q.cc&&!cs.some(c=>c.x===q.cc.x&&c.z===q.cc.z))cs.push({x:q.cc.x,z:q.cc.z,r:13});
+  const cs=CAMPC.slice();for(const q of CAPT)if(q.camp&&q.cc&&!cs.some(c=>c.x===q.cc.x&&c.z===q.cc.z))cs.push({x:q.cc.x,z:q.cc.z,r:10});
   if(cs.length)for(const z of zombies){if(z.human||z.dead)continue;
    for(const c of cs){const dx=z.x-c.x,dz=z.z-c.z;if(Math.abs(dx)>c.r||Math.abs(dz)>c.r)continue;const d=Math.hypot(dx,dz);if(d<c.r){const k=d||.01,ux=d?dx/k:1,uz=d?dz/k:0,s=Math.min(c.r-d,6*dt),nx=z.x+ux*s,nz=z.z+uz*s;if(free(nx,nz,.3,true)){z.x=nx;z.z=nz}z.snd=null}}}}
  const hs=[];for(const z of zombies)if(z.human&&z.cg&&z.ai==='hostile'&&!z.dead&&z.hp>0)hs.push(z);

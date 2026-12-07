@@ -140,3 +140,5 @@ Playwright + headless Chrome ile; window.MZ içinde test kancaları var (finishI
 ## 0.2.37 - Kamplara zombi girmez (CAMPC merkezleri, zfight basinda disari itme). Haydut (h) kamplari haric.
 
 ## 0.2.38 - Uretim sekmesi yalniz yapilabilenleri gosterir; altinda insa (kurulabilenler) bolumu. Tam liste Insa sekmesinde. bindBuild() ortak.
+
+## 0.2.39 - Cantada can/ac/susuz barlari (HUD) gorunur; kamp zombi siniri daraltildi (r=kamp yaricapi).
