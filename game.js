@@ -993,7 +993,7 @@ const CAMPSAY={h:['Burası bizim! Defol!','Yanlış yere geldin, yabancı.','Ça
 // Zombiler ile düşman kamp insanları birbirine saldırır (oyuncuya yakın değilse zombi insana yönelir)
 function zfight(dt){
  if(IN||menuOn)return;
- const hs=[];for(const z of zombies)if(z.human&&z.cg&&!z.dead&&z.hp>0)hs.push(z);
+ const hs=[];for(const z of zombies)if(z.human&&z.cg&&z.ai==='hostile'&&!z.dead&&z.hp>0)hs.push(z);
  for(const z of zombies){z.fg=null}
  if(!hs.length)return;
  for(const h of hs){

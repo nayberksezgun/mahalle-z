@@ -134,3 +134,5 @@ Playwright + headless Chrome ile; window.MZ içinde test kancaları var (finishI
 ## 0.2.34 - MERKEZ konusmasi bitince otomatik gecmez, DEVAM butonu bekler.
 
 ## 0.2.35 - Zombi ve kamp insanlari birbirine saldirir (zfight, game.js). Test kancalari MZ.za(x,z) / MZ.zq().
+
+## 0.2.36 - zfight yalniz saldirgan (hostile) yabancilarla; kamptakiler (guard) zombilerden etkilenmez.
