@@ -84,6 +84,27 @@ wrap('swing',()=>lp('swing',.45));wrap('level',()=>lp('level',.7));wrap('pick',(
 wrap('sting',()=>lp('sting',.7,1,musB));wrap('birds',v=>R()<.7?lp('birds',.4*(v||1),1,ambB):false);
 wrap('bark',()=>lp('bark',.85));wrap('alarm',()=>{const ok=lp('can',.8);if(ok){setTimeout(()=>lp('can',.6,1.15),110);setTimeout(()=>lp('can',.5,.9),240)}return ok});wrap('knock',()=>lp('wood',.8,1.1));S.cluck=()=>{lp('cluck',.45,1,ambB)};S.dogAtt=()=>{lp('dogAtt',.6)};
 S.paper=()=>{lp('paper',.9)};S.unlock=()=>{lp('unlock',.9)};S.creak=()=>{lp('creak',.6)};S.bush=()=>{lp('bush',.5)};
+// ---- Hermes-1 telsiz sahnesi: terminal tıkları, bas-konuş, modem, parazit yatağı ----
+S.trmS=()=>{tone(1250+R()*120,.03,'square',.035,900)};
+S.trmM=()=>{tone(640+R()*90,.035,'square',.04,420)};
+S.trmY=()=>{noise(.02,.05,'highpass',3500,null)};
+S.pttM=()=>{noise(.1,.3,'bandpass',2200,900);tone(520,.06,'sine',.12,300)};
+S.pttS=()=>{noise(.08,.26,'bandpass',2800,1400);tone(900,.05,'sine',.1,700)};
+S.pttOff=()=>{tone(400,.04,'square',.07,250);noise(.14,.22,'bandpass',1800,500,null,.04)};
+S.modem=()=>{for(let i=0;i<6;i++)tone(1100+(i%3)*500+R()*150,.09,'square',.04,null,null,i*.1);noise(.7,.1,'bandpass',2400,1400,null,.2)};
+S.lockT=()=>{tone(220,.12,'square',.09,160);tone(165,.18,'square',.09,110,null,.13)};
+S.glitch=()=>{for(let i=0;i<5;i++){noise(.05+R()*.05,.3,'bandpass',800+R()*3500,null,null,i*.07);tone(300+R()*1500,.04,'square',.05,null,null,i*.07)}};
+let bed=null;
+function bedSet(o){if(!ctx)return;const t=ctx.currentTime;
+ if(!o){if(!bed)return;const b=bed;bed=null;for(const g of[b.st,b.dr,b.ro])g.gain.setTargetAtTime(0,t,.4);setTimeout(()=>{try{b.src.forEach(s=>s.stop())}catch(e){}},2200);return}
+ if(!bed){const ln=(f,type,q)=>{const s=ctx.createBufferSource();s.buffer=noiseBuf;s.loop=true;const fl=ctx.createBiquadFilter();fl.type=type;fl.frequency.value=f;fl.Q.value=q;s.connect(fl);s.start();return[s,fl]};
+  const gg=()=>{const g=ctx.createGain();g.gain.value=0;g.connect(sfxB);return g};
+  const [s1,f1]=ln(2800,'bandpass',.6),st=gg();f1.connect(st);
+  const [s2,f2]=ln(190,'lowpass',.8),am=ctx.createGain(),ro=gg();am.gain.value=.55;f2.connect(am);am.connect(ro);
+  const lf=ctx.createOscillator();lf.frequency.value=11;const lg=ctx.createGain();lg.gain.value=.45;lf.connect(lg);lg.connect(am.gain);lf.start();
+  const dr=gg(),o1=ctx.createOscillator(),o2=ctx.createOscillator();o1.frequency.value=55;o2.type='triangle';o2.frequency.value=82.4;o1.connect(dr);o2.connect(dr);o1.start();o2.start();
+  bed={st,dr,ro,src:[s1,s2,lf,o1,o2]}}
+ if(o.st!=null)bed.st.gain.setTargetAtTime(o.st,t,o.k||.3);if(o.dr!=null)bed.dr.gain.setTargetAtTime(o.dr,t,o.k||.3);if(o.ro!=null)bed.ro.gain.setTargetAtTime(o.ro,t,o.k||.3)}
 function play(n,v){if(!ctx||!on)return;if(ctx.state==='suspended')ctx.resume();const f=S[n];if(f)f(v)}
 function ramp(g,v,k){if(g)g.gain.value+=(v-g.gain.value)*k}
 
@@ -129,5 +150,5 @@ try{init();MUS_load()}catch(e){}
 // ses kilitliyse menüde "dokun" uyarısı
 (function(){const el=document.createElement('div');el.id='sndHint';el.textContent='🔊 Ses için ekrana dokun';el.style.cssText='position:fixed;left:50%;bottom:calc(64px + env(safe-area-inset-bottom));transform:translateX(-50%);z-index:90;font:700 13px Rubik,sans-serif;color:#f1e8d6;background:rgba(0,0,0,.55);padding:6px 12px;border-radius:12px;pointer-events:none;display:none';document.body.appendChild(el);
  setInterval(()=>{const mm=document.getElementById('mainMenu'),vis=mm&&!mm.classList.contains('hide'),on=vis&&ctx&&ctx.state!=='running';if(on){const t=mm.querySelector('.mtop'),b=mm.querySelector('.mbox:not(.hide)');if(t&&b){const y=(t.getBoundingClientRect().bottom+b.getBoundingClientRect().top)/2;el.style.bottom='auto';el.style.top=y+'px';el.style.transform='translate(-50%,-50%)'}}el.style.display=on?'block':'none'},400)})();
-window.SFX={musForce:k=>{musForce=k},ambForce:k=>{ambForce=k},list:()=>Object.keys(S),get mf(){return musForce},get af(){return ambForce},init,play,tick,toggle,setCfg,get on(){return on}};
+window.SFX={bedSet,musForce:k=>{musForce=k},ambForce:k=>{ambForce=k},list:()=>Object.keys(S),get mf(){return musForce},get af(){return ambForce},init,play,tick,toggle,setCfg,get on(){return on}};
 })();

@@ -190,7 +190,7 @@ function drawChar(c,look,o){
  E.draw(P.arm,lm,WHITE,0,1,fl);E.draw(P.arm,rm,WHITE,0,1,fl);if(GR_&&GR_[1]){E.draw(MESH.gE[GR_[1]],lm,WHITE,0,1,fl);E.draw(MESH.gE[GR_[1]],rm,WHITE,0,1,fl)}
  if(BK)E.draw(MESH.book,chain(bb,m4.T(0,1.2+bob,.62),m4.Ry(o.bookY||0),m4.Rx(.2),m4.S(1.25/s,1.25/s,1.25/s)),WHITE,0,1,fl);
  if(o.torch&&!BK&&!z&&MESH.torch){const tq=chain(lm,m4.T(0,-.74,0),m4.Rx(-.55),m4.S(1/s,1/s,1/s));E.draw(MESH.torch,tq,WHITE,0,1,fl);E.draw(MESH.torchF,chain(tq,m4.S(1,1,1+Math.sin((window.__tt||0)*14)*.12)),WHITE,1,1,0)}
- if(!BK&&o.tool&&MESH.tool[o.tool]){const tm=chain(rm,m4.T(0,-.76,0),m4.S(1/s,1/s,1/s));if(/Olta/.test(o.tool))window.RODM=tm;E.draw(MESH.tool[o.tool],tm,WHITE,0,1,fl)}
+ if(!BK&&o.tool&&MESH.tool[o.tool]){const tm=chain(rm,m4.T(0,-.76,0),m4.Rx(o.gunA||0),m4.S(1/s,1/s,1/s));if(/Olta/.test(o.tool))window.RODM=tm;E.draw(MESH.tool[o.tool],tm,WHITE,0,1,fl)}
  {const hm_=chain(bb,m4.T(0,1.5+bob,0),m4.Rx(z?.35:sm?-.9:cr?-CR.lean*.55:0));E.draw(P.head,hm_,WHITE,0,1,fl);if(GR_&&GR_[0])E.draw(MESH.gK[GR_[0]],hm_,WHITE,0,1,fl)}
 }
 
