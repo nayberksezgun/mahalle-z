@@ -75,6 +75,9 @@ function placeCamps(sp){
     drop:D.k==='f'?{konserve:1,su:1,bandaj:1}:{konserve:2,su:1,bandaj:1+(lv>2?1:0),mermi:gun?2+lv:0,kumas:2},sp:0})}}}
 // ---- Mesh'ler (nature.js buildProps içinden çağrılır; mb yerel koordinatta, yaw uygulanmış) ----
 const CAMPMESH={
+ jetty(mb){const a=H('#6a5238'),b=H('#7a6244'),d=H('#3a2c1c'),r=H('#8a7a5a');for(let x=0,k=0;x<13.4;x+=.6,k++)mb.box(x,-.04,-1.15,x+.57,.12,1.15,k%2?a:b,{ao:.7});
+  for(let x=.3;x<13.4;x+=2.4)for(const s of[-1,1])mb.box(x,-1.3,s*1.1-.07,x+.15,.75,s*1.1+.07,d);for(const s of[-1,1])mb.box(0,.7,s*1.1-.03,13.4,.76,s*1.1+.03,r);
+  for(const x of[.2,6.8,13.1])mb.cyl('y',x,.12,0,.12,.34,6,H('#2a2a2a'),H('#2a2a2a'))},
  sandbag(mb,p){const L=p.len/2,a=H('#8c8266'),b=H('#7a7056'),c=H('#6a634a');for(let x=-L,k=0;x<L-.1;x+=.56,k++){mb.box(x,0,-.26,x+.52,.24,.26,k%2?a:b,{ao:.7})}for(let x=-L+.28,k=0;x<L-.4;x+=.56,k++){mb.box(x,.24,-.22,x+.52,.48,.22,k%2?b:c,{ao:.7})}for(let x=-L+.56,k=0;x<L-.8;x+=.56,k++){mb.box(x,.48,-.18,x+.5,.7,.18,k%2?a:c,{ao:.7})}},
  tower(mb){const w=H('#5a4630'),w2=H('#7a6444'),d=H('#3a2c1c');for(const sx of[-1,1])for(const sz of[-1,1]){mb.box(sx*.8-.08,0,sz*.8-.08,sx*.8+.08,4.1,sz*.8+.08,w)}
   for(const sx of[-1,1]){mb.box(sx*.8-.03,.9,-.8,sx*.8+.03,1.0,.8,w2);mb.box(sx*.8-.03,2.0,-.8,sx*.8+.03,2.1,.8,w2)}for(const sz of[-1,1]){mb.box(-.8,.9,sz*.8-.03,.8,1.0,sz*.8+.03,w2);mb.box(-.8,2.0,sz*.8-.03,.8,2.1,sz*.8+.03,w2)}

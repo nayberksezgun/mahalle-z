@@ -40,9 +40,10 @@ const WALL=['#9a9080','#8f7c68','#858c86','#a39580','#767f78','#92735f','#9d988a
 const BTYPES=['ev','market','ofis','depo'];
 const BTN={ev:'Ev',market:'Market',ofis:'Ofis',depo:'Depo'};
 // ---- el yapımı bina yerleşimi (harita.html düzenleyicisinin çıktısı: mapov.js -> window.MAPOV[bölgeNo].b) ----
-function ovList(k){return (typeof MAPOV!=='undefined'&&MAPOV&&MAPOV[k]&&MAPOV[k].b)||null}
+function isIslK(k){return typeof ISLO!=='undefined'&&typeof baseSpec==='function'&&baseSpec(k).island}
+function ovList(k){const o=typeof MAPOV!=='undefined'&&MAPOV&&MAPOV[k];if(o&&o.b)return o.b;return isIslK(k)?ISLO.b:null}
 // el yapımı zemin: MAPOV[k].t = [[satır j, başlangıç sütun i, uzunluk, zemin türü], ...] (0 çimen 1 yol 2 kaldırım 3 toprak 5 kum)
-function applyTerrainOV(k){const o=typeof MAPOV!=='undefined'&&MAPOV&&MAPOV[k];if(!o||!o.t)return;for(const [j,i0,len,ty] of o.t)for(let i=i0;i<i0+len;i++)if(inb(i,j)&&T[id(i,j)]!==4)T[id(i,j)]=ty}
+function applyTerrainOV(k){const o=typeof MAPOV!=='undefined'&&MAPOV&&MAPOV[k];for(const L of[isIslK(k)?ISLO.t:null,o&&o.t])if(L)for(const [j,i0,len,ty] of L)for(let i=i0;i<i0+len;i++)if(inb(i,j)&&T[id(i,j)]!==4)T[id(i,j)]=ty}
 function placeOV(list){for(const o of list){const b={x:o.x,z:o.z,w:o.w,d:o.d,floors:o.floors,st:o.st|0,type:o.type,h:o.floors*FH+.25,wall:H(o.wall),roof:H(o.roof),door:o.door!=null?o.door:o.x+(o.w>>1),seed:o.seed|0,island:!!o.island};
   const bi=buildings.push(b)-1,RR=mulberry32(b.seed+11),ruinSide=RR()<.5;if(o.nm!==undefined)b.nm=o.nm||null;else nmB(b);
   for(let j=b.z;j<b.z+b.d;j++)for(let i=b.x;i<b.x+b.w;i++){if(!inb(i,j))continue;let h=b.h;
@@ -59,49 +60,9 @@ function setLayout(sp){
  RXs=new Set(ROAD.map(v=>v+OX));RZs=new Set(ROAD.map(v=>v+OZ));SXs=new Set(SIDE.map(v=>v+OX));SZs=new Set(SIDE.map(v=>v+OZ));BX=BLOCKS.map(([a,b])=>[a+OX,b+OX]);BZ=BLOCKS.map(([a,b])=>[a+OZ,b+OZ]);
  BAYZ=sp.bay?sp.bay.z:-1;ISL=!!(sp.island||sp.bay);ISLD=!!sp.island;PC=sp.pc;PONDC=sp.pond;SIGN=sp.sign;PIERR=sp.pier&&!sp.island?sp.pier:null;PLOT=sp.plot;GATES=sp.gates||[]}
 const PWALL=['#d9c9a8','#c9a37a','#9fb7c4','#d6a89a','#e6e0d2','#b9c79a','#c7b08a','#a8b4c9','#d8b46a'].map(H),PROOF=['#a14630','#8c3b2a','#b25a38','#9a4a34'].map(H);
-function placeTown(sp,R){
- const px=sp.pier.px,pz=Math.round(sp.pier.pz),S=sp.S,land=(x,z)=>sD(x,z,S)>2.2;
- sp.docks=[];markRect(px-14.2,pz-9.2,px,pz+9.2,.001,0,true);
- const lane=(x0,z0,x1,z1)=>{for(let j=Math.floor(z0);j<=Math.floor(z1);j++)for(let i=Math.floor(x0);i<=Math.floor(x1);i++)if(inb(i,j)&&land(i+.5,j+.5)&&!isleForest(i,j,S)&&(T[id(i,j)]===0||T[id(i,j)]===5))T[id(i,j)]=2};
- const clearSea=(x0,z0,x1,z1)=>{for(let j=Math.floor(z0*2);j<=Math.ceil(z1*2);j++)for(let i=Math.floor(x0*2);i<=Math.ceil(x1*2);i++)if(i>=0&&j>=0&&i<R2&&j<R2)SEA[j*R2+i]=0};
- const fits=(x,z,w,d,m)=>{if(x<6||z<6||z+d>S-6)return false;for(const [a,b] of[[x,z],[x+w,z],[x,z+d],[x+w,z+d],[x+w/2,z+d/2]])if(!land(a,b)||isleForest(a,b,S))return false;
-  for(let j=z-2;j<=z+d+1;j++)for(let i=x-2;i<=x+w+1;i++){if(inb(i,j)&&BI[id(i,j)]>=0)return false}
-  for(let j=z-m;j<=z+d+m-1;j++)for(let i=x-m;i<=x+w+m-1;i++){if(!inb(i,j)||T[id(i,j)]===4||hmAt(i+.5,j+.5)>0)return false;if(i>=x&&i<x+w&&j>=z&&j<z+d&&T[id(i,j)]===2)return false}return true};
- const spot=(tx,tz,w,d)=>{for(let r=0;r<24;r+=1)for(let k=0;k<(r?16:1);k++){const a=k*.3927,x=Math.round(tx+Math.cos(a)*r-w/2),z=Math.round(tz+Math.sin(a)*r-d/2);if(fits(x,z,w,d,0))return[x,z]}return null};
- // ---- sea club (south-east shore): building + pool + pontoons
- {const cx=66,cz=56,dx=.5,dz=.87;let rs=8;while(rs<60&&sD(cx+dx*rs,cz+dz*rs,S)>3)rs+=.5;
-  const sx=cx+dx*rs,sz=cz+dz*rs,bx=Math.round(sx-3),bz=Math.round(sz-6);
-  props.push({t:'club',x:bx,z:bz,yaw:0});markRect(bx-5.5,bz-3,bx+5.5,bz+3,4.4,1);
-  props.push({t:'pool',x:bx-12,z:bz+.5,yaw:0});markRect(bx-17,bz-2.8,bx-7,bz+3.8,.12,0,true);
-  lane(bx-19,bz-5,bx+8,bz+6.5);
-  let dz0=bz+8;while(dz0<S&&sD(bx+8,dz0,S)>1.2)dz0+=.5;
-  const ds=bx+8;props.push({t:'sdock',x:ds,z:dz0-2,yaw:0});clearSea(ds-.9,dz0-2,ds+.9,dz0+16);for(const o of[4,8,12])clearSea(ds-5.4,dz0+o-.7,ds+5.4,dz0+o+.7)}
- // ---- streets
- const lx=[px-13,px-30,px-47],lz=[pz-22,pz,pz+16];
- for(const x of lx)lane(x,6,x+.9,S-6);for(const z of lz)lane(8,z,px,z+.9);lane(px-7,pz-30,px-6.1,pz+30);
- for(const x of lx)for(let z=10;z<S-10;z+=7){const a=z+1,b=z+5.2;for(const wx of[x-.45,x+1.35]){let ok=true;for(let q=a;q<=b;q+=.8){const i=Math.floor(wx),j=Math.floor(q);if(!inb(i,j)||T[id(i,j)]===4||isleForest(wx,q,S)||!land(wx,q)||T[id(i,j)]===2||BI[id(i,j)]>=0){ok=false;break}}if(ok){props.push({t:'swall',x:wx,z:(a+b)/2,yaw:0,len:b-a});markRect(wx-.2,a,wx+.2,b,.9,1)}}}
- {const sc=spot(66,38,7,9);if(sc){const cx=sc[0]+3.5,cz=sc[1]+4.5;lane(cx-6,cz+4.5,cx+6,cz+8);props.push({t:'church',x:cx,z:cz,yaw:0});markRect(cx-3.3,cz-4.4,cx+3.4,cz+4.3,6,1);markRect(cx+2,cz+2.3,cx+4,cz+4.6,6,1)}}
- {const fx=44,fz=57;props.push({t:'flag',x:fx,z:fz,yaw:0});markRect(fx-.3,fz-.3,fx+.3,fz+.3,5,1);props.push({t:'ruin',x:fx+3.5,z:fz+1,yaw:.3});markRect(fx+1.5,fz-.5,fx+5.5,fz+2.5,1.2,1)}
- {const sm=spot(59,28,5,4);if(sm){const mx=sm[0]+2.5,mz=sm[1]+2;props.push({t:'ruin',x:mx,z:mz,yaw:0});markRect(mx-2,mz-.6,mx+2,mz+1.8,1.2,1)}}
- const mk1=(b)=>{const bi=buildings.push(b)-1,ruinSide=R()<.5;nmB(b);
-  for(let j=b.z;j<b.z+b.d;j++)for(let i=b.x;i<b.x+b.w;i++){let h=b.h;
-   if(b.st===1){const bk=j===b.z,sd1=ruinSide?i===b.x:i===b.x+b.w-1,fr=j===b.z+b.d-1,sd2=ruinSide?i===b.x+b.w-1:i===b.x;
-    if(bk||sd1)h=b.h-(R()<.35?.4+R()*.6:0);else if(fr||sd2)h=Math.min(b.h,.5+R()*.55);else h=.2+R()*.25;if(fr&&i===b.door)h=.2;h=Math.round(h*5)/5}
-   BH[id(i,j)]=Math.min(h,b.h);BI[id(i,j)]=bi;markRect(i,j,i+1,j+1,BH[id(i,j)],1)}};
- if(!ovList(sp.k)){const bw=7,bd=7,bx=Math.round(px-22),bz=Math.round(pz-bd/2);for(let j=bz-1;j<bz+bd+1;j++)for(let i=bx-1;i<bx+bw+1;i++)if(inb(i,j)&&T[id(i,j)]!==4)T[id(i,j)]=0;
-  mk1({x:bx,z:bz,w:bw,d:bd,floors:3,st:0,type:'ofis',h:3*FH+.25,wall:H('#d1c3a6'),roof:PROOF[1],door:bx+(bw>>1),seed:777,island:true});lane(px-14,pz-9,px+.5,pz+9)}
- // ---- ruined shops along the harbour front
- if(!ovList(sp.k))for(let z=pz-27;z<pz+27;z+=5){if(Math.abs(z+2-pz)<4)continue;const w=4+(R()*2|0),d=3+(R()*2|0),x=px-6-w-1-(R()*2|0);if(!fits(x,z,w,d,1))continue;
-  mk1({x,z,w,d,floors:1+(R()<.4?1:0),st:1,type:'market',h:0,wall:PWALL[R()*PWALL.length|0],roof:PROOF[0],door:x+(w>>1),seed:R()*1e6|0});buildings[buildings.length-1].h=buildings[buildings.length-1].floors*FH+.25}
- // ---- houses everywhere except the north-west forest
- let n=0;
- if(!ovList(sp.k))for(let t=0;t<20000&&n<110;t++){
-  const w=3+(R()*3|0),d=3+(R()*3|0),x=Math.round(8+R()*(px-6)),z=Math.round(8+R()*(S-18));
-  if(!fits(x,z,w,d,1))continue;
-  const front=x>px-36&&Math.abs(z-pz)<16,floors=1+(R()*2|0)+(R()<.25?1:0)+(front?1:0),sd=R()*1e6|0;
-  mk1({x,z,w,d,floors,st:0,type:(front||R()>=.8)?'market':'ev',h:floors*FH+.25,wall:PWALL[R()*PWALL.length|0],roof:PROOF[R()*PROOF.length|0],door:x+(w>>1),seed:sd,island:true});n++}
-}
-function genWorld(sp){NMC={};
+function placeTown(sp,R){ // Burgazada: gercek yerlesim isle.js (ISLO) ve haritadan gelir; burada yalnizca iskele alani ve ikinci iskele
+ const px=sp.pier.px,pz=Math.round(sp.pier.pz);sp.docks=[];markRect(px-14.2,pz-9.2,px,pz+9.2,.001,0,true);
+ if(sp.jetty){const jz=sp.jetty.z;for(let j=Math.floor((jz-1.3)*2);j<=Math.ceil((jz+1.3)*2);j++)for(let i=Math.floor((px-1.4)*2);i<=Math.ceil((px+12.8)*2);i++)if(i>=0&&j>=0&&i<R2&&j<R2)SEA[j*R2+i]=0}}function genWorld(sp){NMC={};
  setLayout(sp);allocWorld(sp.S);
  for(const a of[buildings,cars,trucks,props,lootables,fires,nodes,pickups])a.length=0;
  const R=mulberry32(sp.seed);

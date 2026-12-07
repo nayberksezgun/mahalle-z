@@ -1,5 +1,5 @@
 // Sürüm: her yayında burayı artır (sw.js içindeki CACHE adını da aynı yap).
-window.GAME_VER='0.2.25';window.GAME_DATE='2026-12-07';
+window.GAME_VER='0.2.26';window.GAME_DATE='2026-12-07';
 if('serviceWorker' in navigator&&/^https?:$/.test(location.protocol))addEventListener('load',function(){navigator.serviceWorker.register('sw.js').catch(function(){})});
 // Menü başlığı: 4. harf (A) ayrı grup olur, el onu çekip götürür (index.html .aA animasyonu). Konum yazı tipinden ölçülür.
 function mzSplitA(){var g=document.getElementById('ttl');if(!g||g.querySelector('.aA'))return;var ts=g.querySelectorAll('text');

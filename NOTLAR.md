@@ -96,8 +96,10 @@ Playwright + headless Chrome ile; window.MZ içinde test kancaları var (finishI
 - Kamp yarıçapındaki ağaç/kaya/toplanabilir üretilmez (nature.js `inPlot`, `OVN`, `OVK`).
 - Editör: "3D gez" düğmesi oyunu `?harita=yerel&gez=bölge,x,z` ile açar: o bölgeyi o noktada yükler, kayıt yapmaz, zombiler görmez. Seçili nesne varsa onun yanında, yoksa ekran ortasında başlar.
 
-## Gerçek Burgazada haritası (0.2.25)
-- `tools/osm2mapov.py` + `tools/burgaz_osm.json`: OpenStreetMap verisinden (© OpenStreetMap contributors, ODbL) adayı üretir ve `mapov.js` yazar. Çalıştır: `python -I tools/osm2mapov.py tools/burgaz_osm.json`.
-- Ölçek ≈ 1 hücre = 21 m. Mevcut `isle.js` maskı gerçek kıyıyla %96 örtüşüyor, o yüzden maske değişmedi; OSM kıyısı ona oturtuldu.
-- Bina ayak izleri 4 hücrelik bloklara kümelenir (72 bina, 3×3 ya da 4×3, kat sayısı OSM'den). Yollar 2 hücre asfalt, patikalar 1 hücre toprak, kumsallar kum. Ağaçlar rastgele üretilir (`n` boş). İskele/terminal ve başlangıç alanı bina koymaz.
-- Ada bölgesi anahtarı 5 (seed 30901938). Bina dokuları oyunun otomatik cephe dokularıyla gelir.
+## Burgazada yeniden tasarım (0.2.26)
+- Ada bölgesi 104 → 192×192. Kıyı, yollar, binalar, iskeleler OpenStreetMap'ten (© OpenStreetMap contributors, ODbL). Ölçek ≈ 10.6 m/hücre. Eski ada tasarımı (placeTown: kulüp, kilise, harabe dükkânlar, rastgele evler) tamamen silindi.
+- `tools/osm2isle.py` (girdi: `tools/burgaz_osm.json`, `tools/burgaz_poi.json`; `tools/isle_tail.js` sabit kısım) `isle.js` üretir: `ISLM` (192×192 maske), `ISLP` (pz ana iskele z, jz ikinci iskele z, pc başlangıç noktası), `ISLO` (varsayılan bina listesi `b` ve zemin `t`). `mapov.js` içinde ada kaydı varsa o kullanılır; zemin için önce ISLO.t sonra MAPOV.t uygulanır.
+- Ana iskele gerçek Burgazada Vapur İskelesi'nin konumunda (doğu kıyı). Ikinci iskele (`jetty`, camps.js CAMPMESH) ana iskelenin 17 hücre kuzeyinde: iskeleden karaya çıkınca sağda.
+- Binalar 4 hücrelik bloklara kümelenir (186 bina; 3×3 – 5×4), kat sayısı OSM'den, bazı adlı yerler (müze, okul, restoran) dükkân adı alır. Orman bölgesi (`2`): kıyıdan ≥5 hücre, bina/yoldan ≥3 hücre uzak.
+- Ağaç üretimi: ada yolları ve kasaba çevresinde seyrek (yalnız orman hücrelerinde sık).
+- `?harita=yerel&gez=...` artık önce `setWorldSeed(WSEED0)` çağırır (editörle aynı bölge numaraları).

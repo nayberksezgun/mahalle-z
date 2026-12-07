@@ -1,0 +1,1307 @@
+{
+  "version": 0.6,
+  "generator": "Overpass API 0.7.62.11 87bfad18",
+  "osm3s": {
+    "timestamp_osm_base": "2026-12-07T09:13:54Z",
+    "copyright": "The data included in this document is from www.openstreetmap.org. The data is made available under ODbL."
+  },
+  "elements": [
+
+{
+  "type": "node",
+  "id": 409178527,
+  "lat": 40.8810827,
+  "lon": 29.0707969,
+  "tags": {
+    "amenity": "ferry_terminal",
+    "ferry": "yes",
+    "name": "Burgazada",
+    "name:ar": "محطة بورغ زادة للنقل البحري",
+    "public_transport": "station"
+  }
+},
+{
+  "type": "node",
+  "id": 1578095840,
+  "lat": 40.8781894,
+  "lon": 29.0535953,
+  "tags": {
+    "addr:housenumber": "42",
+    "addr:postcode": "34975",
+    "addr:street": "Kalpazankaya Yolu sok.",
+    "amenity": "restaurant",
+    "cuisine": "turkish",
+    "email": "info@kalpazankaya.com.tr",
+    "name": "Kalpazankaya Restaurant",
+    "name:ar": "مطعم كالا بازانكايا",
+    "opening_hours": "Mo-Su 12:00-00:00",
+    "phone": "+90 216 381 11 11",
+    "website": "https://www.kalpazankaya.com.tr/"
+  }
+},
+{
+  "type": "node",
+  "id": 4038448897,
+  "lat": 40.8808902,
+  "lon": 29.0681858,
+  "tags": {
+    "alt_name": "Ayios Ioannis Rum Ortodoks",
+    "amenity": "place_of_worship",
+    "denomination": "greek_orthodox",
+    "name": "Aya Yani Kilisesi",
+    "religion": "christian"
+  }
+},
+{
+  "type": "node",
+  "id": 4038465418,
+  "lat": 40.8781260,
+  "lon": 29.0535691,
+  "tags": {
+    "addr:housenumber": "42",
+    "addr:postcode": "34975",
+    "addr:street": "Kalpazankaya Yolu",
+    "amenity": "restaurant",
+    "cuisine": "seafood",
+    "email": "info@kalpazankaya.com.tr",
+    "name": "Kalpazankaya Restaurant",
+    "opening_hours": "Mo-Su 12:00-00:00",
+    "phone": "+902163811111",
+    "website": "https://www.kalpazankaya.com.tr/"
+  }
+},
+{
+  "type": "node",
+  "id": 5052121130,
+  "lat": 40.8806089,
+  "lon": 29.0695129,
+  "tags": {
+    "addr:street": "Sarnıç Sokak",
+    "amenity": "cafe",
+    "name": "Sirma Cafe",
+    "name:tr": "Sirma Cafe"
+  }
+},
+{
+  "type": "node",
+  "id": 5687126321,
+  "lat": 40.8805552,
+  "lon": 29.0687034,
+  "tags": {
+    "amenity": "cafe",
+    "name:en": "Four Letter Word Coffee Roasters"
+  }
+},
+{
+  "type": "node",
+  "id": 6640146049,
+  "lat": 40.8811603,
+  "lon": 29.0693007,
+  "tags": {
+    "amenity": "cafe",
+    "name": "Ergün"
+  }
+},
+{
+  "type": "node",
+  "id": 6640146051,
+  "lat": 40.8810143,
+  "lon": 29.0695325,
+  "tags": {
+    "amenity": "restaurant",
+    "name": "Akasya",
+    "website": "https://www.akasyada.com/"
+  }
+},
+{
+  "type": "node",
+  "id": 6640149099,
+  "lat": 40.8839231,
+  "lon": 29.0637007,
+  "tags": {
+    "amenity": "school",
+    "name": "Burgazada Sait Faik Abasıyanık İlkokulu"
+  }
+},
+{
+  "type": "node",
+  "id": 6640149108,
+  "lat": 40.8844166,
+  "lon": 29.0640697,
+  "tags": {
+    "amenity": "place_of_worship",
+    "denomination": "greek_orthodox",
+    "religion": "christian"
+  }
+},
+{
+  "type": "node",
+  "id": 8088678617,
+  "lat": 40.8807575,
+  "lon": 29.0695947,
+  "tags": {
+    "amenity": "restaurant",
+    "name": "Barba Yani"
+  }
+},
+{
+  "type": "node",
+  "id": 9232868037,
+  "lat": 40.8813590,
+  "lon": 29.0691826,
+  "tags": {
+    "bus": "yes",
+    "highway": "bus_stop",
+    "name": "Burgaz Ada İskele",
+    "operator": "İETT",
+    "public_transport": "platform"
+  }
+},
+{
+  "type": "node",
+  "id": 9232868038,
+  "lat": 40.8799190,
+  "lon": 29.0687890,
+  "tags": {
+    "bus": "yes",
+    "highway": "bus_stop",
+    "name": "Burgazada Mahalle Muhtarlığı",
+    "operator": "İETT",
+    "public_transport": "platform"
+  }
+},
+{
+  "type": "node",
+  "id": 9232868039,
+  "lat": 40.8799235,
+  "lon": 29.0677013,
+  "tags": {
+    "bus": "yes",
+    "highway": "bus_stop",
+    "name": "Pazar Yolu",
+    "network": "İETT",
+    "network:wikidata": "Q343136",
+    "operator": "İETT",
+    "public_transport": "platform"
+  }
+},
+{
+  "type": "node",
+  "id": 9232868040,
+  "lat": 40.8797500,
+  "lon": 29.0670273,
+  "tags": {
+    "bus": "yes",
+    "highway": "bus_stop",
+    "name": "Çınarlık Sokak",
+    "operator": "İETT",
+    "public_transport": "platform"
+  }
+},
+{
+  "type": "node",
+  "id": 9232868041,
+  "lat": 40.8815242,
+  "lon": 29.0678699,
+  "tags": {
+    "bus": "yes",
+    "highway": "bus_stop",
+    "name": "Gönüllü Caddesi",
+    "operator": "İETT",
+    "public_transport": "platform"
+  }
+},
+{
+  "type": "node",
+  "id": 9232868042,
+  "lat": 40.8820231,
+  "lon": 29.0671610,
+  "tags": {
+    "bus": "yes",
+    "highway": "bus_stop",
+    "name": "Mehtap Sokak",
+    "operator": "İETT",
+    "public_transport": "platform"
+  }
+},
+{
+  "type": "node",
+  "id": 9232868043,
+  "lat": 40.8844252,
+  "lon": 29.0679202,
+  "tags": {
+    "bus": "yes",
+    "highway": "bus_stop",
+    "name": "Ayışığı Sokak",
+    "operator": "İETT",
+    "public_transport": "platform"
+  }
+},
+{
+  "type": "node",
+  "id": 9232868044,
+  "lat": 40.8847686,
+  "lon": 29.0650811,
+  "tags": {
+    "bench": "yes",
+    "bin": "no",
+    "bus": "yes",
+    "highway": "bus_stop",
+    "name": "Öğretmen Evi",
+    "network": "İETT",
+    "network:wikidata": "Q343136",
+    "operator": "İETT",
+    "public_transport": "platform",
+    "ref": "287071",
+    "shelter": "no",
+    "website": "https://iett.istanbul/StationDetail?dkod=287071"
+  }
+},
+{
+  "type": "node",
+  "id": 9232868045,
+  "lat": 40.8840196,
+  "lon": 29.0637640,
+  "tags": {
+    "bus": "yes",
+    "highway": "bus_stop",
+    "name": "İlkokul",
+    "operator": "İETT",
+    "public_transport": "platform"
+  }
+},
+{
+  "type": "node",
+  "id": 9232868046,
+  "lat": 40.8845580,
+  "lon": 29.0619654,
+  "tags": {
+    "bench": "yes",
+    "bin": "no",
+    "bus": "yes",
+    "highway": "bus_stop",
+    "name": "Cennet yolu Sokak",
+    "network": "İETT",
+    "network:wikidata": "Q343136",
+    "operator": "İETT",
+    "public_transport": "platform",
+    "ref": "287081",
+    "shelter": "no",
+    "website": "https://iett.istanbul/StationDetail?dkod=287081"
+  }
+},
+{
+  "type": "node",
+  "id": 9232868047,
+  "lat": 40.8841661,
+  "lon": 29.0595032,
+  "tags": {
+    "bench": "yes",
+    "bin": "no",
+    "bus": "yes",
+    "highway": "bus_stop",
+    "name": "Aya Nikola",
+    "network": "İETT",
+    "network:wikidata": "Q343136",
+    "operator": "İETT",
+    "public_transport": "platform",
+    "ref": "287091",
+    "shelter": "no",
+    "website": "https://iett.istanbul/StationDetail?dkod=287091"
+  }
+},
+{
+  "type": "node",
+  "id": 9232988286,
+  "lat": 40.8712271,
+  "lon": 29.0809629,
+  "tags": {
+    "bus": "yes",
+    "highway": "bus_stop",
+    "name": "Seyir Terası 2",
+    "network": "İETT",
+    "network:wikidata": "Q343136",
+    "operator": "İETT",
+    "public_transport": "platform",
+    "public_transport:version": "2",
+    "ref": "286871",
+    "website": "https://iett.istanbul/StationDetail?dkod=286871"
+  }
+},
+{
+  "type": "node",
+  "id": 9232988287,
+  "lat": 40.8698850,
+  "lon": 29.0773794,
+  "tags": {
+    "bus": "yes",
+    "highway": "bus_stop",
+    "name": "Terki Diyar Manastırı",
+    "network": "İETT",
+    "network:wikidata": "Q343136",
+    "operator": "İETT",
+    "public_transport": "platform",
+    "public_transport:version": "2",
+    "ref": "286541",
+    "website": "https://iett.istanbul/StationDetail?dkod=286541"
+  }
+},
+{
+  "type": "node",
+  "id": 9232988288,
+  "lat": 40.8724646,
+  "lon": 29.0768819,
+  "tags": {
+    "bus": "yes",
+    "highway": "bus_stop",
+    "name": "Alman Koyu",
+    "network": "İETT",
+    "network:wikidata": "Q343136",
+    "operator": "İETT",
+    "public_transport": "platform",
+    "public_transport:version": "2",
+    "ref": "286531",
+    "website": "https://iett.istanbul/StationDetail?dkod=286531"
+  }
+},
+{
+  "type": "node",
+  "id": 9232988289,
+  "lat": 40.8758170,
+  "lon": 29.0832033,
+  "tags": {
+    "bus": "yes",
+    "highway": "bus_stop",
+    "name": "Seyir Terası 1",
+    "network": "İETT",
+    "network:wikidata": "Q343136",
+    "operator": "İETT",
+    "public_transport": "platform",
+    "public_transport:version": "2",
+    "ref": "286861",
+    "website": "https://iett.istanbul/StationDetail?dkod=286861"
+  }
+},
+{
+  "type": "node",
+  "id": 9235367102,
+  "lat": 40.8810690,
+  "lon": 29.0561673,
+  "tags": {
+    "bus": "yes",
+    "highway": "bus_stop",
+    "name": "Süt koyu",
+    "operator": "İETT",
+    "public_transport": "platform"
+  }
+},
+{
+  "type": "node",
+  "id": 9235367103,
+  "lat": 40.8781935,
+  "lon": 29.0536841,
+  "tags": {
+    "bus": "yes",
+    "highway": "bus_stop",
+    "name": "Kalpazankaya Sahili",
+    "operator": "İETT",
+    "public_transport": "platform"
+  }
+},
+{
+  "type": "node",
+  "id": 9687925157,
+  "lat": 40.8769485,
+  "lon": 29.0843699,
+  "tags": {
+    "amenity": "cafe",
+    "check_date:opening_hours": "2023-10-22",
+    "name": "Kablo Blue Beach",
+    "opening_hours:signed": "no"
+  }
+},
+{
+  "type": "node",
+  "id": 9967219116,
+  "lat": 40.8810298,
+  "lon": 29.0674547,
+  "tags": {
+    "addr:city": "İstanbul",
+    "addr:district": "Adalar",
+    "addr:neighbourhood": "Burgazada Mahallesi",
+    "name": "Sait Faik Abasıyanık Museum",
+    "name:en": "Sait Faik Abasıyanık Museum",
+    "name:tr": "Sait Faik Abasıyanık Müzesi",
+    "tourism": "museum",
+    "website": "https://saitfaikmuzesi.org/",
+    "wikidata": "Q6069887",
+    "wikimedia_commons": "Category:Sait Faik Abasıyanık Museum",
+    "wikipedia": "en:Sait Faik Abasıyanık Museum"
+  }
+},
+{
+  "type": "node",
+  "id": 10253850519,
+  "lat": 40.8785200,
+  "lon": 29.0595074,
+  "tags": {
+    "direction": "W",
+    "tourism": "viewpoint"
+  }
+},
+{
+  "type": "node",
+  "id": 10253850546,
+  "lat": 40.8765189,
+  "lon": 29.0602863,
+  "tags": {
+    "direction": "270-0",
+    "tourism": "viewpoint"
+  }
+},
+{
+  "type": "node",
+  "id": 11062907406,
+  "lat": 40.8818989,
+  "lon": 29.0580802,
+  "tags": {
+    "tourism": "viewpoint"
+  }
+},
+{
+  "type": "node",
+  "id": 11247845637,
+  "lat": 40.8742784,
+  "lon": 29.0802219,
+  "tags": {
+    "tourism": "viewpoint"
+  }
+},
+{
+  "type": "node",
+  "id": 11674186188,
+  "lat": 40.8798603,
+  "lon": 29.0687979,
+  "tags": {
+    "bus": "yes",
+    "highway": "bus_stop",
+    "name": "Burgazada Mahalle Muhtarlığı",
+    "network": "İETT",
+    "network:wikidata": "Q343136",
+    "operator": "İETT",
+    "public_transport": "platform",
+    "public_transport:version": "2",
+    "ref": "286631",
+    "website": "https://iett.istanbul/StationDetail?dkod=286631"
+  }
+},
+{
+  "type": "node",
+  "id": 11674186189,
+  "lat": 40.8788947,
+  "lon": 29.0544652,
+  "tags": {
+    "bus": "yes",
+    "highway": "bus_stop",
+    "name": "Kalpazankaya Sahili",
+    "network": "İETT",
+    "network:wikidata": "Q343136",
+    "operator": "İETT",
+    "public_transport": "platform",
+    "public_transport:version": "2",
+    "ref": "287111",
+    "website": "https://iett.istanbul/StationDetail?dkod=287111"
+  }
+},
+{
+  "type": "node",
+  "id": 11674186190,
+  "lat": 40.8819595,
+  "lon": 29.0672096,
+  "tags": {
+    "bus": "yes",
+    "highway": "bus_stop",
+    "name": "Mehtap Sokak",
+    "network": "İETT",
+    "network:wikidata": "Q343136",
+    "operator": "İETT",
+    "public_transport": "platform",
+    "public_transport:version": "2",
+    "ref": "287211",
+    "website": "https://iett.istanbul/StationDetail?dkod=287211"
+  }
+},
+{
+  "type": "node",
+  "id": 11674186191,
+  "lat": 40.8796692,
+  "lon": 29.0669490,
+  "tags": {
+    "bus": "yes",
+    "highway": "bus_stop",
+    "name": "Çınarlık Sokak",
+    "network": "İETT",
+    "network:wikidata": "Q343136",
+    "operator": "İETT",
+    "public_transport": "platform",
+    "public_transport:version": "2",
+    "ref": "287221",
+    "website": "https://iett.istanbul/StationDetail?dkod=287221"
+  }
+},
+{
+  "type": "node",
+  "id": 11674186192,
+  "lat": 40.8840410,
+  "lon": 29.0631845,
+  "tags": {
+    "bus": "yes",
+    "highway": "bus_stop",
+    "name": "İlkokul",
+    "network": "İETT",
+    "network:wikidata": "Q343136",
+    "operator": "İETT",
+    "public_transport": "platform",
+    "public_transport:version": "2",
+    "ref": "286671",
+    "website": "https://iett.istanbul/StationDetail?dkod=286671"
+  }
+},
+{
+  "type": "node",
+  "id": 11674186193,
+  "lat": 40.8798098,
+  "lon": 29.0677451,
+  "tags": {
+    "bus": "yes",
+    "highway": "bus_stop",
+    "name": "Pazar Yolu",
+    "network": "İETT",
+    "network:wikidata": "Q343136",
+    "operator": "İETT",
+    "public_transport": "platform",
+    "public_transport:version": "2",
+    "ref": "287041",
+    "website": "https://iett.istanbul/StationDetail?dkod=287041"
+  }
+},
+{
+  "type": "node",
+  "id": 11674186197,
+  "lat": 40.8843880,
+  "lon": 29.0678930,
+  "tags": {
+    "bus": "yes",
+    "highway": "bus_stop",
+    "name": "Ayışığı Sokak",
+    "network": "İETT",
+    "network:wikidata": "Q343136",
+    "operator": "İETT",
+    "public_transport": "platform",
+    "public_transport:version": "2",
+    "ref": "287061",
+    "website": "https://iett.istanbul/StationDetail?dkod=287061"
+  }
+},
+{
+  "type": "node",
+  "id": 11674186198,
+  "lat": 40.8815097,
+  "lon": 29.0679202,
+  "tags": {
+    "bus": "yes",
+    "highway": "bus_stop",
+    "name": "Gönüllü Caddesi",
+    "network": "İETT",
+    "network:wikidata": "Q343136",
+    "operator": "İETT",
+    "public_transport": "platform",
+    "public_transport:version": "2",
+    "ref": "287051",
+    "website": "https://iett.istanbul/StationDetail?dkod=287051"
+  }
+},
+{
+  "type": "node",
+  "id": 11674186199,
+  "lat": 40.8814880,
+  "lon": 29.0690970,
+  "tags": {
+    "bus": "yes",
+    "highway": "bus_stop",
+    "name": "Burgazada İskele",
+    "network": "İETT",
+    "network:wikidata": "Q343136",
+    "operator": "İETT",
+    "public_transport": "platform",
+    "public_transport:version": "2",
+    "ref": "401361",
+    "website": "https://iett.istanbul/StationDetail?dkod=401361"
+  }
+},
+{
+  "type": "node",
+  "id": 11674186200,
+  "lat": 40.8810674,
+  "lon": 29.0561377,
+  "tags": {
+    "bus": "yes",
+    "highway": "bus_stop",
+    "name": "Süt Koyu",
+    "network": "İETT",
+    "network:wikidata": "Q343136",
+    "operator": "İETT",
+    "public_transport": "platform",
+    "public_transport:version": "2",
+    "ref": "287101",
+    "website": "https://iett.istanbul/StationDetail?dkod=287101"
+  }
+},
+{
+  "type": "node",
+  "id": 12043316869,
+  "lat": 40.8818298,
+  "lon": 29.0638991,
+  "tags": {
+    "tourism": "viewpoint"
+  }
+},
+{
+  "type": "node",
+  "id": 12282484760,
+  "lat": 40.8681721,
+  "lon": 29.0812683,
+  "tags": {
+    "tourism": "viewpoint"
+  }
+},
+{
+  "type": "node",
+  "id": 12282509654,
+  "lat": 40.8685353,
+  "lon": 29.0781397,
+  "tags": {
+    "tourism": "viewpoint"
+  }
+},
+{
+  "type": "node",
+  "id": 13163158088,
+  "lat": 40.8856150,
+  "lon": 29.0600620,
+  "tags": {
+    "bus": "yes",
+    "highway": "bus_stop",
+    "name": "Mezarlık",
+    "network": "İETT",
+    "network:wikidata": "Q343136",
+    "operator": "İETT",
+    "public_transport": "platform",
+    "public_transport:version": "2",
+    "ref": "286651",
+    "website": "https://iett.istanbul/StationDetail?dkod=286651"
+  }
+},
+{
+  "type": "node",
+  "id": 13163158098,
+  "lat": 40.8851057,
+  "lon": 29.0577000,
+  "tags": {
+    "bus": "yes",
+    "highway": "bus_stop",
+    "name": "Madam Marta Koyu",
+    "network": "İETT",
+    "network:wikidata": "Q343136",
+    "operator": "İETT",
+    "public_transport": "platform",
+    "public_transport:version": "2",
+    "ref": "287121",
+    "website": "https://iett.istanbul/StationDetail?dkod=287121"
+  }
+},
+{
+  "type": "node",
+  "id": 13316137801,
+  "lat": 40.8803557,
+  "lon": 29.0695417,
+  "tags": {
+    "amenity": "cafe",
+    "name": "Baş Köşe"
+  }
+},
+{
+  "type": "node",
+  "id": 13316137802,
+  "lat": 40.8805072,
+  "lon": 29.0693347,
+  "tags": {
+    "amenity": "restaurant",
+    "cuisine": "turkish",
+    "name": "Kardeşler M.Ali"
+  }
+},
+{
+  "type": "node",
+  "id": 13316140972,
+  "lat": 40.8804280,
+  "lon": 29.0695226,
+  "tags": {
+    "amenity": "restaurant",
+    "cuisine": "seafood",
+    "name": "Çardak",
+    "website": "https://www.instagram.com/iskelecardak/"
+  }
+},
+{
+  "type": "node",
+  "id": 13316140973,
+  "lat": 40.8810412,
+  "lon": 29.0696089,
+  "tags": {
+    "amenity": "cafe",
+    "name": "Burgaz Cafe",
+    "website": "https://www.instagram.com/burgazcafe/"
+  }
+},
+{
+  "type": "node",
+  "id": 13316144544,
+  "lat": 40.8790611,
+  "lon": 29.0680951,
+  "tags": {
+    "amenity": "restaurant",
+    "cuisine": "fish",
+    "name": "İdeal",
+    "phone": "+90 216 381 15 44",
+    "website": "https://www.instagram.com/idealrestaurant/"
+  }
+},
+{
+  "type": "node",
+  "id": 13316250343,
+  "lat": 40.8845814,
+  "lon": 29.0691897,
+  "tags": {
+    "amenity": "cafe",
+    "name": "Harrison Cafe",
+    "website": "https://www.instagram.com/harrisoncafeburgazada/"
+  }
+},
+{
+  "type": "node",
+  "id": 13316250344,
+  "lat": 40.8842802,
+  "lon": 29.0695102,
+  "tags": {
+    "amenity": "restaurant",
+    "cuisine": "seafood",
+    "name": "Pyrgos Otel Restaurant",
+    "website": "https://pyrgosotelrestaurant.com/"
+  }
+},
+{
+  "type": "node",
+  "id": 13316250345,
+  "lat": 40.8843492,
+  "lon": 29.0693640,
+  "tags": {
+    "name": "Pyrgos Otel Restaurant",
+    "tourism": "hotel",
+    "website": "https://pyrgosotelrestaurant.com/"
+  }
+},
+{
+  "type": "node",
+  "id": 13316272860,
+  "lat": 40.8830088,
+  "lon": 29.0687874,
+  "tags": {
+    "amenity": "cafe",
+    "name": "Nadir Çay Bahçesi"
+  }
+},
+{
+  "type": "node",
+  "id": 13316283644,
+  "lat": 40.8822939,
+  "lon": 29.0686103,
+  "tags": {
+    "amenity": "restaurant",
+    "cuisine": "seafood",
+    "name": "Yasemin",
+    "phone": "+90 216 381 17 40",
+    "website": "https://www.instagram.com/yaseminrest/"
+  }
+},
+{
+  "type": "node",
+  "id": 13327843463,
+  "lat": 40.8809836,
+  "lon": 29.0696298,
+  "tags": {
+    "amenity": "restaurant",
+    "cuisine": "seafood",
+    "name": "Sahil",
+    "phone": "+90 216 381 12 11",
+    "website": "https://www.instagram.com/explore/locations/723570419/burgazada-sahil-ayvalik-cunda-mutfagi/"
+  }
+},
+{
+  "type": "node",
+  "id": 14177810733,
+  "lat": 40.8714733,
+  "lon": 29.0777584,
+  "tags": {
+    "tourism": "viewpoint"
+  }
+},
+{
+  "type": "node",
+  "id": 14177810734,
+  "lat": 40.8708790,
+  "lon": 29.0778952,
+  "tags": {
+    "tourism": "viewpoint"
+  }
+},
+{
+  "type": "way",
+  "id": 23508502,
+  "center": {
+    "lat": 40.9138322,
+    "lon": 29.0920134
+  },
+  "tags": {
+    "bicycle": "yes",
+    "fee": "yes",
+    "foot": "yes",
+    "motor_vehicle": "no",
+    "name": "Bostancı - Adalar Ring Hattı",
+    "route": "ferry"
+  }
+},
+{
+  "type": "way",
+  "id": 31475980,
+  "center": {
+    "lat": 40.8825131,
+    "lon": 29.0766324
+  },
+  "tags": {
+    "man_made": "pier"
+  }
+},
+{
+  "type": "way",
+  "id": 31475998,
+  "center": {
+    "lat": 40.8829817,
+    "lon": 29.0765377
+  },
+  "tags": {
+    "created_by": "Potlatch 0.10f",
+    "man_made": "pier"
+  }
+},
+{
+  "type": "way",
+  "id": 228748029,
+  "center": {
+    "lat": 40.8683497,
+    "lon": 29.0812620
+  },
+  "tags": {
+    "amenity": "place_of_worship",
+    "building": "yes",
+    "denomination": "orthodox",
+    "name": "Terki Dünya Manastırı",
+    "name:el": "Σκήτη Αγίου Σπυρίδωνος",
+    "name:en": "Skete of Saint Spyridon",
+    "religion": "christian"
+  }
+},
+{
+  "type": "way",
+  "id": 239681108,
+  "center": {
+    "lat": 40.8956520,
+    "lon": 29.0644102
+  },
+  "tags": {
+    "foot": "yes",
+    "motorcar": "no",
+    "name": "Kınalıada - Burgaz Adası (İDO)",
+    "route": "ferry",
+    "toll": "yes"
+  }
+},
+{
+  "type": "way",
+  "id": 321391114,
+  "center": {
+    "lat": 40.8836990,
+    "lon": 29.0878010
+  },
+  "tags": {
+    "bicycle": "yes",
+    "fee": "yes",
+    "foot": "yes",
+    "motor_vehicle": "no",
+    "name": "Burgaz Adası - Heybeliada",
+    "operator": "Dentur",
+    "route": "ferry"
+  }
+},
+{
+  "type": "way",
+  "id": 321391120,
+  "center": {
+    "lat": 40.8956520,
+    "lon": 29.0640831
+  },
+  "tags": {
+    "foot": "yes",
+    "motorcar": "no",
+    "name": "Kınalıada - Burgaz Adası",
+    "operator": "Şehir Hatları",
+    "route": "ferry",
+    "toll": "yes"
+  }
+},
+{
+  "type": "way",
+  "id": 401416369,
+  "center": {
+    "lat": 40.8815204,
+    "lon": 29.0699271
+  },
+  "tags": {
+    "amenity": "ferry_terminal",
+    "ferry": "yes",
+    "name": "Burgazada Deniz Otobüsü İskelesi",
+    "operator": "İDO",
+    "public_transport": "station"
+  }
+},
+{
+  "type": "way",
+  "id": 401416370,
+  "center": {
+    "lat": 40.8811274,
+    "lon": 29.0703083
+  },
+  "tags": {
+    "amenity": "ferry_terminal",
+    "ferry": "yes",
+    "name": "Burgazada Vapur İskelesi",
+    "name:en": "Burgezada Ferry Station",
+    "operator": "Şehir Hatları",
+    "public_transport": "station",
+    "wikidata": "Q133467960",
+    "wikipedia": "tr:Burgazada İskelesi"
+  }
+},
+{
+  "type": "way",
+  "id": 401416371,
+  "center": {
+    "lat": 40.8803132,
+    "lon": 29.0698126
+  },
+  "tags": {
+    "amenity": "ferry_terminal",
+    "ferry": "yes",
+    "name": "Burgazada Motor İskelesi",
+    "operator": "Mavi Marmara",
+    "public_transport": "station"
+  }
+},
+{
+  "type": "way",
+  "id": 490551150,
+  "center": {
+    "lat": 40.9540713,
+    "lon": 29.0511848
+  },
+  "tags": {
+    "bicycle": "yes",
+    "fee": "yes",
+    "foot": "yes",
+    "motor_vehicle": "no",
+    "name": "Kabataş-Adalar Hattı",
+    "operator": "Turyol",
+    "route": "ferry"
+  }
+},
+{
+  "type": "way",
+  "id": 595140309,
+  "center": {
+    "lat": 40.9466139,
+    "lon": 29.0503725
+  },
+  "tags": {
+    "bicycle": "yes",
+    "fee": "yes",
+    "foot": "yes",
+    "motor_vehicle": "no",
+    "name": "Kadıköy - Eminönü - Adalar",
+    "route": "ferry"
+  }
+},
+{
+  "type": "way",
+  "id": 706628995,
+  "center": {
+    "lat": 40.8857750,
+    "lon": 29.0604582
+  },
+  "tags": {
+    "area": "yes",
+    "ferry": "yes",
+    "public_transport": "platform"
+  }
+},
+{
+  "type": "way",
+  "id": 1052315152,
+  "center": {
+    "lat": 40.8830085,
+    "lon": 29.0684878
+  },
+  "tags": {
+    "addr:housenumber": "6",
+    "addr:street": "Cami Sokağı",
+    "amenity": "place_of_worship",
+    "building": "mosque",
+    "denomination": "sunni",
+    "height": "12.0",
+    "layer": "1",
+    "name": "Burgazada Camii",
+    "religion": "muslim"
+  }
+},
+{
+  "type": "way",
+  "id": 1052315165,
+  "center": {
+    "lat": 40.8783193,
+    "lon": 29.0597366
+  },
+  "tags": {
+    "amenity": "place_of_worship",
+    "building": "church",
+    "denomination": "greek_orthodox",
+    "height": "4.8",
+    "name": "Metamorphosis Manastırı",
+    "name:ar": "كنيسة ميتافورسس للارثودوكس",
+    "religion": "christian",
+    "source": "Yahoo"
+  }
+},
+{
+  "type": "way",
+  "id": 1052315349,
+  "center": {
+    "lat": 40.8808884,
+    "lon": 29.0681778
+  },
+  "tags": {
+    "amenity": "place_of_worship",
+    "building": "religious",
+    "height": "11.0",
+    "religion": "christian"
+  }
+},
+{
+  "type": "way",
+  "id": 1052315357,
+  "center": {
+    "lat": 40.8792878,
+    "lon": 29.0682565
+  },
+  "tags": {
+    "amenity": "place_of_worship",
+    "building": "religious",
+    "building:levels": "1",
+    "height": "4.1",
+    "name": "Adalar Cemevi"
+  }
+},
+{
+  "type": "way",
+  "id": 1263722994,
+  "center": {
+    "lat": 40.8832928,
+    "lon": 29.0695550
+  },
+  "tags": {
+    "man_made": "pier"
+  }
+},
+{
+  "type": "way",
+  "id": 1453089854,
+  "center": {
+    "lat": 40.9584631,
+    "lon": 29.0635509
+  },
+  "tags": {
+    "bicycle": "yes",
+    "fee": "yes",
+    "foot": "yes",
+    "motor_vehicle": "no",
+    "name": "Beşiktaş - Adalar Hattı",
+    "operator": "Şehir Hatları",
+    "route": "ferry"
+  }
+},
+{
+  "type": "way",
+  "id": 1554309957,
+  "center": {
+    "lat": 40.8832910,
+    "lon": 29.0765516
+  },
+  "tags": {
+    "area": "yes",
+    "man_made": "breakwater"
+  }
+},
+{
+  "type": "way",
+  "id": 1554309960,
+  "center": {
+    "lat": 40.8822476,
+    "lon": 29.0770605
+  },
+  "tags": {
+    "area": "yes",
+    "man_made": "breakwater"
+  }
+},
+{
+  "type": "relation",
+  "id": 4476430,
+  "center": {
+    "lat": 40.8956520,
+    "lon": 29.0644102
+  },
+  "tags": {
+    "from": "Kabataş",
+    "name": "Kabataş - Adalar - Bostancı (İDO)",
+    "route": "ferry",
+    "to": "Bostancı",
+    "type": "route"
+  }
+},
+{
+  "type": "relation",
+  "id": 4476439,
+  "center": {
+    "lat": 40.8924734,
+    "lon": 29.0907000
+  },
+  "tags": {
+    "from": "Bostanci",
+    "name": "Bostancı - Kinaliada",
+    "route": "ferry",
+    "to": "Kinaliada",
+    "type": "route"
+  }
+},
+{
+  "type": "relation",
+  "id": 4476440,
+  "center": {
+    "lat": 40.9537798,
+    "lon": 29.0596320
+  },
+  "tags": {
+    "bicycle": "yes",
+    "colour": "#272a22",
+    "foot": "yes",
+    "from": "Kabataş",
+    "hgv": "no",
+    "motor_vehicle": "no",
+    "name": "Kabataş - Kadıköy - Büyükada",
+    "operator": "Şehir Hatları",
+    "public_transport:version": "2",
+    "ref": "Kabataş Adalar",
+    "route": "ferry",
+    "to": "Büyükada",
+    "type": "route"
+  }
+},
+{
+  "type": "relation",
+  "id": 14511496,
+  "center": {
+    "lat": 40.9536235,
+    "lon": 29.0600015
+  },
+  "tags": {
+    "check_date": "2025-04-07",
+    "colour": "#272a22",
+    "from": "Adalar",
+    "name": "Büyükada - Kadıköy - Kabataş",
+    "operator": "Şehir Hatları",
+    "public_transport:version": "2",
+    "ref": "Adalar Kabataş",
+    "route": "ferry",
+    "to": "Kabataş",
+    "type": "route"
+  }
+},
+{
+  "type": "relation",
+  "id": 14996201,
+  "center": {
+    "lat": 40.8793588,
+    "lon": 29.0612305
+  },
+  "tags": {
+    "landuse": "forest",
+    "type": "multipolygon"
+  }
+},
+{
+  "type": "relation",
+  "id": 14999348,
+  "center": {
+    "lat": 40.8758507,
+    "lon": 29.0604547
+  },
+  "tags": {
+    "natural": "scrub",
+    "type": "multipolygon"
+  }
+},
+{
+  "type": "relation",
+  "id": 15023138,
+  "center": {
+    "lat": 40.8735990,
+    "lon": 29.0867892
+  },
+  "tags": {
+    "landuse": "forest",
+    "type": "multipolygon"
+  }
+},
+{
+  "type": "relation",
+  "id": 21310774,
+  "center": {
+    "lat": 40.8834532,
+    "lon": 29.0773594
+  },
+  "tags": {
+    "natural": "wood",
+    "type": "multipolygon"
+  }
+}
+
+  ]
+}

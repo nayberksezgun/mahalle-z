@@ -7,7 +7,7 @@ function setWorldSeed(ws){PK=-1;WSEED=ws>>>0;for(const o of[_rb,_re])for(const k
 function roadCs(D){const a=[];for(let p=12;p+2<D;p+=17)a.push(p+1.5);return a}
 function baseSpec(k){
  if(_rb[k])return _rb[k];
- const R=mulberry32(WSEED*31+k*7919+1),S1=RMIN+2*(R()*((RMAX-RMIN)/2+1)|0),start=k===START_KEY,isl=k===START_KEY-1&&k%RGN<RGN-1,S=isl?104:S1,r=R();
+ const R=mulberry32(WSEED*31+k*7919+1),S1=RMIN+2*(R()*((RMAX-RMIN)/2+1)|0),start=k===START_KEY,isl=k===START_KEY-1&&k%RGN<RGN-1,S=isl?192:S1,r=R();
  let biome=start?'start':isl?'island':r<.3?'city':r<.6?'mixed':'forest',cw=0,ch=0;
  const Km=Math.floor((S-34)/17);
  if(start){cw=44;ch=32}
@@ -18,7 +18,7 @@ function baseSpec(k){
  if(!start&&!isl&&cw>0){const mx=Math.max(0,S-2-cw-(biome==='city'?0:0)),mz=Math.max(0,S-2-ch);ox=Math.round(R()*mx);oz=Math.round(R()*mz);if(R()<.35)ox=0;if(R()<.35)oz=0}
  let pc;
  if(start)pc={x:Math.round(S*.53),z:S-7};
- else if(isl)pc={x:Math.round(S*.5),z:Math.round(S*.7)};
+ else if(isl)pc={x:ISLP.pc[0],z:ISLP.pc[1]};
  else{pc={x:S-22,z:S-22};for(let t=0;t<60;t++){const x=20+R()*(S-40),z=20+R()*(S-40);if(x<ox-16||x>=ox+cw+16||z<oz-16||z>=oz+ch+16){pc={x:Math.round(x),z:Math.round(z)};break}}}
  const pond={x:pc.x-9.5,z:pc.z-5,rx:2.9,rz:2};
  const sign=cw>28&&ch>=20?{x:21.5+ox,z:15.55+oz}:{x:-99,z:-99};
@@ -63,7 +63,7 @@ function genRegion(k,noGates){
  const ov=(typeof MAPOV!=='undefined'&&MAPOV&&MAPOV[k])||null;if(ov&&ov.p)sp.ponds=ov.p.map(p=>Object.assign({},p)); // el yapımı göller
  CUR_KEY=k;PATH=[];if(sp.start&&sp.ch<N-30){const pc=sp.pc,sx=pc.x-5,sz=pc.z-15,pts=[[30.5,sp.ch],[33.5,sp.ch+13],[sx-6,sz-8],[sx,sz],[pc.x-1,pc.z-6],[pc.x,pc.z-3]];for(let t=0;t<=1.0001;t+=.01){const q=t*(pts.length-1),i=Math.min(pts.length-2,Math.floor(q)),f=q-i,a=pts[i],b=pts[i+1];PATH.push([a[0]+(b[0]-a[0])*f+Math.sin(t*14)*1.4*Math.min(1,t*6),a[1]+(b[1]-a[1])*f])}}
  BOATS=[];SUNK=[];CAPT=[];BAYZ=-1;if(sp.start){const bz=Math.min(sp.S-20,sp.ch+18);sp.bay={z:bz};BAYZ=bz;let px=9;for(let x=0;x<30;x+=.5)if(sD(x,bz,sp.S)>1.5){px=x;break}sp.pier={px:px+.6,pz:bz,yaw:1.5708,x0:px-13.4,x1:px+1.8,z0:bz-1.2,z1:bz+1.2};BOATS.push({x:px-4.6,z:bz+2.1,ax:px-2.6,az:bz,sea:1,start:1});CAPT.push({x:px-1.1,z:bz-.5,y:.4,fx:-.45,fz:.9,walk:0,mv:0,look:{g:'m',job:1,jobObj:CAPJOB,skin:H('#d8a47e'),hair:H('#cfcfd2'),si:1,hi:3,nohat:false}})}
- if(sp.island){let px=sp.S-1;const pz=58;for(let x=sp.S;x>0;x-=.5)if(sD(x,pz,sp.S)>1.5){px=x;break}sp.pier={px:px-1,pz,yaw:0,x0:px-2,x1:px+13.8,z0:pz-7.6,z1:pz+7.6};BOATS.push({x:px+15.4,z:pz,ax:px+12.4,az:pz,yaw:0,dock:1});
+ if(sp.island){let px=sp.S-1;const pz=ISLP.pz;sp.jetty={z:ISLP.jz};for(let x=sp.S;x>0;x-=.5)if(sD(x,pz,sp.S)>1.5){px=x;break}sp.pier={px:px-1,pz,yaw:0,x0:px-2,x1:px+13.8,z0:pz-7.6,z1:pz+7.6};BOATS.push({x:px+15.4,z:pz,ax:px+12.4,az:pz,yaw:0,dock:1});
   const tn=[[.8,.9,1],[1,.85,.8],[.85,1,.9],[1,1,.85],[.9,.85,1],[.8,.95,1]],rr=mulberry32(sp.seed+4242);let q=0;
   const rowN=[],rowS=[];for(let k=0;k<9;k++){rowN.push([px+1+k*1.45,pz-9.7]);rowS.push([px+1+k*1.45,pz+9.7])}
   for(const [x0,z0] of rowN.concat(rowS)){const x=x0+(rr()-.5)*.2,z=z0+(rr()-.5)*.25;if(sD(x,z,sp.S)>-1.5)continue;SUNK.push({x,z,yaw:(rr()-.5)*.3+(z0>pz?3.1416:0),tilt:(rr()-.5)*.9,pitch:.1+rr()*.3,sink:.24+rr()*.1,tint:tn[q++%6]})}
