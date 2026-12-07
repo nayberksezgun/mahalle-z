@@ -1,5 +1,5 @@
-﻿// Ã–nce aÄŸ, olmazsa Ã¶nbellek: online iken hep son sÃ¼rÃ¼m gelir, Ã§evrimdÄ±ÅŸÄ±yken oyun aÃ§Ä±lÄ±r.
-const CACHE='mz-0.2.2';
+﻿// Önce ağ, olmazsa önbellek: online iken hep son sürüm gelir, çevrimdışıyken oyun açılır.
+const CACHE='mz-0.2.3';
 const FILES=['./','index.html','version.js','engine.js','world.js','isle.js','vehicles.js','nature.js','chars.js','base.js','interior.js','region.js','main.js','sounds.js','sfxlib.js','ambs.js','musiclib.js','audio.js','game.js','manifest.webmanifest','icon-192.png','icon-512.png'];
 self.addEventListener('install',e=>{e.waitUntil(caches.open(CACHE).then(c=>Promise.all(FILES.map(f=>c.add(new Request(f,{cache:'reload'})).catch(()=>{})))).then(()=>self.skipWaiting()))});
 self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(n=>n!==CACHE).map(n=>caches.delete(n)))).then(()=>self.clients.claim()))});
