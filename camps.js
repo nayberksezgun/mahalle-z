@@ -33,7 +33,7 @@ const CAMPLOOT=[
  [{konserve:2,bandaj:2,mermi:4},{sarjor:1,pil:1,civi:3},{su:2,konserve:2,fener:1}],
  [{sarjor:2,mermi:6,bandaj:3},{__tool:'tabanca',sarjor:1,pil:2},{konserve:3,su:3,bandaj:3,pil:2}]];
 const CAMPMELEE=['sopa','levye','beysbol','mizrak','demirBalta'];
-let CAMPG=[];
+let CAMPG=[],CAMPC=[]; // CAMPC: zombi girmeyen kamp merkezleri {x,z,r}
 function campList(k){const o=typeof MAPOV!=='undefined'&&MAPOV&&MAPOV[k];return(o&&o.c)||null}
 function inCampOV(k,x,z,m){const l=campList(k);if(!l)return false;for(const c of l){const D=CAMPD[c[0]];if(D&&Math.hypot(x-c[1],z-c[2])<D.r+(m||0))return true}return false}
 // Bir kampın yerleşimini (kamp merkezine göre, yaw kadar döndürülmüş) üretir: {P:parçalar, G:nöbetçiler, K:ganimet kasaları}
@@ -61,8 +61,8 @@ function placeUNPC(sp){
   CAPT.push({x,z,y:0,fx:Math.sin(yw||0),fz:Math.cos(yw||0),walk:0,mv:0,camp:1,id:'u'+n,nm:(nm||'').toUpperCase()||'YABANCI',ln:String(tx||'').split('|').filter(Boolean),qst:qs||null,
    look:{g:(jo==='hat'||jo==='zey')?'f':'m',job:1,jobObj:CAMPJ[jo],ck:jo,skin:H(SK[n%3]),hair:H(HR[n%4]),si:1,hi:n%4,nohat:true}})})}
 function placeCamps(sp){
- placeUNPC(sp);CAMPG=[];const L=campList(sp.k);if(!L)return;
- for(const c of L){const cid=c[0],cx=c[1],cz=c[2],D=CAMPD[cid];if(!D)continue;const Ly=campLayout(cid,c[3]||0),lv=D.lv,g={id:cid,i:L.indexOf(c),lv,k:D.k,al:0,list:[]};
+ placeUNPC(sp);CAMPG=[];CAMPC=[];const L=campList(sp.k);if(!L)return;
+ for(const c of L){const cid=c[0],cx=c[1],cz=c[2],D=CAMPD[cid];if(!D)continue;if(D.k!=='h')CAMPC.push({x:cx,z:cz,r:D.r+2.5});const Ly=campLayout(cid,c[3]||0),lv=D.lv,g={id:cid,i:L.indexOf(c),lv,k:D.k,al:0,list:[]};
   const ok=(x,z)=>x>1&&z>1&&x<N-1&&z<N-1&&!isSea(x,z)&&T[id(Math.floor(x),Math.floor(z))]!==4&&!(typeof BI!=='undefined'&&BI[id(Math.floor(x),Math.floor(z))]>=0);
   for(const p of Ly.P){const x=cx+p.x,z=cz+p.z;if(!ok(x,z))continue;const q={t:p.t,x,z,yaw:p.yaw};if(p.c!=null)q.c=p.c;if(p.len)q.len=p.len;q.fall=0;props.push(q);
    const t=p.t,yw=p.yaw+1.5708;
