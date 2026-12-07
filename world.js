@@ -39,6 +39,14 @@ function markOBB(cx,cz,len,wid,yaw,h,sol){ // len along local z
 const WALL=['#9a9080','#8f7c68','#858c86','#a39580','#767f78','#92735f','#9d988a'].map(H);
 const BTYPES=['ev','market','ofis','depo'];
 const BTN={ev:'Ev',market:'Market',ofis:'Ofis',depo:'Depo'};
+// ---- el yapımı bina yerleşimi (harita.html düzenleyicisinin çıktısı: mapov.js -> window.MAPOV[bölgeNo].b) ----
+function ovList(k){return (typeof MAPOV!=='undefined'&&MAPOV&&MAPOV[k]&&MAPOV[k].b)||null}
+function placeOV(list){for(const o of list){const b={x:o.x,z:o.z,w:o.w,d:o.d,floors:o.floors,st:o.st|0,type:o.type,h:o.floors*FH+.25,wall:H(o.wall),roof:H(o.roof),door:o.door!=null?o.door:o.x+(o.w>>1),seed:o.seed|0,island:!!o.island};
+  const bi=buildings.push(b)-1,RR=mulberry32(b.seed+11),ruinSide=RR()<.5;if(o.nm!==undefined)b.nm=o.nm||null;else nmB(b);
+  for(let j=b.z;j<b.z+b.d;j++)for(let i=b.x;i<b.x+b.w;i++){if(!inb(i,j))continue;let h=b.h;
+   if(b.st===1){const bk=j===b.z,sd1=ruinSide?i===b.x:i===b.x+b.w-1,fr=j===b.z+b.d-1,sd2=ruinSide?i===b.x+b.w-1:i===b.x;
+    if(bk||sd1)h=b.h-(RR()<.35?.4+RR()*.6:0);else if(fr||sd2)h=Math.min(b.h,.5+RR()*.55);else h=.2+RR()*.25;if(fr&&i===b.door)h=.2;h=Math.round(h*5)/5}
+   BH[id(i,j)]=Math.min(h,b.h);BI[id(i,j)]=bi;markRect(i,j,i+1,j+1,BH[id(i,j)],1)}}}
 const ROOF=['#5f5c56','#6a645a','#57524c','#6c6155'].map(H);
 const SOOT=H('#2a2420'),GLASS=H('#151b1e'),HOLE=H('#070707'),WOOD=H('#5e4630');
 function setLayout(sp){
@@ -78,14 +86,14 @@ function placeTown(sp,R){
    if(b.st===1){const bk=j===b.z,sd1=ruinSide?i===b.x:i===b.x+b.w-1,fr=j===b.z+b.d-1,sd2=ruinSide?i===b.x+b.w-1:i===b.x;
     if(bk||sd1)h=b.h-(R()<.35?.4+R()*.6:0);else if(fr||sd2)h=Math.min(b.h,.5+R()*.55);else h=.2+R()*.25;if(fr&&i===b.door)h=.2;h=Math.round(h*5)/5}
    BH[id(i,j)]=Math.min(h,b.h);BI[id(i,j)]=bi;markRect(i,j,i+1,j+1,BH[id(i,j)],1)}};
- {const bw=7,bd=7,bx=Math.round(px-22),bz=Math.round(pz-bd/2);for(let j=bz-1;j<bz+bd+1;j++)for(let i=bx-1;i<bx+bw+1;i++)if(inb(i,j)&&T[id(i,j)]!==4)T[id(i,j)]=0;
+ if(!ovList(sp.k)){const bw=7,bd=7,bx=Math.round(px-22),bz=Math.round(pz-bd/2);for(let j=bz-1;j<bz+bd+1;j++)for(let i=bx-1;i<bx+bw+1;i++)if(inb(i,j)&&T[id(i,j)]!==4)T[id(i,j)]=0;
   mk1({x:bx,z:bz,w:bw,d:bd,floors:3,st:0,type:'ofis',h:3*FH+.25,wall:H('#d1c3a6'),roof:PROOF[1],door:bx+(bw>>1),seed:777,island:true});lane(px-14,pz-9,px+.5,pz+9)}
  // ---- ruined shops along the harbour front
- for(let z=pz-27;z<pz+27;z+=5){if(Math.abs(z+2-pz)<4)continue;const w=4+(R()*2|0),d=3+(R()*2|0),x=px-6-w-1-(R()*2|0);if(!fits(x,z,w,d,1))continue;
+ if(!ovList(sp.k))for(let z=pz-27;z<pz+27;z+=5){if(Math.abs(z+2-pz)<4)continue;const w=4+(R()*2|0),d=3+(R()*2|0),x=px-6-w-1-(R()*2|0);if(!fits(x,z,w,d,1))continue;
   mk1({x,z,w,d,floors:1+(R()<.4?1:0),st:1,type:'market',h:0,wall:PWALL[R()*PWALL.length|0],roof:PROOF[0],door:x+(w>>1),seed:R()*1e6|0});buildings[buildings.length-1].h=buildings[buildings.length-1].floors*FH+.25}
  // ---- houses everywhere except the north-west forest
  let n=0;
- for(let t=0;t<20000&&n<110;t++){
+ if(!ovList(sp.k))for(let t=0;t<20000&&n<110;t++){
   const w=3+(R()*3|0),d=3+(R()*3|0),x=Math.round(8+R()*(px-6)),z=Math.round(8+R()*(S-18));
   if(!fits(x,z,w,d,1))continue;
   const front=x>px-36&&Math.abs(z-pz)<16,floors=1+(R()*2|0)+(R()<.25?1:0)+(front?1:0),sd=R()*1e6|0;
@@ -105,7 +113,7 @@ function genWorld(sp){NMC={};
  {const seg=(side,fix)=>{const cs=GATES.filter(g=>g.side===side).map(g=>g.c).sort((p,q)=>p-q);let a=0;for(const c of cs.concat([N+GATEW])){const b=Math.min(N,c-GATEW/2);if(b>a)fix(a,b);a=c+GATEW/2}};
   seg('n',(a,b)=>markRect(a,0,b,1,2.5,1));seg('s',(a,b)=>markRect(a,N-1,b,N,2.5,1));seg('w',(a,b)=>markRect(0,a,1,b,2.5,1));seg('e',(a,b)=>markRect(N-1,a,N,b,2.5,1))}
  if(sp.island&&sp.pier)placeTown(sp,R);
- for(const [x0,x1c] of BX)for(const [z0,z1c] of BZ){
+ if(!ovList(sp.k))for(const [x0,x1c] of BX)for(const [z0,z1c] of BZ){
   const x1=Math.min(x1c,OX+CITY-2),z1=Math.min(z1c,OZ+FOREST_Z-2);if(x0>=OX+CITY-3||z0>=OZ+FOREST_Z-3||x1-x0<3||z1-z0<3)continue;
   for(let t=0;t<300;t++){
    const w=3+(R()*3|0),d=3+(R()*3|0),x=x0+(R()*(x1-x0+2-w)|0),z=z0+(R()*(z1-z0+2-d)|0);
@@ -127,6 +135,7 @@ function genWorld(sp){NMC={};
     BH[id(i,j)]=Math.min(h,b.h);BI[id(i,j)]=bi;markRect(i,j,i+1,j+1,BH[id(i,j)],1)}
   }
  }
+ if(ovList(sp.k))placeOV(ovList(sp.k));
 }
 
 // ===== sun & shadow bake =====

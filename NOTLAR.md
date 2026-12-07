@@ -60,6 +60,14 @@ Sonra oyuncu: "Neredeyim ben? Etrafa bakınmalıyım…". Metinler `cp.innerHTML
 - Metinler kullanıcı tarafından düzeltilecekti; değişirse sesler yeniden kaydedilmeli.
 - Konuşma sesi (TTS) için lisansı sorunsuz kaynak aranırsa: Piper `tr_TR-dfki` ticari DEĞİL (CC BY-NC-SA), XTTS v2 ticari değil. Apache-2.0 adaylar: FreyaTTS-small, Yazgı-tts-1, zerre-tts; ya da ücretli plan (ElevenLabs/Google/Azure) veya gerçek kayıt.
 
+## Harita düzenleyici (harita.html + mapov.js)
+- `harita.html`: oyunun kendi üreticisini (engine/world/isle/vehicles/nature/chars/base/interior/region .js) tarayıcıda çalıştırıp seçilen bölgenin binalarını sürüklenebilir kutular olarak gösterir. Bölge listesi (16 bölge, `baseSpec(k)`), taşı/boyutlandır/ekle/çoğalt/sil/geri al, tür, kat, durum (kirli/yıkık/yanık), kapı konumu, duvar-çatı rengi, dükkân adı. Fare tekerleği ya da iki parmakla yakınlaştırma, boş yeri sürükleyerek kaydırma. Kırmızı çerçeve: üst üste/kenarda, mavi: suda. Test için `harita.html?r=<bölge no>&sel=<bina no>` açar.
+- Düzenleyici taban arazi/yol/su/gölet/başlangıç noktasını OYUNDAN alır; yalnızca **bina listesi** değişir. Ağaç, kaya, araba, eşya yerleşimi yine rastgele üretilir ama binaların etrafından kaçınır.
+- Veri akışı: düzenleyici her değişiklikte tarayıcıya (`localStorage['mz_mapov']`) kaydeder. "Oyunda dene" → `index.html?harita=yerel` oyunu o kayıtla açar. "Dışa aktar" → `mapov.js` indirir/panoya kopyalar; kalıcı olması için dosya `oyun/` klasörüne konur ve commit edilir (telefondan çalışırken dosyayı Claude'a ver).
+- Oyun tarafı: `world.js` içinde `ovList(k)` + `placeOV(list)`. `window.MAPOV[bölge no]` varsa o bölgede rastgele bina üretimi atlanır (şehir blokları, ada evleri/dükkânları/ofisi) ve liste kullanılır. Her bina kendi `seed`'iyle yıkık görünümünü üretir; bir binayı değiştirmek diğerlerini oynatmaz. Bölge no'ları dünya tohumuna (`WSEED0`, sabit) bağlı; tohum değişirse haritalar kayar.
+- Kayıtlı oyunlarda bina sırası değişirse (ör. içeride yağmalanmış durumlar) eski kayıtlar uyumsuz olabilir.
+- Sonraki adımlar (yapılmadı): yol/arazi/su düzenleme, ağaç-eşya yerleştirme, NPC/görev noktası, bina içi düzenleme.
+
 ## Test
 Playwright + headless Chrome ile; window.MZ içinde test kancaları var (finishIntro, give, addTool, eh, pl...). window.MZhold=true giriş animasyonunu dondurur. Menü animasyonlarını önizlemek için gömülü tarayıcı panelinde betikler çalışmaz (statik görüntü); CSS animasyonları durdurulmuş `animation-delay:-Ns` ile kare kare görülür.
 
