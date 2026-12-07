@@ -1,5 +1,5 @@
 ﻿// SÃ¼rÃ¼m: her yayÄ±nda burayÄ± artÄ±r (sw.js iÃ§indeki CACHE adÄ±nÄ± da aynÄ± yap).
-window.GAME_VER='0.2.43';window.GAME_DATE='2026-12-07';
+window.GAME_VER='0.2.44';window.GAME_DATE='2026-12-07';
 if('serviceWorker' in navigator&&/^https?:$/.test(location.protocol))addEventListener('load',function(){navigator.serviceWorker.register('sw.js').catch(function(){})});
 // MenÃ¼ baÅŸlÄ±ÄŸÄ±: 4. harf (A) ayrÄ± grup olur, el onu Ã§ekip gÃ¶tÃ¼rÃ¼r (index.html .aA animasyonu). Konum yazÄ± tipinden Ã¶lÃ§Ã¼lÃ¼r.
 function mzSplitA(){var g=document.getElementById('ttl');if(!g||g.querySelector('.aA'))return;var ts=g.querySelectorAll('text');

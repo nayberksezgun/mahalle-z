@@ -3,6 +3,7 @@
 Kullanım:
   python kod-uret.py 5          -> 5 yeni kod ekler (eskileri korur)
   python kod-uret.py sil KOD    -> bir kodu iptal eder
+  python kod-uret.py ayarla A B -> tüm kodları verilenlerle değiştirir
   python kod-uret.py liste      -> kodları gösterir
 Açık kodlar kodlar-gizli.txt dosyasında kalır (git'e girmez, kimseye gösterme).
 kodlar.js yalnız özet (hash) içerir; commit edilip yüklenir.
@@ -49,6 +50,8 @@ elif a[0] == 'sil' and len(a) > 1:
     k = a[1].strip().upper()
     if k in codes: codes.remove(k); write_all(codes); print('silindi:', k)
     else: print('bulunamadı:', k)
+elif a[0] == 'ayarla' and len(a) > 1:
+    codes = [c.strip().upper() for c in a[1:]]; write_all(codes); print('\n'.join(codes))
 elif re.fullmatch(r'\d+', a[0]):
     new = []
     for _ in range(int(a[0])):
