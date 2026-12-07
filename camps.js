@@ -57,12 +57,12 @@ function campLayout(cid,ya){
 function placeUNPC(sp){
  const o=typeof MAPOV!=='undefined'&&MAPOV&&MAPOV[sp.k],U=o&&o.u;if(!U)return;
  const SK=['#d8a47e','#c89878','#b98a68'],HR=['#2a2018','#5a3a22','#8a8a90','#3a2a22'];
- U.forEach((u,n)=>{const [x,z,yw,nm,tx,oc]=u,jo=CAMPJ[oc]?oc:'cem';if(x<1||z<1||x>N-1||z>N-1)return;
-  CAPT.push({x,z,y:0,fx:Math.sin(yw||0),fz:Math.cos(yw||0),walk:0,mv:0,camp:1,id:'u'+n,nm:(nm||'').toUpperCase()||'YABANCI',say:String(tx||'').split('|').filter(Boolean),
+ U.forEach((u,n)=>{const [x,z,yw,nm,tx,oc,qs]=u,jo=CAMPJ[oc]?oc:'cem';if(x<1||z<1||x>N-1||z>N-1)return;
+  CAPT.push({x,z,y:0,fx:Math.sin(yw||0),fz:Math.cos(yw||0),walk:0,mv:0,camp:1,id:'u'+n,nm:(nm||'').toUpperCase()||'YABANCI',say:String(tx||'').split('|').filter(Boolean),qst:qs||null,
    look:{g:(jo==='hat'||jo==='zey')?'f':'m',job:1,jobObj:CAMPJ[jo],ck:jo,skin:H(SK[n%3]),hair:H(HR[n%4]),si:1,hi:n%4,nohat:true}})})}
 function placeCamps(sp){
  placeUNPC(sp);CAMPG=[];const L=campList(sp.k);if(!L)return;
- for(const c of L){const cid=c[0],cx=c[1],cz=c[2],D=CAMPD[cid];if(!D)continue;const Ly=campLayout(cid,c[3]||0),lv=D.lv,g={id:cid,lv,k:D.k,al:0,list:[]};
+ for(const c of L){const cid=c[0],cx=c[1],cz=c[2],D=CAMPD[cid];if(!D)continue;const Ly=campLayout(cid,c[3]||0),lv=D.lv,g={id:cid,i:L.indexOf(c),lv,k:D.k,al:0,list:[]};
   const ok=(x,z)=>x>1&&z>1&&x<N-1&&z<N-1&&!isSea(x,z)&&T[id(Math.floor(x),Math.floor(z))]!==4&&!(typeof BI!=='undefined'&&BI[id(Math.floor(x),Math.floor(z))]>=0);
   for(const p of Ly.P){const x=cx+p.x,z=cz+p.z;if(!ok(x,z))continue;const q={t:p.t,x,z,yaw:p.yaw};if(p.c!=null)q.c=p.c;if(p.len)q.len=p.len;q.fall=0;props.push(q);
    const t=p.t,yw=p.yaw+1.5708;

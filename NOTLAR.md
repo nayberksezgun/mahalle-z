@@ -110,3 +110,10 @@ Playwright + headless Chrome ile; window.MZ içinde test kancaları var (finishI
 - **NPC ekle**: `MAPOV[k].u=[[x,z,yaw,ad,"cümle|cümle",görünüm]]`. Görünüm = CAMPJ anahtarı (hat, zey, cem, mur, ali). Oyunda `placeUNPC` (camps.js) kamp-tipi NPC'yi `CAPT`'a koyar; dokununca `campTalk` -> `q.say` varsa `cdSeq` ile sırayla konuşur. Saldırmaz, hareket etmez.
 - **İç mekân düzenle** (bina panelinde): `bina.fu=[[tür,x,z,dön]]` eşyalar (`INTFU`, interior.js: yatak, masa, sandalye, dolap, raf, kasa, koltuk, buzdolabı, tezgâh; bazıları yağmalanabilir), `bina.fe=1` türe özel varsayılan eşyaları kapatır. `placeOV` bu alanları taşır. Kapı önü (alt orta) boş bırakılır; oraya konan eşya oyunda atlanır.
 - Test kancaları: `MZ.ent(binaNo)`, `MZ.talk(i)`, `MZ.cpt()`.
+
+## Başlangıç yolu: 6 kamp, 5 NPC, yan görevler (0.2.29)
+- `mapov.js` artık gerçek veri taşıyor: bölge 6 (Sessiz Vadi, başlangıç, 136x136; oyuncu (72,129)'da doğar, şehir kuzeybatıda 0-44 x 0-32). Yalnızca `c` (kamplar) ve `u` (NPC) var; bina/ağaç/zemin yine rastgele üretilir (düzenleyici bölgeyi açınca eksik anahtarları tabandan doldurur, dışa aktarınca hepsini yazar).
+- Kamplar (sıra = `c` indeksi): 0 Avcı Sığınağı (56,112), 1 Gezgin Kampı (44,92), 2 Haydut Pususu (60,72, düşman), 3 Nöbetçi Kampı (28,62), 4 Hurdacı Kampı (58,48), 5 Hayatta Kalanlar Kampı (24,46). Uçak enkazı (77,107) civarında; kampı oraya koyma (START_CRATE sabit tohumda aynı yerde).
+- NPC görevleri (`u` 7. eleman, `uQuest` game.js): `t:'bring'` eşya getir, `t:'clear'` kamp temizle (`cid` = `c` indeksi). Durum `tutS.uq['bölge:id']` (0 yok, 1 kabul, 2 bitti), temizlenen kamplar `tutS.cc['bölge:kampNo']`: temizlenmiş kamp bölgeye dönünce yeniden doğmaz. Kayıtta saklanır (tutS).
+- Görevler: Recep 5 odun; Selma pusuyu temizle; Kazım 1 bandaj + 1 su; Sabri 3 kumaş + 4 çivi; Nuray 3 su (radyo ipucu verir).
+- Test: `?gez=6,x,z` ile aç; gömülü tarayıcı paneli gizliyken oyun kareleri ilerlemez (kamplar doğmaz), `mcp__ccd_view__show_pane preview` ya da ekran görüntüsü al. Kancalar: `MZ.kcg()` (kamp üyelerini öldür), `MZ.cgs()`, `MZ.uq()`.
