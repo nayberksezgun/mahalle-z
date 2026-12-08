@@ -1285,9 +1285,9 @@ function uQuest(q){
  const rw=Q.rw?Object.entries(Q.rw).map(([k,n])=>n+' '+ITEMS[k][0]).join(', '):'';
  if(s===2){cdSay(nm,Q.done||'Sağ ol, yabancı. Yolun açık olsun.',null,cdEnd);return}
  if(s===0){cdSeq(nm,q.ln,()=>cdSay(nm,Q.a+(items?'<br><i style="font-weight:700">İstediği: '+items+'</i>':'')+(rw?'<br><i style="font-weight:700">Karşılığı: '+rw+'</i>':''),[['Kabul ediyorum',()=>{st[key]=1;banner('Yan görev: '+Q.n,Q.h||'',3600);tutShow();cdEnd()}],['Şimdi değil',cdEnd]]));return}
- const ok=Q.t==='clear'?!!(tutS.cc&&tutS.cc[CUR_KEY+':'+Q.cid]):Object.entries(Q.it||{}).every(([k,n])=>(inv[k]|0)>=n);
+ const ok=Q.t==='clear'?!!(tutS.cc&&tutS.cc[CUR_KEY+':'+Q.cid]):Object.entries(Q.it||{}).every(([k,n])=>avl(k)>=n);
  if(!ok){cdSay(nm,Q.r||'Henüz değil.',null,cdEnd);return}
- if(Q.t==='bring')for(const [k,n] of Object.entries(Q.it))inv[k]-=n;
+ if(Q.t==='bring')for(const [k,n0] of Object.entries(Q.it)){let n=n0;const a=Math.min(n,inv[k]|0);inv[k]=(inv[k]|0)-a;n-=a;if(n>0&&BASE.chests)for(const c of BASE.chests){if(n<=0)break;if(!c.inv||!c.inv[k])continue;const q2=Math.min(n,c.inv[k]);c.inv[k]-=q2;n-=q2;if(!c.inv[k])delete c.inv[k]}}
  st[key]=2;if(Q.rw)for(const [k,n] of Object.entries(Q.rw))give(k,n);addXP(Q.xp||20);updHud(true);banner('Görev tamamlandı: '+Q.n,rw?'Ödül: '+rw:'',3600);SFX.play('level');
  cdSay(nm,Q.ok||'Teşekkürler.',null,cdEnd)}
 function campTalk(q){
@@ -1326,7 +1326,7 @@ const ZQ=[{n:'3 bandaj',g:{bandaj:3},r:{bakir:1},x:40,say:'Yaralılarımız çok
 function zeyTalk(q,tn){if(!tutS.cmp){cdSay(tn,'Önce Hatice teyzeyle konuş.',null,cdEnd);return}
  const i=(tutS.zq|0)%ZQ.length,Z=ZQ[i];
  if(tutS.zqD===dayN){cdSay(tn,'Bugün çok yardım ettin, sağ ol. Yarın yine gel, olur mu?',null,cdEnd);return}
- const ok=tHas(Z.g);cdSay(tn,Z.say+(ok?'':' (Gerekli: '+Z.n+')'),ok?[['Al, getirdim ('+Z.n+')',()=>{tPay(Z.g);for(const k in Z.r)give(k,Z.r[k]);addXP(Z.x);tutS.zq=(tutS.zq|0)+1;tutS.zqD=dayN;SFX.play('level');updHud(true);cdSay(tn,'Çok teşekkürler! Bunları al, işine yarar.',null,cdEnd);banner('Zeynep’in işi tamam','+'+Z.x+' tecrübe, '+Object.keys(Z.r).map(k=>'+'+Z.r[k]+' '+ITEMS[k][0]).join(', '),3000)}],['Sonra',()=>cdEnd()]]:null,cdEnd)}
+ const ok=tHas(Z.g);cdSay(tn,Z.say+(ok?'':' (Gerekli: '+Z.n+')'),[...(ok?[['Al, getirdim ('+Z.n+')',()=>{tPay(Z.g);for(const k in Z.r)give(k,Z.r[k]);addXP(Z.x);tutS.zq=(tutS.zq|0)+1;tutS.zqD=dayN;SFX.play('level');updHud(true);cdSay(tn,'Çok teşekkürler! Bunları al, işine yarar.',null,cdEnd);banner('Zeynep’in işi tamam','+'+Z.x+' tecrübe, '+Object.keys(Z.r).map(k=>'+'+Z.r[k]+' '+ITEMS[k][0]).join(', '),3000)}]]:[]),...(tutS.zsD!==dayN?[['Bunu yapamam, başka iş var mı?',()=>{tutS.zsD=dayN;tutS.zq=(tutS.zq|0)+1;zeyTalk(q,tn)}]]:[]),['Sonra',()=>cdEnd()]],cdEnd)}
 function campKey(){const k=START_KEY-RGN;return k>=0&&baseSpec(k).camp?k:-1}
 
 // ---------- balık tutma ----------
