@@ -14,11 +14,11 @@ window.MAPOV={
  ],
  u:[
   [50,64,1.6,"YARALI KAZIM","Burada… burada biraz dinleniyorum. Bacağım…|Haydutlar çantamı aldı. Bir de bandajım yok.","cem",
-   {n:"Yaralı Yolcu",h:"1 bandaj ve 1 su getir, Kazım'a ver.",a:"Bir bandajla biraz su verebilir misin? Sana bir şeyler veririm.",r:"Bandaj ve su… ikisi birden lazım.",ok:"Allah senden razı olsun. Cebimde bunlar kalmıştı, al.",done:"Bacağım daha iyi. Sağ ol.",t:"bring",it:{bandaj:1,su:1},rw:{civi:6,kumas:2},xp:30}],
+   {n:"Yaralı Yolcu",h:"5 bandaj ve 10 su getir, Kazım'a ver.",a:"Yarası derin, çok kan kaybettim. Beş bandaj, on şişe su lazım. Getirirsen sana işe yarar bir şey veririm.",r:"Beş bandaj, on su. Eksik olursa yetmez.",ok:"Allah senden razı olsun. Elimde sadece bu bakır tel kaldı, al.",done:"Bacağım daha iyi. Sağ ol.",t:"bring",it:{bandaj:5,su:10},rw:{bakir:2},xp:40}],
   [61,51,3.9,"HURDACI SABRİ","Hurdacı derler bana. Şehirden ne çıkarsa alırım.|Kuzeybatıdaki nöbetçiler kimseyi sevmiyor. Yaklaşırsan bağırırlar.","ali",
-   {n:"Hurda Malzemesi",h:"3 kumaş ve 4 çivi getir, Sabri'ye ver.",a:"Bir tamirat için kumaş ve çiviye ihtiyacım var. Getirirsen sana yiyecek veririm.",r:"Üç kumaş, dört çivi. Eksik olmasın.",ok:"Tam istediğim gibi. Al, bunlar senin.",done:"Alışverişin hayırlısı olsun.",t:"bring",it:{kumas:3,civi:4},rw:{konserve:2,pil:1},xp:30}],
+   {n:"Hurda Malzemesi",h:"8 demir ve 2 bozuk telefon getir, Sabri'ye ver.",a:"Bir makine yapıyorum. Sekiz demir ve iki bozuk telefon lazım, içlerindeki parçaları söküp kullanacağım. Karşılığında dişli ve tel veririm.",r:"Sekiz demir, iki telefon. İkisi de tam olsun.",ok:"Tam istediğim gibi. Al, dişli ve biraz bakır tel.",done:"Alışverişin hayırlısı olsun.",t:"bring",it:{demir:8,telefon:2},rw:{disli:1,bakir:1},xp:45}],
   [27,49,0,"NURAY","Şehre mi gidiyorsun? Orada bir radyo bulabilirsin. Çay ocaklarına, marketlerin dolaplarına bak.|Biz hayatta kalanlarız. Şehre yakın olduğumuz için gece çok ses duyuyoruz.","hat",
-   {n:"Temiz Su",h:"3 su getir, Nuray'a ver.",a:"Çocuklar için temiz suyumuz kalmadı. Üç su getirir misin? Bandaj veririm.",r:"Üç şişe temiz su. Kaynatılmış olsun.",ok:"Çocuklar çok sevinecek. Bandajlar senin.",done:"Radyoyu bulursan bize de haber ver.",t:"bring",it:{su:3},rw:{bandaj:2},xp:30}]
+   {n:"Çocuklara Kıyafet",h:"8 kumaş getir, Nuray'a ver.",a:"Çocukların üstü başı paramparça, kış da yaklaşıyor. Sekiz kumaş getirirsen onlara kıyafet dikerim. Karşılığında sana okul çantası veririm.",r:"Sekiz kumaş. Çocuklar soğukta kalmasın.",ok:"Çocuklar çok sevinecek. Bu çanta artık senin.",done:"Radyoyu bulursan bize de haber ver.",t:"bring",it:{kumas:8},rw:{okulCanta:1},xp:40}]
  ]
 }
 };

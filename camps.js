@@ -6,7 +6,7 @@ const CAMPD={
  tek:{lv:1,k:'f',r:5,n:'Tek Çadır',d:'Yalnız bir gezginin çadırı, küçük ateş, bir kasa.',f:b=>{b.tent(-1.5,.2,.4,1);b.fire(1.7,.5);b.logs(1.7,.5);b.crate(.3,-2.2,.2)}},
  avci:{lv:1,k:'f',r:5.5,n:'Avcı Sığınağı',d:'Çardak, kurutma askısı ve bir avcı.',f:b=>{b.lean(-1.3,-.7,.3);b.fire(1.8,.9);b.rack(.1,2.5,0);b.crate(2.4,-1.7,.5);b.npc(-.3,1.2,'hunter')}},
  gezgin:{lv:2,k:'f',r:7.5,n:'Gezgin Kampı',d:'İki çadır, ateş başı, iki kasa. Zararsız.',f:b=>{b.tent(-3.2,-1.6,.3,0);b.tent(2.9,-2.3,-.4,1);b.fire(0,1.2);b.logs(0,1.2);b.crate(-1.8,3.3,.3);b.crate(4.3,.8,1.2);b.npc(-.9,2.6,'surv')}},
- pusu:{lv:2,k:'h',r:8,n:'Haydut Pususu',d:'Gizlenmiş iki haydut. Yaklaşırsan saldırırlar.',f:b=>{b.tent(-3.3,-2.2,.5,2);b.tent(3.1,-2.7,-.3,2);b.fire(0,.7);b.barr(0,-5,0,5);b.crate(-1.4,-3.9,.2);b.crate(1.6,-4.2,-.3);b.barrel(4.6,1.6);b.tires(-4.8,1);b.npc(-2.2,3,'raider');b.npc(2.6,2.6,'raider')}},
+ pusu:{lv:3,k:'h',r:9,n:'Haydut Pususu',d:'Gizlenmiş dört haydut, ikisi silahlı. Yaklaşırsan saldırırlar. Çadırın arkasındaki sandıkta özel bir silah var.',f:b=>{b.tent(-3.3,-2.2,.5,2);b.tent(3.1,-2.7,-.3,2);b.fire(0,.7);b.barr(0,-5,0,5);b.crate(-1.4,-3.9,.2,{__tool:'alevAtar'});b.crate(1.6,-4.2,-.3);b.barrel(4.6,1.6);b.tires(-4.8,1);b.npc(-2.2,3,'raider');b.npc(2.6,2.6,'raider');b.npc(-5,.4,'raider',1);b.npc(5.2,.8,'raider',1)}},
  surv:{lv:3,k:'f',r:11,n:'Hayatta Kalan Kampı',d:'Çitle çevrili küçük kamp: üç çadır, ortak ateş, kasalar.',f:b=>{b.fence(9,.5);b.tent(-4.6,-3.5,.3,0);b.tent(4.7,-3,-.4,1);b.tent(-.3,-6,3.3,2);b.fire(0,.3);b.logs(0,.3);b.crate(-3,3.3,.4);b.crate(3.3,3.6,-.4);b.barrel(6.2,2);b.barrel(-6.2,1.4);b.npc(-1.6,1.8,'surv');b.npc(1.9,1.6,'surv');b.npc(0,-2.4,'surv')}},
  nobet:{lv:3,k:'n',r:10,n:'Nöbetçi Kampı',d:'Kum torbası siper, gözetleme kulesi, iki silahlı nöbetçi.',f:b=>{b.sandbag(-3.7,5,0,5.2);b.sandbag(3.9,5,0,4.6);b.tower(-6,-3,.5);b.btent(-.5,-3.6,0,0);b.fire(3.8,-1.2);b.logs(3.8,-1.2);b.crate(-3,-.4,.3);b.crate(6,-3.2,-.4);b.npc(-2.6,3.2,'guard',1);b.npc(2.9,3.4,'guard')}},
  hurda:{lv:3,k:'f',r:9.5,n:'Hurdacı Kampı',d:'Varil, lastik, hurda yığını. Takasçı bir hurdacı.',f:b=>{b.tent(-3.8,-2.8,.4,1);b.lean(3.9,-2.6,-.3);b.barrel(-6,1);b.barrel(-5.2,2.1);b.barrel(5.9,.6);b.barrel(6.4,2);b.tires(-1.6,4.6);b.tires(1.8,4.9);b.bag(0,-4.4);b.bag(.9,-4.8);b.crate(-1.6,-1.2,.3);b.crate(2.6,.5,-.2);b.crate(.6,2.4,.8);b.rack(0,-6.4,0);b.fire(0,.2);b.npc(-1.2,1.2,'trader')}},
@@ -46,7 +46,7 @@ function campLayout(cid,ya){
   barr:(x,z,yw,len)=>add(P,'barr',x,z,yw,{len}),sandbag:(x,z,yw,len)=>add(P,'sandbag',x,z,yw,{len}),tower:(x,z,yw)=>add(P,'tower',x,z,yw),
   btent:(x,z,yw,c)=>add(P,'btent',x,z,yw,{c}),lean:(x,z,yw)=>add(P,'lean',x,z,yw),rack:(x,z,yw)=>add(P,'rack',x,z,yw),flag:(x,z,c)=>add(P,'flag',x,z,0,{c}),
   barrel:(x,z)=>add(P,'barrel',x,z,0),tires:(x,z)=>add(P,'tires',x,z,0),bag:(x,z)=>add(P,'bag',x,z,0),
-  crate:(x,z,yw)=>{add(P,'crate',x,z,yw);add(K,'crate',x,z,0,{i:ci++})},
+  crate:(x,z,yw,o)=>{add(P,'crate',x,z,yw);add(K,'crate',x,z,0,{i:ci++,o})},
   npc:(x,z,who,gun)=>add(G,'npc',x,z,0,{who,gun:gun?1:0}),
   ring:(rad,n,a0,fn)=>{for(let i=0;i<n;i++){const a=a0+i*6.2832/n;fn(Math.cos(a)*rad,Math.sin(a)*rad,a)}},
   fence:(rad,gap)=>seg('barr',rad,gap,4.7),sbring:(rad,gap)=>seg('sandbag',rad,gap,3.6)};
@@ -75,7 +75,7 @@ function placeCamps(sp){
    else if(t==='lean')markOBB(x,z,2.6,1.8,yw,1.5,1);
    else if(t==='rack')markOBB(x,z,2.3,.4,yw,1.4,1);
    else if(t==='crate'||t==='barrel'||t==='tires'||t==='bag')markRect(x-.3,z-.3,x+.3,z+.3,.7,1)}
-  for(const k of Ly.K){const x=cx+k.x,z=cz+k.z;if(!ok(x,z))continue;const co=JSON.parse(JSON.stringify(CAMPLOOT[lv-1][k.i%3]));
+  for(const k of Ly.K){const x=cx+k.x,z=cz+k.z;if(!ok(x,z))continue;const co=Object.assign(JSON.parse(JSON.stringify(CAMPLOOT[lv-1][k.i%3])),k.o||{});
    lootables.push({x,z,kind:'crate',full:true,r:1.2,name:D.k==='f'?'Kamp Kasası':'Yağmacı Kasası',cont0:co,cont:JSON.parse(JSON.stringify(co)),once:1,keep:1})}
   for(const n of Ly.G){const x=cx+n.x,z=cz+n.z;if(!ok(x,z))continue;const gun=n.gun?1:0;
    CAMPG.push({x,z,g,nm:CAMPNM[n.who]||'Kampçı',out:CAMPOUT[n.who],gun,tool:gun?'tabanca':CAMPMELEE[Math.min(4,lv-1+(n.who==='raider'||n.who==='soldier'?1:0))],hp:Math.round(8+lv*5+(gun?3:0)),dmg:Math.round(4+lv*2.3),lr:D.r+3,xp:Math.round(20+lv*14),
