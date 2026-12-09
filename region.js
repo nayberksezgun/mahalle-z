@@ -2,7 +2,7 @@
 const RGN=4,RMIN=128,RMAX=192;
 let PK=-1,PRISONC=null,BOATS=[],SUNK=[],CAPT=[],BOATFIX=0,CAMM=1,CZ=0,ZR=null,ZF=null,ZIP=null,PATH=[],SIGNS=[],WSEED=1,START_KEY=5,CUR_KEY=5,WORLD=null;
 const _rb={},_re={};
-const WSEED0=30901938,RNAMES=['Panematikos','Korkuteli','Yeşilköy','Fabrika','Kurt Deresi','Burgaz','Sessiz Vadi','Sarnıç','Hapishane','Sisli Koru','Belediye','Yaban Tepe','Çamlıbel','Değirmendere','Sarıkaya','Karanlık Koru'];
+const WSEED0=30901938,RNAMES=['Panematikos','Korkuteli','Yeşilköy','Fabrika','Kurt Deresi','Kıyı Köyü','Sessiz Vadi','Sarnıç','Hapishane','Sisli Koru','Belediye','Yaban Tepe','Çamlıbel','Değirmendere','Sarıkaya','Karanlık Koru'];
 function setWorldSeed(ws){PK=-1;WSEED=ws>>>0;for(const o of[_rb,_re])for(const k in o)delete o[k];const R=mulberry32(WSEED+17);START_KEY=(1+(R()*2|0))*RGN+1+(R()*2|0);CUR_KEY=START_KEY}
 function roadCs(D){const a=[];for(let p=12;p+2<D;p+=17)a.push(p+1.5);return a}
 function baseSpec(k){

@@ -272,7 +272,7 @@ function merkezIntro(cb){
    ['m','HERMES-1: Tam zamanında. Hat güvenli, seni net duyuyorum.'],
    ['m','HERMES-1: Kardeşin Atlas’tan kırk bir gündür haber alamıyoruz. Son sinyali Sessiz Vadi’den geldi, ardından hat kesildi.'],
    ['m','HERMES-1: Bölge karantina altında ve tamamen kuşatılmış durumda. Parselleri tek tek aşarak ilerlemen gerekecek.'],
-   ['m','HERMES-1: Hedefin net: Atlas’ı bul ve Vadi’nin derinliklerindeki Araştırma Laboratuvarı’nda bulunan belgeleri güvene al.'],
+   ['m','HERMES-1: Hedefin net: Atlas’ı bul ve Ana Merkez’deki Araştırma Laboratuvarı’nda bulunan belgeleri güvene al.'],
    ['m','HERMES-1: Unutma; içeride hâlâ hayatta kalanlar var. Onların gözünde saha ajanı değil, kendi becerileriyle hayatta kalmaya çalışan sıradan bir sivilsin.'],
    ['m','HERMES-1: Kardeşin söz konusu olsa bile kimliğini açık edemezsin. Dosyana sivil mesleğini işle; Vadi’de herkes seni o kimlikle tanıyacak.'],
    ['m','HERMES-1: Bu görüşme hiçbir yere yazılmıyor. Sana güveniyoruz.'],
@@ -540,7 +540,7 @@ function elifPlace(sp){
  const hx=tr?tr.x+.8:tx,hz=tr?tr.z+.5:tz;mkE(hx,hz,1);ELF.hs={x:hx,z:hz};
  const s0={x:c.x-10,z:c.z-6},R=mulberry32((sp.seed|0)+909);
  const trail=(ex,ez,sc,fk,n0,n1)=>{const L=Math.hypot(ex-s0.x,ez-s0.z),n=Math.floor(L/.85),px=-(ez-s0.z)/L,pz=(ex-s0.x)/L,ang=Math.atan2(ez-s0.z,ex-s0.x);
-  for(let i=Math.floor(n*n0);i<Math.floor(n*n1);i++){const t=i/n,sw=Math.sin(t*9)*1.6*Math.min(1,t*5),side=(i%2?1:-1)*.2*sc;FPR.push({x:s0.x+(ex-s0.x)*t+px*sw+px*side,z:s0.z+(ez-s0.z)*t+pz*sw+pz*side,a:ang+Math.sin(t*9)*.25,s:sc,k:fk})}};
+  for(let i=Math.floor(n*n0);i<Math.floor(n*n1);i++){const t=i/n,sw=Math.sin(t*9)*1.6*Math.min(1,t*5),side=(i%2?1:-1)*.2*sc;FPR.push({x:s0.x+(ex-s0.x)*t+px*sw+px*side,z:s0.z+(ez-s0.z)*t+pz*sw+pz*side,a:ang+Math.sin(t*9)*.25,s:sc,k:fk,sd:i%2?1:-1})}};
  trail(hx,hz,1,0,0,1);                                                        // gerçek iz: küçük
  trail(Math.max(8,Math.min(sp.S-8,c.x-24)),Math.max(8,Math.min(sp.S-8,c.z+18)),1.9,1,.3,1)}  // yanlış iz: büyük, zombi
 function drawFoot(){
@@ -548,9 +548,15 @@ function drawFoot(){
  const m=lastVP,pj=(x,y,z)=>{const cx=m[0]*x+m[4]*y+m[8]*z+m[12],cy=m[1]*x+m[5]*y+m[9]*z+m[13],cw=m[3]*x+m[7]*y+m[11]*z+m[15];return[(cx/cw*.5+.5)*W,(1-(cy/cw*.5+.5))*Hh]};
  const p0=pj(player.x,0,player.z),p1=pj(player.x+1,0,player.z),sc=Math.abs(p1[0]-p0[0])||40;
  fctx.save();
- for(const f of FPR){const d=Math.hypot(f.x-player.x,f.z-player.z);if(d>8)continue;const al=Math.min(1,(8-d)/3)*.85,p=pj(f.x,0,f.z);
-  fctx.globalAlpha=al;fctx.fillStyle=f.k?'#3a1a14':'#2a2218';fctx.save();fctx.translate(p[0],p[1]);fctx.rotate(f.a*0+0);
-  const w=sc*.13*f.s,h=sc*.2*f.s;fctx.beginPath();fctx.ellipse(0,0,w,h*.62,0,0,7);fctx.fill();fctx.beginPath();fctx.ellipse(0,-h*.9,w*.75,h*.4,0,0,7);fctx.fill();fctx.restore()}
+ const ell=(x,y,a,b)=>{fctx.beginPath();fctx.ellipse(x,y,a,b,0,0,7);fctx.fill()},
+ foot=(w,h,z)=>{if(z){ell(0,-h*.34,w,h*.5,0);ell(0,h*.62,w*.7,h*.27);return}
+  ell(0,-h*.26,w,h*.36);ell(w*.1,h*.58,w*.62,h*.28);ell(w*.3,h*.16,w*.42,h*.24);
+  for(const [tx,ty,tr] of [[-.55,-.74,.36],[-.12,-.86,.27],[.22,-.82,.24],[.5,-.72,.21],[.72,-.6,.17]])ell(tx*w,ty*h,tr*w,tr*w)};
+ for(const f of FPR){const d=Math.hypot(f.x-player.x,f.z-player.z);if(d>8)continue;const al=Math.min(1,(8-d)/3)*.85,p=pj(f.x,0,f.z),pf=pj(f.x+Math.cos(f.a)*.4,0,f.z+Math.sin(f.a)*.4),sa=Math.atan2(pf[1]-p[1],pf[0]-p[0])+1.5708,z=!!f.k,w=sc*(z?.075:.055)*f.s,h=sc*(z?.22:.14)*f.s;
+  fctx.save();fctx.translate(p[0],p[1]);fctx.rotate(sa);fctx.scale(f.sd||1,1);fctx.globalAlpha=al*.4;fctx.fillStyle=z?'#c89a8a':'#d8c8a8';fctx.save();fctx.translate(.8,1.2);foot(w,h,z);fctx.restore();
+  fctx.globalAlpha=al;fctx.fillStyle=z?'#3a1a14':'#2a2218';foot(w,h,z);
+  if(z){fctx.globalAlpha=al*.7;fctx.fillRect(-w*.25,h*.9,w*.5,h*.55)}
+  fctx.restore()}
  fctx.restore()}
 function elfTick(dt){
  if(!ELF||state!=='play'||paused||cdOn||IN||menuOn)return;
@@ -1322,9 +1328,9 @@ function openTrade(){const st=tStock();
  const rows=TRADE.map((r,i)=>{const gk=Object.keys(r.g)[0],tk=Object.keys(r.t)[0],ok=tHas(r.g)&&st.n[i]>0;return `<div class="trw ${ok?'':'off'}"><div class="tside">${tIc(gk)}<b>${r.g[gk]}</b><small>${tNm(gk)}</small></div><div class="tar">➜</div><div class="tside">${tIc(tk)}<b>${r.t[tk]}</b><small>${tNm(tk)}</small></div><div class="tst">${st.n[i]}/3</div><button class="bt go" data-tr="${i}" ${ok?'':'disabled'}>Takas</button></div>`}).join('');
  openModal(`<h2>Ali ile Takas <button class="x" aria-label="Kapat">×</button></h2><div class="sub">Her takas günde 3 kez. Stok her sabah yenilenir.</div><div class="trl">${rows}</div>`);
  $('sheet').querySelectorAll('[data-tr]').forEach(b=>b.onclick=()=>{const i=+b.dataset.tr,r=TRADE[i],st=tStock();if(!tHas(r.g)||st.n[i]<=0)return;const tk=Object.keys(r.t)[0];if(bagRoom(tk)<r.t[tk]){tipMsg('Çantada yer yok.');return}tPay(r.g);give(tk,r.t[tk]);st.n[i]--;SFX.play('pick');updHud(true);dirtyT=1;openTrade()})}
-const ZQ=[{n:'3 bandaj',g:{bandaj:3},r:{bakir:1},x:40,say:'Yaralılarımız çok, bandajımız bitti. 3 bandaj getirebilir misin?'},{n:'4 pişmiş balık',g:{pBalik:4},r:{sarjor:1},x:40,say:'Çocuklar günlerdir aç. Pişmiş 4 balık getirebilir misin?'},{n:'6 demir',g:{demir:6},r:{disli:1},x:45,say:'Kampın savunması zayıf, kapıyı sağlamlaştırmak istiyoruz. 6 demir lazım.'},{n:'5 sebze',g:{sebze:5},r:{ilkYardim:1},x:40,say:'Taze bir şey yemeyeli günler oldu. 5 sebze bulabilir misin?'},{n:'6 kalas',g:{kalas:6},r:{celik:1},x:45,say:'Nöbet kulesi çürümüş, yenisini yapacağız. 6 kalas lazım.'},{n:'4 deri',g:{deri:4},r:{bakir:1,mermi:2},x:50,say:'Cemal Amca’nın ayakkabısı parçalandı. 4 deri bulabilir misin?'}];
+const ZQ=[{n:'3 bandaj',g:{bandaj:3},r:{bakir:1},r2:{mermi:4},x:40,say:'Yaralılarımız çok, bandajımız bitti. 3 bandaj getirebilir misin?'},{n:'4 pişmiş balık',g:{pBalik:4},r:{sarjor:1},r2:{mermi:6},x:40,say:'Çocuklar günlerdir aç. Pişmiş 4 balık getirebilir misin?'},{n:'6 demir',g:{demir:6},r:{disli:1},r2:{demir:2,civi:4},x:45,say:'Kampın savunması zayıf, kapıyı sağlamlaştırmak istiyoruz. 6 demir lazım.'},{n:'5 sebze',g:{sebze:5},r:{ilkYardim:1},r2:{bandaj:3},x:40,say:'Taze bir şey yemeyeli günler oldu. 5 sebze bulabilir misin?'},{n:'6 kalas',g:{kalas:6},r:{celik:1},r2:{demir:3},x:45,say:'Nöbet kulesi çürümüş, yenisini yapacağız. 6 kalas lazım.'},{n:'4 deri',g:{deri:4},r:{bakir:1,mermi:2},r2:{mermi:6},x:50,say:'Cemal Amca’nın ayakkabısı parçalandı. 4 deri bulabilir misin?'}];
 function zeyTalk(q,tn){if(!tutS.cmp){cdSay(tn,'Önce Hatice teyzeyle konuş.',null,cdEnd);return}
- const i=(tutS.zq|0)%ZQ.length,Z=ZQ[i];
+ const i=(tutS.zq|0)%ZQ.length,Z0=ZQ[i],Z=(tutS.zq|0)>=ZQ.length&&Z0.r2?Object.assign({},Z0,{r:Z0.r2}):Z0;
  if(tutS.zqD===dayN){cdSay(tn,'Bugün çok yardım ettin, sağ ol. Yarın yine gel, olur mu?',null,cdEnd);return}
  const ok=tHas(Z.g);cdSay(tn,Z.say+(ok?'':' (Gerekli: '+Z.n+')'),[...(ok?[['Al, getirdim ('+Z.n+')',()=>{tPay(Z.g);for(const k in Z.r)give(k,Z.r[k]);addXP(Z.x);tutS.zq=(tutS.zq|0)+1;tutS.zqD=dayN;SFX.play('level');updHud(true);cdSay(tn,'Çok teşekkürler! Bunları al, işine yarar.',null,cdEnd);banner('Zeynep’in işi tamam','+'+Z.x+' tecrübe, '+Object.keys(Z.r).map(k=>'+'+Z.r[k]+' '+ITEMS[k][0]).join(', '),3000)}]]:[]),...(tutS.zsD!==dayN?[['Bunu yapamam, başka iş var mı?',()=>{tutS.zsD=dayN;tutS.zq=(tutS.zq|0)+1;zeyTalk(q,tn)}]]:[]),['Sonra',()=>cdEnd()]],cdEnd)}
 function campKey(){const k=START_KEY-RGN;return k>=0&&baseSpec(k).camp?k:-1}
@@ -1727,6 +1733,13 @@ function phoneScene(){if(window.__phoneDone)return;window.__phoneDone=1;paused=t
  setTimeout(next,1100);o.addEventListener('pointerdown',e=>{e.stopPropagation();const t=$('phT');if(t.textContent.length<(L[i-1]||'').length){clearInterval(timer);t.textContent=L[i-1];return}next()});
  setTimeout(()=>{if(document.getElementById('phSc')&&i>=L.length)end()},22000)}
 // ===== Admin paneli (sadece ?admin ile acilir) =====
+const CHK=[['Murat ve Elif',[['m1','Mermin 5 ve altına inince Murat yetişiyor, geç kalmıyor','tst:ammo5','Mermiyi 5 yap'],['m2','“Yardım ederim” deyince Murat kampa dönmüyor; yanında yürüyor, zombiyle dövüşüyor'],['m3','Murat “Elif’i ararken lazım olur” diye mızrak veriyor'],['m4','Kuzeye ~38 m yürüyünce Elif’in tokası ipucu çıkıyor'],['m5','Elif’i Hatice’ye götürünce Murat Zıpkın Atıcı veriyor','qtp_kamp','Kampa git']]],
+['Silahlar ve modeller',[['s1','Çivili sopa modeli (elde ve çantada) fotoğraftaki gibi','tool:civili','Çivili sopa ver'],['s2','Steampunk silahlar fotoğraftaki tasarıma uyuyor: Zıpkın Atıcı, Çivi Atar, Alev Atar','tst:steam','3 silahı ver'],['s3','Ateş edince mermi izi namlu ağzından çıkıyor, göğüsten değil','tst:gun','Tabanca + mermi ver'],['s4','Tabanca elde doğru duruyor; indirince hemen ele geliyor']]],
+['Üretim ve çanta',[['c1','Üretimde bekleme yok, anında üretiyor','m50','Malzeme +50'],['c2','Üretim ve Masa sekmelerinde “Ara…” kutusu yazdıkça filtreliyor'],['c3','Masaya yaklaşınca üretim menüsü Masa sekmesinde açılıyor'],['c4','Yapılabilir sekmesi yapabildiklerini gösteriyor (masadaki tarifler yakındayken)'],['c5','Sandıktaki malzeme üretimde sayılıyor, çantadan sonra harcanıyor'],['c6','Çanta doluyken Üret düğmesinde “Çanta dolu” yazıyor'],['c7','Alttaki eşya paneli aynı eşyaya tekrar dokununca kapanıyor'],['c8','20 demir 1 slot, 21 demir 2 slot sayılıyor']]],
+['Durum ve uyku',[['d1','UYKUSUZ ve SUSUZ çipleri üst üste binmiyor, uyku çubuğunu kapatmıyor','tst:thirst','Susuz + uykusuz yap'],['d2','Uykusuzken “Yatabilirsin” diyor, gündüz kısa uyku çalışıyor']]],
+['Görevler (Sessiz Vadi)',[['q1','Kazım: 5 bandaj + 10 su → 2 Bakır Tel. Konuşmada pusudaki alev atar ipucu var','tst:kazim','Kazım’a git + eşya ver'],['q2','Sabri: 8 demir + 2 telefon → Dişli + Bakır Tel. Etiketi başka yerde görünmüyor','tst:sabri','Sabri’ye git + eşya ver'],['q3','Nuray: 8 kumaş → Okul Çantası','tst:nuray','Nuray’a git + eşya ver'],['q4','Sandıktaki eşyayla da görev teslim ediliyor'],['q5','Haydut Pususu: 4 haydut, ikisi silahlı. Zorluk adil mi? Sandıktan Alev Atar çıkıyor mu','tst:pusu','Pusuya git + can doldur'],['q6','Zeynep: görev, “Bunu yapamam” ile atlama, ödüller doğru','tst:zey','Zeynep’e git + eşya ver']]],
+['Telsiz ve ses',[['r1','Telsiz sahnesi kısa ekranda kaydırılabiliyor'],['r2','Hermes sesi ile müzik dengesi iyi']]]];
+let CHKS={};try{CHKS=JSON.parse(localStorage.getItem('mz_chk')||'{}')}catch(e){}
 function initAdmin(){
  const st=document.createElement('style');st.textContent=`#admB{position:fixed;left:10px;top:64px;z-index:90;width:38px;height:38px;border-radius:50%;background:#2a2a20e6;border:1px solid #6a7a4a;color:#e8e0cc;font-size:18px}
  #admP{position:fixed;left:8px;right:8px;top:108px;max-height:70vh;overflow:auto;z-index:91;background:#15150ff2;border:1px solid #4a4a38;border-radius:14px;padding:12px;color:#e8e0cc;font:14px Georgia,serif;display:none}
@@ -1737,7 +1750,7 @@ function initAdmin(){
  document.head.appendChild(st);
  const B=document.createElement('button');B.id='admB';B.textContent='⚙';document.body.appendChild(B);
  const P_=document.createElement('div');P_.id='admP';document.body.appendChild(P_);
- let tab=0;const tabs=['Karakter','Eşya','Işınlan','Dünya','Ses'],OPEN={};
+ let tab=0;const tabs=['Karakter','Eşya','Işınlan','Dünya','Ses','Test'],OPEN={};
  const sec=(id,t,body)=>`<div class="sh ${OPEN[id]?'on':''}" data-sec="${id}"><span>${t}</span><span>${OPEN[id]?'▾':'▸'}</span></div>${OPEN[id]?'<div class="sb">'+body+'</div>':''}`;
  const sw=(k,t)=>`<div class="r">${t}<div class="sw ${ADM[k]?'on':''}" data-sw="${k}"></div></div>`;
  const bt=(a,t)=>`<button class="bt" data-a="${a}">${t}</button>`;
@@ -1747,6 +1760,7 @@ function initAdmin(){
   if(tab===2){h+=sec('bb','Bu bölgede',bt('tpc','Şehir merkezi')+bt('tpcamp','Kamp')+bt('tpw','Uçak enkazı'))+sec('gy','Görev yerleri',bt('qtp_kap','Tarkan Kaptan + tekne')+bt('qtp_kamp','Kül Kampı (Hatice)')+bt('qtp_ada','Ada iskelesi')+bt('qtp_hapis','Hapishane (kapı)')+bt('qtp_hapisi','Hapishane içi + tabanca/mermi')+bt('qtp_rst','Kamp konuşmasını sıfırla')+bt('qtp_l15','Seviye 15 yap'))+sec('kd','Koordinata git','<div class="r">Koordinat <span><input id="admX" type="number" placeholder="x" style="width:62px"> <input id="admZ" type="number" placeholder="z" style="width:62px"> <button class="bt" data-a="tpxz">Git</button></span></div>');let rb='';for(let k=0;k<RGN*RGN;k++){const c=rcoord(k);rb+=bt('reg'+k,(k===CUR_KEY?'● ':'')+(RNAMES[k]||'')+' '+c[0]+','+c[1])}h+=sec('rg','Bölge değiştir',rb)}
   if(tab===3)h+=sec('kz','Kamera ve saat',`<div class="r">Kamera yüksekliği<span><input type="range" min="10" max="40" value="${Math.round(CAMM*10)}" data-cam style="width:90px"> <b id="admCamV">${CAMM.toFixed(1)}x</b></span></div><div class="r">Saat<input type="range" min="0" max="99" value="${Math.round(tod*100)}" data-time style="width:55%"></div>`+bt('day','Sabaha atla'))+sec('zb','Zombiler ve harita',bt('kz','Zombileri sil')+bt('sz','5 zombi çıkar')+bt('map','Haritayı aç (bu bölge)'));
   if(tab===4){const mf=SFX.mf,af=SFX.af,cb=(a,t,on)=>`<button class="bt ${on?'cur':''}" data-a="${a}">${t}</button>`;h+=sec('mu','Müzik (dinle)',cb('mus:','Otomatik',mf===null)+cb('mus:menu','Menü',mf==='menu')+cb('mus:gunduz','Gündüz',mf==='gunduz')+cb('mus:gece','Gece',mf==='gece')+cb('mus:dalga','Zombi dalgası',mf==='dalga')+cb('mus:none','Sustur',mf==='none'))+sec('am','Ortam sesleri',cb('amb:','Otomatik',af===null)+cb('amb:forest','Orman',af==='forest')+cb('amb:night','Gece',af==='night')+cb('amb:city','Şehir',af==='city')+cb('amb:sea','Deniz',af==='sea')+cb('amb:rain','Yağmur',af==='rain')+cb('amb:none','Sustur',af==='none'))+sec('ef','Efektler (çal)',SFX.list().map(n=>bt('sfx:'+n,n)).join(''))+sec('ra','Radyo',bt('rad','Radyo sesini çal'))}
+  if(tab===5){let dn=0,tt=0;const gs=CHK.map(([t,L],gi)=>{const c=L.filter(x=>CHKS[x[0]]).length;dn+=c;tt+=L.length;return sec('ck'+gi,t+' ('+c+'/'+L.length+')',L.map(([id,tx,ac,lb])=>`<div class="r" style="gap:8px;align-items:flex-start"><span data-ck="${id}" style="flex:1;line-height:1.35;cursor:pointer;${CHKS[id]?'opacity:.5;text-decoration:line-through':''}">${CHKS[id]?'☑':'☐'} ${tx}</span>${ac?bt(ac,lb):''}</div>`).join(''))}).join('');h+=`<div style="font-size:12px;color:#9ab84a;margin-bottom:4px">Telefonda bakılacaklar: ${dn}/${tt} bitti</div>`+gs+'<div style="margin-top:8px">'+bt('ckreset','Hepsini sıfırla')+'</div>'}
   P_.innerHTML=h}
  const act_=a=>{const mh=maxHp();
   if(a==='heal')P.hp=mh;else if(a==='food'){P.food=100;P.water=100}else if(a==='sta'){P.sta=100;P.tired=0}else if(a==='xp')addXP(100);else if(a==='lvl')addXP(need(lvl)-xp);
@@ -1758,6 +1772,17 @@ function initAdmin(){
   else if(a==='tpc'){const s=SIGNS[0];if(s&&s.x>0){player.x=s.x;player.z=s.z+2.5}else{player.x=OX+CITY/2;player.z=OZ+FOREST_Z/2}for(let t=0;t<30&&!free(player.x,player.z,.3);t++)player.z+=.5;cam.x=player.x;cam.z=player.z}
   else if(a==='tpw'){if(START_CRATE){player.x=START_CRATE.x;player.z=START_CRATE.z+1.2;cam.x=player.x;cam.z=player.z}}
   else if(a==='tpxz'){const x=parseFloat(document.getElementById('admX').value),z=parseFloat(document.getElementById('admZ').value);if(isFinite(x)&&isFinite(z)){player.x=clamp(x,2,N-2);player.z=clamp(z,2,N-2);cam.x=player.x;cam.z=player.z}}
+  else if(a.startsWith('tst:')){const w=a.slice(4),tpR=(k,x,z)=>{const fn=()=>{player.x=x;player.z=z;cam.x=x;cam.z=z;player.fx=0;player.fz=-1};if(k!==CUR_KEY){enterRegion(k,'w',N/2);const iv=setInterval(()=>{if(CUR_KEY===k&&!regTrans){clearInterval(iv);setTimeout(fn,200)}},100)}else fn()};
+   if(w==='ammo5'){inv.sarjor=0;inv.mermi=0;P.mag=5;tipMsg('Toplam mermi 5')}
+   else if(w==='steam'){for(const k of['zipkinAtici','civiAtar','alevAtar'])if(!tools.some(t=>t.id===k))tools.push({id:k,dur:TOOLS[k].max});updTool();inv.bosKonserve=(inv.bosKonserve|0)+5;inv.odun=(inv.odun|0)+10;tipMsg('3 silah verildi')}
+   else if(w==='gun'){if(!tools.some(t=>t.id==='tabanca'))tools.push({id:'tabanca',dur:0});P.mag=8;inv.sarjor=(inv.sarjor|0)+3;updTool();tipMsg('Tabanca + 3 şarjör')}
+   else if(w==='thirst'){P.water=15;P.slp=90;tipMsg('Susuz ve uykusuz')}
+   else if(w==='kazim'){give('bandaj',5);give('su',10);tpR(START_KEY,48,64)}
+   else if(w==='sabri'){give('demir',8);give('telefon',2);tpR(START_KEY,59,51)}
+   else if(w==='nuray'){give('kumas',8);tpR(START_KEY,27,47)}
+   else if(w==='pusu'){P.hp=maxHp();tpR(START_KEY,47,72)}
+   else if(w==='zey'){tutS.cmp=1;for(const k of['bandaj','demir','sebze','kalas','deri','pBalik'])give(k,6);act_('qtp_kamp')}}
+  else if(a==='ckreset'){CHKS={};try{localStorage.removeItem('mz_chk')}catch(e){}view()}
   else if(a.startsWith('qtp_')){const w=a.slice(4);
    if(w==='rst'){tutS.cmp=0;tutS.cem=0;tutS.hmap=0;tipMsg('Kamp konuşması sıfırlandı')}
    else if(w==='l15'){for(let i=0;i<60&&lvl<15;i++)addXP(need(lvl)-xp)}
@@ -1778,7 +1803,7 @@ function initAdmin(){
   else if(a==='day'){tod=.02;dayN++}else if(a==='rad'){SFX.init();SFX.play('radyo2',5);banner('📻 Radyo','Test yayını: ses yazı kalkana kadar sürer',5000)}
   updHud(true)};
  B.onclick=()=>{P_.style.display=P_.style.display==='block'?'none':'block';view()};
- P_.addEventListener('click',e=>{const t=e.target;if(t.dataset.tab!=null){tab=+t.dataset.tab;view()}else if(t.closest&&t.closest('[data-sec]')){const id=t.closest('[data-sec]').dataset.sec;OPEN[id]=!OPEN[id];view()}else if(t.dataset.sw){ADM[t.dataset.sw]^=1;view()}else if(t.dataset.a){act_(t.dataset.a)}});
+ P_.addEventListener('click',e=>{const t=e.target;if(t.dataset.tab!=null){tab=+t.dataset.tab;view()}else if(t.closest&&t.closest('[data-sec]')){const id=t.closest('[data-sec]').dataset.sec;OPEN[id]=!OPEN[id];view()}else if(t.dataset.ck){CHKS[t.dataset.ck]=CHKS[t.dataset.ck]?0:1;try{localStorage.setItem('mz_chk',JSON.stringify(CHKS))}catch(e){}view()}else if(t.dataset.sw){ADM[t.dataset.sw]^=1;view()}else if(t.dataset.a){act_(t.dataset.a)}});
  P_.addEventListener('input',e=>{if(e.target.hasAttribute('data-time'))tod=e.target.value/100;if(e.target.hasAttribute('data-cam')){CAMM=e.target.value/10;const v=document.getElementById('admCamV');if(v)v.textContent=CAMM.toFixed(1)+'x'}});
  ['pointerdown','touchstart'].forEach(ev=>{B.addEventListener(ev,e=>e.stopPropagation());P_.addEventListener(ev,e=>e.stopPropagation())})}
 let _adm=0;const admOn=()=>{if(_adm)return;_adm=1;try{localStorage.setItem('mz_adm','1')}catch(e){}initAdmin();try{banner('Geliştirici paneli açıldı','Sol üstteki ⚙ düğmesi')}catch(e){}};
