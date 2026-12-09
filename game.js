@@ -521,7 +521,7 @@ function ambTick(dt){
  const hz=ZL().filter(z=>!z.dead&&!z.human);
  let best=null,bd=1e9;for(const z of hz){const d=Math.hypot(z.x-m.x,z.z-m.z);if(d<bd){bd=d;best=z}}
  const near=hz.some(z=>Math.hypot(z.x-player.x,z.z-player.z)<12),gx=player.x-m.x,gz=player.z-m.z,gd=Math.hypot(gx,gz)||1,want=near?6:(AMB.ph===4?3.2:2.3);
- if(gd>want){steer(m,gx/gd,gz/gd,3.4,dt,.3,false);m.mv=1;m.walk+=dt*6*3.4/1.25;m.fx+=(gx/gd-m.fx)*Math.min(1,dt*8);m.fz+=(gz/gd-m.fz)*Math.min(1,dt*8);const l=Math.hypot(m.fx,m.fz)||1;m.fx/=l;m.fz/=l}else m.mv=0;
+ if(gd>want){steer(m,gx/gd,gz/gd,3.4,dt,.3,false);if((m.stk>1.2||gd>24)&&gd>6){const sp=dogSpot(player.x,player.z,3,5);if(sp){m.x=sp.x;m.z=sp.z;m.stk=0}}m.mv=1;m.walk+=dt*6*3.4/1.25;m.fx+=(gx/gd-m.fx)*Math.min(1,dt*8);m.fz+=(gz/gd-m.fz)*Math.min(1,dt*8);const l=Math.hypot(m.fx,m.fz)||1;m.fx/=l;m.fz/=l}else m.mv=0;
  if(best&&bd<14&&m.cd<=0){const fx=(best.x-m.x)/bd,fz=(best.z-m.z)/bd;m.fx=fx;m.fz=fz;SPF.push({x:m.x+fx*.6,z:m.z+fz*.6,fx,fz,d:0,dur:0,k:CUR_KEY,ty:'zip',dmg:9,spd:38,max:15,own:1});m.cd=.85}
  if(AMB.ph===1&&((!near&&gd<=3)||(AMB.t>90&&gd<=3))){m.mv=0;AMB.ph=2;ambTalk()}}
 function ambTalk(){
