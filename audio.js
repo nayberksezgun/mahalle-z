@@ -83,6 +83,14 @@ wrap('notice',()=>lp('notice',.55));wrap('door',()=>lp('door',.8));wrap('step',(
 wrap('swing',()=>lp('swing',.45));wrap('level',()=>lp('level',.7));wrap('pick',()=>lp('pick',.7));wrap('craft',()=>lp('craft',.8));
 wrap('sting',()=>lp('sting',.7,1,musB));wrap('birds',v=>R()<.7?lp('birds',.4*(v||1),1,ambB):false);
 wrap('bark',()=>lp('bark',.85));wrap('alarm',()=>{const ok=lp('can',.8);if(ok){setTimeout(()=>lp('can',.6,1.15),110);setTimeout(()=>lp('can',.5,.9),240)}return ok});wrap('knock',()=>lp('wood',.8,1.1));S.cluck=()=>{lp('cluck',.45,1,ambB)};S.dogAtt=()=>{lp('dogAtt',.6)};
+// zemine göre ayak sesi (bina içi: tahta; dışarısı: çim, toprak, taş, kum, su)
+{const stepWood=S.step;S.step=(kind)=>{if(!kind||kind==='wood'){stepWood();return}
+ if(kind==='grass'){noise(.09,.075,'lowpass',700+R()*250,250);noise(.05,.03,'highpass',3000,2000)}
+ else if(kind==='dirt'){noise(.07,.11,'lowpass',1100+R()*300,350)}
+ else if(kind==='stone'){noise(.035,.13,'highpass',1600+R()*500,900);tone(150+R()*40,.05,'triangle',.07,90)}
+ else if(kind==='sand'){noise(.13,.09,'highpass',1700+R()*600,900)}
+ else if(kind==='water'){noise(.15,.12,'bandpass',900+R()*300,500);tone(260+R()*120,.1,'sine',.09,480)}
+ else stepWood()}}
 S.paper=()=>{lp('paper',.9)};S.unlock=()=>{lp('unlock',.9)};S.creak=()=>{lp('creak',.6)};S.bush=()=>{lp('bush',.5)};
 // ---- Hermes-1 telsiz sahnesi: terminal tıkları, bas-konuş, modem, parazit yatağı ----
 S.trmS=()=>{tone(1250+R()*120,.03,'square',.035,900)};
@@ -138,7 +146,7 @@ function tick(o){
  const fn=o.fd==null?0:Math.max(0,1-o.fd/9);fireB=Math.max(0,fireB-dt/7);ramp(fireG,fn*(.004+.05*fireB)+fn*fn*fn*.005,k);
  if(fn>0&&(fireT-=dt)<=0){fireT=.04+R()*.22;noise(.02+R()*.03,.12*fn,'highpass',2500+R()*2500,null,ambB)}
  birdT-=dt;if(birdT<=0){birdT=dawn>0?.7+R()*1.6:day?7+R()*12:20;if(dawn>0)S.birds(dawn);else if(day&&R()<.5)S.birds(.35)}
- if(o.mv>.15&&o.play){stepD-=dt*(o.run?3.4:o.crouch?1.3:2.1);if(stepD<=0){stepD=1;if(!o.crouch||R()<.5)S.step()}}
+ if(o.mv>.15&&o.play){stepD-=dt*(o.run?3.4:o.crouch?1.3:2.1);if(stepD<=0){stepD=1;if(!o.crouch||R()<.5)S.step(o.surf)}}
 }
 // iOS: ses bağlamı ancak dokunma bitişi/tıklamada açılır
 let _unl=0;['touchstart','touchend','pointerup','mousedown','click','keydown'].forEach(ev=>document.addEventListener(ev,()=>{try{init();if(ctx){if(ctx.state!=='running')ctx.resume();if(!_unl){_unl=1;const b=ctx.createBuffer(1,1,22050),s=ctx.createBufferSource();s.buffer=b;s.connect(ctx.destination);s.start(0)}}}catch(e){}},true));
