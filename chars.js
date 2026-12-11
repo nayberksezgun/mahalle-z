@@ -263,6 +263,29 @@ function getHenMesh(c){if(HENM[c])return HENM[c];const mk=fn=>{const mb=Object.a
 function drawHen(h){const M=getHenMesh(h.c),base=chain(m4.T(h.x,0,h.z),m4.Ry(Math.atan2(h.fx,h.fz)));const bob=h.mv?Math.abs(Math.sin(h.walk))*.02:0,pk=h.peck>0?Math.sin(h.peck*14)*.35+.4:0;
  E.draw(M.body,chain(base,m4.T(0,bob,0)));E.draw(M.head,chain(base,m4.T(0,.28+bob,.06),m4.Rx(pk),m4.T(0,-.28,-.06)));
  const sw=h.mv?Math.sin(h.walk)*.6:0;E.draw(M.leg,chain(base,m4.T(-.04,.12,0),m4.Rx(sw)));E.draw(M.leg,chain(base,m4.T(.04,.12,0),m4.Rx(-sw)))}
+// ===== Av hayvanları: tavşan, geyik, yaban domuzu (yüz +z yönüne bakar; bacaklar kalçadan sallanır) =====
+const ANM={};
+function getAnimMesh(sp){if(ANM[sp])return ANM[sp];const mk=fn=>{const mb=Object.assign(new MB(),{auto:2});fn(mb);return mb.up(GLC)};let o;
+ if(sp==='tavsan'){const b=H('#b8a080'),w=H('#efe9dc'),d=H('#6a5a44'),k=H('#1c1814'),p=H('#e0a0a0');
+  o={hy:.11,legs:[[-.07,-.1,1],[.07,-.1,-1],[-.06,.1,-1],[.06,.1,1]],
+   body:mk(mb=>{mb.box(-.1,.11,-.17,.1,.3,.13,b);mb.box(-.05,.13,-.22,.05,.22,-.16,w)}),
+   head:mk(mb=>{mb.box(-.07,.2,.1,.07,.34,.22,b);mb.box(-.055,.33,.1,-.02,.52,.14,b);mb.box(.02,.33,.1,.055,.52,.14,b);mb.box(-.045,.34,.105,-.03,.48,.135,p);mb.box(.03,.34,.105,.045,.48,.135,p);mb.box(-.062,.27,.215,-.045,.29,.225,k);mb.box(.045,.27,.215,.062,.29,.225,k)}),
+   leg:mk(mb=>{mb.box(-.025,-.11,-.03,.025,0,.07,d)})}}
+ else if(sp==='geyik'){const b=H('#9a6a3c'),w=H('#d8c8a8'),d=H('#4a3020'),k=H('#1c1814'),a=H('#c8b890');
+  o={hy:.66,legs:[[-.11,-.34,1],[.11,-.34,-1],[-.11,.34,-1],[.11,.34,1]],
+   body:mk(mb=>{mb.box(-.17,.62,-.46,.17,1.0,.44,b);mb.box(-.14,.64,-.44,.14,.72,.4,w);mb.box(-.06,.95,.38,.06,1.35,.55,b);mb.box(-.05,.78,-.5,.05,.9,-.44,w)}),
+   head:mk(mb=>{mb.box(-.09,1.25,.46,.09,1.45,.74,b);mb.box(-.05,1.28,.72,.05,1.38,.8,d);mb.box(-.095,1.4,.5,-.075,1.5,.56,b);mb.box(.075,1.4,.5,.095,1.5,.56,b);mb.box(-.11,1.37,.55,-.09,1.4,.58,k);mb.box(.09,1.37,.55,.11,1.4,.58,k);
+    mb.box(-.07,1.45,.5,-.05,1.78,.52,a);mb.box(.05,1.45,.5,.07,1.78,.52,a);mb.box(-.14,1.6,.5,-.07,1.62,.52,a);mb.box(.07,1.6,.5,.14,1.62,.52,a)}),
+   leg:mk(mb=>{mb.box(-.035,-.66,-.035,.035,0,.035,d);mb.box(-.04,-.66,-.04,.04,-.6,.05,k)})}}
+ else{const b=H('#4a3a30'),d=H('#2a1e18'),w=H('#e8e0cc'),k=H('#1c1814'),n=H('#6a5048');
+  o={hy:.32,legs:[[-.16,-.34,1],[.16,-.34,-1],[-.16,.3,-1],[.16,.3,1]],
+   body:mk(mb=>{mb.box(-.28,.32,-.5,.28,.78,.5,b);mb.box(-.2,.72,-.35,.2,.84,.35,d);mb.box(-.05,.4,-.56,.05,.5,-.5,d)}),
+   head:mk(mb=>{mb.box(-.2,.34,.46,.2,.72,.82,b);mb.box(-.13,.36,.8,.13,.56,.98,n);mb.box(-.19,.46,.78,-.15,.52,.9,w);mb.box(.15,.46,.78,.19,.52,.9,w);mb.box(-.2,.68,.5,-.12,.82,.58,d);mb.box(.12,.68,.5,.2,.82,.58,d);mb.box(-.19,.6,.74,-.14,.64,.78,k);mb.box(.14,.6,.74,.19,.64,.78,k)}),
+   leg:mk(mb=>{mb.box(-.05,-.33,-.05,.05,0,.05,d)})}}
+ return ANM[sp]=o}
+function drawAnimal(a){const M=getAnimMesh(a.sp),base=chain(m4.T(a.x,0,a.z),m4.Ry(Math.atan2(a.fx,a.fz)));const bob=a.mv?Math.abs(Math.sin(a.walk))*.03:0,sw=a.mv?Math.sin(a.walk)*.7:0,pk=a.peck>0?Math.sin(a.peck*12)*.3+.3:0;
+ E.draw(M.body,chain(base,m4.T(0,bob,0)));E.draw(M.head,chain(base,m4.T(0,bob+M.hy+.2,.3),m4.Rx(pk),m4.T(0,-M.hy-.2,-.3)));
+ for(const [x,z,ph] of M.legs)E.draw(M.leg,chain(base,m4.T(x,M.hy,z),m4.Rx(sw*ph)))}
 let COOPM=null;function getCoopMesh(){if(COOPM)return COOPM;const mb=Object.assign(new MB(),{auto:1}),w=H('#9a6e44'),d=H('#6e4c2c'),r=H('#a8402e');
  mb.box(-.6,0,-.45,.6,.75,.45,w);for(const x of[-.3,0,.3])mb.box(x-.02,0,.45,x+.02,.75,.47,d);mb.box(-.14,0,.45,.14,.36,.48,H('#2c2018'));
  mb.hexa([[-.7,.75,-.55],[.7,.75,-.55],[.7,.75,0],[-.7,.75,0],[-.7,1.05,0],[.7,1.05,0],[.7,1.05,.0],[-.7,1.05,0]],r);
