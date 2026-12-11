@@ -1,14 +1,14 @@
 // ===== Player base =====
 const BASE={home:-1,hx:0,hz:0,hyaw:0,items:[],fence:0,fire:0,bench:0,garden:0,collector:0,water:0,veg:0,wT:0,vT:0,bed:null,benchIn:null,chests:[]};
 const NOSOLID={tuzak:1,alarm:1,kapan:1};
-const PHALF={barikat2:[.6,.14],kumes:[.65,.5],tuzak:[.45,.3],alarm:[.75,.06],kapan:[.3,.3],barikat:[.6,.14],fire:[.45,.45],fence:[.5,.06],bench:[.7,.35],garden:[.8,.6],collector:[.35,.35],bed:[.45,.95],chest:[.45,.3],chest2:[.5,.32]};
+const PHALF={barikat3:[.65,.2],barikat2:[.6,.14],kumes:[.65,.5],tuzak:[.45,.3],alarm:[.75,.06],kapan:[.3,.3],barikat:[.6,.14],fire:[.45,.45],fence:[.5,.06],bench:[.7,.35],garden:[.8,.6],collector:[.35,.35],bed:[.45,.95],chest:[.45,.3],chest2:[.5,.32]};
 const HHALF=[[1.3,1.1],[1.7,1.5],[2,1.7]];
 let PG=new Uint8Array(R2*R2);function clearBaseRaw(){BASE.items=[];BASE.home=-1;BASE.bed=null;BASE.benchIn=null;BASE.chests=[];BASE.water=BASE.veg=BASE.wT=BASE.vT=0;BASE.gl=0;BASE.gub=0;BASE.hens=0;BASE.eggs=0;BASE.feed=0;BASE.hd=0;recountBase();PG=new Uint8Array(R2*R2)} // cells taken by fence pieces (fences may touch each other)
 function obbCells(cx,cz,hx,hz,yaw,S,GWd,GHd,fn){const c=Math.cos(yaw),s=Math.sin(yaw),e=(hz<.15?.6:.08)/S,r=Math.hypot(hx,hz)+e+1/S;
  for(let j=Math.floor((cz-r)*S);j<Math.ceil((cz+r)*S);j++)for(let i=Math.floor((cx-r)*S);i<Math.ceil((cx+r)*S);i++){if(i<0||j<0||i>=GWd||j>=GHd)continue;
   const px=(i+.5)/S-cx,pz=(j+.5)/S-cz,lx=px*c-pz*s,lz=px*s+pz*c;if(Math.abs(lx)<=hx+e&&Math.abs(lz)<=hz+e)fn(j*GWd+i)}}
 function setSolid(cx,cz,hx,hz,yaw,val,inside){if(inside)obbCells(cx,cz,hx,hz,yaw,IN.S,IN.GW,IN.GD,k=>{IN.sg[k]=val});else obbCells(cx,cz,hx,hz,yaw,2,R2,R2,k=>{SG[k]=val})}
-function recountBase(){for(const k of['fence','fire','bench','garden','collector','barikat','barikat2','tuzak','alarm','kapan','kumes'])BASE[k]=0;for(const it of BASE.items)BASE[it.k]++}
+function recountBase(){for(const k of['fence','fire','bench','garden','collector','barikat','barikat2','barikat3','tuzak','alarm','kapan','kumes'])BASE[k]=0;for(const it of BASE.items)BASE[it.k]++}
 function resetBase(){for(const it of BASE.items){const h=PHALF[it.k];if(!NOSOLID[it.k])setSolid(it.x,it.z,h[0],h[1],it.yaw,0,false)}
  if(BASE.home>=0){const h=HHALF[BASE.home];setSolid(BASE.hx,BASE.hz,h[0],h[1],BASE.hyaw,0,false)}
  PG.fill(0);BASE.items=[];BASE.home=-1;BASE.bed=null;BASE.benchIn=null;BASE.chests=[];BASE.water=BASE.veg=BASE.wT=BASE.vT=0;BASE.gl=0;BASE.gub=0;BASE.hens=0;BASE.eggs=0;BASE.feed=0;BASE.hd=0;recountBase()}
@@ -123,6 +123,7 @@ function drawBase(t){
   else if(it.k==='alarm')E.draw(MESH.alarm,chain(M,m4.T(0,0,0),m4.Ry((it.fl>0)?Math.sin(t*40)*.03:0)),WHITE,0,1,it.fl||0);
   else if(it.k==='kapan')E.draw(it.used?MESH.kapanK:MESH.kapan,M);
   else if(it.k==='barikat2'){const q=it.hp/bhpOf('barikat2');const MM=chain(M,m4.S(1,.55+.45*q,1));E.draw(MESH.barikat,MM,q<.35?[1,.75,.65]:WHITE,0,1,it.fl||0);E.draw(MESH.plate,MM,WHITE,0,1,it.fl||0)}
+  else if(it.k==='barikat3'){const q=it.hp/bhpOf('barikat3');E.draw(MESH.barikat,chain(M,m4.S(1.05,1.15*(.55+.45*q),1.8)),q<.35?[.75,.65,.62]:[.55,.56,.6],0,1,it.fl||0)}
   else if(it.k==='barikat'){const q=it.hp/bhpOf('barikat');E.draw(MESH.barikat,chain(M,m4.S(1,.55+.45*q,1)),q<.35?[1,.75,.65]:WHITE,0,1,it.fl||0)}
   else if(it.k==='fire'){E.draw(MESH.fire,M);const fl=.85+Math.sin(t*13)*.1+Math.sin(t*7.3)*.08;E.draw(MESH.flame,chain(m4.T(it.x,.05,it.z),m4.Ry(t*2),m4.S(1,fl,1)),WHITE,1)}
   else if(it.k==='bench')E.draw(MESH.bench,M);
