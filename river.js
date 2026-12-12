@@ -113,3 +113,7 @@ function cliffProp(mb,p){
  for(let i=0;i<n;i++){const hh=p.h/n*(.85+r()*.3),c=cs[r()*cs.length|0],ox=(r()-.5)*.5,oz=(r()-.5)*.5,k=.82;
   mb.hexa([[-tw+ox,y,-td+oz],[tw+ox,y,-td+oz],[tw+ox,y,td+oz],[-tw+ox,y,td+oz],[-tw*k+ox,y+hh,-td*k+oz],[tw*k+ox,y+hh,-td*k+oz],[tw*k+ox,y+hh,td*k+oz],[-tw*k+ox,y+hh,td*k+oz]],c,{ao:.7,top:i===n-1?g:mulc(c,1.15)});
   y+=hh*.96;tw*=.78;td*=.78}}
+
+// akıntı sesi için: oyuncunun nehre uzaklığına göre 0..1 (yakınsa 1); ~4 kez/sn hesaplanır
+let _rsT=0,_rsV=0;
+window.RV_SND=function(){if(typeof RIVS==='undefined'||!RIVS.length)return 0;const t=performance.now();if(t-_rsT<250)return _rsV;_rsT=t;let m=99;const px=player.x,pz=player.z;for(const rv of RIVS)for(let i=0;i<rv.sam.length;i+=3){const a=rv.sam[i],d=Math.hypot(a.x-px,a.z-pz)-a.hw;if(d<m)m=d}_rsV=Math.max(0,Math.min(1,1-m/22));return _rsV};

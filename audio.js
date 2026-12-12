@@ -91,7 +91,7 @@ wrap('bark',()=>lp('bark',.85));wrap('alarm',()=>{const ok=lp('can',.8);if(ok){s
  else if(kind==='sand'){noise(.13,.09,'highpass',1700+R()*600,900)}
  else if(kind==='water'){noise(.15,.12,'bandpass',900+R()*300,500);tone(260+R()*120,.1,'sine',.09,480)}
  else stepWood()}}
-S.paper=()=>{lp('paper',.9)};S.unlock=()=>{lp('unlock',.9)};S.creak=()=>{lp('creak',.6)};S.bush=()=>{lp('bush',.5)};
+S.bWood=()=>{lp('bwood',.8)};S.bMetal=()=>{lp('bmetal',.7)};S.bStone=()=>{lp('bwood',.9,.7)};S.paper=()=>{lp('paper',.9)};S.unlock=()=>{lp('unlock',.9)};S.creak=()=>{lp('creak',.6)};S.bush=()=>{lp('bush',.5)};
 // ---- Hermes-1 telsiz sahnesi: terminal tıkları, bas-konuş, modem, parazit yatağı ----
 S.trmS=()=>{tone(1250+R()*120,.03,'square',.035,900)};
 S.trmM=()=>{tone(640+R()*90,.035,'square',.04,420)};
@@ -119,24 +119,26 @@ function ramp(g,v,k){if(g)g.gain.value+=(v-g.gain.value)*k}
 // ---- ortam döngüleri (window.AMBLIB) ----
 const AMB={};window.__AMB=AMB;let ambDone=0;
 function AMB_load(){if(ambDone||!ctx||!window.AMBLIB)return;ambDone=1;for(const k in AMBLIB){try{const bin=atob(AMBLIB[k].b),u=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)u[i]=bin.charCodeAt(i);ctx.decodeAudioData(u.buffer,buf=>{const s=ctx.createBufferSource();s.buffer=buf;s.loop=true;s.loopStart=.06;s.loopEnd=Math.max(.5,buf.duration-.06);const g=ctx.createGain();g.gain.value=0;s.connect(g);g.connect(ambB);s.start(0,Math.random()*buf.duration*.8);AMB[k]=g},()=>{})}catch(e){}}}
-function ambTick(o,k){if(!ambDone&&ctx&&ctx.state==='running')AMB_load();const T={forest:0,night:0,city:0,sea:0,rain:0};
+function ambTick(o,k){if(!ambDone&&ctx&&ctx.state==='running')AMB_load();const T={forest:0,night:0,city:0,sea:0,rain:0,flow:0,saw:0};
  if(o.play||o.menu){const h=(o.tod*24+6)%24,nt=h>=20.5||h<4.6?1:h>=19?(h-19)/1.5:h<5.6?(5.6-h):0,dy=1-nt,b=o.bio,inn=o.inside?.25:1;
   if(o.menu){T.forest=.5}else{
   if(b==='city'){T.city=(.55*dy+.25*nt)*inn;T.night=.25*nt*inn}else if(b==='mixed'){T.city=.22*dy*inn;T.forest=.45*dy*inn;T.night=.6*nt*inn}else{T.forest=.7*dy*inn;T.night=.75*nt*inn}
   T.sea=(o.sea||0)*.8*inn;if(o.rain){T.rain=o.inside?.45:.85;T.forest*=.4}if(o.wave){T.forest*=.3;T.city*=.3}}}
+ if(o.play){const inn2=o.inside?.25:1;T.flow=(o.rv||0)*.9*inn2;T.saw=o.work&&!o.inside?.5:0}
  if(ambForce!==null)for(const n in T)T[n]=n===ambForce?.8:0;
  for(const n in AMB)AMB[n].gain.value+=(T[n]-AMB[n].gain.value)*Math.min(1,k*.6)}
 // o:{dt,tod,zd,fd,mv,run,crouch,play}
 // ---- müzik (window.MUSLIB) ----
 const MUS={};window.__MUS=MUS;let musDone=0,musCur='',musForce=null,ambForce=null;
 const MUSB={};
-function MUS_load(){if(musDone||!ctx||!window.MUSLIB)return;musDone=1;const ord=['menu','gunduz','gece','dalga'];
+function MUS_load(){if(musDone||!ctx||!window.MUSLIB)return;musDone=1;const ord=['menu','gunduz','gece','dalga','gerilim'];
  const one=(idx)=>{if(idx>=ord.length)return;const k=ord[idx];if(!MUSLIB[k]){one(idx+1);return}try{const bin=atob(MUSLIB[k].b),u=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)u[i]=bin.charCodeAt(i);ctx.decodeAudioData(u.buffer,buf=>{MUSB[k]=buf;setTimeout(()=>one(idx+1),50)},()=>one(idx+1))}catch(e){one(idx+1)}};one(0)}
 function MUS_start(){if(!ctx||ctx.state!=='running')return;for(const k in MUSB){if(MUS[k])continue;const buf=MUSB[k],s=ctx.createBufferSource();s.buffer=buf;s.loop=true;s.loopStart=.05;s.loopEnd=Math.max(.5,buf.duration-.05);const g=ctx.createGain();g.gain.value=0;s.connect(g);g.connect(musB);s.start(0,0);MUS[k]=g}}
 function musTick(o,k){if(!musDone)MUS_load();if(ctx&&ctx.state!=='running'){try{ctx.resume()}catch(e){}}MUS_start();
- if(o.menu)musCur='menu';else if(o.play){const h=(o.tod*24+6)%24,nt=h>=20.5||h<4.6;musCur=o.wave?'dalga':nt?'gece':'gunduz'}
- if(musForce!==null)musCur=musForce;const L={menu:.9,gunduz:.8,gece:.85,dalga:.9},inn=o.inside&&!o.menu?.6:1;
+ if(o.menu)musCur='menu';else if(o.play){const h=(o.tod*24+6)%24,nt=h>=20.5||h<4.6;musCur=o.wave?'dalga':(o.zd!=null&&o.zd<9&&!o.inside)?'gerilim':nt?'gece':'gunduz'}
+ if(musForce!==null)musCur=musForce;const L={menu:.9,gunduz:.8,gece:.85,dalga:.9,gerilim:.8},inn=o.inside&&!o.menu?.6:1;
  for(const n in MUS){const t=n===musCur?L[n]*inn*1:0;MUS[n].gain.value+=(t-MUS[n].gain.value)*Math.min(1,k*((n==='menu'||musCur==='menu')?1.6:.6))}}
+let hamT=0;
 function tick(o){
  if(!ctx||!on)return;const dt=Math.min(.1,o.dt||.016),k=Math.min(1,dt*1.5);
  const h=(o.tod*24+6)%24,night=h>=20.5||h<4.6?1:h>=19?(h-19)/1.5:h<5.6?(5.6-h)/1:0;
@@ -145,6 +147,7 @@ function tick(o){
  ramp(cricG,0,k);ramp(windG,(.02+night*.24)*(ambDone?.35:1),k);ambTick(o,k);musTick(o,k);
  const fn=o.fd==null?0:Math.max(0,1-o.fd/9);fireB=Math.max(0,fireB-dt/7);ramp(fireG,fn*(.004+.05*fireB)+fn*fn*fn*.005,k);
  if(fn>0&&(fireT-=dt)<=0){fireT=.04+R()*.22;noise(.02+R()*.03,.12*fn,'highpass',2500+R()*2500,null,ambB)}
+ if(o.work&&!o.inside){hamT-=dt;if(hamT<=0){hamT=.4+R()*.1;lp('bham',.9)}}
  birdT-=dt;if(birdT<=0){birdT=dawn>0?.7+R()*1.6:day?7+R()*12:20;if(dawn>0)S.birds(dawn);else if(day&&R()<.5)S.birds(.35)}
  if(o.mv>.15&&o.play){stepD-=dt*(o.run?3.4:o.crouch?1.3:2.1);if(stepD<=0){stepD=1;if(!o.crouch||R()<.5)S.step(o.surf)}}
 }
