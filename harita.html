@@ -49,7 +49,11 @@ button:active{background:#5b4d38}button.on{background:#a37a2c;color:#fff;border-
 const $=id=>document.getElementById(id),cv=$('cv'),cx=cv.getContext('2d'),side=$('side'),msg=$('msg');
 const hex=c=>'#'+c.map(v=>Math.round(Math.max(0,Math.min(1,v))*255).toString(16).padStart(2,'0')).join('');
 let DATA=JSON.parse(JSON.stringify(window.MAPOV||{}));
-try{const ls=JSON.parse(localStorage.getItem('mz_mapov')||'null');if(ls)DATA=ls}catch(e){}
+try{const ls=JSON.parse(localStorage.getItem('mz_mapov')||'null');if(ls){
+ // mapov.js yeni sürümse (MAPOV_VER), dosyadaki bölgeler tarayıcıdaki eski kaydın yerine geçer; eski kayıt mz_mapov_bak'ta saklanır
+ const fv=String(window.MAPOV_VER||''),sv=localStorage.getItem('mz_mapov_ver');
+ if(fv&&sv!==fv){try{localStorage.setItem('mz_mapov_bak',JSON.stringify(ls))}catch(e){}for(const k of Object.keys(window.MAPOV||{}))ls[k]=JSON.parse(JSON.stringify(window.MAPOV[k]));try{localStorage.setItem('mz_mapov',JSON.stringify(ls));localStorage.setItem('mz_mapov_ver',fv)}catch(e){}}
+ DATA=ls}else if(window.MAPOV_VER)localStorage.setItem('mz_mapov_ver',String(window.MAPOV_VER))}catch(e){}
 let OFF=(window.MAPOFF||[]).slice();try{const lo=JSON.parse(localStorage.getItem('mz_mapoff')||'null');if(Array.isArray(lo))OFF=lo}catch(e){}
 function saveOff(){try{localStorage.setItem('mz_mapoff',JSON.stringify(OFF))}catch(e){}}
 window.MAPOV_CAMPREF=DATA;window.MAPOV={}; // taban yerleşimi her zaman rastgele üreteçten alınır
