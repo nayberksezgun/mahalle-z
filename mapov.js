@@ -23,4 +23,5 @@ window.MAPOV={
 }
 };
 // Test: oyunu ?harita=yerel ile açınca düzenleyicinin tarayıcıya kaydettiği harita kullanılır.
-(function(){try{if(/[?&]harita=yerel/.test(location.search)){var o=JSON.parse(localStorage.getItem('mz_mapov')||'null');if(o)window.MAPOV=o}}catch(e){}})();
+window.MAPOFF=window.MAPOFF||[];
+(function(){try{if(/[?&]harita=yerel/.test(location.search)){var o=JSON.parse(localStorage.getItem('mz_mapov')||'null');if(o)window.MAPOV=o;var f=JSON.parse(localStorage.getItem('mz_mapoff')||'null');if(f)window.MAPOFF=f}}catch(e){}})();

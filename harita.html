@@ -32,6 +32,8 @@ button:active{background:#5b4d38}button.on{background:#a37a2c;color:#fff;border-
   <button id="bFit">Sığdır</button>
   <button id="bTry">Oyunda dene</button><button id="bG3">3D gez</button>
   <button id="bExp">Dışa aktar</button>
+  <button id="bOff" class="dang">Bölgeyi kapat</button>
+  <button id="bDel" class="dang">Bölgeyi sil</button>
   <button id="bReset" class="dang">Bölgeyi rastgeleye döndür</button>
   <span id="msg"></span><span id="verH" style="color:#8d8068;font-size:12px;margin-left:10px;white-space:nowrap"></span>
  </div>
@@ -48,10 +50,12 @@ const $=id=>document.getElementById(id),cv=$('cv'),cx=cv.getContext('2d'),side=$
 const hex=c=>'#'+c.map(v=>Math.round(Math.max(0,Math.min(1,v))*255).toString(16).padStart(2,'0')).join('');
 let DATA=JSON.parse(JSON.stringify(window.MAPOV||{}));
 try{const ls=JSON.parse(localStorage.getItem('mz_mapov')||'null');if(ls)DATA=ls}catch(e){}
+let OFF=(window.MAPOFF||[]).slice();try{const lo=JSON.parse(localStorage.getItem('mz_mapoff')||'null');if(Array.isArray(lo))OFF=lo}catch(e){}
+function saveOff(){try{localStorage.setItem('mz_mapoff',JSON.stringify(OFF))}catch(e){}}
 window.MAPOV={}; // taban yerleşimi her zaman rastgele üreteçten alınır
 setWorldSeed(WSEED0);MESH.pondMesh=()=>null; // GL olmadan üretici çalışsın
 // ---- durum ----
-let key=-1,spec=null,S=0,baseT=null,terr=null,list=[],nodesL=[],pickL=[],pondL=[],campL=[],npcL=[],sel=null,hist=[],tile=null,tg=null;
+let pcOv=null,key=-1,spec=null,S=0,baseT=null,terr=null,list=[],nodesL=[],pickL=[],pondL=[],campL=[],npcL=[],sel=null,hist=[],tile=null,tg=null;
 let tool='sec',view={x:20,y:20,z:5,auto:1},LAY={b:1,n:1,p:1,k:1,c:1,u:1,t:1,g:1};
 const NPCJ={hat:'Kadın · mor',zey:'Kadın · yeşil',cem:'Erkek · kahve',mur:'Erkek · haki',ali:'Erkek · turuncu'},NPCG={hat:'f',zey:'f',cem:'m',mur:'m',ali:'m'};
 const O={rw:3,rs:1,uo:'cem',nk:'oak',br:3,dens:5,tt:1,tb:2,pk:'dal',bt:'ev',cl:1,ck:'tek',cy:0};
@@ -75,10 +79,10 @@ function paintTile(i,j){tg.fillStyle=TC[terr[j*S+i]]||TC[0];tg.fillRect(i,j,1,1)
 function rebuildTile(){tile=tile||document.createElement('canvas');tile.width=tile.height=S;tg=tile.getContext('2d');for(let j=0;j<S;j++)for(let i=0;i<S;i++)paintTile(i,j)}
 // ---- veri ----
 const r2=v=>Math.round(v*100)/100;
-function snapshot(){return{v:2,b:list,n:nodesL.map(n=>n.t==='tree'?[n.t,r2(n.x),r2(n.z),n.v]:[n.t,r2(n.x),r2(n.z)]),k:pickL.map(p=>[p.k,r2(p.x),r2(p.z)]),p:pondL.map(p=>({x:r2(p.x),z:r2(p.z),rx:r2(p.rx),rz:r2(p.rz),rot:r2(p.rot||0),lob:r2(p.lob||0),ph:r2(p.ph||0)})),c:campL.map(c=>[c.id,r2(c.x),r2(c.z),r2(c.yaw||0)]),u:npcL.map(u=>{const a=[r2(u.x),r2(u.z),r2(u.yaw||0),u.nm,u.tx,u.o];if(u.q)a.push(u.q);return a}),t:terrRLE()}}
+function snapshot(){return{v:2,pc:pcOv||undefined,b:list,n:nodesL.map(n=>n.t==='tree'?[n.t,r2(n.x),r2(n.z),n.v]:[n.t,r2(n.x),r2(n.z)]),k:pickL.map(p=>[p.k,r2(p.x),r2(p.z)]),p:pondL.map(p=>({x:r2(p.x),z:r2(p.z),rx:r2(p.rx),rz:r2(p.rz),rot:r2(p.rot||0),lob:r2(p.lob||0),ph:r2(p.ph||0)})),c:campL.map(c=>[c.id,r2(c.x),r2(c.z),r2(c.yaw||0)]),u:npcL.map(u=>{const a=[r2(u.x),r2(u.z),r2(u.yaw||0),u.nm,u.tx,u.o];if(u.q)a.push(u.q);return a}),t:terrRLE()}}
 function save(){DATA[key]=snapshot();try{localStorage.setItem('mz_mapov',JSON.stringify(DATA))}catch(e){say('Kaydedilemedi (dosya çok büyük olabilir)')}}
 function snap(){hist.push(JSON.stringify(snapshot()));if(hist.length>30)hist.shift()}
-function restore(s){list=JSON.parse(JSON.stringify(s.b||[]));nodesL=(s.n||[]).map(q=>q[0]==='tree'?{t:q[0],x:q[1],z:q[2],v:q[3]}:{t:q[0],x:q[1],z:q[2]});pickL=(s.k||[]).map(q=>({k:q[0],x:q[1],z:q[2]}));pondL=(s.p||[]).map(p=>Object.assign({},p));campL=(s.c||[]).filter(c=>CAMPD[c[0]]).map(c=>({id:c[0],x:c[1],z:c[2],yaw:c[3]||0}));npcL=(s.u||[]).map(u=>({x:u[0],z:u[1],yaw:u[2]||0,nm:u[3]||'',tx:u[4]||'',o:u[5]||'cem',q:u[6]||null}));terr=baseT.slice();applyRLE(s.t);rebuildTile();sel=null}
+function restore(s){pcOv=s.pc?[s.pc[0],s.pc[1]]:null;list=JSON.parse(JSON.stringify(s.b||[]));nodesL=(s.n||[]).map(q=>q[0]==='tree'?{t:q[0],x:q[1],z:q[2],v:q[3]}:{t:q[0],x:q[1],z:q[2]});pickL=(s.k||[]).map(q=>({k:q[0],x:q[1],z:q[2]}));pondL=(s.p||[]).map(p=>Object.assign({},p));campL=(s.c||[]).filter(c=>CAMPD[c[0]]).map(c=>({id:c[0],x:c[1],z:c[2],yaw:c[3]||0}));npcL=(s.u||[]).map(u=>({x:u[0],z:u[1],yaw:u[2]||0,nm:u[3]||'',tx:u[4]||'',o:u[5]||'cem',q:u[6]||null}));terr=baseT.slice();applyRLE(s.t);rebuildTile();sel=null}
 let PRB=null;
 function drawPr(){if(!PRB||!LAY.b)return;const z=view.z;for(const q of PRB.a){const [x,y]=W2S(q.x-q.w/2,q.z-q.d/2);cx.fillStyle=q.c;cx.fillRect(x,y,Math.max(1,q.w*z),Math.max(1,q.d*z))}const [lx,ly]=W2S(PRB.c.x,PRB.c.z-44);cx.font='bold '+Math.max(11,Math.min(18,z*3))+'px system-ui';cx.textAlign='center';cx.fillStyle='#ffd24a';cx.strokeStyle='#000';cx.lineWidth=3;cx.strokeText('HAPİSHANE (oyunda kodla kuruluyor, burada yalnız görüntü)',lx,ly);cx.fillText('HAPİSHANE (oyunda kodla kuruluyor, burada yalnız görüntü)',lx,ly);cx.textAlign='start'}
 function gen(k){
@@ -90,7 +94,7 @@ function load(k){key=k;view.auto=1;hist=[];const base=gen(k);
   if(confirm('Bu adanın kayıtlı düzeni eski ada haritasından kalmış olabilir (binalar kaymış görünür).\n\nTamam: yeni ada düzenine dön (kayıt silinir)\nİptal: kaydı koru')){delete DATA[k];try{localStorage.setItem('mz_mapov',JSON.stringify(DATA))}catch(e){}}else{DATA[k].v=2;try{localStorage.setItem('mz_mapov',JSON.stringify(DATA))}catch(e){}}}
  const d=DATA[k];
  const s=Object.assign({},base,d||{}); // kayıtlı bölge: eksik anahtarlar tabandan tamamlanır
- restore(s);fit();draw();panel();say(d?'Kayıtlı harita yüklendi':'Rastgele üretilen yerleşim yüklendi')}
+ restore(s);fit();draw();panel();if(typeof offUI==='function')offUI();say(d?'Kayıtlı harita yüklendi':'Rastgele üretilen yerleşim yüklendi')}
 function fit(){const r=cv.getBoundingClientRect();view.z=Math.max(1.5,Math.min(r.width,r.height)/S);view.x=(r.width-S*view.z)/2;view.y=(r.height-S*view.z)/2}
 function resize(){const d=Math.min(2,devicePixelRatio||1);cv.width=cv.clientWidth*d;cv.height=cv.clientHeight*d;cx.setTransform(d,0,0,d,0,0);if(spec){if(view.auto)fit();draw()}}
 const W2S=(x,z)=>[view.x+x*view.z,view.y+z*view.z],S2W=(px,py)=>[(px-view.x)/view.z,(py-view.y)/view.z];
@@ -131,13 +135,13 @@ function draw(){
   cx.fillStyle='#fff';cx.strokeStyle='rgba(0,0,0,.8)';cx.lineWidth=3;cx.font='bold '+Math.min(13,Math.max(9,z))+'px system-ui';cx.textAlign='center';cx.strokeText(u.nm||'NPC',sx,sy-r-4);cx.fillText(u.nm||'NPC',sx,sy-r-4)}
  if(drag&&drag.t==='road'&&drag.b){const [ax,ay]=W2S(drag.a.x,drag.a.z),[bx,by]=W2S(drag.b.x,drag.b.z);cx.strokeStyle='rgba(255,210,74,.9)';cx.lineWidth=Math.max(2,O.rw*z);cx.lineCap='round';cx.beginPath();cx.moveTo(ax,ay);cx.lineTo(bx,by);cx.stroke();cx.lineCap='butt'}
  drawG();if(sel&&sel.t==='p'){const p=pondL[sel.i],c=Math.cos(p.rot||0),s=Math.sin(p.rot||0),[x,y]=W2S(p.x+c*p.rx,p.z+s*p.rx);cx.fillStyle='#ffd24a';cx.fillRect(x-7,y-7,14,14);cx.strokeStyle='#000';cx.strokeRect(x-7,y-7,14,14)}
- if(spec.pc){const [sx,sy]=W2S(spec.pc.x,spec.pc.z);cx.fillStyle='#ff4a4a';cx.beginPath();cx.arc(sx,sy,Math.max(4,z*1.2),0,6.3);cx.fill();cx.fillStyle='#fff';cx.font='11px system-ui';cx.textAlign='left';cx.fillText('BAŞLANGIÇ',sx+8,sy+4)}
+ if(spec.pc){const pp=pcOv?{x:pcOv[0],z:pcOv[1]}:spec.pc;const [sx,sy]=W2S(pp.x,pp.z);cx.fillStyle='#ff4a4a';cx.beginPath();cx.arc(sx,sy,Math.max(4,z*1.2),0,6.3);cx.fill();cx.fillStyle='#fff';cx.font='11px system-ui';cx.textAlign='left';cx.fillText('BAŞLANGIÇ',sx+8,sy+4)}
  cx.fillStyle='#9ad';for(const g of [].concat(GATES||[])){const [sx,sy]=W2S(g.x,g.z);cx.fillRect(sx-4,sy-4,8,8)}
  if(cur&&(tool==='firca'||tool==='silgi'||tool==='zemin')){const rad=tool==='zemin'?O.tb*.5:O.br;cx.strokeStyle='rgba(255,255,255,.8)';cx.lineWidth=1.5;cx.beginPath();cx.arc(cur.x,cur.y,Math.max(3,rad*z),0,6.3);cx.stroke()}
  cx.textAlign='left';cx.fillStyle='rgba(0,0,0,.6)';cx.fillRect(6,6,340,22);cx.fillStyle='#eadfc8';cx.font='12px system-ui';cx.fillText(spec.name+' · '+S+'×'+S+' · '+list.length+' bina · '+nodesL.length+' ağaç/kaya · '+pondL.length+' göl',12,21);
 }
 // ---- araç çubuğu ----
-const TOOLS=[['sec','Seç / taşı'],['agac','Ağaç ekle'],['firca','Orman fırçası'],['silgi','Silgi'],['gol','Göl ekle'],['topla','Toplanabilir'],['zemin','Zemin boya'],['bina','Bina ekle'],['kamp','Kamp ekle'],['yol','Yol çiz'],['npc','NPC ekle'],['alan','Alan seç / kopyala'],['yapistir','Yapıştır']];
+const TOOLS=[['sec','Seç / taşı'],['agac','Ağaç ekle'],['firca','Orman fırçası'],['silgi','Silgi'],['gol','Göl ekle'],['topla','Toplanabilir'],['zemin','Zemin boya'],['bina','Bina ekle'],['kamp','Kamp ekle'],['yol','Yol çiz'],['npc','NPC ekle'],['alan','Alan seç / kopyala'],['yapistir','Yapıştır'],['bas','Başlangıç']];
 function toolbar(){const t=$('tools');t.innerHTML='';for(const [k,n] of TOOLS){const b=document.createElement('button');b.textContent=n;b.className=tool===k?'on':'';b.onclick=()=>{tool=(tool===k&&(k==='alan'||k==='yapistir'))?'sec':k;sel=null;gsel=null;toolbar();panel();draw()};t.appendChild(b)}
  const l=document.createElement('span');l.style.cssText='margin-left:auto;font-size:12px;color:#b9a98a';l.textContent='Dokun/tıkla: uygula · boş yeri sürükle: kaydır · tekerlek/iki parmak: yakınlaştır';t.appendChild(l)}
 function chips(items,cur,id){return '<div class="chips" id="'+id+'">'+items.map(([k,n])=>`<button data-k="${k}" class="${k==cur?'on':''}">${n}</button>`).join('')+'</div>'}
@@ -157,8 +161,9 @@ function panel(){
  else if(tool==='zemin')h+=`<b>Zemin boya</b><div class="hint" style="margin-top:2px">Sürükleyerek zemin türünü değiştir. Deniz hücreleri değişmez.</div><h4>Tür</h4>${chips(Object.entries(TNAME),O.tt,'cTt')}<label>Fırça: ${O.tb}×${O.tb} kare</label><input id="rTb" type="range" min="1" max="12" value="${O.tb}">`;
  else if(tool==='kamp'){const cs=Object.entries(CAMPD).filter(([k,v])=>v.lv===O.cl);if(!CAMPD[O.ck]||CAMPD[O.ck].lv!==O.cl)O.ck=cs[0][0];
   h+=`<b>Kamp ekle</b><div class="hint" style="margin-top:2px">Seviyeyi ve kamp türünü seç, haritada bir yere dokun. Alandaki ağaç ve toplanabilirler temizlenir. Dönüş: kapı/çıkış yönü.</div><h4>Seviye</h4>${chips([1,2,3,4,5].map(n=>[n,'Sv '+n]),O.cl,'cCl')}<h4>Kamp türü</h4><div class="chips" id="cCk">${cs.map(([k,v])=>`<button data-k="${k}" class="${k==O.ck?'on':''}" style="border-left:5px solid ${CAMPK[v.k][1]}">${v.n}</button>`).join('')}</div><div class="hint">${CAMPK[CAMPD[O.ck].k][0]} · ${CAMPD[O.ck].d}</div><h4>Dönüş</h4>${chips([[0,'↓ 0°'],[1.5708,'← 90°'],[3.1416,'↑ 180°'],[4.7124,'→ 270°']],O.cy,'cCy')}<div class="hint">Renk: yeşil zararsız · sarı silahlı nöbetçi (yaklaşırsan uyarır) · kırmızı düşman. Kırmızı noktalar silahlı, beyaz noktalar silahsız kamp halkı.</div>`} else if(tool==='bina')h+=`<b>Bina ekle</b><div class="hint" style="margin-top:2px">Haritada bir yere dokun. Sonra Seç aracıyla özelliklerini değiştir.</div>${chips(Object.entries(TN),O.bt,'cBt')}`;
- else if(tool==='alan')h+=gPanel();else if(tool==='yapistir')h+=pPanel();else h+=selPanel()+(sel?'<div class="row" style="margin-top:8px"><button id="xCopy">Kopyala</button></div>':'');
+ else if(tool==='bas')h+=`<b>Başlangıç noktası</b><div class="hint" style="margin-top:2px">Haritada bir yere dokun: oyuncunun doğduğu / bölgeye girdiği ve kampın kurulduğu nokta oraya taşınır (kırmızı daire). Şu an: ${pcOv?pcOv[0]+', '+pcOv[1]+' (elle seçildi)':'varsayılan'}.</div>${pcOv?'<div class="row" style="margin-top:8px"><button id="bPcR">Varsayılana dön</button></div>':''}`;else if(tool==='alan')h+=gPanel();else if(tool==='yapistir')h+=pPanel();else h+=selPanel()+(sel?'<div class="row" style="margin-top:8px"><button id="xCopy">Kopyala</button></div>':'');
  h+=layers();side.innerHTML=h;
+ {const r=$('bPcR');if(r)r.onclick=()=>{snap();pcOv=null;save();panel();draw();say('Başlangıç varsayılana döndü')}}
  wire('cNk',k=>O.nk=k);wire('cPk',k=>O.pk=k);wire('cTt',k=>O.tt=+k);wire('cBt',k=>O.bt=k);wire('cCl',k=>{O.cl=+k});wire('cCk',k=>O.ck=k);wire('cCy',k=>O.cy=+k);wire('cUo',k=>O.uo=k);wire('cRs',k=>O.rs=+k);
  const rg=(id,fn)=>{const e=$(id);if(e)e.oninput=()=>{fn(+e.value);e.previousElementSibling.textContent=e.previousElementSibling.textContent.replace(/:.*$/,': '+e.value+(id==='rBr'?' m':id==='rTb'?'×'+e.value+' kare':''))}};
  rg('rBr',v=>O.br=v);rg('rDn',v=>O.dens=v);rg('rTb',v=>O.tb=v);rg('rRw',v=>O.rw=v);
@@ -290,6 +295,7 @@ cv.addEventListener('pointerdown',e=>{cv.setPointerCapture(e.pointerId);const r=
  if(tool==='npc'){snap();npcL.push({x:wx,z:wz,yaw:0,nm:'',tx:'',o:O.uo});sel={t:'u',i:npcL.length-1};tool='sec';toolbar();save();panel();draw();say('NPC eklendi: adını ve konuşmasını yaz');return}
  if(tool==='topla'){snap();pickL.push({k:O.pk,x:wx,z:wz});save();draw();return}
  if(tool==='zemin'){snap();drag={t:'paint'};paintT(wx,wz);draw();return}
+ if(tool==='bas'){snap();pcOv=[Math.round(wx),Math.round(wz)];save();panel();draw();say('Başlangıç noktası taşındı');return}
  if(tool==='bina'){const x=Math.round(wx-2),z=Math.round(wz-2);snap();list.push({x,z,w:4,d:4,floors:2,st:0,type:O.bt,door:x+2,wall:pick(WP),roof:pick(RP),seed:(Math.random()*1e6)|0,island:!!spec.island});sel={t:'b',i:list.length-1};tool='sec';toolbar();save();panel();draw();say('Bina eklendi');return}
  if(onHandle(px,py)){snap();drag={t:sel.t==='b'?'size':'psize',i:sel.i};return}
  let i=hitB(wx,wz);if(i>=0){sel={t:'b',i};panel();const b=list[i];snap();drag={t:'move',k:'b',i,ox:wx-b.x,oz:wz-b.z,moved:false};draw();return}
@@ -324,12 +330,15 @@ $('bReset').onclick=()=>{if(!confirm('Bu bölgenin el yapımı haritası (bina, 
 function dump(){const o={};for(const k of Object.keys(DATA).sort((a,b)=>a-b))o[k]=DATA[k];
  let s='// El yapımı harita verisi. Bu dosyayı harita.html düzenleyicisi üretir ("Dışa aktar"); elle düzenleme.\n// Biçim: window.MAPOV = { "<bölge no>": { b:[binalar], n:[[tür,x,z,v?]] ağaç/kaya/ölü ağaç/hurda, k:[[tür,x,z]] dal/taş/mantar, p:[göller], c:[[kampTürü,x,z,yaw]] kamplar (camps.js), u:[[x,z,yaw,ad,"cümle|cümle",görünüm]] NPC (camps.js placeUNPC), t:[[satır,sütun,uzunluk,zemin]] } }\n// Bir bölge burada varsa o bölgenin binaları/ağaçları/toplanabilirleri/gölleri rastgele üretilmez, buradaki listeler kullanılır.\nwindow.MAPOV={\n';
  const ks=Object.keys(o);
- ks.forEach((k,ix)=>{const d=o[k],L=a=>(a||[]).map(n=>'   '+JSON.stringify(n)).join(',\n');s+=' "'+k+'":{\n  b:[\n'+L(d.b)+'\n  ],\n  n:[\n'+L(d.n)+'\n  ],\n  k:[\n'+L(d.k)+'\n  ],\n  p:[\n'+L(d.p)+'\n  ],\n  c:[\n'+L(d.c)+'\n  ],\n  u:[\n'+L(d.u)+'\n  ],\n  t:'+JSON.stringify(d.t||[])+'\n }'+(ix<ks.length-1?',':'')+'\n'});
- s+='};\n// Test: oyunu ?harita=yerel ile açınca düzenleyicinin tarayıcıya kaydettiği harita kullanılır.\n(function(){try{if(/[?&]harita=yerel/.test(location.search)){var o=JSON.parse(localStorage.getItem(\'mz_mapov\')||\'null\');if(o)window.MAPOV=o}}catch(e){}})();\n';return s}
+ ks.forEach((k,ix)=>{const d=o[k],L=a=>(a||[]).map(n=>'   '+JSON.stringify(n)).join(',\n');s+=' "'+k+'":{\n  b:[\n'+L(d.b)+'\n  ],\n  n:[\n'+L(d.n)+'\n  ],\n  k:[\n'+L(d.k)+'\n  ],\n  p:[\n'+L(d.p)+'\n  ],\n  c:[\n'+L(d.c)+'\n  ],\n  u:[\n'+L(d.u)+'\n  ],'+(d.pc?'\n  pc:'+JSON.stringify(d.pc)+',':'')+'\n  t:'+JSON.stringify(d.t||[])+'\n }'+(ix<ks.length-1?',':'')+'\n'});
+ s+='};\nwindow.MAPOFF='+JSON.stringify(OFF.slice().sort((a,b)=>a-b))+'; // kapatilan bolgeler (dunya haritasinda yok, gecit yok)\n// Test: oyunu ?harita=yerel ile açınca düzenleyicinin tarayıcıya kaydettiği harita kullanılır.\n(function(){try{if(/[?&]harita=yerel/.test(location.search)){var o=JSON.parse(localStorage.getItem(\'mz_mapov\')||\'null\');if(o)window.MAPOV=o}}catch(e){}})();\n';return s}
 $('bExp').onclick=()=>{save();const t=dump(),a=document.createElement('a');a.href=URL.createObjectURL(new Blob([t],{type:'text/javascript'}));a.download='mapov.js';document.body.appendChild(a);a.click();a.remove();try{navigator.clipboard.writeText(t)}catch(e){}say('mapov.js indirildi (ve panoya kopyalandı). Oyun klasörüne koy.')};
 $('bG3').onclick=()=>{save();const r=cv.getBoundingClientRect();let [x,z]=S2W(r.width/2,r.height/2);if(sel){const o=sel.t==='b'?{x:list[sel.i].x+list[sel.i].w/2,z:list[sel.i].z+list[sel.i].d+3}:sel.t==='c'?campL[sel.i]:sel.t==='n'?nodesL[sel.i]:sel.t==='k'?pickL[sel.i]:sel.t==='p'?pondL[sel.i]:null;if(o){x=o.x;z=o.z+(sel.t==='c'?CAMPD[campL[sel.i].id].r+3:0)}}x=Math.max(2,Math.min(S-2,x));z=Math.max(2,Math.min(S-2,z));window.open('index.html?harita=yerel&gez='+key+','+x.toFixed(1)+','+z.toFixed(1),'_blank')};
 $('bTry').onclick=()=>{save();window.open('index.html?harita=yerel','_blank')};
-(function(){const s=$('reg');for(let k=0;k<RGN*RGN;k++){const sp=baseSpec(k),o=document.createElement('option');o.value=k;o.textContent=(k+1)+'. '+sp.name+' ('+sp.biome+(sp.start?' · BAŞLANGIÇ':'')+')'+(DATA[k]?' ✎':'');s.appendChild(o)}s.onchange=()=>{load(+s.value)}})();
+(function(){const s=$('reg');for(let k=0;k<RGN*RGN;k++){const sp=baseSpec(k),o=document.createElement('option');o.value=k;o.textContent=(k+1)+'. '+sp.name+' ('+sp.biome+(sp.start?' · BAŞLANGIÇ':'')+')'+(DATA[k]?' ✎':'')+(OFF.indexOf(k)>=0?' · KAPALI':'');s.appendChild(o)}s.onchange=()=>{load(+s.value)}})();
+function offUI(){const b=bOff,off=OFF.indexOf(key)>=0;b.textContent=off?'Bölgeyi aç':'Bölgeyi kapat';b.style.display=key===START_KEY?'none':'';$('bDel').style.display=key===START_KEY?'none':'';const o=reg.options[key];if(o)o.textContent=o.textContent.replace(' · KAPALI','')+(off?' · KAPALI':'')}
+$('bDel').onclick=()=>{if(key===START_KEY){say('Başlangıç bölgesi silinemez');return}if(!confirm('Bu bölge SİLİNSİN mi?\n\nBölge kapatılır (oyunda yok, dünya haritasından kalkar; bir satır ya da sütun tamamen silinirse harita küçülür) ve el yapımı haritası (bina, ağaç, göl, zemin) yok edilir. Geri alınamaz.'))return;delete DATA[key];if(OFF.indexOf(key)<0)OFF.push(key);try{localStorage.setItem('mz_mapov',JSON.stringify(DATA))}catch(e){}saveOff();say('Bölge silindi ('+OFF.length+' kapalı)');load(key)};
+$('bOff').onclick=()=>{if(key===START_KEY){say('Başlangıç bölgesi kapatılamaz');return}const i=OFF.indexOf(key);if(i>=0){OFF.splice(i,1);say('Bölge açıldı')}else{if(!confirm('Bu bölge kapatılsın mı? Oyunda dünya haritasında görünmez, komşularından geçit olmaz, oyuncu giremez. Haritası silinmez, tekrar açabilirsin.'))return;OFF.push(key);say('Bölge kapatıldı ('+OFF.length+' kapalı)')}saveOff();offUI()};
 addEventListener('resize',resize);addEventListener('load',()=>{if(view.auto)resize()});
 document.addEventListener('keydown',e=>{if(e.target.tagName==='INPUT'||e.target.tagName==='SELECT')return;if(gsel&&(e.key==='Delete'||e.key==='Backspace'))delG();else if((e.ctrlKey||e.metaKey)&&e.key==='c'){e.preventDefault();copyG()}else if((e.ctrlKey||e.metaKey)&&e.key==='v'){e.preventDefault();pasteCur()}else if(e.key==='Delete'||e.key==='Backspace')delSel();else if((e.ctrlKey||e.metaKey)&&e.key==='z'){e.preventDefault();$('bUndo').click()}
  else if(sel&&sel.t==='b'&&e.key.startsWith('Arrow')){e.preventDefault();snap();const b=list[sel.i],o=b.door-b.x,d={ArrowLeft:[-1,0],ArrowRight:[1,0],ArrowUp:[0,-1],ArrowDown:[0,1]}[e.key];b.x+=d[0];b.z+=d[1];b.door=b.x+o;save();draw();panel()}});

@@ -329,7 +329,7 @@ button:focus-visible,input:focus-visible{outline:3px solid #f0b04a;outline-offse
 
 .qsl[data-t=tabanca] svg{transform:translateY(-5px)}
 
-#actL{display:none!important}
+#actL{display:none!important}#act #ammoN{display:none;bottom:-12px;font:800 13px/1 Rubik;color:#f2d46a;background:rgba(0,0,0,.78);padding:3px 9px;border-radius:10px;border:1px solid rgba(255,240,210,.35);letter-spacing:.3px}#act #ammoN.low{color:#ff7a60}
 
 /* HUD v2 piksel can paneli */
 #hud{width:98px;padding:4px 7px;gap:2px;border-radius:0;border:0;background:rgba(32,28,22,.7);opacity:.85;box-shadow:0 0 0 2px #14110d,inset 0 0 0 2px rgba(120,108,84,.55)}
@@ -501,7 +501,7 @@ body.lefty #act{right:auto;left:4px}body.lefty #hand{right:auto;left:118px}body.
   <button class="ctl hide" id="lootB" aria-label="Eşyaları gör"><svg width="26" height="26" viewBox="0 0 26 26"><path d="M7 9a6 6 0 0 1 12 0v12a2 2 0 0 1-2 2H9a2 2 0 0 1-2-2z" fill="#c9a060"/><rect x="9" y="13" width="8" height="5" rx="1" fill="#6a4e2e"/><path d="M10 9a3 3 0 0 1 6 0" stroke="#6a4e2e" stroke-width="1.6" fill="none"/></svg></button>
   <button class="ctl" id="hand" aria-label="Al / Ara"><svg width="28" height="28" viewBox="0 0 28 28"><path d="M9 14V6.5a1.6 1.6 0 0 1 3.2 0V13M12.2 12V5a1.6 1.6 0 0 1 3.2 0v7M15.4 12V6a1.6 1.6 0 0 1 3.2 0v7M18.6 13V9a1.5 1.5 0 0 1 3 0v6c0 5-3 8-7.5 8-3 0-4.6-1.5-6.3-4L5 15.5a1.6 1.6 0 0 1 2.7-1.7L9 15.5" stroke="#f1e8d6" stroke-width="1.9" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg><span id="handL">AL</span></button>
   <button class="ctl hide" id="thr" aria-label="Mızrağı fırlat"><svg width="30" height="30" viewBox="0 0 30 30"><path d="M5 25L21 9" stroke="#c9a060" stroke-width="2.6" stroke-linecap="round"/><path d="M20 4l7 1-1 7-4-2.5z" fill="#d4d7d9"/><path d="M2 21l4 .6M4 27l.6-4" stroke="#f1e8d6" stroke-width="1.6" stroke-linecap="round" opacity=".7"/></svg><span>FIRLAT</span></button>
-  <button class="ctl" id="act" aria-label="Vur / Topla"><canvas id="dur" width="184" height="184"></canvas><div id="actIco"></div><span id="actL">Tahta Sopa</span></button>
+  <button class="ctl" id="act" aria-label="Vur / Topla"><canvas id="dur" width="184" height="184"></canvas><div id="actIco"></div><span id="actL">Tahta Sopa</span><span id="ammoN"></span></button>
   <div id="place" class="hide"><div id="pt"></div><div class="pr"><button id="pL" aria-label="Sola döndür"><svg width="24" height="24" viewBox="0 0 24 24"><path d="M6 12a6.5 6.5 0 1 1 2 4.7" stroke="#f1e8d6" stroke-width="2.4" fill="none" stroke-linecap="round"/><path d="M3 8v5h5" stroke="#f1e8d6" stroke-width="2.4" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg></button><button id="pR" aria-label="Sağa döndür"><svg width="24" height="24" viewBox="0 0 24 24"><path d="M18 12a6.5 6.5 0 1 0-2 4.7" stroke="#f1e8d6" stroke-width="2.4" fill="none" stroke-linecap="round"/><path d="M21 8v5h-5" stroke="#f1e8d6" stroke-width="2.4" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg></button><button id="pOk" class="ok">Koy</button><button id="pNo" aria-label="Vazgeç">İptal</button></div></div>
   <div id="xp"><div id="xpf"></div></div><div id="xpl">SV 1</div>
   <div id="banner" style="opacity:0"></div>

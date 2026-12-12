@@ -22,8 +22,9 @@ function baseSpec(k){
  else{pc={x:S-22,z:S-22};for(let t=0;t<60;t++){const x=20+R()*(S-40),z=20+R()*(S-40);if(x<ox-16||x>=ox+cw+16||z<oz-16||z>=oz+ch+16){pc={x:Math.round(x),z:Math.round(z)};break}}}
  const pond={x:pc.x-9.5,z:pc.z-5,rx:2.9,rz:2};
  const sign=cw>28&&ch>=20?{x:21.5+ox,z:15.55+oz}:{x:-99,z:-99};
+ {const mo=typeof MAPOV!=='undefined'&&MAPOV&&MAPOV[k];if(mo&&mo.pc&&mo.pc.length>1)pc={x:Math.round(mo.pc[0]),z:Math.round(mo.pc[1])}} // haritada elle seçilen başlangıç
  const plot=start?{x0:pc.x-4,z0:pc.z-4,x1:pc.x+4,z1:pc.z+4}:{x0:0,z0:0,x1:0,z1:0};
- const camp=(k===START_KEY-RGN&&!start&&!isl)?{x:Math.max(22,Math.min(S-22,pc.x+10)),z:Math.max(22,Math.min(S-22,pc.z-3))}:null;
+ const camp=(k===START_KEY&&start)?{x:Math.round(S*.46),z:36}:null; // kamp ayni vadinin kuzeyinde
  const ponds=[];if(!start&&!isl){const np=1+(R()*2.3|0),shp=[[5.5,3.2,.2],[3.6,3.6,.05],[7,2.4,.3],[4.4,2.8,.12]];
   for(let i=0;i<np;i++)for(let t=0;t<50;t++){if(camp&&i===0&&t>0)break;const sh=shp[R()*shp.length|0];let x=16+R()*(S-32),z=16+R()*(S-32);
    if(camp&&i===0){x=camp.x+3;z=camp.z+15;if(z>S-10)z=camp.z-16;ponds.push({x,z,rx:5.5,rz:3.2,rot:.5,lob:.2,ph:1.3});continue}
@@ -40,15 +41,16 @@ function edgeCs(a,b,vert){
  if(D>=26)cs=roadCs(D).map(c=>c+sh).filter(c=>c<m).slice(0,3);
  if(!cs.length){const ng=1+(R()*2.2|0);for(let i=0;i<ng;i++)cs.push(Math.round(14+(i+.1+R()*.7)*(m-14)/ng))}
  return _re[key]=cs}
+function rOff(k){return k!==START_KEY&&typeof MAPOFF!=='undefined'&&Array.isArray(MAPOFF)&&MAPOFF.indexOf(k)>=0} // haritada kapatilan bolge
 function regGates(k,off){
  if(off)return[];const rx=k%RGN,ry=k>>2,S=baseSpec(k).S,g=[];
- if(ry>0)for(const c of edgeCs(k-RGN,k,true))g.push({side:'n',c,x:c,z:2});
- if(ry<RGN-1)for(const c of edgeCs(k,k+RGN,true))g.push({side:'s',c,x:c,z:S-2});
- if(rx>0&&k!==START_KEY)for(const c of edgeCs(k-1,k,false))g.push({side:'w',c,x:2,z:c});
- if(rx<RGN-1&&k!==START_KEY-1)for(const c of edgeCs(k,k+1,false))g.push({side:'e',c,x:S-2,z:c});
+ if(ry>0&&!rOff(k-RGN))for(const c of edgeCs(k-RGN,k,true))g.push({side:'n',c,x:c,z:2});
+ if(ry<RGN-1&&!rOff(k+RGN))for(const c of edgeCs(k,k+RGN,true))g.push({side:'s',c,x:c,z:S-2});
+ if(rx>0&&k!==START_KEY&&!rOff(k-1))for(const c of edgeCs(k-1,k,false))g.push({side:'w',c,x:2,z:c});
+ if(rx<RGN-1&&k!==START_KEY-1&&!rOff(k+1))for(const c of edgeCs(k,k+1,false))g.push({side:'e',c,x:S-2,z:c});
  return g}
 function prisonKey(){if(PK>=0)return PK;const sx=START_KEY%RGN,sy=START_KEY>>2;let best=-1,bs=-1;
- for(const forest of[true,false]){if(best>=0)break;for(let k=0;k<RGN*RGN;k++){if(k===START_KEY||k===START_KEY-1||k===START_KEY-RGN)continue;const s=baseSpec(k);if(forest?s.biome!=='forest':s.biome==='city')continue;
+ for(const forest of[true,false]){if(best>=0)break;for(let k=0;k<RGN*RGN;k++){if(k===START_KEY||k===START_KEY-1||k===START_KEY-RGN||rOff(k))continue;const s=baseSpec(k);if(forest?s.biome!=='forest':s.biome==='city')continue;
   const dx=Math.abs(k%RGN-sx),dy=Math.abs((k>>2)-sy),sc=dx+dy+Math.max(dx,dy)*.01;if(sc>bs){bs=sc;best=k}}}
  return PK=best}
 function campNPCs(c){
