@@ -29,7 +29,7 @@ button:active{background:#5b4d38}button.on{background:#a37a2c;color:#fff;border-
  <div class="bar" id="bar">
   <select id="reg"></select>
   <button id="bUndo">Geri al</button>
-  <button id="bFit">Sığdır</button>
+  <button id="bFit">Sığdır</button><button id="bRul">Kenar cetveli</button>
   <button id="bTry">Oyunda dene</button><button id="bG3">3D gez</button>
   <button id="bExp">Dışa aktar</button>
   <button id="bOff" class="dang">Bölgeyi kapat</button>
@@ -176,10 +176,30 @@ function draw(){
  if(spec.pc){const pp=pcOv?{x:pcOv[0],z:pcOv[1]}:spec.pc;const [sx,sy]=W2S(pp.x,pp.z);cx.fillStyle='#ff4a4a';cx.beginPath();cx.arc(sx,sy,Math.max(4,z*1.2),0,6.3);cx.fill();cx.fillStyle='#fff';cx.font='11px system-ui';cx.textAlign='left';cx.fillText('BAŞLANGIÇ',sx+8,sy+4)}
  cx.fillStyle='#9ad';for(const g of [].concat(GATES||[])){const [sx,sy]=W2S(g.x,g.z);cx.fillRect(sx-4,sy-4,8,8)}
  if(cur&&(tool==='firca'||tool==='silgi'||tool==='zemin')){const rad=tool==='zemin'?O.tb*.5:O.br;cx.strokeStyle='rgba(255,255,255,.8)';cx.lineWidth=1.5;cx.beginPath();cx.arc(cur.x,cur.y,Math.max(3,rad*z),0,6.3);cx.stroke()}
- cx.textAlign='left';cx.fillStyle='rgba(0,0,0,.6)';cx.fillRect(6,6,340,22);cx.fillStyle='#eadfc8';cx.font='12px system-ui';cx.fillText(spec.name+' · '+S+'×'+S+' · '+list.length+' bina · '+nodesL.length+' ağaç/kaya · '+pondL.length+' göl',12,21);
+ cx.textAlign='left';cx.fillStyle='rgba(0,0,0,.6)';cx.fillRect(30,22,340,22);cx.fillStyle='#eadfc8';cx.font='12px system-ui';cx.fillText(spec.name+' · '+S+'×'+S+' · '+list.length+' bina · '+nodesL.length+' ağaç/kaya · '+pondL.length+' göl',36,37);drawRul();
 }
+// ---- cetvel: kenar cetveli, imleç koordinatı ve ölçüm aracı (1 birim = 1 oyun metresi = 1 hücre) ----
+var meas=null,rulOn=localStorage.getItem('mz_rul')!=='0';
+function drawRul(){
+ const r=cv.getBoundingClientRect(),z=view.z,TW=24,TH=18;
+ if(meas&&meas.b){const [ax,ay]=W2S(meas.a.x,meas.a.z),[bx,by]=W2S(meas.b.x,meas.b.z),dx=meas.b.x-meas.a.x,dz=meas.b.z-meas.a.z,L=Math.hypot(dx,dz);
+  cx.save();cx.strokeStyle='#ffe14a';cx.fillStyle='#ffe14a';cx.lineWidth=2;cx.setLineDash([7,4]);cx.beginPath();cx.moveTo(ax,ay);cx.lineTo(bx,by);cx.stroke();cx.setLineDash([]);
+  cx.strokeStyle='rgba(255,225,74,.45)';cx.lineWidth=1;cx.beginPath();cx.moveTo(ax,ay);cx.lineTo(bx,ay);cx.lineTo(bx,by);cx.stroke();
+  for(const [x,y] of [[ax,ay],[bx,by]]){cx.beginPath();cx.arc(x,y,4,0,6.3);cx.fill();cx.strokeStyle='#000';cx.lineWidth=1;cx.stroke()}
+  const t=L.toFixed(1)+' m   (Δx '+Math.abs(dx).toFixed(1)+' · Δz '+Math.abs(dz).toFixed(1)+')',mx=(ax+bx)/2,my=(ay+by)/2-10;cx.font='bold 13px system-ui';cx.textAlign='center';cx.lineWidth=4;cx.strokeStyle='rgba(0,0,0,.85)';cx.strokeText(t,mx,my);cx.fillStyle='#ffe14a';cx.fillText(t,mx,my);cx.restore()}
+ if(cur){const [wx,wz]=S2W(cur.x,cur.y);cx.fillStyle='rgba(0,0,0,.6)';cx.fillRect(30,46,200,20);cx.fillStyle='#ffe14a';cx.font='12px system-ui';cx.textAlign='left';cx.fillText('x '+wx.toFixed(1)+' · z '+wz.toFixed(1)+'   hücre '+Math.floor(wx)+','+Math.floor(wz),36,60)}
+ if(!rulOn)return;
+ const steps=[1,2,5,10,20,50],MN={1:0,2:1,5:1,10:2,20:5,50:10};let st=50;for(const s of steps){if(s*z>=42){st=s;break}}const mn=MN[st];
+ cx.save();cx.fillStyle='rgba(20,17,13,.88)';cx.fillRect(0,0,r.width,TH);cx.fillRect(0,0,TW,r.height);cx.strokeStyle='#8d8068';cx.lineWidth=1;cx.fillStyle='#d9ccb0';cx.font='10px system-ui';
+ const w0=Math.floor((TW-view.x)/z/ (mn||st))*(mn||st),w1=(r.width-view.x)/z,v0=Math.floor((TH-view.y)/z/(mn||st))*(mn||st),v1=(r.height-view.y)/z,u=mn||st;
+ cx.beginPath();cx.textAlign='left';
+ for(let w=w0;w<=w1;w+=u){if(w<0||w>S)continue;const x=Math.round(view.x+w*z)+.5;if(x<TW)continue;const maj=Math.abs(w/st-Math.round(w/st))<1e-6;if(!maj&&u*z<4)continue;cx.moveTo(x,TH);cx.lineTo(x,TH-(maj?9:4));if(maj)cx.fillText(String(Math.round(w)),x+2,9)}
+ for(let v=v0;v<=v1;v+=u){if(v<0||v>S)continue;const y=Math.round(view.y+v*z)+.5;if(y<TH)continue;const maj=Math.abs(v/st-Math.round(v/st))<1e-6;if(!maj&&u*z<4)continue;cx.moveTo(TW,y);cx.lineTo(TW-(maj?9:4),y);if(maj){cx.save();cx.translate(10,y-2);cx.rotate(-Math.PI/2);cx.fillText(String(Math.round(v)),0,0);cx.restore()}}
+ cx.stroke();cx.strokeStyle='#8d8068';cx.beginPath();cx.moveTo(0,TH+.5);cx.lineTo(r.width,TH+.5);cx.moveTo(TW+.5,0);cx.lineTo(TW+.5,r.height);cx.stroke();
+ if(cur){cx.fillStyle='#ffe14a';cx.fillRect(Math.round(cur.x),0,1,TH);cx.fillRect(0,Math.round(cur.y),TW,1)}
+ cx.restore()}
 // ---- araç çubuğu ----
-const TOOLS=[['sec','Seç / taşı'],['agac','Ağaç ekle'],['firca','Orman fırçası'],['silgi','Silgi'],['gol','Göl ekle'],['nehir','Nehir çiz'],['topla','Toplanabilir'],['zemin','Zemin boya'],['bina','Bina ekle'],['kamp','Kamp ekle'],['yol','Yol çiz'],['npc','NPC ekle'],['alan','Alan seç / kopyala'],['yapistir','Yapıştır'],['bas','Başlangıç']];
+const TOOLS=[['sec','Seç / taşı'],['agac','Ağaç ekle'],['firca','Orman fırçası'],['silgi','Silgi'],['gol','Göl ekle'],['nehir','Nehir çiz'],['topla','Toplanabilir'],['zemin','Zemin boya'],['bina','Bina ekle'],['kamp','Kamp ekle'],['yol','Yol çiz'],['npc','NPC ekle'],['alan','Alan seç / kopyala'],['yapistir','Yapıştır'],['bas','Başlangıç'],['olc','Cetvel (ölç)']];
 function toolbar(){const t=$('tools');t.innerHTML='';for(const [k,n] of TOOLS){const b=document.createElement('button');b.textContent=n;b.className=tool===k?'on':'';b.onclick=()=>{tool=(tool===k&&(k==='alan'||k==='yapistir'))?'sec':k;sel=null;gsel=null;toolbar();panel();draw()};t.appendChild(b)}
  const l=document.createElement('span');l.style.cssText='margin-left:auto;font-size:12px;color:#b9a98a';l.textContent='Dokun/tıkla: uygula · boş yeri sürükle: kaydır · tekerlek/iki parmak: yakınlaştır';t.appendChild(l)}
 function chips(items,cur,id){return '<div class="chips" id="'+id+'">'+items.map(([k,n])=>`<button data-k="${k}" class="${k==cur?'on':''}">${n}</button>`).join('')+'</div>'}
@@ -325,6 +345,7 @@ function paintT(wx,wz){const h=O.tb/2,j0=Math.floor(wz-h+.5),i0=Math.floor(wx-h+
 cv.addEventListener('pointerdown',e=>{cv.setPointerCapture(e.pointerId);const r=cv.getBoundingClientRect(),px=e.clientX-r.left,py=e.clientY-r.top;ptr.set(e.pointerId,{x:px,y:py});cur={x:px,y:py};
  if(ptr.size===2){view.auto=0;const [a,b]=[...ptr.values()];pinch={d:Math.hypot(a.x-b.x,a.y-b.y),z:view.z,cx:(a.x+b.x)/2,cy:(a.y+b.y)/2,w:S2W((a.x+b.x)/2,(a.y+b.y)/2)};drag=null;return}
  const [wx,wz]=S2W(px,py);
+ if(tool==='olc'){meas={a:{x:wx,z:wz},b:null};drag={t:'meas'};draw();return}
  if(tool==='alan'){gsel=null;drag={t:'marq',a:{x:wx,z:wz},b:null};panel();draw();return}
  if(tool==='yapistir'){view.auto=0;drag={t:'pan',x:px,y:py,vx:view.x,vy:view.y,pst:{x:wx,z:wz}};return}
  if(tool==='agac'){snap();nodesL.push(kindToNode(O.nk,wx,wz));save();draw();return}
@@ -351,26 +372,28 @@ cv.addEventListener('pointerdown',e=>{cv.setPointerCapture(e.pointerId);const r=
  view.auto=0;sel=null;panel();drag={t:'pan',x:px,y:py,vx:view.x,vy:view.y};draw()});
 cv.addEventListener('pointermove',e=>{const r=cv.getBoundingClientRect(),px=e.clientX-r.left,py=e.clientY-r.top;cur={x:px,y:py};if(ptr.has(e.pointerId))ptr.set(e.pointerId,{x:px,y:py});
  if(pinch&&ptr.size>=2){const [a,b]=[...ptr.values()],d=Math.hypot(a.x-b.x,a.y-b.y),nz=Math.max(1.2,Math.min(40,pinch.z*d/pinch.d)),[wx,wz]=pinch.w,ccx=(a.x+b.x)/2,ccy=(a.y+b.y)/2;view.z=nz;view.x=ccx-wx*nz;view.y=ccy-wz*nz;draw();return}
- if(!drag){if(tool==='firca'||tool==='silgi'||tool==='zemin')draw();return}const [wx,wz]=S2W(px,py);
+ if(!drag){if(!window.__rq){window.__rq=requestAnimationFrame(()=>{window.__rq=0;draw()})}return}const [wx,wz]=S2W(px,py);
  if(drag.t==='pan'){view.x=drag.vx+px-drag.x;view.y=drag.vy+py-drag.y}
  else if(drag.t==='brush'){if(!lastStamp||Math.hypot(wx-lastStamp.x,wz-lastStamp.z)>O.br*.35){stampTrees(wx,wz);lastStamp={x:wx,z:wz}}}
  else if(drag.t==='erase')erase(wx,wz);
  else if(drag.t==='paint')paintT(wx,wz);
    else if(drag.t==='road')drag.b={x:wx,z:wz};
   else if(drag.t==='river'){const l=drag.pts[drag.pts.length-1];if(Math.hypot(wx-l[0],wz-l[1])>=1.5)drag.pts.push([wx,wz])}
+ else if(drag.t==='meas'){let bx=wx,bz=wz;if(e.shiftKey){if(Math.abs(bx-meas.a.x)>=Math.abs(bz-meas.a.z))bz=meas.a.z;else bx=meas.a.x}meas.b={x:bx,z:bz}}
  else if(drag.t==='marq')drag.b={x:wx,z:wz};
  else if(drag.t==='move'){drag.moved=true;if(drag.k==='b'){const b=list[drag.i],nx=Math.round(wx-drag.ox),nz=Math.round(wz-drag.oz);if(nx!==b.x||nz!==b.z){const o=b.door-b.x;b.x=nx;b.z=nz;b.door=nx+o}}
   else if(drag.k==='n'){const n=nodesL[drag.i];n.x=wx-drag.ox;n.z=wz-drag.oz}else if(drag.k==='k'){const n=pickL[drag.i];n.x=wx-drag.ox;n.z=wz-drag.oz}else if(drag.k==='p'){const p=pondL[drag.i];p.x=wx-drag.ox;p.z=wz-drag.oz}else if(drag.k==='c'){const c=campL[drag.i];c.x=wx-drag.ox;c.z=wz-drag.oz}else if(drag.k==='u'){const u=npcL[drag.i];u.x=wx-drag.ox;u.z=wz-drag.oz}}
  else if(drag.t==='size'){const b=list[drag.i],nw=Math.max(3,Math.min(14,Math.round(wx-b.x))),nd=Math.max(3,Math.min(14,Math.round(wz-b.z)));if(nw!==b.w||nd!==b.d){const o=b.door-b.x;b.w=nw;b.d=nd;b.door=b.x+Math.min(o,nw-1)}}
  else if(drag.t==='psize'){const p=pondL[drag.i],dx=wx-p.x,dz=wz-p.z;p.rot=Math.atan2(dz,dx);p.rx=Math.max(1.5,Math.min(14,Math.hypot(dx,dz)))}
  draw()});
-function up(e){ptr.delete(e.pointerId);if(ptr.size<2)pinch=null;if(drag&&drag.t==='marq'){selMarq(drag);drag=null;lastStamp=null;draw();panel();return}if(drag&&drag.pst&&cur&&Math.hypot(cur.x-drag.x,cur.y-drag.y)<8){const w0=drag.pst;drag=null;lastStamp=null;pasteAt(w0.x,w0.z);return}if(drag&&drag.t==='river')finishRiver(drag.pts);if(drag&&drag.t==='road'){if(drag.b&&Math.hypot(drag.b.x-drag.a.x,drag.b.z-drag.a.z)>.5)roadLine(drag.a,drag.b);else hist.pop()}if(drag){if(drag.t==='move'&&!drag.moved)hist.pop();if(drag.t==='move'&&drag.k==='c'&&drag.moved)clearCamp(campL[drag.i]);if(drag.t!=='pan'){save();if(drag.t==='size'||drag.t==='psize'||drag.t==='move')panel()}}drag=null;lastStamp=null;draw()}
+function up(e){ptr.delete(e.pointerId);if(ptr.size<2)pinch=null;if(drag&&drag.t==='meas'){if(!meas||!meas.b||Math.hypot(meas.b.x-meas.a.x,meas.b.z-meas.a.z)<.2)meas=null;drag=null;draw();return}if(drag&&drag.t==='marq'){selMarq(drag);drag=null;lastStamp=null;draw();panel();return}if(drag&&drag.pst&&cur&&Math.hypot(cur.x-drag.x,cur.y-drag.y)<8){const w0=drag.pst;drag=null;lastStamp=null;pasteAt(w0.x,w0.z);return}if(drag&&drag.t==='river')finishRiver(drag.pts);if(drag&&drag.t==='road'){if(drag.b&&Math.hypot(drag.b.x-drag.a.x,drag.b.z-drag.a.z)>.5)roadLine(drag.a,drag.b);else hist.pop()}if(drag){if(drag.t==='move'&&!drag.moved)hist.pop();if(drag.t==='move'&&drag.k==='c'&&drag.moved)clearCamp(campL[drag.i]);if(drag.t!=='pan'){save();if(drag.t==='size'||drag.t==='psize'||drag.t==='move')panel()}}drag=null;lastStamp=null;draw()}
 cv.addEventListener('pointerup',up);cv.addEventListener('pointercancel',up);
 cv.addEventListener('pointerleave',()=>{cur=null;draw()});
 cv.addEventListener('wheel',e=>{e.preventDefault();view.auto=0;const r=cv.getBoundingClientRect(),px=e.clientX-r.left,py=e.clientY-r.top,[wx,wz]=S2W(px,py),nz=Math.max(1.2,Math.min(40,view.z*(e.deltaY<0?1.15:1/1.15)));view.z=nz;view.x=px-wx*nz;view.y=py-wz*nz;draw()},{passive:false});
 // ---- üst düğmeler ----
 $('bUndo').onclick=()=>{if(!hist.length)return say('Geri alınacak bir şey yok');restore(JSON.parse(hist.pop()));save();draw();panel()};
 $('bFit').onclick=()=>{view.auto=1;fit();draw()};
+$('bRul').onclick=()=>{rulOn=!rulOn;try{localStorage.setItem('mz_rul',rulOn?'1':'0')}catch(e){}$('bRul').style.opacity=rulOn?1:.5;draw()};$('bRul').style.opacity=rulOn?1:.5;
 $('bReset').onclick=()=>{if(!confirm('Bu bölgenin el yapımı haritası (bina, ağaç, göl, zemin) silinsin, rastgele yerleşime dönülsün?'))return;delete DATA[key];try{localStorage.setItem('mz_mapov',JSON.stringify(DATA))}catch(e){}load(key)};
 function dump(){const o={};for(const k of Object.keys(DATA).sort((a,b)=>a-b))o[k]=DATA[k];
  let s='// El yapımı harita verisi. Bu dosyayı harita.html düzenleyicisi üretir ("Dışa aktar"); elle düzenleme.\n// Biçim: window.MAPOV = { "<bölge no>": { b:[binalar], n:[[tür,x,z,v?]] ağaç/kaya/ölü ağaç/hurda, k:[[tür,x,z]] dal/taş/mantar, p:[göller], c:[[kampTürü,x,z,yaw]] kamplar (camps.js), u:[[x,z,yaw,ad,"cümle|cümle",görünüm]] NPC (camps.js placeUNPC), t:[[satır,sütun,uzunluk,zemin]] } }\n// Bir bölge burada varsa o bölgenin binaları/ağaçları/toplanabilirleri/gölleri rastgele üretilmez, buradaki listeler kullanılır.\nwindow.MAPOV={\n';
