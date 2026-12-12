@@ -48,16 +48,17 @@ function rivBuild(sp){
  if(o.n)o.n=o.n.filter(okp);if(o.k)o.k=o.k.filter(okp)}
 // köprü: güvenli güverte, korkuluk, kırık boşluğun önündeki bant. Onarım sonrası yeniden çağrılır.
 function brgApply(){
- const B=RBR;if(!B||!RVB)return;const fx=rivFixed(),c=Math.cos(B.yaw),s=Math.sin(B.yaw),r=B.Lh+2;
+ const B=RBR;if(!B||!RVB)return;const st=rivStage(),fx=st>=5,gE=B.gap*(1-st/5),c=Math.cos(B.yaw),s=Math.sin(B.yaw),r=B.Lh+2;
  for(let j=Math.floor((B.z-r)*2);j<Math.ceil((B.z+r)*2);j++)for(let i=Math.floor((B.x-r)*2);i<Math.ceil((B.x+r)*2);i++){
   if(i<0||j<0||i>=R2||j>=R2)continue;const k=j*R2+i,px=(i+.5)/2-B.x,pz=(j+.5)/2-B.z,ax=Math.abs(px*c-pz*s),az=Math.abs(px*s+pz*c);
   if(ax<=B.bw+1.2&&az<=B.Lh+1.2&&.1>HM[k])HM[k]=.1;
   if(ax<=B.bw+.45&&az<=B.hw+2.2){SG[k]=0;HS[k]=0}
-  RVB[k]=ax<=B.bw&&az<=B.Lh&&(fx||az>=B.gap)?1:0;
-  if(ax>B.bw+.05&&ax<=B.bw+.3&&az<=B.hw+1.6&&(fx||az>B.gap+.2)){SG[k]=1;HS[k]=1}
-  if(!fx&&az>=B.gap&&az<=B.gap+.35&&ax<=B.bw+.3){SG[k]=1;HS[k]=.9}}
+  RVB[k]=ax<=B.bw&&az<=B.Lh&&(fx||az>=gE)?1:0;
+  if(ax>B.bw+.05&&ax<=B.bw+.3&&az<=B.hw+1.6&&(fx||az>gE+.2)){SG[k]=1;HS[k]=1}
+  if(!fx&&az>=gE&&az<=gE+.35&&ax<=B.bw+.3){SG[k]=1;HS[k]=.9}}
  const sx=Math.sin(B.yaw),cz=Math.cos(B.yaw),mk=u=>({x:B.x+sx*u,z:B.z+cz*u,r:4.4,off:()=>rivFixed(),lab:()=>typeof window.RV_LAB==='function'?window.RV_LAB():'KÖPRÜYÜ ONAR',fn:()=>{if(typeof window.RV_REPAIR==='function')window.RV_REPAIR()}});
- RIX=[mk(B.gap+1.3),mk(-(B.gap+1.3))]}
+ RIX=[mk(gE+1.3),mk(-(gE+1.3))]}
+function rivStage(){try{return typeof window.RV_STAGE==='function'?window.RV_STAGE():(rivFixed()?5:0)}catch(e){return 0}}
 // ---- çizim ----
 function rivMakeMeshes(){
  if(typeof gl==='undefined'||!RIVS.length)return;
@@ -80,7 +81,7 @@ function rivMakeMeshes(){
  for(let r=0;r<RIVS.length;r++){const L=RIVS[r].sam[RIVS[r].sam.length-1].s;for(let i=0;i<Math.floor(L/1.9);i++)RVM.fs.push({r,L,off:(R()-.5)*1.7,ph:R()*L,spd:2.4+R()*1.3})}
  const B=RBR;
  if(B){const bw=B.bw,Lh=B.Lh,gap=B.gap,wd=[H('#8a6a42'),H('#7a5c38'),H('#6e5232')],post=H('#5a4128'),beam=H('#6b4f30'),dark=H('#3b2c1c');
-  const make=fixed=>mk(mb=>{
+  const make=st=>{const fixed=st>=5,gap=B.gap*(1-st/5);return mk(mb=>{
    for(let z=-Lh+.25,i=0;z<Lh-.1;z+=.46,i++){if(!fixed&&Math.abs(z)<gap-.05)continue;mb.box(-bw,.2,z-.19,bw,.29,z+.19,wd[i%3],{ao:.7})}
    for(const sx of[-1,1]){const x=sx*(bw-.22);
     if(fixed)mb.box(x-.11,.08,-Lh,x+.11,.22,Lh,beam,{ao:.7});else for(const sz of[-1,1])mb.box(x-.11,.08,sz>0?gap+.5:-Lh,x+.11,.22,sz>0?Lh:-(gap+.5),beam,{ao:.7});
@@ -88,14 +89,14 @@ function rivMakeMeshes(){
     const zz=fixed?[[-(B.hw+1.5),B.hw+1.5]]:[[-(B.hw+1.5),-(gap+.3)],[gap+.3,B.hw+1.5]];for(const [z0,z1] of zz){mb.box(sx*(bw+.12)-.04,.92,z0,sx*(bw+.12)+.04,1.02,z1,beam);mb.box(sx*(bw+.12)-.03,.55,z0,sx*(bw+.12)+.03,.62,z1,beam)}}
    for(const z of[-(B.hw+.6),B.hw+.6])for(const sx of[-1,1])mb.box(sx*(bw-.25)-.1,-.7,z-.1,sx*(bw-.25)+.1,.2,z+.1,dark,{ao:.6});
    if(!fixed){for(const sz of[-1,1]){const zz=sz*gap;mb.box(-bw-.1,.78,zz-.03,bw+.1,.9,zz+.03,H('#c0392b'));mb.box(-bw*.5-.05,.78,zz-.035,-bw*.5+.2,.9,zz+.035,H('#f2eee8'));mb.box(bw*.4,.78,zz-.035,bw*.4+.25,.9,zz+.035,H('#f2eee8'))}
-    for(const [x,z,l] of[[-.8,-gap+.3,.6],[.6,gap-.4,.5],[-.2,gap-.2,.4]])mb.box(x-.1,.04,z-l/2,x+.1,.1,z+l/2,wd[1])}});
-  RVM.ok=make(true);RVM.brk=make(false)}}
+    for(const [x,z,l] of[[-.8,-gap+.3,.6],[.6,gap-.4,.5],[-.2,gap-.2,.4]])mb.box(x-.1,.04,z-l/2,x+.1,.1,z+l/2,wd[1])}})};
+  RVM.s=[0,1,2,3,4,5].map(make)}}
 function rivDraw(t){
  if(!RIVS.length)return;if(!RVM)rivMakeMeshes();if(!RVM)return;
  E.draw(RVM.w,null,[.88+Math.sin(t*1.3)*.06,.95,1],0);
  for(const f of RVM.fs){const sm=RIVS[f.r].sam,u=(f.ph+t*f.spd)%f.L,q=Math.min(sm.length-1,Math.floor(u/f.L*(sm.length-1))),a=sm[q];if(Math.abs(a.x-cam.x)>24||Math.abs(a.z-cam.z)>26)continue;
   const w=1-Math.abs(f.off)*.9/ (a.hw||1),off=f.off*a.hw*.9;E.draw(RVM.foam,chain(m4.T(a.x-a.tz*off,.04,a.z+a.tx*off),m4.Ry(Math.atan2(a.tx,a.tz))),[.85,.95,1],.3,.55)}
- const B=RBR;if(B&&Math.abs(B.x-cam.x)<30&&Math.abs(B.z-cam.z)<32)E.draw(rivFixed()?RVM.ok:RVM.brk,chain(m4.T(B.x,0,B.z),m4.Ry(B.yaw)),null,0)}
+ const B=RBR;if(B&&Math.abs(B.x-cam.x)<30&&Math.abs(B.z-cam.z)<32)E.draw(RVM.s[Math.min(5,rivStage())],chain(m4.T(B.x,0,B.z),m4.Ry(B.yaw)),null,0)}
 // ---- vadi yamaçları: doğu ve batı kenarda kaya basamakları (içinden geçilemez); geçit olan yerler açık kalır ----
 function valleyBuild(sp){
  const o=typeof MAPOV!=='undefined'&&MAPOV&&MAPOV[sp.k];if(!o||!o.vl)return;
