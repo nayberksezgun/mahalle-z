@@ -75,7 +75,7 @@ function paintTile(i,j){tg.fillStyle=TC[terr[j*S+i]]||TC[0];tg.fillRect(i,j,1,1)
 function rebuildTile(){tile=tile||document.createElement('canvas');tile.width=tile.height=S;tg=tile.getContext('2d');for(let j=0;j<S;j++)for(let i=0;i<S;i++)paintTile(i,j)}
 // ---- veri ----
 const r2=v=>Math.round(v*100)/100;
-function snapshot(){return{b:list,n:nodesL.map(n=>n.t==='tree'?[n.t,r2(n.x),r2(n.z),n.v]:[n.t,r2(n.x),r2(n.z)]),k:pickL.map(p=>[p.k,r2(p.x),r2(p.z)]),p:pondL.map(p=>({x:r2(p.x),z:r2(p.z),rx:r2(p.rx),rz:r2(p.rz),rot:r2(p.rot||0),lob:r2(p.lob||0),ph:r2(p.ph||0)})),c:campL.map(c=>[c.id,r2(c.x),r2(c.z),r2(c.yaw||0)]),u:npcL.map(u=>{const a=[r2(u.x),r2(u.z),r2(u.yaw||0),u.nm,u.tx,u.o];if(u.q)a.push(u.q);return a}),t:terrRLE()}}
+function snapshot(){return{v:2,b:list,n:nodesL.map(n=>n.t==='tree'?[n.t,r2(n.x),r2(n.z),n.v]:[n.t,r2(n.x),r2(n.z)]),k:pickL.map(p=>[p.k,r2(p.x),r2(p.z)]),p:pondL.map(p=>({x:r2(p.x),z:r2(p.z),rx:r2(p.rx),rz:r2(p.rz),rot:r2(p.rot||0),lob:r2(p.lob||0),ph:r2(p.ph||0)})),c:campL.map(c=>[c.id,r2(c.x),r2(c.z),r2(c.yaw||0)]),u:npcL.map(u=>{const a=[r2(u.x),r2(u.z),r2(u.yaw||0),u.nm,u.tx,u.o];if(u.q)a.push(u.q);return a}),t:terrRLE()}}
 function save(){DATA[key]=snapshot();try{localStorage.setItem('mz_mapov',JSON.stringify(DATA))}catch(e){say('Kaydedilemedi (dosya çok büyük olabilir)')}}
 function snap(){hist.push(JSON.stringify(snapshot()));if(hist.length>30)hist.shift()}
 function restore(s){list=JSON.parse(JSON.stringify(s.b||[]));nodesL=(s.n||[]).map(q=>q[0]==='tree'?{t:q[0],x:q[1],z:q[2],v:q[3]}:{t:q[0],x:q[1],z:q[2]});pickL=(s.k||[]).map(q=>({k:q[0],x:q[1],z:q[2]}));pondL=(s.p||[]).map(p=>Object.assign({},p));campL=(s.c||[]).filter(c=>CAMPD[c[0]]).map(c=>({id:c[0],x:c[1],z:c[2],yaw:c[3]||0}));npcL=(s.u||[]).map(u=>({x:u[0],z:u[1],yaw:u[2]||0,nm:u[3]||'',tx:u[4]||'',o:u[5]||'cem',q:u[6]||null}));terr=baseT.slice();applyRLE(s.t);rebuildTile();sel=null}
@@ -85,7 +85,10 @@ function gen(k){
  genRegion(k,true);spec=baseSpec(k);S=spec.S;baseT=T.slice();PRB=null;if(typeof PRISONC!=='undefined'&&PRISONC){const c=PRISONC;PRB={c,a:props.filter(q=>q.t==='pbx'&&!q.hid&&Math.abs(q.x-c.x)<=52&&Math.abs(q.z-c.z)<=42).map(q=>({x:q.x,z:q.z,w:q.w,d:q.d,y0:q.y0||0,y1:q.y1,c:q.c})).sort((a,b)=>a.y1-b.y1)}}
  return{b:buildings.map(b=>({x:b.x,z:b.z,w:b.w,d:b.d,floors:b.floors,st:b.st|0,type:b.type,door:b.door,wall:hex(b.wall),roof:hex(b.roof),seed:b.seed|0,island:!!b.island,nm:b.nm||null})),
   n:nodes.map(n=>n.type==='tree'?[n.type,n.x,n.z,n.v]:[n.type,n.x,n.z]),k:pickups.filter(p=>PKC[p.kind]).map(p=>[p.kind,p.x,p.z]),p:(spec.ponds||[]).map(p=>({x:p.x,z:p.z,rx:p.rx,rz:p.rz,rot:p.rot,lob:p.lob,ph:p.ph})),c:[],t:[]}}
-function load(k){key=k;view.auto=1;hist=[];const base=gen(k),d=DATA[k];
+function load(k){key=k;view.auto=1;hist=[];const base=gen(k);
+ if(spec.island&&DATA[k]&&DATA[k].v!==2){ // adanın düzeni 0.2.26'da yenilendi: eski sürümden kalan kayıt binaları kaymış gösterir
+  if(confirm('Bu adanın kayıtlı düzeni eski ada haritasından kalmış olabilir (binalar kaymış görünür).\n\nTamam: yeni ada düzenine dön (kayıt silinir)\nİptal: kaydı koru')){delete DATA[k];try{localStorage.setItem('mz_mapov',JSON.stringify(DATA))}catch(e){}}else{DATA[k].v=2;try{localStorage.setItem('mz_mapov',JSON.stringify(DATA))}catch(e){}}}
+ const d=DATA[k];
  const s=Object.assign({},base,d||{}); // kayıtlı bölge: eksik anahtarlar tabandan tamamlanır
  restore(s);fit();draw();panel();say(d?'Kayıtlı harita yüklendi':'Rastgele üretilen yerleşim yüklendi')}
 function fit(){const r=cv.getBoundingClientRect();view.z=Math.max(1.5,Math.min(r.width,r.height)/S);view.x=(r.width-S*view.z)/2;view.y=(r.height-S*view.z)/2}

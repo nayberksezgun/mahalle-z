@@ -89,7 +89,7 @@ function makeInterior(bi){
 }
 function applyInt(I,st){I.loot.forEach((l,k)=>{const q=st.l[k];if(q){l.full=!!q[0];if(q[1])l.cont=q[1];else delete l.cont;l.cnt=q[2]}});I.done=!!st.d;if(st.z<I.zs.length)I.zs.length=st.z;if(st.b)I.bags=st.b}
 function drawInterior(t,L){
- const I=IN;E.draw(I.mesh,null,null,0,1,0,1);E.draw(I.win,null,WHITE,burnOr(I)?.1:clamp(.95-L.nt*.75,.12,.95),1,0,0);
+ const I=IN;E.draw(I.mesh,null,null,0,1,0,1);if(I.gate&&!I.gOpen)E.draw(I.gate,null,null,0,1,0,1);E.draw(I.win,null,WHITE,burnOr(I)?.1:clamp(.95-L.nt*.75,.12,.95),1,0,0);
  if(BASE.bed&&I.home){E.draw(MESH.bed,chain(m4.T(BASE.bed.x,0,BASE.bed.z),m4.Ry(BASE.bed.yaw)))}
  if(I.home)for(const ch of BASE.chests)E.draw(ch.t?MESH.chest2:MESH.chest,chain(m4.T(ch.x,0,ch.z),m4.Ry(ch.yaw)));
  if(BASE.benchIn&&I.home){E.draw(MESH.bench,chain(m4.T(BASE.benchIn.x,0,BASE.benchIn.z),m4.Ry(BASE.benchIn.yaw)))}

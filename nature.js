@@ -230,11 +230,12 @@ function placePrison(sp){
  for(const [x,z] of[[-12,30],[12,28],[-36,-31],[36,-31],[-40,20],[40,10]])B(x-.5,z-.5,x+.5,z+.5,1.0,'#6a2a20');
  // loot (az, tek seferlik)
  const L=(x,z,name,cont,kind='locker')=>lootables.push({x:cx+x,z:cz+z,kind,full:true,r:1.5,name,cont0:cont,cont:JSON.parse(JSON.stringify(cont)),once:1,keep:1});
- L(-24,-24,'Gizli Sandık',{dnot:1,pil:2,bandaj:2});
+ L(-24,-24,'Gizli Sandık',{pil:2,bandaj:2});
  L(-28.5,-12,'Hücre Dolabı',{konserve:1,pil:1});L(-19.5,-8.5,'Hücre Dolabı',{kumas:2,civi:2});L(-28.5,-1.4,'Hücre Dolabı',{su:1,mermi:2});
  L(-11.5,-20.3,'Müdür Masası',{mermi:3,kumas:2,konserve:1,pil:1});L(2.8,-20.5,'Müdür Kasası',{sarjor:1,civi:3,bandaj:2});
  L(-9.5,19,'Gardiyan Dolabı',{konserve:1,pil:1});
  L(-8,-3,'Yardım Kasası',{konserve:1,bandaj:1},'crate');L(16,8,'Kasa',{civi:2,kumas:1},'crate');
+ if(typeof prisonInit==='function')prisonInit(B,cx,cz);
 }
 function placeProps(sp){
  const R=mulberry32(sp.seed+654);
