@@ -259,6 +259,11 @@ function placeProps(sp){
  for(let t=0;t<120*(N*N/4096);t++){const x=1.5+R()*(N-3),z=1.5+R()*(N-3);if(hmAt(x,z)>0||inForest(x,z))continue;
   const r=R();props.push({t:r<.3?'barrel':r<.55?'tires':r<.8?'bag':'pallet',x,z,yaw:R()*6})}
 }
+// kamp ici: baska uretimlerden kalan gorunmez engelleri temizle, sonra sadece cadir ve atesi yeniden isaretle (oyuncu kampta rahat yurusun)
+function campClear(c){
+ for(let j=Math.floor((c.z-6.5)*2);j<Math.ceil((c.z+7)*2);j++)for(let i=Math.floor((c.x-8)*2);i<Math.ceil((c.x+7.5)*2);i++){if(i<0||j<0||i>=R2||j>=R2)continue;const k=j*R2+i;if(T[Math.floor(j/2)*N+Math.floor(i/2)]===1)continue;SG[k]=0;HM[k]=0;HS[k]=0}
+ for(const [dx,dz,fl] of[[-5,-3.4,0],[5.2,-2.8,0],[-.6,5.6,1],[-6.4,3.2,1]])markRect(c.x+dx-1.4,c.z+dz-1.3,c.x+dx+1.4,c.z+dz+1.3,fl?.4:1.6,1);
+ markRect(c.x-.6,c.z-.6,c.x+.6,c.z+.6,.5,1)}
 function buildProps(mbAt){
  const R=mulberry32(987);
  for(const p of props){const mb=mbAt(p.x,p.z),prev=mb.push(chain(m4.T(p.x,0,p.z),m4.Ry(p.yaw||0)));
