@@ -115,9 +115,11 @@ def excluded(x,z,w,dd):
     if x+w>px-8 and z<jz+4 and z+dd>jz-4:return True
     return False
 placed=[];out=[]
+GAP=2  # binalar arasi en az 2 hucre bosluk: yurunecek yer kalsin
+def onroad(x,z,w,dd):return any((i,j) in road for j in range(z,z+dd+1) for i in range(x,x+w))
 def clash(x,z,w,dd):
     for q in placed:
-        if x<q[0]+q[2]+1 and q[0]<x+w+1 and z<q[1]+q[3]+1 and q[1]<z+dd+1:return True
+        if x<q[0]+q[2]+GAP and q[0]<x+w+GAP and z<q[1]+q[3]+GAP and q[1]<z+dd+GAP:return True
     return False
 pcs=free_spot(0,0)
 pc=(pcs[1],pcs[2]);print('pc',pc)
@@ -127,11 +129,11 @@ for (bi,bj),b in sorted(blocks.items(),key=lambda kv:-kv[1]['a']):
     fl=max(1,min(4,round(b['lv']/A))) if A>0 else 1
     if b['n']>=12:fl=max(fl,2)
     ty=max(b['ty'],key=b['ty'].get);ok=None
-    for oz in(0,1):
-        for ox in(0,1):
+    for oz in(0,1,-1,2,3):
+        for ox in(0,1,-1,2,3):
             x=bi*PB+ox;z=bj*PB+oz
             if x<2 or z<2 or x+w>N-2 or z+dd>N-2:continue
-            if not clear(x,z,w,dd):continue
+            if not clear(x,z,w,dd) or onroad(x,z,w,dd):continue
             if excluded(x,z,w,dd) or nearpc(x,z,w,dd) or clash(x,z,w,dd):continue
             ok=(x,z);break
         if ok:break
@@ -149,6 +151,7 @@ EXTRA=[('Burgazada PTT','ofis',137,91),('Burgazada Eczanesi','market',142,97),('
  ('Burgazada İtfaiyesi','depo',148,103),('Adalar Su Sporları Kulübü','ofis',156,105),('Deniz Otobüsü İskelesi','ofis',141,79),
  ('Burgazada Muhtarlığı','ofis',138,100)]  # konumlar hucre (x,z): OSM kartindaki goruntuden olcekleyerek
 named=[]
+GAP=1  # adli yerler icin bosluk payi daha dar
 NAMED_FREE=True
 def nameit(nm,ty,x,z):
     best=None
