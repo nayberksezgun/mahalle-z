@@ -155,9 +155,10 @@ if(sp.start){ // plane wreck near the start: holds cloth, a knife and a broken p
  for(let t=0;t<3000;t++){const a=R()*6.2832,d=46+R()*8+t/150,x=PC.x+Math.cos(a)*d,z=PC.z+Math.sin(a)*d;if(x<8||x>N-5||z<5||z>N-8)continue;
   if(x-4.8<PLOT.x1+1&&x+3.2>PLOT.x0-1&&z-2.6<PLOT.z1+1&&z+2.6>PLOT.z0-1)continue;
   if(!fr(x,z)||Math.hypot(x-PONDC.x,z-PONDC.z)<7)continue;
+  if((typeof inCampOV==='function'&&inCampOV(sp.k,x,z,8))||(sp.camp&&Math.hypot(x-sp.camp.x,z-sp.camp.z)<14))continue;
   props.push({t:'wreck',x,z,yaw:0});markRect(x-2.2,z-.8,x+1.7,z+.8,1.3,1);markRect(x-4.3,z-.55,x-2.7,z+.55,1.3,1);markRect(x-.6,z+.7,x+.5,z+2.2,.4,1);
   const lx=x-.4,lz=z+1.7+.7;lootables.push({x:lx,z:lz,kind:'wreck',full:true,r:1.5,name:'Uçak Enkazı',start:true,cont:{kumas:4,__tool:'bicak',telefon:1},cont0:{kumas:4,__tool:'bicak',telefon:1},keep:1});START_CRATE={x:lx,z:lz};break}
- if(!START_CRATE)for(let t=0;t<4000;t++){const a=R()*6.2832,d=56+R()*10+t/120,x=PC.x+Math.cos(a)*d,z=PC.z+Math.sin(a)*d;if(x<8||x>N-5||z<5||z>N-8)continue;if(x-4.8<PLOT.x1+1&&x+3.2>PLOT.x0-1&&z-2.6<PLOT.z1+1&&z+2.6>PLOT.z0-1)continue;if(hmAt(x,z)!==0||hmAt(x-2,z)!==0||hmAt(x+1,z)!==0||hmAt(x-.4,z+2.3)!==0||hmAt(x-3.5,z)!==0)continue;
+ if(!START_CRATE)for(let t=0;t<4000;t++){const a=R()*6.2832,d=56+R()*10+t/120,x=PC.x+Math.cos(a)*d,z=PC.z+Math.sin(a)*d;if(x<8||x>N-5||z<5||z>N-8)continue;if(x-4.8<PLOT.x1+1&&x+3.2>PLOT.x0-1&&z-2.6<PLOT.z1+1&&z+2.6>PLOT.z0-1)continue;if(hmAt(x,z)!==0||hmAt(x-2,z)!==0||hmAt(x+1,z)!==0||hmAt(x-.4,z+2.3)!==0||hmAt(x-3.5,z)!==0)continue;if((typeof inCampOV==='function'&&inCampOV(sp.k,x,z,8))||(sp.camp&&Math.hypot(x-sp.camp.x,z-sp.camp.z)<14))continue;
   props.push({t:'wreck',x,z,yaw:0});markRect(x-2.2,z-.8,x+1.7,z+.8,1.3,1);markRect(x-4.3,z-.55,x-2.7,z+.55,1.3,1);const lx=x-.4,lz=z+2.4;lootables.push({x:lx,z:lz,kind:'wreck',full:true,r:1.5,name:'Uçak Enkazı',start:true,cont:{kumas:4,__tool:'bicak',telefon:1},cont0:{kumas:4,__tool:'bicak',telefon:1},keep:1});START_CRATE={x:lx,z:lz};break}}
 }
 const FIRE_BARRELS=[];
@@ -274,6 +275,7 @@ function buildProps(mbAt){
    mb.box(-2.2,.2,-.6,-2.15,1.2,.6,BK);mb.box(-2.15,.2,.2,-1.7,.6,.6,MT);
    mb.box(-4.3,.3,-.55,-2.7,1.2,.55,W);mb.box(-4.3,.55,-.56,-2.7,.62,.56,RD);mb.box(-4.2,1.2,-.05,-3.4,2.5,.05,W2);mb.box(-4.2,2.2,-.06,-3.9,2.5,.06,RD);
    mb.box(-.6,.2,.7,.5,.32,2.3,W);mb.box(-.6,.2,.7,.5,.34,1.2,BK);mb.box(1.9,.1,.9,2.4,.3,1.3,MT);mb.box(-3.3,.05,1.0,-2.9,.25,1.4,BK);mb.box(.6,.05,-1.7,1.1,.2,-1.3,MT)}
+  else if(p.t==='cliff'){cliffProp(mb,p)}
   else if(p.t==='crate'){const c=H('#6e5232');mb.box(-.3,0,-.3,.3,.55,.3,c,{ao:.6});mb.box(-.31,.25,-.31,.31,.3,.31,mulc(c,.7))}
   else if(p.t==='dumpster'){const c=H('#3a5240');mb.box(-.7,0,-.4,.7,.85,.4,c,{ao:.6});const p2=mb.push(chain(m4.T(0,.85,-.4),m4.Rx(.5)));mb.box(-.72,0,0,.72,.05,.8,mulc(c,1.1));mb.m=p2;mb.box(-.6,0,-.42,-.4,.15,-.38,TIRE)}
   else if(p.t==='fireBarrel'){mb.cyl('y',0,0,0,.24,.62,10,H('#4a3a2c'),H('#140e0a'))}

@@ -72,6 +72,7 @@ function render(t){
  if(SEAM)E.draw(SEAM,null,[.92+Math.sin(t*1.1)*.05,.97,1.02+Math.sin(t*.8+1)*.03],0);
  E.draw(MESH.pond,m4.T(PONDC.x,0,PONDC.z),[.88+Math.sin(t*1.3)*.08,.95,1],0);
  for(const p of EXPONDS)if(p.m&&vis(p.x,p.z))E.draw(p.m,chain(m4.T(p.x,0,p.z),m4.Ry(p.rot)),[.88+Math.sin(t*1.3+p.x)*.08,.95,1],0);
+ if(typeof rivDraw==='function'&&!IN)rivDraw(t);
  for(const sg of SIGNS)if(vis(sg.x,sg.z))E.draw(sg.arrow?MESH.signA:MESH.signB,chain(m4.T(sg.x,0,sg.z),m4.S(sg.s,sg.s,sg.s)));
  if(ZIP&&!IN){const A=ZIP.a,B=ZIP.b,dx=B.x-A.x,dz=B.z-A.z,L=Math.hypot(dx,dz),dy=B.h-A.h;
   if([0,.15,.3,.45,.6,.75,.9,1].some(q=>vis(A.x+dx*q,A.z+dz*q))){E.draw(MESH.zpole,m4.T(A.x,0,A.z));E.draw(MESH.zpole,m4.T(B.x,0,B.z));
