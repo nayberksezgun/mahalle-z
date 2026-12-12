@@ -243,6 +243,7 @@ function placeProps(sp){
  if(sp.camp){const c=sp.camp;
   for(const [dx,dz,yw,i,fl] of[[-5,-3.4,.3,0,0],[5.2,-2.8,-.4,1,0],[-.6,5.6,3.3,2,1],[-6.4,3.2,.7,3,1]]){props.push({t:'tent',x:c.x+dx,z:c.z+dz,yaw:yw,c:i,fall:fl});markRect(c.x+dx-1.4,c.z+dz-1.3,c.x+dx+1.4,c.z+dz+1.3,fl?.4:1.6,1)}
   props.push({t:'cfire',x:c.x,z:c.z,yaw:0});markRect(c.x-.6,c.z-.6,c.x+.6,c.z+.6,.5,1);
+   for(const [t,dx,dz,yw] of[['logs',-4.2,-.8,.3],['cbench',-4.8,.9,1.57],['cbucket',4,3.4,0],['crate',4.5,2.2,.2],['ctrunk',3.1,-3.2,.15],['cstump',1.2,-3.8,0],['cbench',5.5,.4,1.57],['cpot',-1,1.1,0],['cstump',3.2,-.9,0]])props.push({t,x:c.x+dx,z:c.z+dz,yaw:yw}); // kamp is esyalari (CWORK noktalarinin yaninda)
   for(const [dx,dz,yw,ln] of[[7.2,-.6,1.2,5],[-8,-1.5,.4,4]]){props.push({t:'barr',x:c.x+dx,z:c.z+dz,yaw:yw,len:ln});markOBB(c.x+dx,c.z+dz,ln,.3,yw+1.5708,1.4,1)}}
  if(sp.pier&&!sp.island){const q=sp.pier;props.push({t:'pier',x:q.px,z:q.pz,yaw:q.yaw})}
  if(sp.pier&&sp.island){const q=sp.pier;props.push({t:'quay',x:q.px,z:q.pz,yaw:0});if(sp.jetty)props.push({t:'jetty',x:q.px-.5,z:sp.jetty.z,yaw:0});if(typeof ISLP!=='undefined'&&ISLP.fl){const fx=ISLP.fl[0]+.5,fz=ISLP.fl[1]+.5;props.push({t:'bflag',x:fx,z:fz,yaw:0});for(const s of[-1,1])markRect(fx+s*3.2-.25,fz-.25,fx+s*3.2+.25,fz+.25,6,1)}props.push({t:'plaza',x:q.px-14,z:q.pz,yaw:0});props.push({t:'terminal',x:q.px,z:q.pz,yaw:0});markRect(q.px,q.pz-7.25,q.px+14.6,q.pz-6.85,1.1,1);markRect(q.px,q.pz+6.85,q.px+14.6,q.pz+7.25,1.1,1);markRect(q.px+14.2,q.pz-7.25,q.px+14.6,q.pz+7.25,1.1,1);markRect(q.px+.5,q.pz-3.5,q.px+6.5,q.pz+3.5,6.6,1)}
@@ -321,7 +322,12 @@ function buildProps(mbAt){
    for(let a=0;a<4;a++){const q=mb.push(chain(m4.Ry(a*.785),m4.Rz(.5)));mb.box(-.5,.1,-.07,.5,.2,.07,wd);mb.m=q}mb.box(-.2,.1,-.2,.2,.45,.2,H('#e8801c'));mb.box(-.1,.4,-.1,.1,.7,.1,H('#f4c030'))}
   else if(p.t==='barr'){const wd=H('#5a4630'),wd2=H('#7a6444'),L=p.len/2;for(let x=-L;x<L;x+=1.1){const h=.9+((x*7.3)%1+1)%1*.7;mb.box(x,0,-.1,x+.18,h,.1,x*3%2?wd:wd2);if(((x*5)%3+3)%3>1.2)mb.box(x-.1,h*.35,-.14,x+.5,h*.35+.1,.14,wd)}
    mb.box(-L,.5,-.06,L,.6,.06,H('#888888'))}
-  else if(typeof CAMPMESH!=='undefined'&&CAMPMESH[p.t])CAMPMESH[p.t](mb,p);
+  else if(p.t==='cstump'){const w=H('#6a4a2c'),w2=H('#b79468');mb.box(-.3,0,-.3,.3,.4,.3,w,{ao:.7});mb.box(-.27,.38,-.27,.27,.42,.27,w2);mb.box(-.03,.42,-.03,.03,.78,.03,H('#5a4630'));mb.box(-.02,.64,0,.02,.76,.22,H('#8a8984'))}
+   else if(p.t==='ctrunk'){const w=H('#5a4630'),w2=H('#7a6444'),w3=H('#c6a46c');mb.box(-1.3,0,-.26,1.3,.46,.26,w,{ao:.7});mb.box(-1.2,.44,-.2,1.2,.5,.2,w2);mb.box(-1.32,.04,-.2,-1.3,.42,.2,w3);mb.box(1.3,.04,-.2,1.32,.42,.2,w3);mb.box(-.5,.46,-.3,-.45,.5,.3,H('#3a2a1a'))}
+   else if(p.t==='cbench'){const w=H('#7a5a3a'),w2=H('#5a4630');mb.box(-.75,.58,-.32,.75,.65,.32,w);for(const sx of[-.65,.6])for(const sz of[-.26,.2])mb.box(sx,0,sz,sx+.08,.58,sz+.08,w2);mb.box(-.5,.65,-.2,.1,.68,.2,H('#a86a6a'));mb.box(.3,.65,-.1,.4,.72,0,H('#d8c8a8'));mb.box(.45,.65,.05,.52,.7,.12,H('#c4302a'))}
+   else if(p.t==='cbucket'){mb.box(-.2,0,-.2,.2,.36,.2,H('#6c6b66'),{ao:.7});mb.box(-.17,.34,-.17,.17,.38,.17,H('#4a7ab0'));mb.box(-.22,.34,-.02,.22,.52,.02,H('#3a3a3a'))}
+   else if(p.t==='cpot'){const d=H('#2e2e30');for(const [sx,sz] of[[-.28,-.28],[.24,-.28],[-.02,.26]])mb.box(sx,0,sz,sx+.06,.42,sz+.06,H('#5a4630'));mb.box(-.34,.42,-.34,.34,.78,.34,d,{ao:.7});mb.box(-.4,.74,-.4,.4,.82,.4,d);mb.box(-.28,.8,-.28,.28,.84,.28,H('#a8553a'));mb.box(-.05,.84,-.05,.05,.9,.05,H('#e8d8a8'))}
+   else if(typeof CAMPMESH!=='undefined'&&CAMPMESH[p.t])CAMPMESH[p.t](mb,p);
   else if(p.t==='club'){const wl=H('#dfe3e5'),bl=H('#2f6fa8'),dk=H('#233a52'),gr=H('#8b9094');
    mb.box(-5.5,0,-3,5.5,4.2,3,wl,{ao:.7});mb.box(-5.7,4.1,-3.2,5.7,4.4,3.2,gr);mb.box(-5.55,2.0,-3.05,5.55,2.5,3.05,bl);
    for(let k=0;k<6;k++){mb.box(-4.8+k*1.8,.7,3,-3.8+k*1.8,1.7,3.06,dk);mb.box(-4.8+k*1.8,2.9,3,-3.8+k*1.8,3.8,3.06,dk)}
