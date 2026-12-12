@@ -13,7 +13,8 @@ xs=[p[0] for p in poly];zs=[p[1] for p in poly]
 W=max(xs)-min(xs);H=max(zs)-min(zs)
 S=W/160.0
 ox=8-min(xs)/S;oz=(N-H/S)/2-min(zs)/S
-def cell(x,z):return (x/S+ox,z/S+oz)
+OX0,OZ0=ox,oz  # ox/oz sonradan bina dongusunde ezilir; cell() sabit kopyayi kullanir
+def cell(x,z):return (x/S+OX0,z/S+OZ0)
 def ll(la,lo):return cell(*pr(la,lo))
 cp=[cell(*p) for p in poly]
 def inpoly(px,pz,pg):
@@ -106,8 +107,10 @@ rnd=random.Random(30901938)
 WP=['#9a9080','#8f7c68','#858c86','#a39580','#767f78','#92735f','#9d988a','#d9c9a8','#c9a37a','#9fb7c4','#d6a89a','#e6e0d2','#b9c79a','#c7b08a','#a8b4c9','#d8b46a']
 RP=['#5f5c56','#6a645a','#57524c','#6c6155','#a14630','#8c3b2a','#b25a38','#9a4a34']
 pc=None
+NAMED_FREE=False  # adli yerler iskele civarina da konabilir; yalnizca iskele koridoru bos kalir
 def excluded(x,z,w,dd):
     if x-9<FL[0]<x+w+9 and z-9<FL[1]<z+dd+9:return True
+    if NAMED_FREE:return (x+w>px-9 and z<pz+5 and z+dd>pz-5) or (x+w>px-8 and z<jz+4 and z+dd>jz-4)
     if x+w>px-20 and z<pz+12 and z+dd>pz-12:return True
     if x+w>px-8 and z<jz+4 and z+dd>jz-4:return True
     return False
@@ -138,15 +141,50 @@ for (bi,bj),b in sorted(blocks.items(),key=lambda kv:-kv[1]['a']):
 # adli yerler
 NM={'restaurant':'market','cafe':'market','school':'ofis','place_of_worship':'ofis','museum':'ofis','hotel':'ofis'}
 def fixname(s):
-    return s if len(s)<=14 else s[:14].rstrip()
+    SH={'Burgazada Sait Faik Abasıyanık İlkokulu':'Sait Faik İlkokulu','Sait Faik Abasıyanık Museum':'Sait Faik Müzesi','Kalpazankaya Restaurant':'Kalpazankaya Restoran','Terki Dünya Manastırı':'Terk-i Dünya Manastırı','Metamorphosis Manastırı':'Metamorfoz Manastırı','Pyrgos Otel Restaurant':'Pyrgos Otel Restoran'}
+    s=SH.get(s,s)
+    return s if len(s)<=26 else s[:26].rstrip()
+# (ad, tur, enlem, boylam): OSM'de ad etiketi olmayan ama haritada gorunen yerler (OSM kartindan elle okundu, yaklasik konum)
+EXTRA=[('Burgazada PTT','ofis',137,91),('Burgazada Eczanesi','market',142,97),('Aile Sağlığı Merkezi','ofis',142,101),
+ ('Burgazada İtfaiyesi','depo',148,103),('Adalar Su Sporları Kulübü','ofis',156,105),('Deniz Otobüsü İskelesi','ofis',141,79),
+ ('Burgazada Muhtarlığı','ofis',138,100)]  # konumlar hucre (x,z): OSM kartindaki goruntuden olcekleyerek
+named=[]
+NAMED_FREE=True
+def nameit(nm,ty,x,z):
+    best=None
+    for b in out:
+        if b['nm'] is not None:continue
+        dx=max(b['x']-x,0,x-(b['x']+b['w']));dz=max(b['z']-z,0,z-(b['z']+b['d']));d=math.hypot(dx,dz)
+        if d<=3.2 and (best is None or d<best[0]):best=(d,b)
+    if best:
+        best[1]['nm']=fixname(nm);best[1]['type']=ty;named.append((nm,'bina',round(best[0],1)));return
+    # yakinda bina yok: bos kara hucresinde yeni bina ekle
+    w,dd=4,3
+    for r in range(0,13):
+        for oz in range(-r,r+1):
+            for ox in range(-r,r+1):
+                if max(abs(ox),abs(oz))!=r:continue
+                bx=int(x)-1+ox;bz=int(z)-1+oz
+                if bx<2 or bz<2 or bx+w>N-2 or bz+dd>N-2:continue
+                if not clear(bx,bz,w,dd) or clash(bx,bz,w,dd) or excluded(bx,bz,w,dd):continue
+                placed.append((bx,bz,w,dd))
+                out.append({'x':bx,'z':bz,'w':w,'d':dd,'floors':2,'st':0,'type':ty,'door':bx+(w>>1),'wall':rnd.choice(WP),'roof':rnd.choice(RP),'seed':rnd.randrange(1000000),'island':True,'nm':fixname(nm)})
+                named.append((nm,'yeni',r));return
+    named.append((nm,'YER YOK',0))
 for e in poi['elements']:
     t=e['tags'];nm=t.get('name')
     kind=t.get('amenity') or t.get('tourism')
     if not nm or kind not in NM:continue
+    if e['type']=='way' and False:continue
     c=e.get('center') or e;x,z=ll(c['lat'],c['lon'])
-    for b in out:
-        if b['nm'] is None and b['x']-1<=x<b['x']+b['w']+1 and b['z']-1<=z<b['z']+b['d']+1:
-            b['nm']=fixname(nm);b['type']=NM[kind];break
+    nameit(nm,NM[kind],x,z)
+for e in poi['elements']:
+    t=e['tags'];nm=t.get('name','')
+    if e['type']=='way' and t.get('amenity')=='place_of_worship' and nm and not any(n[0]==nm for n in named):
+        c=e.get('center');x,z=ll(c['lat'],c['lon']);nameit(nm,'ofis',x,z)
+for nm,ty,x,z in EXTRA:
+    nameit(nm,ty,x,z)
+for n in named:print('AD',*n)
 # orman bolgesi: kiyidan >=4 hucre, bina/yoldan >=3 hucre
 bd=set()
 for b in out:
