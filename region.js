@@ -24,7 +24,7 @@ function baseSpec(k){
  const sign=cw>28&&ch>=20?{x:21.5+ox,z:15.55+oz}:{x:-99,z:-99};
  {const mo=typeof MAPOV!=='undefined'&&MAPOV&&MAPOV[k];if(mo&&mo.pc&&mo.pc.length>1)pc={x:Math.round(mo.pc[0]),z:Math.round(mo.pc[1])}} // haritada elle seçilen başlangıç
  const plot=start?{x0:pc.x-4,z0:pc.z-4,x1:pc.x+4,z1:pc.z+4}:{x0:0,z0:0,x1:0,z1:0};
- const camp=(k===START_KEY&&start)?{x:Math.round(S*.46),z:36}:null; // kamp ayni vadinin kuzeyinde
+ const camp=(k===START_KEY&&start)?(()=>{const mo=(typeof MAPOV_CAMPREF!=='undefined'&&MAPOV_CAMPREF&&MAPOV_CAMPREF[k])||(typeof MAPOV!=='undefined'&&MAPOV&&MAPOV[k]),obs=[];if(mo){for(const c of mo.c||[])obs.push([c[1],c[2],24]);for(const u of mo.u||[])obs.push([u[0],u[1],12]);for(const b of mo.b||[])obs.push([b.x+b.w/2,b.z+b.d/2,Math.max(b.w,b.d)/2+11])}let best=null,bs=-1;for(const [fx,fz] of[[.46,36],[.74,36],[.86,54],[.62,24],[.74,90],[.3,100]]){const x=Math.round(S*fx),z=fz,sc=obs.reduce((m,o)=>Math.min(m,Math.hypot(x-o[0],z-o[1])-o[2]),1e9);if(sc>0)return{x,z};if(sc>bs){bs=sc;best={x,z}}}return best})():null; // kamp ayni vadinin kuzeyinde, elle konan kamplardan uzak // kamp ayni vadinin kuzeyinde
  const ponds=[];if(!start&&!isl){const np=1+(R()*2.3|0),shp=[[5.5,3.2,.2],[3.6,3.6,.05],[7,2.4,.3],[4.4,2.8,.12]];
   for(let i=0;i<np;i++)for(let t=0;t<50;t++){if(camp&&i===0&&t>0)break;const sh=shp[R()*shp.length|0];let x=16+R()*(S-32),z=16+R()*(S-32);
    if(camp&&i===0){x=camp.x+3;z=camp.z+15;if(z>S-10)z=camp.z-16;ponds.push({x,z,rx:5.5,rz:3.2,rot:.5,lob:.2,ph:1.3});continue}
