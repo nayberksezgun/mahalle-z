@@ -13,6 +13,8 @@ function resetBase(){for(const it of BASE.items){const h=PHALF[it.k];if(!NOSOLID
  if(BASE.home>=0){const h=HHALF[BASE.home];setSolid(BASE.hx,BASE.hz,h[0],h[1],BASE.hyaw,0,false)}
  PG.fill(0);BASE.items=[];BASE.home=-1;BASE.bed=null;BASE.benchIn=null;BASE.chests=[];BASE.water=BASE.veg=BASE.wT=BASE.vT=0;BASE.gl=0;BASE.gub=0;BASE.hens=0;BASE.eggs=0;BASE.feed=0;BASE.hd=0;recountBase()}
 // can piece k stand at x,z? (inside=true: in the home interior)
+// cit hucreleri SG'de 2 olarak isaretlenir: carpisma hucre yerine citin gercek ince kutusuyla bakilir (gorunmez kalin duvar olmasin)
+function fenceHit(x,z,r){const q=r*.5;for(const it of BASE.items){if(it.k!=='fence')continue;const px=x-it.x,pz=z-it.z;if(px>1.3||px<-1.3||pz>1.3||pz<-1.3)continue;const c=Math.cos(it.yaw),s=Math.sin(it.yaw),lx=px*c-pz*s,lz=px*s+pz*c;if(Math.abs(lx)<=.5+q&&Math.abs(lz)<=.06+q)return true}return false}
 const pgOf=k=>k==='fence'?1:/^barikat/.test(k)?2:0; // birbirine bitisebilen parca gruplari: cit=1, barikatlar=2
 function canPlace(k,x,z,yaw,inside){
  const h=k==='home'?HHALF[0]:PHALF[k],hx=h[0],hz=Math.max(h[1],.2),c=Math.cos(yaw),s=Math.sin(yaw);
@@ -29,7 +31,7 @@ function addPiece(k,x,z,yaw,inside){
  if(inside&&(k==='chest'||k==='chest2')){const ch={t:k==='chest2'?1:0,x,z,yaw,inv:{}};BASE.chests.push(ch);(IN.chR||(IN.chR=[])).push(ch);const h=PHALF[k];setSolid(x,z,h[0],h[1],yaw,1,true);return}
  if(inside){BASE.bed={x,z,yaw};IN.bed=BASE.bed;IN.bedRef=BASE.bed;const h=PHALF.bed;setSolid(x,z,h[0],h[1],yaw,1,true);return}
  if(k==='home'){BASE.home=0;BASE.hx=x;BASE.hz=z;BASE.hyaw=yaw;const h=HHALF[0];setSolid(x,z,h[0],h[1],yaw,1,false);return}
- const h=PHALF[k];BASE.items.push({k,x,z,yaw,hp:BHP[k]!=null?bhpOf(k):undefined});if(!NOSOLID[k])setSolid(x,z,h[0],h[1],yaw,1,false);if(pgOf(k))obbCells(x,z,h[0],h[1],yaw,2,R2,R2,q=>{PG[q]=pgOf(k)});recountBase()}
+ const h=PHALF[k];BASE.items.push({k,x,z,yaw,hp:BHP[k]!=null?bhpOf(k):undefined});if(!NOSOLID[k])setSolid(x,z,h[0],h[1],yaw,k==='fence'?2:1,false);if(pgOf(k))obbCells(x,z,h[0],h[1],yaw,2,R2,R2,q=>{PG[q]=pgOf(k)});recountBase()}
 function upgradeHome(lv){const o=HHALF[BASE.home],n=HHALF[lv];setSolid(BASE.hx,BASE.hz,o[0],o[1],BASE.hyaw,0,false);
  // new, larger footprint must be clear (the old one is cleared above)
  let ok=true;const c=Math.cos(BASE.hyaw),s=Math.sin(BASE.hyaw);
