@@ -13,6 +13,7 @@ function resetBase(){for(const it of BASE.items){const h=PHALF[it.k];if(!NOSOLID
  if(BASE.home>=0){const h=HHALF[BASE.home];setSolid(BASE.hx,BASE.hz,h[0],h[1],BASE.hyaw,0,false)}
  PG.fill(0);BASE.items=[];BASE.home=-1;BASE.bed=null;BASE.benchIn=null;BASE.chests=[];BASE.water=BASE.veg=BASE.wT=BASE.vT=0;BASE.gl=0;BASE.gub=0;BASE.hens=0;BASE.eggs=0;BASE.feed=0;BASE.hd=0;recountBase()}
 // can piece k stand at x,z? (inside=true: in the home interior)
+const pgOf=k=>k==='fence'?1:/^barikat/.test(k)?2:0; // birbirine bitisebilen parca gruplari: cit=1, barikatlar=2
 function canPlace(k,x,z,yaw,inside){
  const h=k==='home'?HHALF[0]:PHALF[k],hx=h[0],hz=Math.max(h[1],.2),c=Math.cos(yaw),s=Math.sin(yaw);
  if(!inside&&Math.hypot(x-player.x,z-player.z)>9)return false;
@@ -21,14 +22,14 @@ function canPlace(k,x,z,yaw,inside){
    const wx=x+a*c+bz*s,wz=z-a*s+bz*c;
    if(inside){if(wx<.3||wz<.4||wx>IN.W-.3||wz>IN.D-.45)return false;if(wz>IN.D-1.7&&Math.abs(wx-IN.W/2)<1.5)return false;
     const i=Math.floor(wx*IN.S),j=Math.floor(wz*IN.S);if(IN.sg[j*IN.GW+i])return false}
-   else{if(wx<1.5||wz<1.5||wx>N-1.5||wz>N-1.5||!inForest(wx,wz)||isSea(wx,wz)||isSea(wx,wz-.4))return false;const i=Math.floor(wx*2),j=Math.floor(wz*2),q=j*R2+i;if(SG[q]&&!(k==='fence'&&PG[q]))return false}}}
+   else{if(wx<1.5||wz<1.5||wx>N-1.5||wz>N-1.5||!inForest(wx,wz)||isSea(wx,wz)||isSea(wx,wz-.4))return false;const i=Math.floor(wx*2),j=Math.floor(wz*2),q=j*R2+i;if(SG[q]&&!(PG[q]&&PG[q]===pgOf(k)))return false}}}
  return true}
 function addPiece(k,x,z,yaw,inside){
  if(inside&&k==='bench'){BASE.benchIn={x,z,yaw};IN.benchRef=BASE.benchIn;const h=PHALF.bench;setSolid(x,z,h[0],h[1],yaw,1,true);return}
  if(inside&&(k==='chest'||k==='chest2')){const ch={t:k==='chest2'?1:0,x,z,yaw,inv:{}};BASE.chests.push(ch);(IN.chR||(IN.chR=[])).push(ch);const h=PHALF[k];setSolid(x,z,h[0],h[1],yaw,1,true);return}
  if(inside){BASE.bed={x,z,yaw};IN.bed=BASE.bed;IN.bedRef=BASE.bed;const h=PHALF.bed;setSolid(x,z,h[0],h[1],yaw,1,true);return}
  if(k==='home'){BASE.home=0;BASE.hx=x;BASE.hz=z;BASE.hyaw=yaw;const h=HHALF[0];setSolid(x,z,h[0],h[1],yaw,1,false);return}
- const h=PHALF[k];BASE.items.push({k,x,z,yaw,hp:BHP[k]!=null?bhpOf(k):undefined});if(!NOSOLID[k])setSolid(x,z,h[0],h[1],yaw,1,false);if(k==='fence')obbCells(x,z,h[0],h[1],yaw,2,R2,R2,q=>{PG[q]=1});recountBase()}
+ const h=PHALF[k];BASE.items.push({k,x,z,yaw,hp:BHP[k]!=null?bhpOf(k):undefined});if(!NOSOLID[k])setSolid(x,z,h[0],h[1],yaw,1,false);if(pgOf(k))obbCells(x,z,h[0],h[1],yaw,2,R2,R2,q=>{PG[q]=pgOf(k)});recountBase()}
 function upgradeHome(lv){const o=HHALF[BASE.home],n=HHALF[lv];setSolid(BASE.hx,BASE.hz,o[0],o[1],BASE.hyaw,0,false);
  // new, larger footprint must be clear (the old one is cleared above)
  let ok=true;const c=Math.cos(BASE.hyaw),s=Math.sin(BASE.hyaw);
