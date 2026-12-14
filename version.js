@@ -1,5 +1,5 @@
 ﻿// SÃ¼rÃ¼m: her yayÄ±nda burayÄ± artÄ±r (sw.js iÃ§indeki CACHE adÄ±nÄ± da aynÄ± yap).
-window.GAME_VER='0.2.102';window.GAME_DATE='2026-12-14';
+window.GAME_VER='0.2.103';window.GAME_DATE='2026-12-14';
 if('serviceWorker' in navigator&&/^https?:$/.test(location.protocol))addEventListener('load',function(){navigator.serviceWorker.register('sw.js').catch(function(){})});
 // MenÃ¼ baÅŸlÄ±ÄŸÄ±: 4. harf (A) ayrÄ± grup olur, el onu Ã§ekip gÃ¶tÃ¼rÃ¼r (index.html .aA animasyonu). Konum yazÄ± tipinden Ã¶lÃ§Ã¼lÃ¼r.
 function mzSplitA(){var g=document.getElementById('ttl');if(!g||g.querySelector('.aA'))return;var ts=g.querySelectorAll('text');
@@ -13,4 +13,4 @@ function mzSplitA(){var g=document.getElementById('ttl');if(!g||g.querySelector(
  // A, el animasyonundan sonra (yazÄ± tipi yÃ¼klenince) oluÅŸtuÄŸu iÃ§in dÃ¶ngÃ¼sÃ¼ geÃ§ baÅŸlar: elin dÃ¶ngÃ¼sÃ¼ne eÅŸitle
  try{var h=document.querySelector('.fx-hand'),ha=h&&h.getAnimations()[0],aa=a.getAnimations()[0];if(ha&&aa&&ha.startTime!=null)aa.startTime=ha.startTime}catch(e){}}
 addEventListener('load',function(){(document.fonts&&document.fonts.ready?document.fonts.ready:Promise.resolve()).then(function(){setTimeout(mzSplitA,50)})});
-document.addEventListener('DOMContentLoaded',function(){var e=document.getElementById('verL');if(e)e.textContent='v'+GAME_VER+' Â· '+GAME_DATE});
+document.addEventListener('DOMContentLoaded',function(){var e=document.getElementById('verL');if(e)e.textContent='v'+GAME_VER+' · '+GAME_DATE});

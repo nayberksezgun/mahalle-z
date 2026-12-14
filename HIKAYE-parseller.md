@@ -28,7 +28,7 @@ Sıra: Sessiz Vadi → Korkuteli → Panematikos → Fabrika → Kurt Deresi →
 - Murat — kurtarıcı, Elif'in ağabeyi. "O helikopterden mi indin? Tabancayla mı geldin buraya, deli misin!"
 - Hatice Hanım — kampın sözcüsü, annenin sıcaklığı.
 - Elif — 8 yaş, az konuşur. "Büyük bir adam vardı. Uçaktan düşen."
-- Cemal Amca — vadinin dışını bilen yaşlı. "Umut iyidir, ama gerçekten kaçma."
+- Cemal Amca — vadinin dışını bilen yaşlı. "Umut iyidir, ama gerçeklerden kaçma."
 - Orhan, Sabri, Kazım, Nuray, Usta Remzi — kamp zinciri ve köprü.
 
 **Atlas'ın kaydı (1/9)** — şehirde, köprünün karşısında, eski belediye telsiz odası (öneri).

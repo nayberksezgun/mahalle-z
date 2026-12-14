@@ -77,7 +77,7 @@ Hatice, Cemal Amca, Zeynep, Ali, Murat, Elif. Konuşmaları `campTalk`, `aliTalk
 ## CEMAL AMCA
 - **Yer:** Hatice'nin kampı. Görünüm: yaşlı erkek.
 - **Hikâye rolü:** Kampın en yaşlısı, ayağı kırık, kamptan ayrılamıyor. Vadinin dışını bilen tek kişi.
-- **Kişilik / ses:** Ağırbaşlı, gerçekçi. "Umut iyidir, ama gerçekten kaçma."
+- **Kişilik / ses:** Ağırbaşlı, gerçekçi. "Umut iyidir, ama gerçeklerden kaçma."
 - **Motivasyon:** Oyuncuyu doğru yöne yönlendirip boşuna ölmesini engellemek.
 - **Oyundaki işlevi:** Hatice'yle konuşulduktan sonra bilgi verir: Atlas köprüden şehre geçmiş, oradan batıya, Korkuteli yoluna gitmiş. Ana Merkez'in yeri hakkında yalnızca söylenti bilir ("denize doğru bir yer derler"). Tarkan'ı ve hapishane iskelesini bilmez.
 - **Ödül:** 30 XP ve "Önemli ipucu: Atlas'ın izi şehirde, sonra Korkuteli".
