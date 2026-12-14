@@ -32,5 +32,6 @@ window.MAPOV={
 }
 };
 // Test: oyunu ?harita=yerel ile açınca düzenleyicinin tarayıcıya kaydettiği harita kullanılır.
+window.MAPOFF_VER=1;
 window.MAPOFF=[2,7,10,11,13,14]; // kapatilan bolgeler (dunya haritasinda yok, gecit yok)
 (function(){try{if(/[?&]harita=yerel/.test(location.search)){var o=JSON.parse(localStorage.getItem('mz_mapov')||'null');if(o)window.MAPOV=o;var f=JSON.parse(localStorage.getItem('mz_mapoff')||'null');if(f)window.MAPOFF=f}}catch(e){}})();
