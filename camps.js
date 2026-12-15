@@ -55,11 +55,12 @@ function campLayout(cid,ya){
 // Oyuna yerleştirme (genRegion içinden, placeProps'tan sonra)
 // harita düzenleyicideki NPC'ler: MAPOV[k].u = [[x,z,yaw,ad,"cümle|cümle",görünüm]] -> dokununca konuşan kamp-tipi NPC (CAPT)
 function placeUNPC(sp){
- const o=typeof MAPOV!=='undefined'&&MAPOV&&MAPOV[sp.k],U=o&&o.u;if(o&&o.l)for(const l of o.l)lootables.push({x:l[0],z:l[1],kind:'crate',full:true,r:1.3,name:l[2],cont0:l[3],cont:JSON.parse(JSON.stringify(l[3])),once:1,keep:1});if(!U)return;
+ const o=typeof MAPOV!=='undefined'&&MAPOV&&MAPOV[sp.k],U=o&&o.u;if(!U)return;
  const SK=['#d8a47e','#c89878','#b98a68'],HR=['#2a2018','#5a3a22','#8a8a90','#3a2a22'];
  U.forEach((u,n)=>{const [x,z,yw,nm,tx,oc,qs]=u,jo=CAMPJ[oc]?oc:'cem';if(x<1||z<1||x>N-1||z>N-1)return;
   CAPT.push({x,z,y:0,fx:Math.sin(yw||0),fz:Math.cos(yw||0),walk:0,mv:0,camp:1,id:'u'+n,nm:(nm||'').toUpperCase()||'YABANCI',ln:String(tx||'').split('|').filter(Boolean),qst:qs||null,
    look:{g:(jo==='hat'||jo==='zey')?'f':'m',job:1,jobObj:CAMPJ[jo],ck:jo,skin:H(SK[n%3]),hair:H(HR[n%4]),si:1,hi:n%4,nohat:true}})})}
+function placeLoots(sp){const o=typeof MAPOV!=='undefined'&&MAPOV&&MAPOV[sp.k];if(o&&o.l)for(const l of o.l)lootables.push({x:l[0],z:l[1],kind:'crate',full:true,r:1.3,name:l[2],cont0:l[3],cont:JSON.parse(JSON.stringify(l[3])),once:1,keep:1})} // harita düzenleyici dışı özel sandıklar (kamplardan sonra eklenir: eski kayıtlardaki sandık sırası bozulmasın)
 function placeCamps(sp){
  placeUNPC(sp);CAMPG=[];CAMPC=[];const L=campList(sp.k);if(!L)return;
  for(const c of L){const cid=c[0],cx=c[1],cz=c[2],D=CAMPD[cid];if(!D)continue;if(D.k!=='h')CAMPC.push({x:cx,z:cz,r:D.r});const Ly=campLayout(cid,c[3]||0),lv=D.lv,g={id:cid,i:L.indexOf(c),lv,k:D.k,al:0,list:[]};

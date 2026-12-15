@@ -4,7 +4,7 @@
 // Ada (Burgaz) varsayılanı isle.js içindedir.
 // NPC görevi (7. eleman): {n:ad, h:ipucu, a:istek, r:hatırlatma, ok:teşekkür, done:bitince, t:'bring'|'clear', it:{eşya:adet}, cid:kampNo (c listesindeki sıra), rw:{eşya:adet}, xp, req:önce bitmesi gereken NPC no ('u4'), lock:kilitliyken söylediği}
 // Özel: {brg:1} = köprü ustası (köprü malzeme listesini söyler).
-window.MAPOV_VER=5; // harita düzenleyici: bu sayı değişince tarayıcıdaki eski kayıt yerine bu dosya kullanılır
+window.MAPOV_VER=6; // harita düzenleyici: bu sayı değişince tarayıcıdaki eski kayıt yerine bu dosya kullanılır
 window.MAPOV={
 // Sessiz Vadi (başlangıç, bölge 6): oyuncu güneyden (72,129) doğar, şehir kuzeybatıda (0-44, 0-32).
 // Vadiyi doğudan batıya (denize doğru) bir nehir ikiye böler (rv). Köprü kırık: malzemeyle onarılır. Kamplar ve NPC'ler nehrin güney (orman, başlangıç) yakasında; şehir kuzeyde. vl: doğu/batı yamaçlar.
@@ -18,6 +18,7 @@ window.MAPOV={
   ["hurda",82,84,2.4],     // 2: Hurdacı Kampı (zararsız)
   ["surv",110,118,0]         // 3: Hayatta Kalanlar Kampı (zararsız)
  ],
+ l:[[30.5,13.5,"Belediye Telsiz Odası",{atlasKayit:1}]], // Atlas'ın 1. kaydı (şehir, nehrin karşısı)
  u:[
   [101,92,1.6,"YARALI KAZIM","Burada… burada biraz dinleniyorum. Bacağım…|Haydutlar çantamı aldı. Bir de bandajım yok.|Doğudaki pusuda dört haydut var. Çadırların arkasındaki sandıkta tuhaf bir silah gördüm, semaver gibi bir şey. Tek başına yaklaşma.","cem",
    {n:"Pusuyu Temizle",h:"Haydut Pususu'ndaki dört haydutu temizle, Kazım'a haber ver.",a:"Dört haydut, ikisi silahlı. Çantamı ve bandajlarımı onlar aldı. Pusuyu temizlersen ben de rahat ederim, kimse bu yoldan korkmadan geçer. Yapabilir misin?",r:"Pusu hâlâ ayakta. Dört haydutu da temizlemen lazım.",ok:"Başardın! Allah senden razı olsun. Çantamda eski bir köprü planı vardı, ustalar bilir. Hayatta Kalanlar Kampı'nda Nuray’ın yanında köprü işinden anlayan biri var. Al, bunlar senin.",done:"Bacağım daha iyi. Nuray’a selamımı ilet.",t:"clear",cid:0,rw:{bakir:2,bandaj:5,kalas:20,kontrplak:10,tas:20},xp:90,req:"u1",lock:"Önce Hurdacı Sabri’ye uğra. Haydutlarla baş edebilmen için ondan bir şeyler öğrenmelisin."}],
@@ -61,6 +62,7 @@ window.MAPOV={
 }
 };
 // Test: oyunu ?harita=yerel ile açınca düzenleyicinin tarayıcıya kaydettiği harita kullanılır.
+window.FAZ4=0; // 1: hapishane iskelesi/Tarkan/ada geçişi açılır (hikâye Faz 4)
 window.MAPOFF_VER=2;
 window.MAPOFF=[0,1,2,3,4,8,9,10,11,12,13,14,15]; // kapatilan bolgeler (dunya haritasinda yok, gecit yok)
 (function(){try{if(/[?&]harita=yerel/.test(location.search)){var o=JSON.parse(localStorage.getItem('mz_mapov')||'null');if(o)window.MAPOV=o;var f=JSON.parse(localStorage.getItem('mz_mapoff')||'null');if(f)window.MAPOFF=f}}catch(e){}})();
