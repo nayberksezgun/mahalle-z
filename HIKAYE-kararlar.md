@@ -119,3 +119,5 @@ Kullanıcı bu değişiklikleri toplu onayladı. Ayrıntı: `HIKAYE-parseller.md
 - **Faz 1'de yalnızca Sessiz Vadi ve Korkuteli açık** (`MAPOFF` ile diğerleri kapalı). Faz ilerledikçe sıradaki bölge `MAPOFF`'tan çıkarılır.
 - **Korkuteli girişi:** Sessiz Vadi'nin **doğu kenarındaki** geçitler (şehir/kuzey yakası). Nehrin karşısına geçilmeden (köprü) kapalı: "Doğu yolu şimdilik kapalı. Önce nehrin karşısına geç." Hikâyedeki "şehrin batı çıkışı" ifadesi **doğu çıkışı** olarak okunur. Telsiz odası kaydı (kayıt 1) yapılınca bu kilidin bağı kayda taşınacak (şimdilik köprüye bağlı).
 - **Hapishane:** `prisonKey()` sabit 9 (Hapishane parseli).
+- **Korkuteli v0.2.112 (kodda):** Bekçi Salih (Barikat, Kara Bayrak izi), Gülay (Eczaneyi sar, İlaç listesi, Karanlık sokak), Hasan Usta (Sigortalar, Jeneratör yakıtı, Kablo hattı) = 8 görev. Haritada eczane haydut kampı ve doğuda Kara Bayrak karakolu var. NPC başına sıralı görev listesi desteği eklendi.
+- **Korkuteli'de eksik 4 görev:** Hasan'ı bulma (şimdilik NPC'nin kendisi), Karakol deposu (Kara Bayrak listesi), Trafoyu çalıştır + saldırıya dayanma (dalga mekaniği), Atlas'ın kaydı (kayıt paneli). Sonraki adım.

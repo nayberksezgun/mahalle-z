@@ -4,7 +4,7 @@
 // Ada (Burgaz) varsayılanı isle.js içindedir.
 // NPC görevi (7. eleman): {n:ad, h:ipucu, a:istek, r:hatırlatma, ok:teşekkür, done:bitince, t:'bring'|'clear', it:{eşya:adet}, cid:kampNo (c listesindeki sıra), rw:{eşya:adet}, xp, req:önce bitmesi gereken NPC no ('u4'), lock:kilitliyken söylediği}
 // Özel: {brg:1} = köprü ustası (köprü malzeme listesini söyler).
-window.MAPOV_VER=3; // harita düzenleyici: bu sayı değişince tarayıcıdaki eski kayıt yerine bu dosya kullanılır
+window.MAPOV_VER=4; // harita düzenleyici: bu sayı değişince tarayıcıdaki eski kayıt yerine bu dosya kullanılır
 window.MAPOV={
 // Sessiz Vadi (başlangıç, bölge 6): oyuncu güneyden (72,129) doğar, şehir kuzeybatıda (0-44, 0-32).
 // Vadiyi doğudan batıya (denize doğru) bir nehir ikiye böler (rv). Köprü kırık: malzemeyle onarılır. Kamplar ve NPC'ler nehrin güney (orman, başlangıç) yakasında; şehir kuzeyde. vl: doğu/batı yamaçlar.
@@ -28,6 +28,31 @@ window.MAPOV={
   [106,114,2.4,"USTA REMZİ","Köprüyü soruyorsan buradayım evladım.","cem",{brg:1}],
   [31,93,.6,"NÖBETÇİ ORHAN","Dur, dur! Silahı indir, ateş etmeyeceğiz.|Biz nehrin kıyısını gözetliyoruz. Dünden beri zombiler suya dalıp gidiyor, ama ne zaman köprüye gelirler bilemiyoruz.|Telsizimizin pili bitti, fener de yok. Gözümüz kör gibi.","ali",
    {n:"Nöbetçi Malzemesi",h:"3 pil ve 4 konserve getir, Nöbetçi Orhan’a ver.",a:"Telsiz çalışmazsa kampı uyaramayız. Üç pil ve nöbet için dört konserve getirirsen sana yardım ederim, silah için de mermi veririm.",r:"Üç pil, dört konserve. Pil olmadan telsiz susuyor.",ok:"Sağ ol! Telsiz çalıştı. Al şu mermileri. Doğuda Hurdacı Sabri var; telsiz parçalarını o satar, ona selam söyle.",done:"Nöbet bende, rahat ol.",t:"bring",it:{pil:3,konserve:4},rw:{mermi:15,kalas:15,civi:15},xp:50}]
+ ]
+}
+,
+// Korkuteli (bölge 7, hikâye parseli 2): kasaba kuzeybatıda (0-44, 0-61), geçit batıdan (Sessiz Vadi). Sokaklar x=13.5/30.5 ve z=13.5/30.5/47.5 üzerinde.
+// GÖREV ZİNCİRİ: Bekçi Salih (u0: barikat > Kara Bayrak izi), Gülay (u1: eczane > ilaç listesi > karanlık sokak), Hasan Usta (u2: sigortalar > jeneratör yakıtı > kablo hattı).
+"7":{
+ c:[
+  ["pusu",13.5,47.5,0],     // 0: Eczaneyi saran haydutlar (Gülay)
+  ["karakol",62,26,1.5]     // 1: Terk edilmiş karakol, Kara Bayrak izi (Salih)
+ ],
+ u:[
+  [8,30.5,1.57,"SOKAK BEKÇİSİ SALİH","Dur bakalım. Buralar bir zamanlar sessiz bir kasabaydı, şimdi barikatlar ve karanlık sokaklar var.|Elektrik gitti, sesler çoğaldı. Gece kimse dışarı çıkmıyor.","cem",[
+   {n:"Barikat",h:"6 kalas getir, Salih'e ver.",a:"Giriş barikatı çürüdü. Geceleri o yoldan bir şey geçerse bütün kasaba uyanır. Altı kalas getirirsen yeniden çakarım.",r:"Altı kalas. Hâlâ eksik.",ok:"Sağlam oldu. Artık geceleri yola bakmayı bırakabilirim. Al şunu, işine yarar.",done:"Barikat ayakta. Sağ ol.",t:"bring",it:{kalas:6},rw:{konserve:2,mermi:6},xp:40},
+   {n:"Kara Bayrak izi",h:"Doğudaki terk edilmiş karakolu temizle, Salih'e haber ver.",a:"Duvarlarda kara bayrak çizilmiş. Kara Bayrak adlı bir takım buraya uğrayıp karakolu üs yapmış. Orada ne aradıklarını bilmek isterim.",r:"Karakolda hâlâ onlar var.",ok:"Demek bayrağı oraya astılar. Bu kasabayı da aradılar demek. Atlas diye birini sordular mı, bilmiyorum.",done:"Karakol temizlendi, kasaba biraz rahatladı.",t:"clear",cid:1,req:"u0",lock:"Önce barikatı onaralım.",rw:{bandaj:2,mermi:10,konserve:1},xp:70}
+  ]],
+  [13.5,38,3.14,"GÜLAY","Eczanemin vitrinine bir daha bakmadım. Camlar kırıldı, raflar boşaldı.|İlaç yok, ama ağrı kesici niyetine sohbet var. Otur, anlat.","zey",[
+   {n:"Eczaneyi sar",h:"Güneydeki eczaneye yerleşen haydutları temizle, Gülay'a haber ver.",a:"Eczaneye birkaç adam yerleşmiş. İçeride kalan ilaçlar hâlâ benim sayılır. Onları dışarı atabilir misin?",r:"Eczane hâlâ onların elinde.",ok:"İşte raflarım. Boş ama benim. Sağ ol, gerçekten.",done:"Eczane yeniden benim. Sağ ol.",t:"clear",cid:0,rw:{bandaj:2,su:2},xp:50},
+   {n:"İlaç listesi",h:"4 bandaj ve 3 su getir, Gülay'a ver.",a:"Hasan Usta'nın dizi kötü, çocuklardan biri ateşli. Dört bandaj ve üç su getirirsen kendi ilacımı yaparım.",r:"Dört bandaj, üç su.",ok:"Bu işe yarar. Al, bu ilk yardım çantası sende dursun.",done:"İlaçlar yerini buldu.",t:"bring",it:{bandaj:4,su:3},rw:{ilkYardim:1},xp:50},
+   {n:"Karanlık sokak",h:"1 el feneri ve 2 pil getir, Gülay'a ver.",a:"Alt mahalle karanlıkta kaldı. Oradaki yaşlılar dışarı çıkamıyor. Bir el feneri ve iki pil getirirsen sokak sokak dolaşıp onlara bakarım.",r:"Bir el feneri, iki pil.",ok:"Karanlıktan korkmayan biri çıkardı bu işi. Alt mahallenin yaşlıları sana dua ediyor.",done:"Alt mahalle yeniden nefes alıyor.",t:"bring",it:{fener:1,pil:2},rw:{konserve:3,su:2},xp:60}
+  ]],
+  [30.5,22,3.14,"HASAN USTA","Kablo yalan söylemez. Direk eğri durursa kablo gerilir, kopar, o kadar.|Ben burada trafoya bakıyorum. Eski işim.|Elektrik gelirse kasaba ayağa kalkar. Gelmezse bu karanlıkta herkes birbirini yer.","ali",[
+   {n:"Sigortalar",h:"4 demir ve 4 bakır tel getir, Hasan Usta'ya ver.",a:"Sigorta kutularının içi yanmış. Dört demir ve dört bakır telden yenisini yaparım. Bakır telde ince iş var, sen toparla.",r:"Dört demir, dört bakır tel. Daha fazlasını yapamam.",ok:"Sigorta tamam. Bakalım hat tutacak mı.",done:"Sigortalar yerinde.",t:"bring",it:{demir:4,bakir:4},rw:{konserve:2,pil:2},xp:60},
+   {n:"Jeneratör yakıtı",h:"2 jeneratör yakıtı getir, Hasan Usta'ya ver.",a:"Trafoyu çalıştırmadan önce jeneratörle hattı denemem lazım. İki bidon yakıt lazım. Şehirdeki benzinlik, depo, garaj, bir yerlerde bulursun.",r:"İki bidon yakıt, ikisi de dolu olsun.",ok:"Güzel. Jeneratör homurdandı. Hat ölü değil, sadece uyuyor.",done:"Jeneratör hazır.",t:"bring",it:{yakit:2},req:"u2",lock:"Önce sigortaları yenileyelim.",rw:{mermi:8,bandaj:1},xp:80},
+   {n:"Kablo hattı",h:"4 ince ip ve 4 bakır tel getir, Hasan Usta'ya ver.",a:"Direkler arasındaki kablo koptu. Dört ince ip ve dört bakır telle yeniden çekerim. Bu iş bitince trafo çalışır.",r:"Dört ince ip, dört bakır tel.",ok:"Hat bağlandı. Kablo yalan söylemez dedim, bu sefer doğruyu söyledi. Trafo kükredi!",done:"Trafo çalışıyor. Kasaba bir dakikalığına ışığa kavuştu.",t:"bring",it:{ip:4,bakir:4},req:"u2.1",lock:"Önce jeneratörü deneyelim.",rw:{pil:4,fener:1,bandaj:2},xp:120}
+  ]]
  ]
 }
 };
