@@ -72,7 +72,7 @@ Hatice, Cemal Amca, Zeynep, Ali, Murat, Elif. Konuşmaları `campTalk`, `aliTalk
 ## MURAT
 - **Rol:** Kampın genç nöbetçisi, Elif'in ağabeyi. Kendi silahı Zıpkın Atıcı (arbalet benzeri). Oyuncuyu yönlendirir, mızrak verir, savaşta destek olur. Elif bulununca kendi zıpkın atıcısının yedeğini (eşini) oyuncuya verir.
 - **İşlev:** Ortam yoldaşı, nehre girmez (suya girerse oyuncunun yanına geçer).
-- **Parsellerdeki yeri:** Sessiz Vadi'de ayrılır, kampta kalır ("Ben kampı bırakamam."). Çamlıbel'de Hatice'nin kampıyla, kafileyle döner; son günlerde (Çamlıbel, Hapishane, Burgaz) oyuncunun yanında savaşır. Tahliye listesine girmez; hep oyuncuyla son teknededir, oyuncu kurtulduğu için o da kurtulur (bkz. `HIKAYE-parseller.md`).
+- **Parsellerdeki yeri:** Sessiz Vadi'de ayrılır, kampta kalır ("Ben kampı bırakamam."); ayrılırken kamp telsizini verir (kanal 3). Kurt Deresi'ndeki seçim gecesi oyuncunun çağrısıyla kampı kafile olarak yola çıkarır. Çamlıbel'de Hatice'nin kampıyla, kafileyle döner; son günlerde (Çamlıbel, Hapishane, Burgaz) oyuncunun yanında savaşır. Tahliye listesine girmez; hep oyuncuyla son teknededir, oyuncu kurtulduğu için o da kurtulur (bkz. `HIKAYE-parseller.md`).
 
 ## CEMAL AMCA
 - **Yer:** Hatice'nin kampı. Görünüm: yaşlı erkek.

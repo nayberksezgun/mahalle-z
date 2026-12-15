@@ -80,7 +80,7 @@ Taslak. Onaylanmadan oyuna işlenmedi.
 - **Teknik:** mevcut `tutS.kemal`, gri kart (`kartGri`, prison.js). Diğerleri henüz yok.
 
 ## TARKAN KAPTAN
-- **Yer:** Hapishane iskelesi (oyunda şimdilik Sessiz Vadi güney iskelesinde; taşıma parsel işinde). Görünüm: `cem` tipi.
+- **Yer:** Hapishane iskelesi (oyunda şimdilik Sessiz Vadi güney iskelesinde; taşıma parsel işinde). Ara dönem (Faz 1–3): Sessiz Vadi'de yoktur, iskelede yalnızca notu kalır ("Hapishane iskelesine döndüm. Tekne benimle."); ayrıntı `HIKAYE-parseller.md`, "Kod yapılacakları: tekne ara dönemi". Görünüm: `cem` tipi.
 - **Hikâye rolü:** Mahkûmları geceleri Burgaz'a taşıyan teknenin eski kaptanı. Kimseyi geri getirmedi; vicdan azabı çekiyor. Adaya tek yol onun teknesi.
 - **Kişilik / ses:** Ağır, az konuşan, deniz gibi. "Her gece on kişi götürdüm. Bir tanesini geri getirmedim."
 - **Motivasyon:** Bir kez de olsa insanları geri getirmek.

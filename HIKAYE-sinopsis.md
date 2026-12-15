@@ -32,7 +32,8 @@ Atlas bunu öğrendi, ekibi bozuldu. Radyo yayınları sağ kalanları uyarmak v
 ## Hikâye akışı
 Hikâye 10 parselde oynanır (her parselde 10–20 görev, zorluk artar; ayrıntı `HIKAYE-parseller.md`):
 **Sessiz Vadi → Korkuteli → Panematikos → Fabrika → Kurt Deresi → Sisli Koru → Karanlık Koru → Çamlıbel → Hapishane → Burgaz.**
-Parsel 1–9'un her birinde Atlas'ın bir ses kaydı var ("Atlas'ın kayıtları: 3/9"). Her kayıt hikâyeden bir parça ve adadaki gizli girişe dair bir ipucu verir.
+Parsel 1–9'un her birinde Atlas'ın bir ses kaydı var ("Atlas'ın kayıtları: 3/9"). Her kayıt hikâyeden bir parça ve adadaki gizli girişe dair bir ipucu verir. Her kayıttan sonra oyuncunun Atlas'la geçmişinden bir hatıra açılır (10 hatıra, `HIKAYE-hatiralar.md`).
+Oyun dört fazda yayınlanır (Faz 1: Sessiz Vadi + Korkuteli; Faz 2: Panematikos + Fabrika; Faz 3: Kurt Deresi + Sisli Koru + Karanlık Koru; Faz 4: Çamlıbel + Hapishane + Burgaz); her faz bir kapanış sahnesiyle biter (`HIKAYE-parseller.md`, "Üretim planı").
 
 **I. Yarı: Kardeşimi bul** (parsel 1–4)
 1. **Sessiz Vadi:** Hermes hattı, personel dosyası (ad, meslek kılıfı), helikopterle iniş, zombi pususu, Murat'ın kurtarışı. Elif'i bul; Elif "uçaktan düşen büyük adamı" gördüğünü söyler. Kamp zinciri, köprü, şehirde Atlas'ın 1. kaydı ("Ana Merkez bir adada").
@@ -41,13 +42,13 @@ Parsel 1–9'un her birinde Atlas'ın bir ses kaydı var ("Atlas'ın kayıtları
 4. **Fabrika:** Kara Bayrak'ın üssü. Reis Bora ve telsizci Deniz; onlar da Atlas'ın yayınını dinliyor.
 
 **Ortada: gerçek ortaya çıkar** (parsel 5, Kurt Deresi)
-Röle kulesinde Atlas'ın uyarı yayını: ekibin asıl görevi belgeleri yok etmekti, Hermes Ana Merkez ve Mahalle'yi bombalayacak, oyuncunun kendisi de silinebilir. Hemen ardından Ramo'yla telsiz sahnesi ve dal seçimi. Geri sayım başlar (Dal A 30 gün, Dal B 20 gün) ve oyun boyunca görünür kalır.
+Röle kulesinde Atlas'ın uyarı yayını: ekibin asıl görevi belgeleri yok etmekti, Hermes Ana Merkez ve Mahalle'yi bombalayacak, oyuncunun kendisi de silinebilir. Hemen ardından Ramo'yla telsiz sahnesi ve dal seçimi. Geri sayım başlar (Dal A 40 gün, Dal B 28 gün) ve oyun boyunca görünür kalır. Aynı gece oyuncu kamp telsiziyle Murat'a "Kampı topla" der: Sessiz Vadi'deki kamp kafile olarak yola çıkar, yol boyunca oyuncunun yardım ettiği insanları toplayarak Çamlıbel'e ilerler.
 
 **II. Yarı: Hermes'e karşı ne yapacak?** (parsel 6–10)
 Hermes'e güvenmek artık seçenek değildir. Asıl soru, ona karşı nasıl davranılacağı. Oyuncu bu soruyu Kurt Deresi'ndeki telsiz sahnesinde cevaplar ve bu cevap iki dalı belirler.
-- **Sisli Koru, Karanlık Koru:** Atlas'ın tahliye ağı, eski güvenlik hattı, mahkûm kamyonları.
-- **Çamlıbel:** Tahliye kampı, sefer listesi; ada ilk kez görünür ("B-7" = Aya Yani Kilisesi).
-- **Hapishane:** Kesin kanıt (denek kayıtları), Kemal, Tarkan'ın teknesi, Atlas'ın son kaydı (girişin kesin yeri). Atlas'ın yazılı notu ek ipucudur. Tahliye seferleri başlar.
+- **Sisli Koru, Karanlık Koru:** Muhtar Fikret'in sise kaçmış grubu ve Atlas'ın emanet kaseti; eski güvenlik hattı, ölü nöbetçinin defteri, mahkûm kamyonları. Kafile arka planda ilerler, oyuncu telsizle karar verir.
+- **Çamlıbel:** Kafile ve Fikret'in grubu yaylada toplanır, Murat yeniden katılır; sefer listesi; ada ilk kez görünür ("B-7" = Aya Yani Kilisesi).
+- **Hapishane:** Kesin kanıt (denek kayıtları), Kemal, Tarkan'ın teknesi, Atlas'ın son kaydı (girişin kesin yeri). Atlas'ın yazılı notu ek ipucudur. Fikret iskelede sığınağı kurar, kafile iskeleye iner, tahliye seferleri başlar.
 - **Burgaz:** Adayı keşfet, kilisedeki gizli girişi bul, yer altına in, Atlas'ı ilk kez orada bul, son.
 
 ### Dal A — Sessiz yol (Hermes'i oyala)
@@ -59,10 +60,10 @@ Hermes'e güvenmek artık seçenek değildir. Asıl soru, ona karşı nasıl dav
 
 ### Dal B — Açık yol (Hermes'e karşı)
 - Oyuncu Hermes'e her şeyi bildiğini söyler ya da telsizi kapatır. Kılıf bozulur.
-- Hermes yardımı keser, tahliyeyi zorlaştırır, peşine ikinci bir ekip (Hermes-2) yollar. Ama oyuncu tamamen özgürdür: silah, kamplar ve yayın kullanılabilir. Kara Bayrak'la ittifak ya da savaş seçenekleri açılır.
-- Bedeli: kendi başınadır. Süre daha kısadır (20 gün), Hermes'in ikinci ekibi peşindedir.
+- Hermes yardımı keser, tahliyeyi zorlaştırır, peşine ikinci bir ekip yollar (adsız bir birlik; sesi Ramo'dur). Ama oyuncu tamamen özgürdür: silah, kamplar ve yayın kullanılabilir. Kara Bayrak'la ittifak ya da savaş seçenekleri açılır.
+- Bedeli: kendi başınadır. Süre daha kısadır (28 gün), Hermes'in ikinci ekibi peşindedir.
 
-İki dalda da ortak kısıtlar: **süre** (geri sayım), **kapasite** (tahliye yalnızca Tarkan'ın teknesiyle, karşı kıyıdaki Yalıçam köyüne: toplam ~60 kişi, sefer başı ~12, 5 sefer, her gidiş-dönüş 1 oyun günü; kalan gün kaç seferin yetişeceğini belirler; listeyi oyuncu sıralar, Elif ve Hatice ilk seferde; Murat oyuncuyla son teknede), **belgeler** (hem deneyin kanıtı hem de ilaç çalışması).
+İki dalda da ortak kısıtlar: **süre** (geri sayım), **kapasite** (tahliye yalnızca Tarkan'ın teknesiyle, karşı kıyıdaki Yalıçam köyüne: toplam ~60 kişi, sefer başı ~12, 5 sefer, her gidiş-dönüş 1 oyun günü; kalan gün kaç seferin yetişeceğini belirler; listeyi oyuncu sıralar, Elif ve Hatice ilk seferde; Murat oyuncuyla son teknede; insanlar iskeleye Murat'ın kafilesiyle ve Fikret'in iskele sığınağıyla gelir), **belgeler** (hem deneyin kanıtı hem de ilaç çalışması).
 
 ## Sonlar (iki dal, iki son)
 **Dal A → Son 1: Sessiz kurtuluş.** Sahte nüshayı Ramo'ya teslim edersin. Sağ kalanlar seferlerle Yalıçam'a taşınmıştır; gerçek belgeler, Atlas, Murat ve sen son tekneyle adadan çıkarsınız. Kemal yer altında kaybolur; ne olduğunu kimse bilmez. Hermes bombalar; sahte nüshayı fark ettiğinde Mahalle çoktan boşalmıştır. Atlas'la sağ kalanlar kurtulur. Ama devletin gözünde ölüsünüz ve dünya olanı hiç öğrenmez. Saklanarak yaşarsınız.
@@ -88,7 +89,9 @@ Hermes'e güvenmek artık seçenek değildir. Asıl soru, ona karşı nasıl dav
 - **Atlas'ın kayıtları.** 9 ses kaydı, toplanan parça olarak panelde "x/9".
 - **Elif.** Atlas'ı gördüğünü söyleyen cümle ("uçaktan düşen büyük adam").
 - **Radyo.** Atlas'ın yayınları patlama uyarısına doğru ilerler (ilk yayın sakin, sonrakiler acil).
-- **Ramo'yla telsiz sahnesi** (Kurt Deresi; dalı belirleyen seçim) ve geri sayım göstergesi (30/20 gün).
+- **Ramo'yla telsiz sahnesi** (Kurt Deresi; dalı belirleyen seçim) ve geri sayım göstergesi (40/28 gün; sayaç yalnızca uykuda, parsel geçişinde ve sabit bekleme adımlarında ilerler).
+- **Kafile ve kamp telsizi.** Kafile durumu paneli, Kafile Yolu olayları ve eskortları, iskele sığınağı.
+- **Tekne ara dönemi.** Faz 1–3'te Tarkan ve tekne Sessiz Vadi'de yok; ayrıntı `HIKAYE-parseller.md`, "Kod yapılacakları: tekne ara dönemi".
 - **Yeni haritalar:** Burgaz yer altı (Ana Merkez); parseller için gerekli NPC'ler `NPC-parseller.md`.
 - **Sonlar** iki bitiş ekranı (Sessiz kurtuluş, Gerçek ve bedel), kurtarılan sayısına göre metin.
 

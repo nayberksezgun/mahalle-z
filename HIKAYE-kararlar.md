@@ -25,15 +25,15 @@ Kullanıcıyla soru-cevapla alınan kararlar. Diğer HIKAYE-*.md taslakları bun
 
 ### İlerleme, geri sayım, son
 - **Her parsel bir parça verir: Atlas'ın ses kayıtları.** Atlas her parselde bir kayıt bırakır; her kayıt hikâyeden bir parça anlatır ve Ana Merkez girişine dair bir ipucu verir. Hapishane'deki son kayıt adadaki gizli girişin yerini söyler. Ana görev panelinde "Atlas'ın kayıtları: 3/9" gibi görünür.
-- **Geri sayım oyun günüyle.** Gerçek ortaya çıkınca başlar (ör. "30 gün kaldı"). Biterse son daha kötü olur (daha az kişi kurtulur), oyun kilitlenmez.
+- **Geri sayım oyun günüyle.** Gerçek ortaya çıkınca başlar (ör. "40 gün kaldı"; süre 2026-12-15'te değişti). Biterse son daha kötü olur (daha az kişi kurtulur), oyun kilitlenmez.
 - **Dal B'de Ana Merkez'de kalan Atlas.** Kardeşini sonunda bulursun ve hemen kaybedersin.
 
 ### Parsel taslağı sonrası (HIKAYE-parseller.md)
 - **Gizli giriş: Burgaz'daki Aya Yani Kilisesi** (isle.js'te var). İtfaiye su deposu önerisi reddedildi; kayıtlardaki ipuçları (kırmızı kapı, kule, su, "soldan yedinci bina") kiliseye göre yeniden yazılacak.
-- **Geri sayım: 30 gün, Dal B'de 20 gün.**
+- ~~Geri sayım: 30 gün, Dal B'de 20 gün.~~ **Değişti (2026-12-15): Dal A 40 gün, Dal B 28 gün.**
 - **Tahliye: Tarkan'ın teknesi, sınırlı sefer.** Bir seferde ~12 kişi; kalan gün sayısı kaç sefer yapılabileceğini belirler. Kurtarılan sayısı sonu değiştirir.
 - **Panematikos: sanatoryum köyü** (taslaktaki gibi).
-- **12 yeni NPC onaylandı:** Hasan Usta, Gülay, Dr. Nevin, Yusuf, Reis Bora, Deniz, Ayşe Nine, Çoban Rıza, Melek, Er Okan, Muhtar Fikret, Hermes-2 Lideri. Her birine tam NPC kartı yazılacak.
+- ~~12 yeni NPC onaylandı.~~ **Değişti (2026-12-15): 8 yeni NPC** (Hasan Usta, Gülay, Dr. Nevin, Yusuf, Reis Bora, Deniz, Ayşe Nine, Muhtar Fikret). Çıkarılan 4 NPC ve rollerinin gittiği yer aşağıda, 2026-12-15 bölümünde.
 - **Dal A'da Bora gerçeği kendisi öğrenir.** Deniz Atlas'ın yayınını çözer; Bora Hapishane'de oyuncuya ihanetle yaklaşır. Oyuncu ya onu da tekneye alır ya da onunla savaşır.
 - **Atlas'ın 9 kaydının hepsi ses kaydı.** Hapishane çantasındaki yazılı not kayıt sayılmaz, ek ipucu olarak kalır.
 - **Tekne kurtarılanları karşı kıyıdaki bir köye götürür** (karantinanın dışında bir sahil kasabası).
@@ -67,3 +67,49 @@ Kullanıcıyla soru-cevapla alınan kararlar. Diğer HIKAYE-*.md taslakları bun
 ### Adlar ve tutarlılık
 - **Kurt Sürüsü → Kara Bayrak.** Pilotun çağrı adı Kurt-1 olarak kalır.
 - **Atlas'ın ekibi uçakla geldi ve düştü** (vadideki enkaz o uçağın). **Oyuncuyu helikopter bıraktı.** Elif'in "uçaktan düşen büyük adam" cümlesi doğru.
+
+## 2026-12-15
+
+Kullanıcı bu değişiklikleri toplu onayladı. Ayrıntı: `HIKAYE-parseller.md`, `HIKAYE-hatiralar.md`, `NPC-parseller.md`.
+
+### Kapsam ve üretim planı
+- **Dört faz:** Faz 1 Sessiz Vadi + Korkuteli (önce bitirilip yayınlanır), Faz 2 Panematikos + Fabrika, Faz 3 Kurt Deresi + Sisli Koru + Karanlık Koru, Faz 4 Çamlıbel + Hapishane + Burgaz. Altı kapalı bölge hiçbir fazda yok.
+- **Her faz bir kapanış sahnesiyle biter:** Faz 1 "Denizdeki ışık", Faz 2 "Bacadaki yayın", Faz 3 "Yayladaki fenerler", Faz 4 oyunun sonu. Sonraki parsel "Yakında" olarak kilitli görünür.
+- **Faz sınırında geri sayım donar** (Faz 3 sonu).
+- **Hapishane ve Burgaz Faz 4'e kadar kapalı;** mevcut içerik (Kemal, gri kart, Atlas'ın notu) silinmez, Faz 4'te yeni zincire bağlanır.
+
+### Tahliye lojistiği
+- **Kafile:** Kurt Deresi'ndeki seçim gecesi oyuncu kamp telsiziyle Murat'a "Kampı topla" der. Murat, Hatice ve Elif'le Sessiz Vadi kampını yola çıkarır; kafile oyuncunun açtığı yoldan (Korkuteli → Panematikos → Kurt Deresi → Sisli Koru kenarındaki çoban yolu) Çamlıbel'e gider, Karanlık Koru'ya ve Fabrika'ya girmez. Her uyku bir durak. "Murat kampta kalır, Çamlıbel'de döner" kararı korunur: Murat kafileyi yönetir, oyuncuya Çamlıbel'de katılır.
+- **60 kişinin dağılımı:** Sessiz Vadi 16, Korkuteli 4, Panematikos 8, Fabrika 3, Kurt Deresi 1, Sisli Koru 14, Çamlıbel 4, Hapishane 10 (Murat ve Kemal sayılmaz). Kafile Yolu seçimleri ve esir görevi sayıyı 55–60 arasında değiştirir.
+- **Kafile Yolu:** KY-1 (Sisli Koru, telsiz: Hasan Usta), KY-2 (Karanlık Koru, telsiz: köpek sürüsü) seçimli; "bekle" +1 gün. KY-3 (Çamlıbel), KY-4 ve KY-5 (Hapishane) eskort görevleri.
+- **Muhtar Fikret iskele sığınağını kurar** (hapishane iskelesindeki kayıkhane); liste orada tebeşirle yazılır, oyuncu seferler arasında kişileri orada taşır.
+- **Kamp telsizi:** Murat Sessiz Vadi'nin sonunda verir (kanal 3); parsel 2–7'de Murat, Elif, Hatice ile bağ budur.
+- **Değişti: "Uzaktakiler" görevi kaldırıldı.** Korkuteli ve Panematikos'takiler kafile geçerken katılır; yalnızca Hasan Usta KY-1'e bağlıdır.
+- Elif ve Hatice ilk seferde, Murat son teknede kuralları aynen geçerli.
+
+### Tekne (ara dönem)
+- **Faz 1–3'te Tarkan ve tekne Sessiz Vadi'de yok.** Güney iskelesinde yalnızca Tarkan'ın notu: hapishane iskelesine döndü. Oyuncu adaya erken gidemez. Kod yapılacakları `HIKAYE-parseller.md` "Kod yapılacakları: tekne ara dönemi" başlığında.
+
+### Geri sayım
+- **Değişti: Dal A 40 gün, Dal B 28 gün** (eski 30/20). Neden: sayaç başladıktan sonra kusursuz oyun bile 24 gün sürüyor; 20 günle Dal B'de beş sefer imkânsızdı.
+- **Sayaç yalnızca:** gece uykusunda (+1), parsel geçişinde (+1, geri dönüş dahil) ve sabit bekleme adımlarında (tekne tamiri, Kafile Yolu "bekle"; +1) ilerler. Savaş, keşif, toplama, inşa ve gerçek zaman ilerletmez. Uykusuzluktan bayılma uyku sayılır.
+- **Burgaz'da her gece uykusu bir seferdir;** Tarkan son seferi bitirmeden son tekneyle gelmez.
+- **Sefer 1 her durumda yapılır** (sayaç sıfır olsa bile), Elif ve Hatice'nin her zaman kurtulması böylece korunur. Sayaç sıfırlanınca Seferler 2–5 durur; oyun kilitlenmez.
+- Zaman çizelgesi: Sefer 1 Hapishane'nin son gecesi, Sefer 2 oyuncuyu Burgaz'a bırakan yolculuk, Sefer 3–5 Burgaz'daki üç gece.
+
+### İki dal
+- **Dal A ve Dal B aynı görev iskeletini paylaşır** (aynı görevler, yerler, sayı). Fark yalnızca diyalog, aynı görevde farklı sahne (ör. "Hermes noktası": Dal A ikmal ve yalan rapor, Dal B dron ya da pusu) ve final. Dal B'nin ikmalsizliği yalnızca ödülleri kısar, hedefleri büyütür.
+- Bora'nın Hapishane'deki dönüşü iki dalda ortak görev oldu: "İskelede Kara Bayrak".
+
+### Çıkarılan NPC'ler (12 → 8)
+- **Hermes-2 Lideri: çıkarıldı, rolü ikinci ekibe (adsız birlik) geçti;** ekibin telsizindeki ses Ramo'dur ("Hiçbir şey kişisel değil."), uyarılar Kurt-1'den gelir.
+- **Melek: çıkarıldı, rolü Muhtar Fikret'e geçti** (Atlas'ın kaseti Fikret'e emanet; kayıt 6 onda). Atlas'ı anlatma Ayşe Nine'ye ve Fikret'in defterine, ağaç ev görevi Atlas'ın izine.
+- **Er Okan: çıkarıldı, rolü Karanlık Koru'daki ölü nöbetçinin defterine geçti** (kroki, kamyon çetelesi, kamyon yolu). "Kaptan hapishane iskelesinde" bilgisi Muhtar Fikret'e; kamyonları Hapishane'de Kemal doğrular.
+- **Çoban Rıza: çıkarıldı, rolü Muhtar Fikret'e geçti.** Fikret artık Sisli Koru'da ilk görünür: yayla düşünce halkını sise kaçırmıştır.
+- Karanlık Koru'da yeni NPC yok (bilinçli). Epilog kartlarından Okan, Melek, Rıza çıktı; Hasan Usta (KY-1), Gülay/Yusuf, B blok mahkûmları ve yetişmeyen seferler için kart eklendi.
+
+### Eklenenler
+- **Her parselin başında bir "unutulmaz sahne"** (1 Pilot koltuğundaki çocuk, 2 Bir dakikalık kasaba, 3 Duvardaki adlar, 4 Bacadaki yayın, 5 Boş bardak, 6 Sisteki yoklama, 7 Kameraya kaldırılan el, 8 Elif denizi görüyor, 9 İlk tekne, 10 Çan).
+- **10 hatıra (HR-4719),** parsel başına 1; parsel 1–9'da kayıttan sonra açılır, Burgaz'da Atlas'la karşılaşınca. İpucu vermez, ilerlemeye sayılmaz. Oyuncunun denek olduğu ima edilmez. Dosya: `HIKAYE-hatiralar.md`.
+- **Murat, Elif, Hatice için her parselde en az bir an** (tablo `HIKAYE-parseller.md`).
+- Sessiz Vadi'ye 15. görev: "Kamp telsizi".
