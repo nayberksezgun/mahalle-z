@@ -4,7 +4,7 @@
 // Ada (Burgaz) varsayılanı isle.js içindedir.
 // NPC görevi (7. eleman): {n:ad, h:ipucu, a:istek, r:hatırlatma, ok:teşekkür, done:bitince, t:'bring'|'clear', it:{eşya:adet}, cid:kampNo (c listesindeki sıra), rw:{eşya:adet}, xp, req:önce bitmesi gereken NPC no ('u4'), lock:kilitliyken söylediği}
 // Özel: {brg:1} = köprü ustası (köprü malzeme listesini söyler).
-window.MAPOV_VER=4; // harita düzenleyici: bu sayı değişince tarayıcıdaki eski kayıt yerine bu dosya kullanılır
+window.MAPOV_VER=5; // harita düzenleyici: bu sayı değişince tarayıcıdaki eski kayıt yerine bu dosya kullanılır
 window.MAPOV={
 // Sessiz Vadi (başlangıç, bölge 6): oyuncu güneyden (72,129) doğar, şehir kuzeybatıda (0-44, 0-32).
 // Vadiyi doğudan batıya (denize doğru) bir nehir ikiye böler (rv). Köprü kırık: malzemeyle onarılır. Kamplar ve NPC'ler nehrin güney (orman, başlangıç) yakasında; şehir kuzeyde. vl: doğu/batı yamaçlar.
@@ -34,6 +34,7 @@ window.MAPOV={
 // Korkuteli (bölge 7, hikâye parseli 2): kasaba kuzeybatıda (0-44, 0-61), geçit batıdan (Sessiz Vadi). Sokaklar x=13.5/30.5 ve z=13.5/30.5/47.5 üzerinde.
 // GÖREV ZİNCİRİ: Bekçi Salih (u0: barikat > Kara Bayrak izi), Gülay (u1: eczane > ilaç listesi > karanlık sokak), Hasan Usta (u2: sigortalar > jeneratör yakıtı > kablo hattı).
 "7":{
+ l:[[62,31,"Kilitli Depo",{depoListe:1,konserve:2,mermi:6}]],  // karakol deposu (Salih'in 3. görevi)
  c:[
   ["pusu",13.5,47.5,0],     // 0: Eczaneyi saran haydutlar (Gülay)
   ["karakol",62,26,1.5]     // 1: Terk edilmiş karakol, Kara Bayrak izi (Salih)
@@ -41,7 +42,8 @@ window.MAPOV={
  u:[
   [8,30.5,1.57,"SOKAK BEKÇİSİ SALİH","Dur bakalım. Buralar bir zamanlar sessiz bir kasabaydı, şimdi barikatlar ve karanlık sokaklar var.|Elektrik gitti, sesler çoğaldı. Gece kimse dışarı çıkmıyor.","cem",[
    {n:"Barikat",h:"6 kalas getir, Salih'e ver.",a:"Giriş barikatı çürüdü. Geceleri o yoldan bir şey geçerse bütün kasaba uyanır. Altı kalas getirirsen yeniden çakarım.",r:"Altı kalas. Hâlâ eksik.",ok:"Sağlam oldu. Artık geceleri yola bakmayı bırakabilirim. Al şunu, işine yarar.",done:"Barikat ayakta. Sağ ol.",t:"bring",it:{kalas:6},rw:{konserve:2,mermi:6},xp:40},
-   {n:"Kara Bayrak izi",h:"Doğudaki terk edilmiş karakolu temizle, Salih'e haber ver.",a:"Duvarlarda kara bayrak çizilmiş. Kara Bayrak adlı bir takım buraya uğrayıp karakolu üs yapmış. Orada ne aradıklarını bilmek isterim.",r:"Karakolda hâlâ onlar var.",ok:"Demek bayrağı oraya astılar. Bu kasabayı da aradılar demek. Atlas diye birini sordular mı, bilmiyorum.",done:"Karakol temizlendi, kasaba biraz rahatladı.",t:"clear",cid:1,req:"u0",lock:"Önce barikatı onaralım.",rw:{bandaj:2,mermi:10,konserve:1},xp:70}
+   {n:"Kara Bayrak izi",h:"Doğudaki terk edilmiş karakolu temizle, Salih'e haber ver.",a:"Duvarlarda kara bayrak çizilmiş. Kara Bayrak adlı bir takım buraya uğrayıp karakolu üs yapmış. Orada ne aradıklarını bilmek isterim.",r:"Karakolda hâlâ onlar var.",ok:"Demek bayrağı oraya astılar. Bu kasabayı da aradılar demek. Atlas diye birini sordular mı, bilmiyorum.",done:"Karakol temizlendi, kasaba biraz rahatladı.",t:"clear",cid:1,req:"u0",lock:"Önce barikatı onaralım.",rw:{bandaj:2,mermi:10,konserve:1},xp:70},
+   {n:"Karakol deposu",h:"Karakol civarındaki kilitli depodan Kara Bayrak listesini bul, Salih'e ver.",a:"Karakolun arkasında kilitli bir depo var. Kara Bayrak oradan bir şey almış, listesi de içeride kalmış olmalı. Temiz karakola girip depoyu aç, listeyi getir.",r:"Karakolun deposunda bir liste olmalı.",ok:"Bunlar kablo, yakıt ve harita. Hattı kimin denize çektiğini soruyorlar. Atlas'ı aradıkları belli.",done:"Liste bende. Ne yapacağımı düşünüyorum.",t:"bring",it:{depoListe:1},req:"u0.1",lock:"Önce karakolu temizleyelim.",rw:{mermi:12,bandaj:2,fener:1},xp:90}
   ]],
   [13.5,38,3.14,"GÜLAY","Eczanemin vitrinine bir daha bakmadım. Camlar kırıldı, raflar boşaldı.|İlaç yok, ama ağrı kesici niyetine sohbet var. Otur, anlat.","zey",[
    {n:"Eczaneyi sar",h:"Güneydeki eczaneye yerleşen haydutları temizle, Gülay'a haber ver.",a:"Eczaneye birkaç adam yerleşmiş. İçeride kalan ilaçlar hâlâ benim sayılır. Onları dışarı atabilir misin?",r:"Eczane hâlâ onların elinde.",ok:"İşte raflarım. Boş ama benim. Sağ ol, gerçekten.",done:"Eczane yeniden benim. Sağ ol.",t:"clear",cid:0,rw:{bandaj:2,su:2},xp:50},
@@ -51,7 +53,9 @@ window.MAPOV={
   [30.5,22,3.14,"HASAN USTA","Kablo yalan söylemez. Direk eğri durursa kablo gerilir, kopar, o kadar.|Ben burada trafoya bakıyorum. Eski işim.|Elektrik gelirse kasaba ayağa kalkar. Gelmezse bu karanlıkta herkes birbirini yer.","ali",[
    {n:"Sigortalar",h:"4 demir ve 4 bakır tel getir, Hasan Usta'ya ver.",a:"Sigorta kutularının içi yanmış. Dört demir ve dört bakır telden yenisini yaparım. Bakır telde ince iş var, sen toparla.",r:"Dört demir, dört bakır tel. Daha fazlasını yapamam.",ok:"Sigorta tamam. Bakalım hat tutacak mı.",done:"Sigortalar yerinde.",t:"bring",it:{demir:4,bakir:4},rw:{konserve:2,pil:2},xp:60},
    {n:"Jeneratör yakıtı",h:"2 jeneratör yakıtı getir, Hasan Usta'ya ver.",a:"Trafoyu çalıştırmadan önce jeneratörle hattı denemem lazım. İki bidon yakıt lazım. Şehirdeki benzinlik, depo, garaj, bir yerlerde bulursun.",r:"İki bidon yakıt, ikisi de dolu olsun.",ok:"Güzel. Jeneratör homurdandı. Hat ölü değil, sadece uyuyor.",done:"Jeneratör hazır.",t:"bring",it:{yakit:2},req:"u2",lock:"Önce sigortaları yenileyelim.",rw:{mermi:8,bandaj:1},xp:80},
-   {n:"Kablo hattı",h:"4 ince ip ve 4 bakır tel getir, Hasan Usta'ya ver.",a:"Direkler arasındaki kablo koptu. Dört ince ip ve dört bakır telle yeniden çekerim. Bu iş bitince trafo çalışır.",r:"Dört ince ip, dört bakır tel.",ok:"Hat bağlandı. Kablo yalan söylemez dedim, bu sefer doğruyu söyledi. Trafo kükredi!",done:"Trafo çalışıyor. Kasaba bir dakikalığına ışığa kavuştu.",t:"bring",it:{ip:4,bakir:4},req:"u2.1",lock:"Önce jeneratörü deneyelim.",rw:{pil:4,fener:1,bandaj:2},xp:120}
+   {n:"Kablo hattı",h:"4 ince ip ve 4 bakır tel getir, Hasan Usta'ya ver.",a:"Direkler arasındaki kablo koptu. Dört ince ip ve dört bakır telle yeniden çekerim. Bu iş bitince trafo çalışır.",r:"Dört ince ip, dört bakır tel.",ok:"Hat bağlandı. Kablo yalan söylemez dedim, bu sefer doğruyu söyledi. Şimdi trafoyu çalıştırmak kaldı. Ama ses duyan gelir, hazır ol.",done:"Hat bağlı. Trafoyu çalıştırmaya hazırız.",t:"bring",it:{ip:4,bakir:4},req:"u2.1",lock:"Önce jeneratörü deneyelim.",rw:{pil:4,fener:1,bandaj:2},xp:120},
+   {n:"Trafoyu çalıştır",h:"Trafoyu çalıştır. Üç dalga zombiye karşı Hasan'ı ve trafoyu koru.",a:"Şalteri indirince ses çıkar, ses de ne varsa çeker. Üç dalga bekle. Ben şalterdeyim, sen kapıyı tut.",b:"Hazır mısın? Başlayınca dönüş yok.",r:"Dayan! Hepsini temizle.",ok:"Başardık! Duydun mu? Kasaba nefes aldı.",done:"Trafo çalıştı. Kasaba bir dakikalığına ışığa kavuştu.",t:"wave",req:"u2.2",lock:"Önce kabloyu bağlayalım.",rw:{konserve:3,mermi:12,bandaj:3},xp:160,fin:"korkuFin"},
+   {n:"Atlas'ın kaydı",h:"Hasan Usta'yla konuş: trafo odasında sana saklıdığı bir şey var.",a:"Trafo odasında eski bir kayıt cihazı buldum. Üstünde 'ATLAS' yazıyor. Bunu senin için sakladım, çocuğum. Dinlemek ister misin?",req:"u2.3",t:"rec",rec:2,xp:100}
   ]]
  ]
 }
