@@ -4,7 +4,7 @@
 // Ada (Burgaz) varsayılanı isle.js içindedir.
 // NPC görevi (7. eleman): {n:ad, h:ipucu, a:istek, r:hatırlatma, ok:teşekkür, done:bitince, t:'bring'|'clear', it:{eşya:adet}, cid:kampNo (c listesindeki sıra), rw:{eşya:adet}, xp, req:önce bitmesi gereken NPC no ('u4'), lock:kilitliyken söylediği}
 // Özel: {brg:1} = köprü ustası (köprü malzeme listesini söyler).
-window.MAPOV_VER=6; // harita düzenleyici: bu sayı değişince tarayıcıdaki eski kayıt yerine bu dosya kullanılır
+window.MAPOV_VER=7; // harita düzenleyici: bu sayı değişince tarayıcıdaki eski kayıt yerine bu dosya kullanılır
 window.MAPOV={
 // Sessiz Vadi (başlangıç, bölge 6): oyuncu güneyden (72,129) doğar, şehir kuzeybatıda (0-44, 0-32).
 // Vadiyi doğudan batıya (denize doğru) bir nehir ikiye böler (rv). Köprü kırık: malzemeyle onarılır. Kamplar ve NPC'ler nehrin güney (orman, başlangıç) yakasında; şehir kuzeyde. vl: doğu/batı yamaçlar.
@@ -54,9 +54,39 @@ window.MAPOV={
   [30.5,22,3.14,"HASAN USTA","Kablo yalan söylemez. Direk eğri durursa kablo gerilir, kopar, o kadar.|Ben burada trafoya bakıyorum. Eski işim.|Elektrik gelirse kasaba ayağa kalkar. Gelmezse bu karanlıkta herkes birbirini yer.","ali",[
    {n:"Sigortalar",h:"4 demir ve 4 bakır tel getir, Hasan Usta'ya ver.",a:"Sigorta kutularının içi yanmış. Dört demir ve dört bakır telden yenisini yaparım. Bakır telde ince iş var, sen toparla.",r:"Dört demir, dört bakır tel. Daha fazlasını yapamam.",ok:"Sigorta tamam. Bakalım hat tutacak mı.",done:"Sigortalar yerinde.",t:"bring",it:{demir:4,bakir:4},rw:{konserve:2,pil:2},xp:60},
    {n:"Jeneratör yakıtı",h:"2 jeneratör yakıtı getir, Hasan Usta'ya ver.",a:"Trafoyu çalıştırmadan önce jeneratörle hattı denemem lazım. İki bidon yakıt lazım. Şehirdeki benzinlik, depo, garaj, bir yerlerde bulursun.",r:"İki bidon yakıt, ikisi de dolu olsun.",ok:"Güzel. Jeneratör homurdandı. Hat ölü değil, sadece uyuyor.",done:"Jeneratör hazır.",t:"bring",it:{yakit:2},req:"u2",lock:"Önce sigortaları yenileyelim.",rw:{mermi:8,bandaj:1},xp:80},
-   {n:"Kablo hattı",h:"4 ince ip ve 4 bakır tel getir, Hasan Usta'ya ver.",a:"Direkler arasındaki kablo koptu. Dört ince ip ve dört bakır telle yeniden çekerim. Bu iş bitince trafo çalışır.",r:"Dört ince ip, dört bakır tel.",ok:"Hat bağlandı. Kablo yalan söylemez dedim, bu sefer doğruyu söyledi. Şimdi trafoyu çalıştırmak kaldı. Ama ses duyan gelir, hazır ol.",done:"Hat bağlı. Trafoyu çalıştırmaya hazırız.",t:"bring",it:{ip:4,bakir:4},req:"u2.1",lock:"Önce jeneratörü deneyelim.",rw:{pil:4,fener:1,bandaj:2},xp:120},
+   {n:"Kablo hattı",h:"4 ince ip ve 4 bakır tel getir, Hasan Usta'ya ver.",a:"Direkler arasındaki kablo koptu. Dört ince ip ve dört bakır telle yeniden çekerim. Bu iş bitince trafo çalışır.",r:"Dört ince ip, dört bakır tel.",ok:"Hat bağlandı. Kablo yalan söylemez dedim, bu sefer doğruyu söyledi. Şimdi trafoyu çalıştırmak kaldı. Ama ses duyan gelir, hazır ol.",done:"Hat bağlı. Trafoyu çalıştırmaya hazırız.",t:"bring",it:{ip:4,bakir:4},req:"u2.1",lock:"Önce jeneratörü deneyelim.",rw:{pil:4,fener:1,bandaj:2,jenParca:1},xp:120},
    {n:"Trafoyu çalıştır",h:"Trafoyu çalıştır. Üç dalga zombiye karşı Hasan'ı ve trafoyu koru.",a:"Şalteri indirince ses çıkar, ses de ne varsa çeker. Üç dalga bekle. Ben şalterdeyim, sen kapıyı tut.",b:"Hazır mısın? Başlayınca dönüş yok.",r:"Dayan! Hepsini temizle.",ok:"Başardık! Duydun mu? Kasaba nefes aldı.",done:"Trafo çalıştı. Kasaba bir dakikalığına ışığa kavuştu.",t:"wave",req:"u2.2",lock:"Önce kabloyu bağlayalım.",rw:{konserve:3,mermi:12,bandaj:3},xp:160,fin:"korkuFin"},
    {n:"Atlas'ın kaydı",h:"Hasan Usta'yla konuş: trafo odasında sana saklıdığı bir şey var.",a:"Trafo odasında eski bir kayıt cihazı buldum. Üstünde 'ATLAS' yazıyor. Bunu senin için sakladım, çocuğum. Dinlemek ister misin?",req:"u2.3",t:"rec",rec:2,xp:100}
+  ]]
+ ]
+}
+,
+// Panematikos (bölge 3, hikâye parseli 3): sanatoryum köyü, kasaba x 44-122, z 41-119; giriş güney kenardan (Korkuteli). Sokaklar x=57.5/74.5/91.5/108.5, z=54.5/71.5/88.5/105.5.
+// GÖREV ZİNCİRİ: Yusuf (u0: güven > kuyu > bahçe kapısı > battaniye), Dr. Nevin (u1: ilaç dolabı > yanık koğuş > elektrik > arşiv > kaçış > Atlas'ın kaydı).
+"3":{
+ c:[
+  ["pusu",74.5,88.5,0],      // 0: kuyuyu saran zombi/haydut kampı (Yusuf)
+  ["karakol",100,50,1.5]     // 1: Yanık koğuş (Dr. Nevin)
+ ],
+ l:[
+  [57.5,112,"Bekçi Evi",{sanKey:1,konserve:1}],
+  [74.5,54.5,"İlaç Dolabı",{ilacKutu:1}],[91.5,54.5,"İlaç Dolabı",{ilacKutu:1}],[108.5,64,"İlaç Dolabı",{ilacKutu:1}],
+  [57.5,71.5,"Arşiv Rafı",{hastaDosya:1}],[74.5,71.5,"Arşiv Rafı",{hastaDosya:1}],[108.5,71.5,"Arşiv Rafı",{hastaDosya:1}],[74.5,105.5,"Arşiv Rafı",{hastaDosya:1}],[108.5,105.5,"Arşiv Rafı",{hastaDosya:1}]
+ ],
+ u:[
+  [57.5,98,3.14,"YUSUF","Dur! Kapıyı kapat. Gece kimseye kapı açmıyoruz. Sana da.|Çocuklar arkada. Bir yabancı iyi haber getirmez.|Ama senin yürüyüşün başka. Kovalayan yok mu arkanda?","cem",[
+   {n:"Yusuf'un güveni",h:"4 konserve ve 2 su getir, Yusuf'a ver.",a:"Çocuklar iki gündür aç. Dört konserve ve iki su getirirsen sana güvenirim.",r:"Dört konserve, iki su.",ok:"Çocuklar yedi. Sana kapı açıyorum.",done:"Çocuklar sana güveniyor.",t:"bring",it:{konserve:4,su:2},rw:{bandaj:2,mermi:6},xp:50},
+   {n:"Su kuyusu",h:"Köy kuyusunu saran kampı temizle, Yusuf'a haber ver.",a:"Kuyunun başında bir şey var. Bir zombi sürüsü, belki de kötü adamlar. Suya gidemiyoruz. Temizler misin?",r:"Kuyu hâlâ kapalı.",ok:"Su akıyor. Sonunda içebiliriz.",done:"Kuyu açık, sağ ol.",t:"clear",cid:0,req:"u0",lock:"Önce çocukları doyuralım.",rw:{su:3,konserve:2},xp:70},
+   {n:"Bahçe kapısı",h:"Bekçi Evi'ndeki sandıktan sanatoryum bahçe kapısı anahtarını bul, Yusuf'a ver.",a:"Sanatoryumun bahçe kapısı kilitli. Anahtar bekçinin evinde, köyün güneyinde. Bulursan sana yolu gösteririm.",r:"Bekçi Evi'nde bir anahtar olmalı.",ok:"Bu bahçe kapısının anahtarı. İçeri Dr. Nevin var, revirde. Ona güven.",done:"Anahtar sende, kapı açık.",t:"bring",it:{sanKey:1},req:"u0.1",lock:"Önce kuyuyu açalım.",rw:{bandaj:1,mermi:8},xp:70},
+   {n:"Çocuklara battaniye",h:"6 kumaş getir, Yusuf'a ver.",a:"Çocuklar üşüyor. Altı kumaş getirirsen battaniye dikerim. Dönüşte seni daha rahat karşılarım.",r:"Altı kumaş.",ok:"Battaniyeler hazır. Çocuklar seni anlatıyor.",done:"Çocuklar sıcak.",t:"bring",it:{kumas:6},req:"u0.2",lock:"Önce anahtarı bulalım.",rw:{konserve:3,su:2},xp:60}
+  ]],
+  [91.5,75,3.14,"DR. NEVİN","Sen kimsin? Bahçe kapısını kim açtı?|Ben burada doktordum. Şimdi bir şeyin bekçisiyim.|Biz tedavi ettiğimizi sanıyorduk.","zey",[
+   {n:"İlaç dolabı",h:"Köydeki 3 ilaç dolabından 3 ilaç kutusu topla, Dr. Nevin'e ver.",a:"Revirin dolapları köye dağılmış. Üç kutu getirirsen sana yardım ederim, çünkü ilaçsız bir revir mezardır.",r:"Üç ilaç kutusu.",ok:"Etiketleri silik ama içlerinde işe yarar şeyler var. Sağ ol.",done:"İlaçlar yerinde.",t:"bring",it:{ilacKutu:3},req:"u0.2",lock:"Önce kapıyı açın, sonra konuşuruz.",rw:{ilkYardim:1,bandaj:3},xp:70},
+   {n:"Yanık koğuş",h:"Kuzeydeki yanık koğuşu temizle, Dr. Nevin'e haber ver.",a:"Yanık koğuşta bir şey kaldı. Yıllardır orada. Temizlersen arşive yol açılır.",r:"Koğuş hâlâ dolu.",ok:"Gördün mü? İsimleri gördün mü?",done:"Koğuş temiz.",t:"clear",cid:1,req:"u1",lock:"Önce ilaçları getir.",rw:{bandaj:2,mermi:10,konserve:2},xp:100,fin:"panFin"},
+   {n:"Elektrik",h:"1 jeneratör parçası (Hasan Usta'dan) ve 1 jeneratör yakıtı getir, Dr. Nevin'e ver.",a:"Bodrumdaki jeneratör parçasız çalışmaz. Korkuteli'de Hasan Usta'dan aldığın parça işe yarar. Bir de yakıt.",r:"Bir jeneratör parçası, bir yakıt.",ok:"Jeneratör çalıştı. Arşivin ışığı yanıyor.",done:"Elektrik geri geldi.",t:"bring",it:{jenParca:1,yakit:1},req:"u1.1",lock:"Önce koğuşu temizle.",rw:{pil:2,fener:1},xp:90},
+   {n:"Arşiv",h:"Köydeki 5 arşiv rafından 5 hasta dosyası topla, Dr. Nevin'e ver.",a:"Hasta dosyaları köye dağılmış. Beş dosya topla, getir. Kayıtta bir şey saklıyorlar.",r:"Beş hasta dosyası.",ok:"Hepsi aynı iki işaret: B-7. Burası yalnız bir sanatoryum değilmiş.",done:"Arşiv elimizde.",t:"bring",it:{hastaDosya:5},req:"u1.2",lock:"Önce elektriği getirelim.",rw:{mermi:12,bandaj:3,konserve:3},xp:120},
+   {n:"Kaçış",h:"Alarm çalacak. Üç dalga zombiyi karşıla, Dr. Nevin'i koru.",a:"Arşivi açınca alarm çalacak. Üç dalga gelecek. Ben kapıdayım, sen dayan.",b:"Hazır mısın? Başlayınca dönüş yok.",r:"Dayan! Hepsini temizle.",ok:"Başardık. Alarm sustu.",done:"Sanatoryumdan çıktık.",t:"wave",wid:"u1",req:"u1.3",lock:"Önce arşivi topla.",rw:{konserve:3,mermi:14,bandaj:3},xp:160},
+   {n:"Atlas'ın kaydı",h:"Dr. Nevin'le konuş: arşiv odasında Atlas'ın kaydı var.",a:"Arşiv odasında bir kayıt cihazı var. Üstünde senin adın yazıyor. Dinlemek ister misin?",req:"u1.4",t:"rec",rec:3,xp:100}
   ]]
  ]
 }
@@ -64,5 +94,5 @@ window.MAPOV={
 // Test: oyunu ?harita=yerel ile açınca düzenleyicinin tarayıcıya kaydettiği harita kullanılır.
 window.FAZ4=0; // 1: hapishane iskelesi/Tarkan/ada geçişi açılır (hikâye Faz 4)
 window.MAPOFF_VER=2;
-window.MAPOFF=[0,1,2,3,4,8,9,10,11,12,13,14,15]; // kapatilan bolgeler (dunya haritasinda yok, gecit yok)
+window.MAPOFF=[0,1,2,4,8,9,10,11,12,13,14,15]; // kapatilan bolgeler (dunya haritasinda yok, gecit yok)
 (function(){try{if(/[?&]harita=yerel/.test(location.search)){var o=JSON.parse(localStorage.getItem('mz_mapov')||'null');if(o)window.MAPOV=o;var f=JSON.parse(localStorage.getItem('mz_mapoff')||'null');if(f)window.MAPOFF=f}}catch(e){}})();
