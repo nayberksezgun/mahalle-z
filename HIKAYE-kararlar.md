@@ -113,3 +113,9 @@ Kullanıcı bu değişiklikleri toplu onayladı. Ayrıntı: `HIKAYE-parseller.md
 - **10 hatıra (HR-4719),** parsel başına 1; parsel 1–9'da kayıttan sonra açılır, Burgaz'da Atlas'la karşılaşınca. İpucu vermez, ilerlemeye sayılmaz. Oyuncunun denek olduğu ima edilmez. Dosya: `HIKAYE-hatiralar.md`.
 - **Murat, Elif, Hatice için her parselde en az bir an** (tablo `HIKAYE-parseller.md`).
 - Sessiz Vadi'ye 15. görev: "Kamp telsizi".
+
+## 2026-12-15 (harita bağı, kod)
+- **Yılan yol:** Bölge adları ızgarada hikâye sırasına göre dizildi: 6 Sessiz Vadi > 7 Korkuteli > 3 Panematikos > 2 Fabrika > 1 Kurt Deresi > 0 Sisli Koru > 4 Karanlık Koru > 8 Çamlıbel > 9 Hapishane > 5 Burgaz (ada, yalnızca tekneyle). Yol dışı bölgeler (10-15) kapalı. Yalnızca sıradaki komşular arasında geçit açılır, oyuncu sırayı atlayamaz.
+- **Faz 1'de yalnızca Sessiz Vadi ve Korkuteli açık** (`MAPOFF` ile diğerleri kapalı). Faz ilerledikçe sıradaki bölge `MAPOFF`'tan çıkarılır.
+- **Korkuteli girişi:** Sessiz Vadi'nin **doğu kenarındaki** geçitler (şehir/kuzey yakası). Nehrin karşısına geçilmeden (köprü) kapalı: "Doğu yolu şimdilik kapalı. Önce nehrin karşısına geç." Hikâyedeki "şehrin batı çıkışı" ifadesi **doğu çıkışı** olarak okunur. Telsiz odası kaydı (kayıt 1) yapılınca bu kilidin bağı kayda taşınacak (şimdilik köprüye bağlı).
+- **Hapishane:** `prisonKey()` sabit 9 (Hapishane parseli).

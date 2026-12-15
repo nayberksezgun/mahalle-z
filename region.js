@@ -2,7 +2,7 @@
 const RGN=4,RMIN=128,RMAX=192;
 let PK=-1,PRISONC=null,BOATS=[],SUNK=[],CAPT=[],BOATFIX=0,CAMM=1,CZ=0,ZR=null,ZF=null,ZIP=null,PATH=[],SIGNS=[],WSEED=1,START_KEY=5,CUR_KEY=5,WORLD=null;
 const _rb={},_re={};
-const WSEED0=30901938,RNAMES=['Panematikos','Korkuteli','Yeşilköy','Fabrika','Kurt Deresi','Kıyı Köyü','Sessiz Vadi','Sarnıç','Hapishane','Sisli Koru','Belediye','Yaban Tepe','Çamlıbel','Değirmendere','Sarıkaya','Karanlık Koru'];
+const WSEED0=30901938,RNAMES=['Sisli Koru','Kurt Deresi','Fabrika','Panematikos','Karanlık Koru','Kıyı Köyü','Sessiz Vadi','Korkuteli','Çamlıbel','Hapishane','Belediye','Yaban Tepe','Yeşilköy','Değirmendere','Sarıkaya','Sarnıç']; // hikâye yılanı: 6 Sessiz Vadi > 7 Korkuteli > 3 Panematikos > 2 Fabrika > 1 Kurt Deresi > 0 Sisli Koru > 4 Karanlık Koru > 8 Çamlıbel > 9 Hapishane > 5 Burgaz (ada). Komşu bölgeler arası geçit yalnızca yılan boyunca açık (MAPOFF).
 function setWorldSeed(ws){PK=-1;WSEED=ws>>>0;for(const o of[_rb,_re])for(const k in o)delete o[k];const R=mulberry32(WSEED+17);START_KEY=(1+(R()*2|0))*RGN+1+(R()*2|0);CUR_KEY=START_KEY}
 function roadCs(D){const a=[];for(let p=12;p+2<D;p+=17)a.push(p+1.5);return a}
 function baseSpec(k){
@@ -49,7 +49,8 @@ function regGates(k,off){
  if(rx>0&&k!==START_KEY&&!rOff(k-1))for(const c of edgeCs(k-1,k,false))g.push({side:'w',c,x:2,z:c});
  if(rx<RGN-1&&k!==START_KEY-1&&!rOff(k+1))for(const c of edgeCs(k,k+1,false))g.push({side:'e',c,x:S-2,z:c});
  return g}
-function prisonKey(){if(PK>=0)return PK;const sx=START_KEY%RGN,sy=START_KEY>>2;let best=-1,bs=-1;
+function prisonKey(){if(PK>=0)return PK;if(START_KEY===6)return PK=9; // hikâyedeki Hapishane parseli
+ const sx=START_KEY%RGN,sy=START_KEY>>2;let best=-1,bs=-1;
  for(const forest of[true,false]){if(best>=0)break;for(let k=0;k<RGN*RGN;k++){if(k===START_KEY||k===START_KEY-1||k===START_KEY-RGN||rOff(k))continue;const s=baseSpec(k);if(forest?s.biome!=='forest':s.biome==='city')continue;
   const dx=Math.abs(k%RGN-sx),dy=Math.abs((k>>2)-sy),sc=dx+dy+Math.max(dx,dy)*.01;if(sc>bs){bs=sc;best=k}}}
  return PK=best}
