@@ -4,7 +4,7 @@
 // Ada (Burgaz) varsayılanı isle.js içindedir.
 // NPC görevi (7. eleman): {n:ad, h:ipucu, a:istek, r:hatırlatma, ok:teşekkür, done:bitince, t:'bring'|'clear', it:{eşya:adet}, cid:kampNo (c listesindeki sıra), rw:{eşya:adet}, xp, req:önce bitmesi gereken NPC no ('u4'), lock:kilitliyken söylediği}
 // Özel: {brg:1} = köprü ustası (köprü malzeme listesini söyler).
-window.MAPOV_VER=7; // harita düzenleyici: bu sayı değişince tarayıcıdaki eski kayıt yerine bu dosya kullanılır
+window.MAPOV_VER=8; // harita düzenleyici: bu sayı değişince tarayıcıdaki eski kayıt yerine bu dosya kullanılır
 window.MAPOV={
 // Sessiz Vadi (başlangıç, bölge 6): oyuncu güneyden (72,129) doğar, şehir kuzeybatıda (0-44, 0-32).
 // Vadiyi doğudan batıya (denize doğru) bir nehir ikiye böler (rv). Köprü kırık: malzemeyle onarılır. Kamplar ve NPC'ler nehrin güney (orman, başlangıç) yakasında; şehir kuzeyde. vl: doğu/batı yamaçlar.
@@ -89,10 +89,26 @@ window.MAPOV={
    {n:"Atlas'ın kaydı",h:"Dr. Nevin'le konuş: arşiv odasında Atlas'ın kaydı var.",a:"Arşiv odasında bir kayıt cihazı var. Üstünde senin adın yazıyor. Dinlemek ister misin?",req:"u1.4",t:"rec",rec:3,xp:100}
   ]]
  ]
+},
+// Fabrika (bölge 2, parsel 4): Kara Bayrak üssü, giriş doğu kenardan (Panematikos), kapı z=33 veya 89
+"2":{
+ c:[["pusu",100,110,0]],
+ u:[
+  [138,46,3.14,"DENİZ","Yaklaşma! ...Ha, sensin. Atlas’ın kardeşi.|Bacadaki telsiz benim. Atlas’ın bütün yayınlarını kaydediyorum.|Bu adam ya deli ya da tek dürüst kişi.","zey",[
+   {n:"Kırık anten",h:"3 bakır tel ve 2 ip getir, Deniz'e ver.",a:"Anten çatıdan kopmuş. Üç bakır tel, iki ip. Onarırsam Atlas’ı yine duyarız.",r:"Üç bakır tel, iki ip.",ok:"Anten yerinde. Kanal açıldı.",done:"Anten çalışıyor.",t:"bring",it:{bakir:3,ip:2},rw:{pil:2,mermi:8},xp:70},
+   {n:"Yayın kayıtları",h:"3 pil getir, Deniz'e ver.",a:"Kayıt cihazı pil yiyor. Üç pil getirirsen eski bantları da dinleteceğim.",r:"Üç pil.",ok:"Bantlar hazır. Biraz sonra sana çalacağım.",done:"Bantlar sırada.",t:"bring",it:{pil:3},req:"u0",lock:"Önce anteni onaralım.",rw:{konserve:2,bandaj:2},xp:70},
+   {n:"Bacadaki yayın",h:"Deniz'le konuş: Atlas'ın yayınlanmamış bandını dinle.",a:"Gece oldu. Çatıya çıkalım. Sana bir şey çalacağım.",req:"u0.1",t:"rec",rec:4,xp:120}
+  ]],
+  [118,60,3.14,"REİS BORA","Sen buraya nasıl girdin?|Ben kötü adam değilim. Sadece en son ölen olmak istiyorum.|Ana Merkez’i ben de arıyorum. Belgeler, ilaçlar. Bunu paylaşabiliriz. Önce işe yarar mısın, onu göreyim.","cem",[
+   {n:"Sınav: yakıt",h:"3 jeneratör yakıtı getir, Bora'ya ver.",a:"Tanker kamyon boş. Üç yakıt getirirsen seni dinlerim.",r:"Üç yakıt.",ok:"Fena değil. Devam.",done:"Yakıt tamam.",t:"bring",it:{yakit:3},rw:{mermi:10,konserve:2},xp:80},
+   {n:"Sınav: depo",h:"Zombi dolu depoyu temizle, Bora'ya haber ver.",a:"Depo kapısı kilitli, içi dolu. Temizlersen güvenirim.",r:"Depo hâlâ dolu.",ok:"Depoyu temizledin. Sana kapıyı açıyorum.",done:"Depo bizim.",t:"clear",cid:0,req:"u1",lock:"Önce yakıt sınavını geç.",rw:{mermi:12,bandaj:2,yakit:1},xp:100},
+   {n:"Gece saldırısı",h:"Sürü fabrikaya akıyor. Kara Bayrak'la birlikte savun.",a:"Gece sürü gelecek. Adamlarım kapıda, sen yanımda. Hazır mısın?",b:"Başlayınca geri dönüş yok.",r:"Dayan! Hepsini temizle.",ok:"Birlikte savunduk. Sana güvenebilirim. Ana Merkez’i birlikte arayalım. Düşün.",done:"Teklifim açık.",t:"wave",wid:"u1",req:"u1.1",lock:"Önce depoyu temizle.",rw:{mermi:16,bandaj:3,konserve:3,yakit:2},xp:160}
+  ]]
+ ]
 }
 };
 // Test: oyunu ?harita=yerel ile açınca düzenleyicinin tarayıcıya kaydettiği harita kullanılır.
 window.FAZ4=0; // 1: hapishane iskelesi/Tarkan/ada geçişi açılır (hikâye Faz 4)
 window.MAPOFF_VER=2;
-window.MAPOFF=[0,1,2,4,8,9,10,11,12,13,14,15]; // kapatilan bolgeler (dunya haritasinda yok, gecit yok)
+window.MAPOFF=[0,1,4,8,9,10,11,12,13,14,15]; // kapatilan bolgeler (dunya haritasinda yok, gecit yok)
 (function(){try{if(/[?&]harita=yerel/.test(location.search)){var o=JSON.parse(localStorage.getItem('mz_mapov')||'null');if(o)window.MAPOV=o;var f=JSON.parse(localStorage.getItem('mz_mapoff')||'null');if(f)window.MAPOFF=f}}catch(e){}})();
