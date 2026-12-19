@@ -4,7 +4,7 @@
 // Ada (Burgaz) varsayılanı isle.js içindedir.
 // NPC görevi (7. eleman): {n:ad, h:ipucu, a:istek, r:hatırlatma, ok:teşekkür, done:bitince, t:'bring'|'clear', it:{eşya:adet}, cid:kampNo (c listesindeki sıra), rw:{eşya:adet}, xp, req:önce bitmesi gereken NPC no ('u4'), lock:kilitliyken söylediği}
 // Özel: {brg:1} = köprü ustası (köprü malzeme listesini söyler).
-window.MAPOV_VER=8; // harita düzenleyici: bu sayı değişince tarayıcıdaki eski kayıt yerine bu dosya kullanılır
+window.MAPOV_VER=9; // harita düzenleyici: bu sayı değişince tarayıcıdaki eski kayıt yerine bu dosya kullanılır
 window.MAPOV={
 // Sessiz Vadi (başlangıç, bölge 6): oyuncu güneyden (72,129) doğar, şehir kuzeybatıda (0-44, 0-32).
 // Vadiyi doğudan batıya (denize doğru) bir nehir ikiye böler (rv). Köprü kırık: malzemeyle onarılır. Kamplar ve NPC'ler nehrin güney (orman, başlangıç) yakasında; şehir kuzeyde. vl: doğu/batı yamaçlar.
@@ -105,10 +105,72 @@ window.MAPOV={
    {n:"Gece saldırısı",h:"Sürü fabrikaya akıyor. Kara Bayrak'la birlikte savun.",a:"Gece sürü gelecek. Adamlarım kapıda, sen yanımda. Hazır mısın?",b:"Adamlarım yerinde. Sen de yerini al.",r:"Avluyu tut!",ok:"Birlikte savunduk. Sana güvenebilirim. Ana Merkez’i birlikte arayalım. Düşün.",done:"Teklifim açık.",t:"wave",wid:"u1",req:"u1.1",lock:"Önce depoyu temizle.",rw:{mermi:16,bandaj:3,konserve:3,yakit:2},xp:160}
   ]]
  ]
+},
+// ===== FAZ 3: Kurt Deresi (bölge 1), Sisli Koru (bölge 0), Karanlık Koru (bölge 4) =====
+// Kurt Deresi: giriş doğu kenardan (Fabrika, z 13-31). Ayşe Nine (u0) > Röle kulesi (u1). Batı kapısı kafile hazır olunca açılır.
+"1":{
+ c:[
+  ["pusu",140,66,0],        // 0: köpek sürüsü (Ayşe Nine)
+  ["karakol",110,126,1.5]   // 1: kule yolu
+ ],
+ u:[
+  [150,28,3.14,"AYŞE NİNE","Kapıyı çalmadan girene çay vermem. Sen çaldın.|Tek başıma yaşıyorum. Derenin sesi iyi geliyor.|Şuradaki tabureyi görüyorsun. Kimse oturmaz.","zey",[
+   {n:"Çay için odun",h:"3 kalas ve 2 su getir, Ayşe Nine’ye ver.",a:"Soba sönmek üzere. Üç kalas, iki su getirirsen çay koyarım.",r:"Üç kalas, iki su.",ok:"Otur, çay hazır. Hayır, o taburede değil.",done:"Çay hep sıcak burada.",t:"bring",it:{kalas:3,su:2},rw:{konserve:2,bandaj:1},xp:50,fin:"bardakSahne"},
+   {n:"Vahşi köpekler",h:"Derede saldıran köpek sürüsünü savuştur, Ayşe Nine’ye haber ver.",a:"Dere kenarında bir köpek sürüsü var. Kuzuları da kapıyı da yiyorlar. Savuşturur musun?",r:"Köpekler hâlâ dolaşıyor.",ok:"Sesleri kesildi. Kuş sesi duyuyorum, yıllar oldu.",done:"Dere sakin.",t:"clear",cid:0,req:"u0",lock:"Önce çayını iç, sonra konuşuruz.",rw:{bandaj:2,mermi:8},xp:70},
+   {n:"Kule yolu",h:"Röle kulesine giden eski askeri yolu temizle, Ayşe Nine’ye haber ver.",a:"Tepedeki kuleye eski bir askeri yol çıkar. Orada bir şey kımıldıyor. Kardeşin de o yöne baktı.",r:"Yol hâlâ kapalı.",ok:"Kuleye yol açıldı. Kardeşin oradan telsizle konuşurdu.",done:"Kule yolu açık.",t:"clear",cid:1,req:"u0.1",lock:"Önce köpekleri savuştur.",rw:{mermi:10,konserve:2},xp:80},
+   {n:"Ayşe Nine’yi uyar",h:"2 konserve ve 2 kumaş getir, Ayşe Nine’ye ver; ona tahliyeyi anlat.",a:"Yüzün solgun. Kuleden ne duydun?|Anlıyorum. Burası güvenli kalmayacak. İki konserve, iki kumaş getir; kafile geçerken yanıma alırım.",r:"İki konserve, iki kumaş.",ok:"Giderim evladım. Ocağı bırakmam ama kafile geçerken beni alırlar.",done:"Kardeşin ormana girdi. Sisin içine.",t:"bring",it:{konserve:2,kumas:2},req:"u1.1",lock:"Önce kuleye çık, telsizi dinle.",rw:{konserve:3,kumas:2},xp:80}
+  ]],
+  [60,112,3.14,"RÖLE KULESİ","Kulenin telsiz masası. Tozlu bir ekran, kopuk bir anten kablosu.|Akünün kutbunda yeşil pas var.|Biri son zamanlarda buraya oturmuş.","cem",[
+   {n:"Akü",h:"2 pil ve 2 demir getir, kule telsizi için.",a:"Telsizin aküsü bitmiş. İki pil, iki demir kelepçeyle yeniden bağlanır.",r:"İki pil, iki demir.",ok:"Akü yerinde. Ekran kendiliğinden yandı.",done:"Telsiz çalışıyor.",t:"bring",it:{pil:2,demir:2},req:"u0.2",lock:"Önce kule yolunu temizle.",rw:{mermi:6,bandaj:1},xp:60},
+   {n:"Uyarı yayını",h:"Kule telsizinde Atlas’ın ham kaydını dinle.",a:"Telsiz kendiliğinden çalışıyor. Kayıtta Atlas’ın sesi var. Dinlemek ister misin?",done:"Telsiz sustu. Hat açık, ama artık seni biri dinliyor.",req:"u1",t:"rec",rec:5,xp:120},
+   {n:"İlk saldırı",h:"Telsiz sinyali sürüyü çekti. Üç dalgaya dayan.",a:"Anten çalışınca sürü kuleye akıyor. Üç dalga bekle.",b:"Sinyal ses çıkardı. Hazır mısın?",r:"Kuleyi tut!",ok:"Sürü dağıldı. Telsiz hâlâ ayakta.",done:"Kule sağlam.",t:"wave",wid:"u1",req:"u1.1",lock:"Önce kaydı dinle.",rw:{mermi:14,bandaj:3,konserve:2},xp:150},
+   {n:"Kampı topla",h:"2 pil getir, kamp telsiziyle Murat’a seslen.",a:"Kamp telsizinden Murat’a seslen: kampı toplasın. Yolu açtın, kafile bu gece Sessiz Vadi’den çıkar. Telsiz için iki pil lazım.",r:"İki pil.",ok:"Murat: “Anlaşıldı. Hatice’yle Elif’i alıp çıkıyoruz.” Kafile yola çıktı.",done:"Kafile yolda. Sisli Koru’ya git.",t:"bring",it:{pil:2},req:"u1.2",lock:"Önce kuleyi savun.",rw:{konserve:3,bandaj:2},xp:100,fin:"kampiTopla"}
+  ]]
+ ]
+},
+// Sisli Koru: giriş doğu kenardan (Kurt Deresi, z 35-70). Muhtar Fikret (u0). Çıkış güney kenardan (Karanlık Koru).
+"0":{
+ c:[["pusu",70,116,0]],   // 0: sisin içindeki sürü (yoklamada eksik)
+ l:[
+  [138,62,"Ateş Otu",{atesOtu:1}],[112,144,"Ateş Otu",{atesOtu:1}],[42,40,"Ateş Otu",{atesOtu:1}]
+ ],
+ u:[
+  [96.5,89,3.14,"MUHTAR FİKRET","Dur! Adını söyle. Burada herkes bir ses duyar, kimin sesi olduğunu kimse bilmez.|Yayla sürüye düşünce halkımı buraya kaçırdım. Listemde on dört kişi var.|Her şeyin bir listesi olmalı. Listede olmayan kurtulmaz.","cem",[
+   {n:"Fikret’in grubu",h:"4 konserve ve 3 su getir, Muhtar Fikret’e ver.",a:"Grup iki gündür aç. Dört konserve, üç su getirirsen adını listeme yazarım.",r:"Dört konserve, üç su.",ok:"Adın listede. Dur, sana bir şey göstermem lazım.",done:"Liste elimde.",t:"bring",it:{konserve:4,su:3},rw:{bandaj:2,mermi:8},xp:60,fin:"yoklamaSahne"},
+   {n:"Yoklamada eksik",h:"Sisin içindeki sürüyü temizle, kayıp 2 kişiyi getir; Fikret’e haber ver.",a:"Yoklamada iki kişi cevap vermedi. Batıda sisin içinde bir sürü var. Temizle, onları getir.",r:"Sürü hâlâ orada.",ok:"İkisi de sağ. Üşümüşler, o kadar.",done:"Yoklama tam.",t:"clear",cid:0,req:"u0",lock:"Önce grubun karnını doyuralım.",rw:{ilkYardim:1,konserve:2},xp:80},
+   {n:"Ateş otu",h:"Sisli bataklıktan 3 ateş otu topla, Fikret’e ver.",a:"Yaralı çocuğa ateş otu lazım. Bataklıkta yetişir. Üç demet getir.",r:"Üç demet ateş otu.",ok:"Ateşi düşüyor. Sağ ol.",done:"Çocuk iyileşiyor.",t:"bring",it:{atesOtu:3},req:"u0.1",lock:"Önce kayıp iki kişiyi getir.",rw:{bandaj:3,su:2},xp:70},
+   {n:"Sisin içindekiler",h:"Gece ağıla yaklaşan görünmez sürüye karşı üç dalgaya dayan.",a:"Geceleri ağıla görünmez bir sürü yaklaşıyor. Fener yak, üç dalgayı karşıla.",b:"Fener yandı. Hazır mısın?",r:"Ağılı tut!",ok:"Sis yeniden sustu. Teşekkürler.",done:"Ağıl güvende.",t:"wave",wid:"u0",req:"u0.2",lock:"Önce ateş otunu getir.",rw:{mermi:14,bandaj:3,konserve:2},xp:150},
+   {n:"Toplanma yeri",h:"6 kalas ve 3 ip getir, Fikret’e ver.",a:"Gruba korunaklı bir ağıl kuracağım. Altı kalas, üç ip yeter.",r:"Altı kalas, üç ip.",ok:"Ağıl sağlam. Herkes sığıyor.",done:"Toplanma yeri hazır.",t:"bring",it:{kalas:6,ip:3},req:"u0.3",lock:"Önce geceyi atlat.",rw:{konserve:3,su:2},xp:90},
+   {n:"Emanet kaset",h:"Fikret’le konuş: Atlas’ın emanet bıraktığı kaseti dinle.",a:"Defterimde senin için bir satır var. Atlas bir kaset emanet etti. Dinlemek ister misin?",done:"Kaset sende. Fikret defterine bir çizgi çekti.",req:"u0.4",t:"rec",rec:6,xp:120},
+   {n:"Hermes noktası",h:"2 pil getir, sisin ortasındaki açıklığa bakalım.",a:"Sisin ortasındaki açıklığa bir şey iniyor. Fenerimin pili bitti. İki pil getir, birlikte bakalım.",r:"İki pil.",ok:"Fener yandı. Bakalım ne inmiş.",done:"Açıklığa bir daha gitmeyeceğim.",t:"bring",it:{pil:2},req:"u0.5",lock:"Önce kaseti dinle.",rw:{mermi:6},xp:100,fin:"hermesNokta"},
+   {n:"Çoban yolu",h:"2 ip getir, çoban yolunu kafile için işaretle.",a:"Grubu çoban yoluna çıkarmam gerek. Taş yığınlarını iple bağlayıp yolu işaretleyeceğim. İki ip getir.",r:"İki ip.",ok:"Yol işaretlendi. Kardeşin kara ormana girdi. Orası kapalıydı, kendisi açtı.",done:"Biz yaylada bekleriz. Listeyi ben tutarım.",t:"bring",it:{ip:2},req:"u0.6",lock:"Önce açıklığa bakalım.",rw:{konserve:3,bandaj:2,mermi:10},xp:120,fin:"ciobanYolu"}
+  ]]
+ ]
+},
+// Karanlık Koru: giriş kuzey kenardan (Sisli Koru, x 49 veya 120). Yeni NPC yok: nöbetçinin defteri (u0) konuşur.
+"4":{
+ c:[
+  ["karakol",94,52,1.5],   // 0: askeri depo nöbet kulübesi
+  ["pusu",122,90,0]        // 1: zırhlı zombiler
+ ],
+ l:[
+  [64,64.5,"Askeri Sandık",{mermi:14,bandaj:2}],[28,76,"Askeri Sandık",{mermi:12,pil:3}],
+  [24,44,"Gözetleme Kamerası",{kameraKayit:1}],[152,104,"Gözetleme Kamerası",{kameraKayit:1}],[28,134,"Gözetleme Kamerası",{kameraKayit:1}]
+ ],
+ u:[
+  [72,94,3.14,"NÖBETÇİ DEFTERİ","Gözetleme kulesi. Nöbet koltuğunda, kulaklığı takılı bir asker ölmüş.|Önünde çentikle dolu bir defter. Kamyon geçişlerini saymış.|Son sayfada titrek bir yazı: “Bugün on bir. Saymayı bırakıyorum.”","ali",[
+   {n:"Askeri depo",h:"Depoyu koruyan nöbet kulübesini temizle, deftere bak.",a:"Defterdeki krokiye göre bir depo var. Önündeki nöbet kulübesini temizlemeden açılmaz.",r:"Nöbet kulübesi hâlâ dolu.",ok:"Depo açıldı. Mermi ve batarya var.",done:"Depo boş.",t:"clear",cid:0,rw:{mermi:14,pil:3,bandaj:2},xp:90},
+   {n:"Ağır zombi",h:"Zırhlı (eski asker) zombi grubunu indir.",a:"Defterin ortasında bir not: “Ağır olanlar doğuda toplanıyor.” Onları indir.",r:"Zırhlılar hâlâ ayakta.",ok:"Ağır adımlar kesildi. Orman biraz nefes aldı.",done:"Doğu sessiz.",t:"clear",cid:1,req:"u0",lock:"Önce depoyu aç.",rw:{mermi:16,bandaj:3},xp:110},
+   {n:"Gözetleme ağı",h:"3 gözetleme kamerasının kaydını topla, deftere getir.",a:"Defterin arkasında üç kameranın yeri çizili. Kayıtlarını topla.",r:"Üç kamera kaydı.",ok:"Kayıtlar tamam. Biri gece çekilmiş.",done:"Kayıtlar elinde.",t:"bring",it:{kameraKayit:3},req:"u0.1",lock:"Önce ağır zombileri indir.",rw:{pil:2,konserve:2},xp:100,fin:"kameraSahne"},
+   {n:"Kulenin kaydı",h:"Kulenin kayıt cihazında Atlas’ın kaydını dinle.",a:"Kulenin kayıt cihazı kulaklığa bağlı. Üstünde Atlas’ın sesi var. Dinlemek ister misin?",done:"Cihaz sustu.",req:"u0.2",t:"rec",rec:7,xp:120},
+   {n:"Hermes noktası",h:"6 mermi getir, kuledeki telsiz için hazırlan.",a:"Kulenin telsizi kendiliğinden çalıyor. Hazır ol: altı mermi getir.",r:"Altı mermi.",ok:"Telsiz çalıyor. Dinle.",done:"Telsiz sustu.",t:"bring",it:{mermi:6},req:"u0.3",lock:"Önce kaydı dinle.",rw:{bandaj:2},xp:90,fin:"karanlikHermes"},
+   {n:"Ormandan çıkış",h:"Gece kaçışı: takipçileri at, şafakta sırta çık.",a:"Takipçiler kuleye geliyor. Üç dalgaya dayan, sonra sırta çık.",b:"Ormanda hareket var. Hazır mısın?",r:"Kuleyi tut!",ok:"Takipçiler kesildi. Şafak sökmeden sırta çık.",done:"Sırt açık.",t:"wave",wid:"u0",req:"u0.4",lock:"Önce telsizi dinle.",rw:{mermi:16,bandaj:3,konserve:3},xp:200,fin:"faz3Fin"}
+  ]]
+ ]
 }
 };
 // Test: oyunu ?harita=yerel ile açınca düzenleyicinin tarayıcıya kaydettiği harita kullanılır.
 window.FAZ4=0; // 1: hapishane iskelesi/Tarkan/ada geçişi açılır (hikâye Faz 4)
 window.MAPOFF_VER=2;
-window.MAPOFF=[0,1,4,8,9,10,11,12,13,14,15]; // kapatilan bolgeler (dunya haritasinda yok, gecit yok)
+window.MAPOFF=[5,8,9,10,11,12,13,14,15]; // kapatilan bolgeler (dunya haritasinda yok, gecit yok)
 (function(){try{if(/[?&]harita=yerel/.test(location.search)){var o=JSON.parse(localStorage.getItem('mz_mapov')||'null');if(o)window.MAPOV=o;var f=JSON.parse(localStorage.getItem('mz_mapoff')||'null');if(f)window.MAPOFF=f}}catch(e){}})();
