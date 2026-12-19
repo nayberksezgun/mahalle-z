@@ -177,3 +177,4 @@ Merkez sonuna eklendi: MERKEZ: Atlama izni onaylandi. Bol sans.
 - Kanama: sans %5 (insan %12), sure 18 sn.
 - chars.js drawChar: c.sc ile boy olcegi (Elif .62).
 - Test kancalari: MZ.amb(), MZ.adv(n,dt), MZ.er(k), MZ.sk(), MZ.cap().
+## 0.2.121 - Erisim kodu kapisi kaldirildi: kodlar.js bos (KODLAR=[]), kapi acik. Geri acmak icin python kod-uret.py <adet>.
