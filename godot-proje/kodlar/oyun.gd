@@ -1246,12 +1246,16 @@ func _golge_mat(a: float) -> ShaderMaterial:
 
 
 func _oyuncu_kur() -> void:
+	for a in OS.get_cmdline_user_args():
+		if a.begins_with("--meslek="):
+			Oturum.meslek_i = int(a.substr(9))
 	px = veri.start.x
 	pz = veri.start.z
 	cam_x = px
 	cam_z = pz
 	oyuncu = KARAKTER.new()
-	oyuncu.sprite_mod = not ("--model3d" in OS.get_cmdline_user_args())
+	oyuncu.sprite_mod = "--cizim" in OS.get_cmdline_user_args()
+	oyuncu.kutu_mod = "--kutu" in OS.get_cmdline_user_args()
 	add_child(oyuncu)
 	oyuncu.ten = Color(Oturum.CILTLER[Oturum.cilt_i])
 	oyuncu.sac = Color(Oturum.SACLAR[Oturum.sac_i])

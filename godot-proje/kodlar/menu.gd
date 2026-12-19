@@ -36,6 +36,11 @@ func _ready() -> void:
 	var args := OS.get_cmdline_user_args()
 	if "--merkez" in args:
 		_merkez_ac()
+	for a in args:
+		if a.begins_with("--meslek="):
+			Oturum.meslek_i = int(a.substr(9))
+		if a.begins_with("--cins="):
+			Oturum.cins = a.substr(7)
 	if "--yeni" in args:
 		_goster(olustur)
 	if "--onayla" in args:
@@ -131,7 +136,7 @@ func _ana_kur() -> void:
 	slogan.modulate = Color(1, 1, 1, 0.92)
 	_golge(slogan)
 	v.add_child(slogan)
-	var surum := UI.etiket("v0.2.127 · 2026-12-19", 11, Color("#f1e8d6"), 600)
+	var surum := UI.etiket("v0.2.129 · 2026-12-19", 11, Color("#f1e8d6"), 600)
 	surum.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	surum.modulate = Color(1, 1, 1, 0.8)
 	_golge(surum)
@@ -509,7 +514,7 @@ func _onizleme_kur() -> Control:
 	vp.add_child(_onizleme)
 	if "--kpng" in OS.get_cmdline_user_args():
 		kap.stretch = false
-		vp.size = Vector2i(1800, 2700)
+		vp.size = Vector2i(600, 900)
 		cam.look_at_from_position(Vector3(0, 0.95, 4.0), Vector3(0, 0.9, 0))
 		get_tree().create_timer(2.0).timeout.connect(func() -> void:
 			vp.get_texture().get_image().save_png("/tmp/karakter.png")
@@ -582,8 +587,11 @@ func _adam_ciz() -> void:
 
 func _onizleme_ciz() -> void:
 	if _adam_tr:
-		_adam_kap.modulate.a = 0.0
-		_adam_ciz()
+		var cizim := "--cizim" in OS.get_cmdline_user_args()
+		_adam_tr.visible = cizim
+		_adam_kap.modulate.a = 0.0 if cizim else 1.0
+		if cizim:
+			_adam_ciz()
 	for c in _onizleme.get_children():
 		c.queue_free()
 	var k := KARAKTER.new()
@@ -591,6 +599,7 @@ func _onizleme_ciz() -> void:
 	k.ten = Color(Oturum.CILTLER[Oturum.cilt_i])
 	k.sac = Color(Oturum.SACLAR[Oturum.sac_i])
 	k.yaw = _donus
+	k.kutu_mod = "--kutu" in OS.get_cmdline_user_args()
 	k.kur(Oturum.cins, Oturum.meslek_id())
 	k.poz()
 	k.name = "k"
@@ -634,7 +643,7 @@ func _basla() -> void:
 func _don_giris(e: InputEvent) -> void:
 	if e is InputEventMouseMotion and (e.button_mask & MOUSE_BUTTON_MASK_LEFT) != 0:
 		_donus += e.relative.x * 0.012
-		if _adam_tr:
+		if _adam_tr and _adam_tr.visible:
 			_adam_ciz()
 		if _onizleme and _onizleme.has_node("k"):
 			var k: Node3D = _onizleme.get_node("k")

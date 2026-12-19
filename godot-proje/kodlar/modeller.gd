@@ -63,3 +63,31 @@ func var_mi(ad: String) -> bool:
 func boya(mi: MeshInstance3D, occ := false, tint := Color(1, 1, 1), emit := 0.0) -> void:
 	for i in mi.mesh.get_surface_count():
 		mi.set_surface_override_material(i, mat(dokulu_mu(mi.mesh, i), occ, tint, emit))
+
+
+# --- Yapay zekâ ile üretilen gerçekçi karakterler (itf_parca.glb: parçalara ayrılmış) ---
+const TRIPO := {"itf": {"yol": "res://varliklar/itf_parca.glb", "legx": 0.1528, "armx": 0.2921}}
+var _tripo := {}
+
+
+func tripo_var(meslek: String) -> bool:
+	return TRIPO.has(meslek) and ResourceLoader.exists(TRIPO[meslek].yol)
+
+
+func tripo(meslek: String) -> Dictionary:
+	if _tripo.has(meslek):
+		return _tripo[meslek]
+	var t: Dictionary = TRIPO[meslek]
+	var sahne: Node = (load(t.yol) as PackedScene).instantiate()
+	var d := {"legx": t.legx, "armx": t.armx}
+	for c in sahne.find_children("*", "MeshInstance3D", true, false):
+		var mi := c as MeshInstance3D
+		var ad := String(mi.name).replace("itf_p_", "")
+		d[ad] = mi.mesh
+		if not d.has("tex"):
+			var sm := mi.mesh.surface_get_material(0) as BaseMaterial3D
+			if sm:
+				d["tex"] = sm.albedo_texture
+	sahne.free()
+	_tripo[meslek] = d
+	return d
