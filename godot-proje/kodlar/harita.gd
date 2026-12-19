@@ -66,6 +66,23 @@ func kur(oyun: Node3D) -> void:
 		if (e is InputEventScreenTouch and e.pressed) or (e is InputEventMouseButton and e.pressed and e.button_index == MouseButton.MOUSE_BUTTON_LEFT):
 			ac())
 	add_child(mini)
+	var yon_l: Array = []
+	for yy in [["K", 0.5, 0.0], ["G", 0.5, 1.0], ["B", 0.0, 0.5], ["D", 1.0, 0.5]]:
+		var l := UI.etiket(yy[0], 11, Color(0.93, 0.86, 0.68), 800)
+		l.anchor_left = 1.0
+		l.anchor_right = 1.0
+		var cx := -MINI - 10 + MINI * float(yy[1])
+		var cy := 82.0 + MINI * float(yy[2])
+		var ix := 9.0 if yy[1] == 0.0 else (-9.0 if yy[1] == 1.0 else 0.0)
+		var iy := 9.0 if yy[2] == 0.0 else (-9.0 if yy[2] == 1.0 else 0.0)
+		l.offset_left = cx + ix - 8
+		l.offset_right = cx + ix + 8
+		l.offset_top = cy + iy - 9
+		l.offset_bottom = cy + iy + 9
+		l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		l.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		add_child(l)
+		yon_l.append(l)
 	var mx := UI.dugme("x", false, 24, 12)
 	mx.anchor_left = 1.0
 	mx.anchor_right = 1.0
@@ -86,6 +103,8 @@ func kur(oyun: Node3D) -> void:
 	add_child(pill)
 	var gizle := func(g: bool) -> void:
 		mini.visible = not g
+		for yl in yon_l:
+			yl.visible = not g
 		mx.visible = not g
 		pill.visible = g
 		if o.dg_chip != null:

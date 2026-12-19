@@ -32,6 +32,18 @@ var _satirlar: Array = []
 var qs: Array = [null, null, null]
 var slot_d: Array = []
 var secici: PanelContainer
+# web "bag6" yerleşimi (çanta sekmesi): üstte sahne, sağda kartlar, altta koyu levha
+var ust6: Control
+var alt6: VBoxContainer
+var det6: PanelContainer
+var det_ic: VBoxContainer
+var kart6: VBoxContainer
+var sayi6: Label
+var sc_p: ScrollContainer
+var sc_b: ScrollContainer
+var _acik := false
+var bag_b: Button
+var uret_b: Button
 var uret_rozet: Label
 var cap_l: Label
 var _bas_t := [0.0, 0.0, 0.0]
@@ -68,6 +80,7 @@ func kur(oyun: Node3D) -> void:
 	d.pressed.connect(func() -> void:
 		sekme = 0
 		ac())
+	bag_b = d
 	add_child(d)
 	sayi = UI.etiket("", 10, Color.WHITE, 800)
 	sayi.anchor_left = 0.5
@@ -108,6 +121,7 @@ func kur(oyun: Node3D) -> void:
 	u.pressed.connect(func() -> void:
 		sekme = 1
 		ac())
+	uret_b = u
 	add_child(u)
 	uret_rozet = UI.etiket("", 10, Color.WHITE, 800)
 	uret_rozet.anchor_left = 0.5
@@ -128,13 +142,16 @@ func kur(oyun: Node3D) -> void:
 	add_child(uret_rozet)
 	_slotlar_kur()
 
-	panel = UI.panel(Color(0.1, 0.09, 0.07, 0.97))
+	panel = UI.panel(Color(0.11, 0.1, 0.09, 0.97))
+	_yumusat_kutu(panel, 24)
 	panel.visible = false
 	panel.anchor_right = 1.0
-	panel.offset_left = 8
-	panel.offset_right = -8
-	panel.offset_top = 66
-	panel.offset_bottom = 810
+	panel.anchor_top = 0.4
+	panel.anchor_bottom = 1.0
+	panel.offset_left = 12
+	panel.offset_right = -12
+	panel.offset_top = 0
+	panel.offset_bottom = -118
 	add_child(panel)
 	var v := VBoxContainer.new()
 	v.add_theme_constant_override("separation", 8)
@@ -146,6 +163,7 @@ func kur(oyun: Node3D) -> void:
 	sc.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	sc.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
 	v.add_child(sc)
+	sc_p = sc
 	icerik = VBoxContainer.new()
 	icerik.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	icerik.add_theme_constant_override("separation", 6)
@@ -155,6 +173,164 @@ func kur(oyun: Node3D) -> void:
 	mesaj.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	mesaj.custom_minimum_size.y = 20
 	v.add_child(mesaj)
+	_b6_kur()
+
+
+func _b6_kur() -> void:
+	ust6 = Control.new()
+	ust6.set_anchors_preset(Control.PRESET_FULL_RECT)
+	ust6.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	ust6.visible = false
+	add_child(ust6)
+	var h := HBoxContainer.new()
+	h.anchor_right = 1.0
+	h.offset_left = 14
+	h.offset_right = -14
+	h.offset_top = 10
+	h.offset_bottom = 54
+	h.add_theme_constant_override("separation", 8)
+	h.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	ust6.add_child(h)
+	var bs := UI.etiket("Çanta", 18, Color("#f1e5cf"), 800)
+	bs.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	bs.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	bs.add_theme_color_override("font_shadow_color", Color(0, 0, 0, 0.9))
+	bs.add_theme_constant_override("shadow_offset_y", 1)
+	h.add_child(bs)
+	var pill := PanelContainer.new()
+	pill.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	var ps := StyleBoxFlat.new()
+	ps.bg_color = Color(0.173, 0.157, 0.137, 0.9)
+	ps.set_corner_radius_all(10)
+	ps.content_margin_left = 9
+	ps.content_margin_right = 9
+	ps.content_margin_top = 4
+	ps.content_margin_bottom = 4
+	pill.add_theme_stylebox_override("panel", ps)
+	sayi6 = UI.etiket("", 12, Color("#d8cfbb"), 700)
+	pill.add_child(sayi6)
+	h.add_child(pill)
+	var x := Button.new()
+	x.focus_mode = Control.FOCUS_NONE
+	x.text = "×"
+	x.custom_minimum_size = Vector2(40, 40)
+	x.add_theme_font_size_override("font_size", 22)
+	x.add_theme_color_override("font_color", Color("#e8dcc0"))
+	var xs := StyleBoxFlat.new()
+	xs.bg_color = Color(0.173, 0.157, 0.137, 0.9)
+	xs.set_corner_radius_all(20)
+	for n in ["normal", "hover", "pressed", "focus"]:
+		x.add_theme_stylebox_override(n, xs)
+	x.pressed.connect(kapat)
+	h.add_child(x)
+	kart6 = VBoxContainer.new()
+	kart6.anchor_left = 0.52
+	kart6.anchor_right = 1.0
+	kart6.offset_right = -14
+	kart6.offset_top = 62
+	kart6.add_theme_constant_override("separation", 8)
+	kart6.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	ust6.add_child(kart6)
+	alt6 = VBoxContainer.new()
+	alt6.anchor_top = 0.39
+	alt6.anchor_right = 1.0
+	alt6.anchor_bottom = 1.0
+	alt6.visible = false
+	alt6.add_theme_constant_override("separation", 0)
+	add_child(alt6)
+	var low := PanelContainer.new()
+	low.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	var ls := StyleBoxFlat.new()
+	ls.bg_color = Color(0.0706, 0.0588, 0.0471, 0.97)
+	ls.corner_radius_top_left = 20
+	ls.corner_radius_top_right = 20
+	ls.content_margin_left = 14
+	ls.content_margin_right = 14
+	ls.content_margin_top = 14
+	ls.content_margin_bottom = 10
+	low.add_theme_stylebox_override("panel", ls)
+	alt6.add_child(low)
+	sc_b = ScrollContainer.new()
+	sc_b.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	low.add_child(sc_b)
+	det6 = PanelContainer.new()
+	var ds := StyleBoxFlat.new()
+	ds.bg_color = Color(0.11, 0.098, 0.086, 0.99)
+	ds.border_width_top = 1
+	ds.border_color = Color("#2e2922")
+	ds.content_margin_left = 14
+	ds.content_margin_right = 14
+	ds.content_margin_top = 10
+	ds.content_margin_bottom = 76
+	det6.add_theme_stylebox_override("panel", ds)
+	det_ic = VBoxContainer.new()
+	det_ic.add_theme_constant_override("separation", 4)
+	det6.add_child(det_ic)
+	alt6.add_child(det6)
+	move_child(alt6, 0)
+	move_child(ust6, 0)
+
+
+## web üretim/inşa penceresi: çerçevesiz, yuvarlak köşeli koyu kartlar
+func _yumusat_kutu(pc: PanelContainer, r: int) -> void:
+	var st := pc.get_theme_stylebox("panel") as StyleBoxFlat
+	if st == null:
+		return
+	st = st.duplicate()
+	st.set_corner_radius_all(r)
+	st.set_border_width_all(0)
+	st.shadow_size = 0
+	pc.add_theme_stylebox_override("panel", st)
+
+
+func _yumusat(k: Node) -> void:
+	for c in k.get_children():
+		if c is PanelContainer:
+			var st := (c as PanelContainer).get_theme_stylebox("panel") as StyleBoxFlat
+			if st:
+				st = st.duplicate()
+				st.set_corner_radius_all(16)
+				st.set_border_width_all(0)
+				st.shadow_size = 0
+				st.content_margin_left = 10
+				st.content_margin_right = 10
+				st.content_margin_top = 10
+				st.content_margin_bottom = 10
+				st.bg_color = Color("#24201c") if st.bg_color.r > 0.13 else Color("#1b1917")
+				(c as PanelContainer).add_theme_stylebox_override("panel", st)
+		elif c is Button:
+			var b := c as Button
+			var st2 := b.get_theme_stylebox("normal") as StyleBoxFlat
+			if st2:
+				for nm in ["normal", "hover", "pressed", "focus"]:
+					var sx := (b.get_theme_stylebox(nm) as StyleBoxFlat).duplicate() as StyleBoxFlat
+					sx.set_corner_radius_all(12)
+					sx.set_border_width_all(0)
+					b.add_theme_stylebox_override(nm, sx)
+		_yumusat(c)
+
+
+func _goster() -> void:
+	var b6 := sekme == 0
+	var ac_b6: bool = _acik and b6
+	if o.hud:
+		o.hud.visible = not ac_b6
+	o.arayuz_kok.visible = not ac_b6
+	o.harita_yon.visible = not ac_b6
+	o.duraklat.visible = not ac_b6
+	cap_l.visible = not ac_b6
+	for b in slot_d:
+		b.visible = not ac_b6
+	var dy := 22.0 if ac_b6 else 0.0
+	for n in [bag_b, uret_b]:
+		n.offset_top = -92.0 + dy
+		n.offset_bottom = -46.0 + dy
+	sayi.offset_top = -96.0 + dy
+	uret_rozet.offset_top = -98.0 + dy
+	uret_rozet.offset_bottom = -80.0 + dy
+	panel.visible = _acik and not b6
+	ust6.visible = _acik and b6
+	alt6.visible = _acik and b6
 
 
 func _process(_dt: float) -> void:
@@ -172,13 +348,25 @@ func _process(_dt: float) -> void:
 func ac() -> void:
 	o.tut_say("bag")
 	get_tree().paused = true
-	panel.visible = true
+	_acik = true
 	_ciz()
 
 
 func kapat() -> void:
 	get_tree().paused = false
-	panel.visible = false
+	_acik = false
+	_goster()
+	_kamera(false)
+
+
+## web: çanta açılınca kamera oyuncuyu sol üst köşeye alır (cam.x +1.1, cam.z +2.7)
+func _kamera(kay: bool) -> void:
+	if o.ic:
+		return
+	o.cam_x = o.px + (1.1 if kay else 0.0)
+	o.cam_z = o.pz + (2.7 if kay else 0.0)
+	o.cam.position = Vector3(o.cam_x, 12.5 * o.kamera_carpan, o.cam_z + 10.5 * o.kamera_carpan)
+	o.cam.look_at(Vector3(o.cam_x, 0, o.cam_z), Vector3.UP)
 
 
 func _msg(s: String) -> void:
@@ -217,6 +405,9 @@ func _ust_ciz() -> void:
 	for c in ust.get_children():
 		c.queue_free()
 	if sekme == 0:
+		sayi6.text = "%d/%d" % [o.canta_dolu_goz(), o.canta_boyu()]
+		return
+	if false:
 		var h := UI.etiket("Çanta", 22, UI.KREM, 800)
 		h.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		ust.add_child(h)
@@ -232,23 +423,41 @@ func _ust_ciz() -> void:
 			var rz := ""
 			if ti == 4 and ys[0] + ys[1] > 0:
 				rz = "  %d" % (ys[0] + ys[1])
-			var b := UI.dugme(tn + rz, false, 38, 12)
+			var b := UI.dugme(tn + rz, false, 44, 12)
 			b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-			UI.stil(b, UI.TURUNCU if sekme == ti else UI.KAHVE, Color("#2a1a08") if sekme == ti else UI.KREM)
+			UI.stil(b, Color("#e8dcc0") if sekme == ti else Color("#2a2723"), Color("#2a221a") if sekme == ti else UI.KREM)
+			for nm in ["normal", "hover", "pressed", "focus"]:
+				var sx := b.get_theme_stylebox(nm) as StyleBoxFlat
+				sx.set_corner_radius_all(22)
+				sx.set_border_width_all(0)
 			b.pressed.connect(func() -> void:
 				sekme = ti
 				sec = ""
 				_ciz())
 			ust.add_child(b)
-	var x := UI.dugme("×", false, 38, 18)
+	var x := UI.dugme("×", false, 44, 18)
 	x.custom_minimum_size.x = 44
+	UI.stil(x, Color("#2a2723"), UI.KREM)
+	for nm in ["normal", "hover", "pressed", "focus"]:
+		var sx2 := x.get_theme_stylebox(nm) as StyleBoxFlat
+		sx2.set_corner_radius_all(22)
+		sx2.set_border_width_all(0)
 	x.pressed.connect(kapat)
 	ust.add_child(x)
 
 
 func _ciz() -> void:
+	_goster()
+	_kamera(sekme == 0)
+	var hedef: ScrollContainer = sc_b if sekme == 0 else sc_p
+	if icerik.get_parent() != hedef:
+		icerik.reparent(hedef)
 	_ust_ciz()
 	for c in icerik.get_children():
+		c.queue_free()
+	for c in det_ic.get_children():
+		c.queue_free()
+	for c in kart6.get_children():
 		c.queue_free()
 	_satirlar = []
 	if sekme == 0:
@@ -259,6 +468,10 @@ func _ciz() -> void:
 		_insa_ciz()
 	else:
 		_yapilabilir_ciz()
+	if sekme != 0:
+		_yumusat(icerik)
+		if "--genis" in OS.get_cmdline_user_args():
+			_genis_yaz(icerik, 0)
 
 
 func _baslik(s: String) -> void:
@@ -309,55 +522,150 @@ func _hucre(id: String, alt: String, sec_mi: bool, eq_mi: bool, kullanilir := fa
 	return b
 
 
+func _kart6(baslik: String, deger: String, renk: Color, boy: int, bar := -1.0) -> Control:
+	var p := PanelContainer.new()
+	var sb := StyleBoxFlat.new()
+	sb.bg_color = Color(0.0784, 0.0667, 0.0549, 0.88)
+	sb.set_corner_radius_all(14)
+	sb.content_margin_left = 12
+	sb.content_margin_right = 12
+	sb.content_margin_top = 9
+	sb.content_margin_bottom = 9
+	p.add_theme_stylebox_override("panel", sb)
+	p.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	var v := VBoxContainer.new()
+	v.add_theme_constant_override("separation", 0)
+	v.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	p.add_child(v)
+	v.add_child(UI.etiket(baslik, 10, Color("#a89f8c"), 700))
+	v.add_child(UI.etiket(deger, boy, renk, 900))
+	if bar >= 0.0:
+		var bg := Panel.new()
+		bg.custom_minimum_size.y = 6
+		var bs := StyleBoxFlat.new()
+		bs.bg_color = Color("#2c2823")
+		bs.set_corner_radius_all(3)
+		bg.add_theme_stylebox_override("panel", bs)
+		var dolu := ColorRect.new()
+		dolu.color = Color("#9cb84a")
+		dolu.anchor_bottom = 1.0
+		dolu.anchor_right = clampf(bar, 0.0, 1.0)
+		bg.add_child(dolu)
+		var sp := Control.new()
+		sp.custom_minimum_size.y = 4
+		v.add_child(sp)
+		v.add_child(bg)
+	return p
+
+
+## web .it hücresi: koyu yuvarlak kare, ikon ortada, adet sağ altta
+func _hucre6(id: String, alt: String, sec_mi: bool, eq_mi: bool, rozet := 0) -> Button:
+	var b := Button.new()
+	b.focus_mode = Control.FOCUS_NONE
+	b.custom_minimum_size = Vector2(54, 54)
+	b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	b.expand_icon = true
+	b.icon = ESYA.ikon(id)
+	b.icon_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	b.vertical_icon_alignment = VERTICAL_ALIGNMENT_CENTER
+	b.add_theme_constant_override("icon_max_width", 34)
+	var kenar := Color("#9cb84a") if sec_mi else (Color("#f0b04a") if eq_mi else Color("#342f27"))
+	var zem := Color("#27301d") if sec_mi else Color("#201c18")
+	var st := UI.kutu(zem, kenar, 2)
+	st.set_corner_radius_all(11)
+	for nm in ["normal", "hover", "pressed", "focus"]:
+		b.add_theme_stylebox_override(nm, st)
+	if alt != "":
+		var l := UI.etiket(alt, 11, Color("#efe6d3"), 700)
+		l.set_anchors_preset(Control.PRESET_BOTTOM_RIGHT)
+		l.offset_left = -40
+		l.offset_right = -4
+		l.offset_top = -17
+		l.offset_bottom = -2
+		l.grow_horizontal = Control.GROW_DIRECTION_BEGIN
+		l.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+		l.add_theme_color_override("font_shadow_color", Color.BLACK)
+		l.add_theme_constant_override("shadow_offset_y", 1)
+		l.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		b.add_child(l)
+	if rozet > 0:
+		var q := UI.etiket(str(rozet), 9, Color("#1a120a"), 800)
+		q.position = Vector2(4, 3)
+		var qs2 := StyleBoxFlat.new()
+		qs2.bg_color = Color("#f0b04a")
+		qs2.set_corner_radius_all(6)
+		qs2.content_margin_left = 4
+		qs2.content_margin_right = 4
+		q.add_theme_stylebox_override("normal", qs2)
+		q.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		b.add_child(q)
+	return b
+
+
 func _canta_ciz() -> void:
 	var HV = o.hava_yon
 	var zr: int = HV.armor()
 	var sg := 100 - roundi(HV.usume)
-	var kr := HBoxContainer.new()
-	kr.add_theme_constant_override("separation", 6)
-	kr.add_child(_stat_kart("ZIRH", str(zr), Color("#9ad05a"), minf(1.0, zr / 35.0)))
-	kr.add_child(_stat_kart("SOĞUĞA DAYANIM", "%%%d" % sg, Color("#6cb4e8")))
-	kr.add_child(_stat_kart("TAŞIMA", "%d/%d" % [o.canta_dolu_goz(), o.canta_boyu()], UI.KREM))
-	icerik.add_child(kr)
+	kart6.add_child(_kart6("ZIRH", str(zr), Color("#9cb84a"), 26, minf(1.0, zr / 35.0)))
+	kart6.add_child(_kart6("SOĞUĞA DAYANIM", "%%%d" % sg, Color("#6fb2e0"), 22))
+	kart6.add_child(_kart6("TAŞIMA", "%d/%d" % [o.canta_dolu_goz(), o.canta_boyu()], Color("#f1e5cf"), 22))
 	var mj: Dictionary = Oturum.meslek()
-	var jt := "%s · Meslek görevini bitir, seviye açılsın" % mj.get("n", "")
+	var jr := HBoxContainer.new()
+	jr.add_theme_constant_override("separation", 4)
+	jr.add_child(UI.etiket(str(mj.get("n", "")), 11, Color("#f0b04a"), 800))
+	var jt := " · Meslek görevini bitir, seviye açılsın"
 	if o.has_method("jlv") and bool(o._bayrak.get("jqDone", false)):
-		jt = "%s · Meslek Sv %d" % [mj.get("n", ""), o.jlv()]
-	icerik.add_child(UI.etiket(jt, 11, Color("#d9a84a"), 800))
-	var gr := HBoxContainer.new()
-	gr.add_theme_constant_override("separation", 5)
+		jt = " · Meslek Sv %d" % o.jlv()
+	jr.add_child(UI.etiket(jt.strip_edges(false, true), 11, Color("#a89f8c"), 600))
+	icerik.add_child(jr)
+	var sat := HBoxContainer.new()
+	sat.alignment = BoxContainer.ALIGNMENT_CENTER
+	sat.add_theme_constant_override("separation", 7)
 	var adlar := {"kask": "Kafa", "govde": "Gövde", "eldiven": "Eller", "pantolon": "Bacak", "bot": "Ayak", "canta": "Sırt"}
 	for k in ["kask", "govde", "eldiven", "pantolon", "bot", "canta"]:
 		var gl: int = HV.glv(k)
+		var kol := VBoxContainer.new()
+		kol.add_theme_constant_override("separation", 3)
 		var cell := PanelContainer.new()
-		cell.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		cell.add_theme_stylebox_override("panel", UI.kutu(Color("#2a2418") if gl > 0 else Color("#1a160f"), Color("#786c54") if gl > 0 else Color("#2e281c"), 2))
-		var cv := VBoxContainer.new()
-		cv.add_theme_constant_override("separation", 0)
-		cell.add_child(cv)
+		cell.custom_minimum_size = Vector2(50, 50)
+		var cs := StyleBoxFlat.new()
+		cs.bg_color = Color("#27301d") if gl > 0 else Color("#201c18")
+		cs.border_color = Color("#9cb84a") if gl > 0 else Color("#3a342c")
+		cs.set_border_width_all(2)
+		cs.set_corner_radius_all(12)
+		cs.content_margin_left = 8
+		cs.content_margin_right = 8
+		cs.content_margin_top = 8
+		cs.content_margin_bottom = 8
+		cell.add_theme_stylebox_override("panel", cs)
 		var ct := TextureRect.new()
 		ct.texture = ESYA.ikon(("g_%s%d" % [k, gl]) if gl > 0 else "g_bos_" + k)
-		ct.custom_minimum_size = Vector2(0, 34)
 		ct.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 		ct.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
-		cv.add_child(ct)
+		if gl <= 0:
+			ct.modulate = Color(1, 1, 1, 0.28)
+		cell.add_child(ct)
+		kol.add_child(cell)
 		var ad_g: String = adlar[k]
 		if gl > 0:
 			ad_g += (" +%d" % ESYA.BPB[gl]) if k == "canta" else (" %d/%d" % [ceili(float(HV.gear()[k].d)), ESYA.GEARD[gl - 1]])
-		var gl_et := UI.etiket(ad_g, 8, UI.KREM if gl > 0 else Color("#7a6f58"), 700)
+		var gl_et := UI.etiket(ad_g, 9, Color("#a89f8c"), 700)
 		gl_et.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-		cv.add_child(gl_et)
-		gr.add_child(cell)
-	icerik.add_child(gr)
+		kol.add_child(gl_et)
+		sat.add_child(kol)
+	icerik.add_child(sat)
+	var bosluk := Control.new()
+	bosluk.custom_minimum_size.y = 8
+	icerik.add_child(bosluk)
 	_baslik("Aletler")
 	var tg := GridContainer.new()
-	tg.columns = 5
-	tg.add_theme_constant_override("h_separation", 6)
-	tg.add_theme_constant_override("v_separation", 6)
+	tg.columns = 6
+	tg.add_theme_constant_override("h_separation", 7)
+	tg.add_theme_constant_override("v_separation", 7)
 	for i in o.aletler.size():
 		var t: Dictionary = o.aletler[i]
 		var d: Dictionary = ESYA.ALET[t.id]
-		var h := _hucre(str(t.id), "%d" % ceili(t.dur) if d.max > 0 else "", i == secT, i == o.alet_i)
+		var h := _hucre6(str(t.id), "%d" % ceili(t.dur) if d.max > 0 else "", i == secT, i == o.alet_i, qs.find(t) + 1)
 		h.pressed.connect(func() -> void:
 			secT = -1 if secT == i else i
 			sec = ""
@@ -366,16 +674,16 @@ func _canta_ciz() -> void:
 	icerik.add_child(tg)
 	_baslik("Eşyalar")
 	var g := GridContainer.new()
-	g.columns = 5
-	g.add_theme_constant_override("h_separation", 6)
-	g.add_theme_constant_override("v_separation", 6)
+	g.columns = 6
+	g.add_theme_constant_override("h_separation", 7)
+	g.add_theme_constant_override("v_separation", 7)
 	var var_mi := false
 	for id in o.envanter:
 		var n: int = o.envanter[id]
 		if n <= 0:
 			continue
 		var_mi = true
-		var h2 := _hucre(str(id), str(n), id == sec, false, YEMEK.has(id) or id in ["okulCanta", "radyo", "mesale"])
+		var h2 := _hucre6(str(id), str(n), id == sec, false)
 		h2.pressed.connect(func() -> void:
 			sec = "" if sec == id else id
 			secT = -1
@@ -383,7 +691,7 @@ func _canta_ciz() -> void:
 			_ciz())
 		g.add_child(h2)
 	if not var_mi:
-		icerik.add_child(UI.etiket("Çantan boş. Dal ve taş toplayarak başla.", 13, Color("#a89d80"), 600))
+		icerik.add_child(UI.etiket("Çantan boş. Dal ve taş toplayarak başla.", 12, Color("#a89f8c"), 600))
 	else:
 		icerik.add_child(g)
 	if secT >= 0 and secT < o.aletler.size():
@@ -391,17 +699,25 @@ func _canta_ciz() -> void:
 	elif sec != "" and o.envanter.get(sec, 0) > 0:
 		_detay()
 	else:
-		icerik.add_child(UI.etiket("Bir eşyaya dokun: kullan, kuşan ya da bırak.", 11, Color("#8a7f66"), 600))
+		det_ic.add_child(UI.etiket("Bir eşyaya dokun: kullan, kuşan ya da bırak.", 11, Color("#a89f8c"), 600))
+
+
+## Detay panelleri web'deki gibi levhanın altındaki sabit şeritte durur
+func _det_ekle(p: Control) -> void:
+	det_ic.add_child(p)
+	for b in p.find_children("*", "Button", true, false):
+		var bt := b as Button
+		UI.stil(bt, Color("#d07a2c"), Color("#1a120a"))
 
 
 func _alet_detay() -> void:
 	var t: Dictionary = o.aletler[secT]
 	var d: Dictionary = ESYA.ALET[t.id]
-	var p := UI.panel(Color(0.16, 0.13, 0.09, 1.0))
+	var p := VBoxContainer.new()
 	var v := VBoxContainer.new()
 	v.add_theme_constant_override("separation", 6)
 	p.add_child(v)
-	v.add_child(UI.etiket(str(d.n), 15, UI.KREM, 800))
+	v.add_child(UI.etiket(str(d.n), 14, UI.KREM, 800))
 	var h := HBoxContainer.new()
 	h.add_theme_constant_override("separation", 6)
 	var kb := UI.dugme("Kuşan", true, 38, 13)
@@ -432,16 +748,16 @@ func _alet_detay() -> void:
 		ab.visible = false
 		h.add_child(ab)
 	v.add_child(h)
-	icerik.add_child(p)
+	_det_ekle(p)
 
 
 func _detay() -> void:
-	var p := UI.panel(Color(0.16, 0.13, 0.09, 1.0))
+	var p := VBoxContainer.new()
 	var v := VBoxContainer.new()
 	v.add_theme_constant_override("separation", 6)
 	p.add_child(v)
-	v.add_child(UI.etiket("%s  ×%d" % [_ad(sec), o.envanter[sec]], 15, UI.KREM, 800))
-	var ds := UI.etiket(ESYA.ACIKLAMA.get(sec, ""), 12, Color("#c9bfa6"), 500)
+	v.add_child(UI.etiket("%s ×%d" % [_ad(sec), o.envanter[sec]], 14, UI.KREM, 800))
+	var ds := UI.etiket(ESYA.ACIKLAMA.get(sec, ""), 11, Color("#a89f8c"), 600)
 	ds.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	v.add_child(ds)
 	var h := HBoxContainer.new()
@@ -525,7 +841,7 @@ func _detay() -> void:
 		b2.pressed.connect(func() -> void: _birak(o.envanter[sec]))
 		h.add_child(b2)
 	v.add_child(h)
-	icerik.add_child(p)
+	_det_ekle(p)
 
 
 func kullan(id: String) -> void:
@@ -598,7 +914,7 @@ func _qty_satiri() -> HBoxContainer:
 		_ciz())
 	h.add_child(m)
 	var n := UI.etiket("Maks" if adet == 0 else str(adet), 14, UI.KREM, 800)
-	n.custom_minimum_size.x = 40
+	n.custom_minimum_size.x = 30
 	n.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	h.add_child(n)
 	var pl := _chip_dugme("+", false)
@@ -615,7 +931,7 @@ func _qty_satiri() -> HBoxContainer:
 	le.placeholder_text = "Ara…"
 	le.text = ara
 	le.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	le.custom_minimum_size.y = 28
+	le.custom_minimum_size = Vector2(30, 28)
 	le.add_theme_font_override("font", HUD.yazi_tipi(700))
 	le.add_theme_font_size_override("font_size", 12)
 	le.text_changed.connect(func(t: String) -> void:
@@ -635,7 +951,7 @@ func _filtre() -> void:
 func _kat_rayi(liste: Array) -> VBoxContainer:
 	var rv := VBoxContainer.new()
 	rv.add_theme_constant_override("separation", 6)
-	rv.custom_minimum_size.x = 64
+	rv.custom_minimum_size.x = 58
 	for c in KATLAR:
 		if c[0] != "hepsi" and not liste.any(func(r: Dictionary) -> bool: return r.kat == c[0]):
 			continue
@@ -1158,3 +1474,12 @@ func _secici_ac(i: int) -> void:
 				o.alet_i = _alet_idx(t)
 			secici.visible = false)
 		g.add_child(b)
+
+
+func _genis_yaz(n: Node, d: int) -> void:
+	if d > 6:
+		return
+	for c in n.get_children():
+		if c is Control and (c as Control).get_combined_minimum_size().x > 300:
+			print("GENIS ", d, " ", c.get_class(), " ", c.name, " ", (c as Control).get_combined_minimum_size())
+		_genis_yaz(c, d + 1)

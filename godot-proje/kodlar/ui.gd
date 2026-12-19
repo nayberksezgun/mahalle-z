@@ -7,6 +7,34 @@ const KAHVE := Color("#3a3328")
 const TURUNCU := Color("#d9822b")
 const YESIL := Color("#6e9a3a")
 const KREM := Color("#f1e8d6")
+const AH_YAZI := Color("#f5dfae")
+static var ahsap := false   # true iken kurulan menüler web'deki ahşap temayı kullanır
+
+
+static func _nokta_ekle(b: Control) -> void:
+	var c := Control.new()
+	c.set_anchors_preset(Control.PRESET_FULL_RECT)
+	c.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	c.draw.connect(func() -> void:
+		var y := c.size.y / 2.0
+		c.draw_circle(Vector2(10, y), 2.5, Color("#1c1006"))
+		c.draw_circle(Vector2(c.size.x - 10, y), 2.5, Color("#1c1006")))
+	b.add_child(c)
+
+
+static func ahsap_kutu(zemin: Color, parlak: Color) -> StyleBoxFlat:
+	var s := StyleBoxFlat.new()
+	s.bg_color = zemin
+	s.set_border_width_all(3)
+	s.border_color = Color("#1c1006")
+	s.border_blend = false
+	s.content_margin_left = 10
+	s.content_margin_right = 10
+	s.content_margin_top = 6
+	s.content_margin_bottom = 6
+	s.shadow_color = parlak
+	s.shadow_size = 0
+	return s
 
 
 static func kutu(zemin: Color, kenar := KOYU, kalin := 3) -> StyleBoxFlat:
@@ -33,11 +61,30 @@ static func stil(b: Button, zemin: Color, yazi: Color) -> void:
 	b.focus_mode = Control.FOCUS_NONE
 
 
+static func _ahsap_dugme(b: Button, birincil: bool) -> void:
+	var z := Color("#c8892c") if birincil else Color("#8a5e30")
+	var y := Color("#2a1604") if birincil else Color("#fff1d0")
+	b.add_theme_stylebox_override("normal", ahsap_kutu(z, z))
+	b.add_theme_stylebox_override("hover", ahsap_kutu(z.lightened(0.08), z))
+	b.add_theme_stylebox_override("pressed", ahsap_kutu(z.darkened(0.15), z))
+	b.add_theme_stylebox_override("focus", ahsap_kutu(z, z))
+	for k in ["font_color", "font_hover_color", "font_pressed_color"]:
+		b.add_theme_color_override(k, y)
+	b.add_theme_color_override("font_shadow_color", Color("#1c1006") if not birincil else Color(1, 0.88, 0.63, 0.5))
+	b.add_theme_constant_override("shadow_offset_y", 2)
+	b.add_theme_font_override("font", HUD.yazi_tipi(800))
+	b.focus_mode = Control.FOCUS_NONE
+	_nokta_ekle(b)
+
+
 static func dugme(yazi: String, birincil := false, boy := 52, punto := 16) -> Button:
 	var b := Button.new()
 	b.text = yazi
 	b.custom_minimum_size = Vector2(0, boy)
 	b.add_theme_font_size_override("font_size", punto)
+	if ahsap:
+		_ahsap_dugme(b, birincil)
+		return b
 	stil(b, TURUNCU if birincil else KAHVE, Color("#2a1a08") if birincil else KREM)
 	return b
 
@@ -59,8 +106,19 @@ static func ac_kapa(acik: bool, degisti: Callable) -> Button:
 	b.custom_minimum_size = Vector2(78, 34)
 	b.add_theme_font_size_override("font_size", 12)
 	b.set_pressed_no_signal(acik)
+	var ah := ahsap
 	var guncel := func(v: bool) -> void:
 		b.text = "Açık" if v else "Kapalı"
+		if ah:
+			var z := YESIL if v else Color("#3a2610")
+			var y := Color.WHITE if v else AH_YAZI
+			b.add_theme_stylebox_override("normal", ahsap_kutu(z, z))
+			b.add_theme_stylebox_override("hover", ahsap_kutu(z, z))
+			b.add_theme_stylebox_override("pressed", ahsap_kutu(z.darkened(0.15), z))
+			b.add_theme_stylebox_override("focus", ahsap_kutu(z, z))
+			for k in ["font_color", "font_hover_color", "font_pressed_color"]:
+				b.add_theme_color_override(k, y)
+			return
 		stil(b, YESIL if v else Color("#4a4234"), Color.WHITE if v else KREM)
 	guncel.call(acik)
 	b.toggled.connect(func(v: bool) -> void:
@@ -77,7 +135,7 @@ static func kaydirici(deger: float, degisti: Callable) -> HSlider:
 	s.value = deger * 100.0
 	s.custom_minimum_size = Vector2(120, 26)
 	s.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	var ray := kutu(KOYU, Color("#2a251c"), 2)
+	var ray := kutu(Color("#2a1a0a") if ahsap else KOYU, Color("#1c1006") if ahsap else Color("#2a251c"), 2)
 	ray.content_margin_top = 6
 	ray.content_margin_bottom = 6
 	s.add_theme_stylebox_override("slider", ray)
@@ -90,6 +148,9 @@ static func kaydirici(deger: float, degisti: Callable) -> HSlider:
 	var g := Gradient.new()
 	g.set_color(0, TURUNCU)
 	g.set_color(1, TURUNCU)
+	if ahsap:
+		g.set_color(0, Color("#c8892c"))
+		g.set_color(1, Color("#c8892c"))
 	tut.gradient = g
 	tut.width = 12
 	tut.height = 22
@@ -102,7 +163,9 @@ static func kaydirici(deger: float, degisti: Callable) -> HSlider:
 static func satir(ad: String, kontrol: Control) -> HBoxContainer:
 	var h := HBoxContainer.new()
 	h.add_theme_constant_override("separation", 10)
-	var l := etiket(ad, 14)
+	if ahsap:
+		h.custom_minimum_size.y = 40
+	var l := etiket(ad, 14, AH_YAZI if ahsap else KREM)
 	l.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	h.add_child(l)
 	h.add_child(kontrol)
@@ -111,6 +174,25 @@ static func satir(ad: String, kontrol: Control) -> HBoxContainer:
 
 static func panel(zemin := Color(0.125, 0.11, 0.085, 0.94)) -> PanelContainer:
 	var p := PanelContainer.new()
+	if ahsap:
+		var w := StyleBoxFlat.new()
+		w.bg_color = Color("#5a3a1c")
+		w.set_border_width_all(3)
+		w.border_color = Color("#8a5e30")
+		w.set_content_margin_all(21)
+		w.shadow_color = Color("#1c1006")
+		w.shadow_size = 3
+		p.add_theme_stylebox_override("panel", w)
+		var pl := Control.new()
+		pl.set_anchors_preset(Control.PRESET_FULL_RECT)
+		pl.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		pl.draw.connect(func() -> void:
+			var y := 3.0 + 30.0
+			while y < pl.size.y - 3.0:
+				pl.draw_rect(Rect2(3, y, pl.size.x - 6, 2), Color(0, 0, 0, 0.25))
+				y += 32.0)
+		p.add_child(pl)
+		return p
 	var s := kutu(zemin, Color("#786c54"), 2)
 	s.content_margin_left = 14
 	s.content_margin_right = 14
@@ -126,8 +208,11 @@ static func ayar_kutusu(kapat: Callable) -> PanelContainer:
 	## Ana menü ve duraklatma menüsünün ortak "Ayarlar" paneli.
 	var p := panel()
 	var v := VBoxContainer.new()
-	v.add_theme_constant_override("separation", 8)
+	v.add_theme_constant_override("separation", 6 if ahsap else 8)
 	p.add_child(v)
+	var bs := etiket("Ayarlar", 24, AH_YAZI if ahsap else KREM, 900)
+	bs.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	v.add_child(bs)
 	var a: Dictionary = Oturum.ayar
 	var ses := func(anahtar: String) -> Callable:
 		return func(x: Variant) -> void:

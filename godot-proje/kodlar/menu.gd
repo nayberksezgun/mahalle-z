@@ -123,6 +123,12 @@ func _golge(l: Label) -> void:
 
 
 func _ana_kur() -> void:
+	UI.ahsap = true
+	_ana_kur2()
+	UI.ahsap = false
+
+
+func _ana_kur2() -> void:
 	var v := VBoxContainer.new()
 	v.add_theme_constant_override("separation", 10)
 	v.alignment = BoxContainer.ALIGNMENT_CENTER
@@ -136,7 +142,7 @@ func _ana_kur() -> void:
 	slogan.modulate = Color(1, 1, 1, 0.92)
 	_golge(slogan)
 	v.add_child(slogan)
-	var surum := UI.etiket("v0.2.132 · 2026-12-19", 11, Color("#f1e8d6"), 600)
+	var surum := UI.etiket("v0.2.133 · 2026-12-19", 11, Color("#f1e8d6"), 600)
 	surum.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	surum.modulate = Color(1, 1, 1, 0.8)
 	_golge(surum)
@@ -223,6 +229,12 @@ func _merkez_ac() -> void:
 
 # ---------------- ayarlar ----------------
 func _ayar_kur() -> void:
+	UI.ahsap = true
+	_ayar_kur2()
+	UI.ahsap = false
+
+
+func _ayar_kur2() -> void:
 	var p := UI.ayar_kutusu(func() -> void: _goster(ana))
 	ayar_p = _merkez(p, 320)
 

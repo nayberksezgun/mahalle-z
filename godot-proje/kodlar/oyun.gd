@@ -324,6 +324,9 @@ func _ready() -> void:
 		get_tree().create_timer(1.5).timeout.connect(_ekran_kaydet)
 	if "--duraklat" in args:
 		duraklat.ac()
+		if "--ayarsh" in args:
+			duraklat.ana.visible = false
+			duraklat.ayar_p.visible = true
 	if "--ptest" in args:
 		get_tree().create_timer(1.0).timeout.connect(func() -> void:
 			var chief = null
@@ -1843,26 +1846,42 @@ func dg_goster() -> void:
 		return
 	if mq.is_empty():
 		mq = ana_gorev()
-	dg_chip.text = (("%s\n%s" if str(mq.t).begins_with("ÖĞRETİCİ") else "ANA GÖREV · %s\n%s") % [mq.t, gt]) if not mq.is_empty() else gt
-	dg_chip.add_theme_color_override("font_color", Color("#9ad07a") if int(d.ok) == 1 else Color("#f0d9a0"))
-	dg_chip.tooltip_text = (str(mq.h) + "\n" if not mq.is_empty() else "") + str(g.h)
+	var gunluk := "Günlük hedef: %s %s" % [g.t, "✓" if int(d.ok) == 1 else "%d/%d" % [int(d.p), int(g.n)]]
+	if mq.is_empty():
+		dg_chip.text = gunluk
+	else:
+		var ad := str(mq.t).replace("ÖĞRETİCİ ", "")
+		dg_chip.text = ad + (("\n" + str(mq.h) + "\n" + gunluk) if dg_acik else "")
+	dg_chip.add_theme_color_override("font_color", Color("#9ad07a") if int(d.ok) == 1 and mq.is_empty() else KREM_Y)
+
+
+var dg_acik := false
+const KREM_Y := Color("#f1e8d6")
 
 
 func _dg_kur() -> void:
 	dg_chip = hud.etiket(11, 800)
 	dg_chip.anchor_left = 1.0
 	dg_chip.anchor_right = 1.0
-	dg_chip.offset_left = -116
-	dg_chip.offset_right = -9
+	dg_chip.offset_left = -138
+	dg_chip.offset_right = -10
+	dg_chip.modulate.a = 0.85
+	dg_chip.mouse_filter = Control.MOUSE_FILTER_STOP
+	dg_chip.gui_input.connect(func(e: InputEvent) -> void:
+		if (e is InputEventScreenTouch and e.pressed) or (e is InputEventMouseButton and e.pressed):
+			dg_acik = not dg_acik
+			dg_goster())
 	dg_chip.offset_top = 192
 	dg_chip.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	dg_chip.add_theme_font_size_override("font_size", 10)
+	dg_chip.add_theme_font_size_override("font_size", 11)
 	var sbx := StyleBoxFlat.new()
-	sbx.bg_color = Color(0.05, 0.05, 0.04, 0.72)
-	sbx.border_color = Color("#5a4e30")
-	sbx.set_border_width_all(1)
-	sbx.set_corner_radius_all(4)
-	sbx.set_content_margin_all(5)
+	sbx.bg_color = Color(0.125, 0.11, 0.086, 0.7)
+	sbx.border_color = Color("#f0b04a")
+	sbx.border_width_left = 3
+	sbx.content_margin_left = 10
+	sbx.content_margin_right = 8
+	sbx.content_margin_top = 5
+	sbx.content_margin_bottom = 5
 	dg_chip.add_theme_stylebox_override("normal", sbx)
 	hud.kok.add_child(dg_chip)
 	dg_goster()
@@ -3041,10 +3060,33 @@ func _statlar(dt: float, hareketli: bool) -> void:
 		_yeni_gun()
 
 
+var _vt_onceki := 0.0
+var _ates_son := 0.0
+var _nisan_bit := 0.0
+
+
 func _vurus_pozu() -> void:
 	# web: armA / armY / armZ
 	oyuncu.atk_var = vurus_t > 0
 	oyuncu.tool_id = "" if alet().id == "el" else str(alet().id)
+	# web: tabanca / menzilli aletler vuruşta sallanmaz, kol öne kalkar ve nişan alır
+	var ad: Dictionary = ALETLER.get(str(alet().id), {})
+	var nisanli: bool = ad.has("gun") or ad.has("rng")
+	var simdi := Time.get_ticks_msec()
+	if nisanli and vurus_t > _vt_onceki + 0.001:
+		_ates_son = simdi
+	_vt_onceki = vurus_t
+	if nisanli and vurus_t > 0:
+		_nisan_bit = simdi + 900.0
+	oyuncu.gun_a = 0.75 if nisanli else 0.0
+	if nisanli and _nisan_bit > simdi:
+		var rc := maxf(0.0, 1.0 - (simdi - _ates_son) / 140.0)
+		oyuncu.atk_var = true
+		oyuncu.atk = -1.5 + rc * 0.55
+		oyuncu.gun_a = 1.5 - rc * 0.85
+		oyuncu.atk_y = 0
+		oyuncu.atk_z = 0
+		return
 	if vurus_t <= 0:
 		return
 	var u := 1.0 - vurus_t / 0.32
@@ -3052,7 +3094,12 @@ func _vurus_pozu() -> void:
 	var e2 := 0.0 if u < 0.3 else (u - 0.3) / 0.7
 	var d := 1.0 if (vurus_stil & 1) else -1.0
 	var ease := func(x: float) -> float: return x * x * (3 - 2 * x)
-	if vurus_stil < 2:
+	if str(alet().id) == "mizrak" and vurus_stil < 2:
+		var ue: float = u / 0.35 if u < 0.35 else 1.0 - (u - 0.35) / 0.65 * 0.6
+		oyuncu.atk = lerpf(-0.5, -1.55, ease.call(ue))
+		oyuncu.atk_y = sin(u * PI) * 0.15 * d
+		oyuncu.atk_z = 0
+	elif vurus_stil < 2:
 		oyuncu.atk = lerpf(-0.45, -3.0, ease.call(e)) if u < 0.3 else lerpf(-3.0, -0.5, ease.call(minf(1, e2 * 1.6)))
 		oyuncu.atk_y = 0
 		oyuncu.atk_z = 0

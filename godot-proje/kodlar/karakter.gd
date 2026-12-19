@@ -184,7 +184,7 @@ func poz() -> void:
 		ra = atk if atk_var else c.arm + sw * 0.4
 	else:
 		la = -sw * 0.8 + br * 0.03
-		ra = atk if atk_var else sw * 0.8 - br * 0.03
+		ra = atk if atk_var else (-0.45 if tool_id != "" else sw * 0.8 - br * 0.03)
 	var ox := 0.29 if kadin else 0.32
 	arm_l.transform = bb * T(-ox, 1.44 + bob, 0) * RX(la) * RZ(-0.1)
 	var ay := atk_y if atk_var else 0.0

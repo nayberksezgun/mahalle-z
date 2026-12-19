@@ -32,16 +32,17 @@ func kur(o: Node) -> void:
 	d.pressed.connect(ac)
 	add_child(d)
 
+	UI.ahsap = true
 	kutu = ColorRect.new()
-	(kutu as ColorRect).color = Color(0.07, 0.05, 0.02, 0.82)
+	(kutu as ColorRect).color = Color(0.07, 0.047, 0.024, 0.8)
 	kutu.set_anchors_preset(Control.PRESET_FULL_RECT)
 	kutu.visible = false
 	add_child(kutu)
 
 	var v := VBoxContainer.new()
 	v.add_theme_constant_override("separation", 10)
-	v.custom_minimum_size.x = 280
-	var b := UI.etiket("Duraklatıldı", 24, UI.KREM, 900)
+	v.custom_minimum_size.x = 278
+	var b := UI.etiket("Duraklatıldı", 24, UI.AH_YAZI, 900)
 	b.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	v.add_child(b)
 	var dev := UI.dugme("Devam et", true)
@@ -53,15 +54,15 @@ func kur(o: Node) -> void:
 			oyun._serbest_yer()
 		kapat())
 	v.add_child(sk)
+	var ak := UI.dugme("Atlas’ın kayıtları")
+	ak.pressed.connect(_kayitlar)
+	v.add_child(ak)
 	var ay := UI.dugme("Ayarlar")
 	ay.pressed.connect(func() -> void:
 		ana.visible = false
 		ayar_p.visible = true)
 	v.add_child(ay)
-	var ak := UI.dugme("Atlas kayıtları")
-	ak.pressed.connect(_kayitlar)
-	v.add_child(ak)
-	if not (OS.has_feature("android") or OS.has_feature("ios") or OS.has_feature("web")):
+	if not (OS.has_feature("android") or OS.has_feature("ios")):
 		var tam := UI.dugme("Tam ekran")
 		tam.pressed.connect(func() -> void:
 			Oturum.tam_ekran(DisplayServer.window_get_mode() != DisplayServer.WINDOW_MODE_FULLSCREEN))
@@ -73,7 +74,9 @@ func kur(o: Node) -> void:
 			get_parent().kaydet()
 		get_tree().change_scene_to_file("res://sahneler/menu.tscn"))
 	v.add_child(menu)
-	ana = _ortala(v)
+	var ap := UI.panel()
+	ap.add_child(v)
+	ana = _ortala(ap)
 	var p := UI.ayar_kutusu(func() -> void:
 		ayar_p.visible = false
 		ana.visible = true)
@@ -83,11 +86,12 @@ func kur(o: Node) -> void:
 		if oyun.has_method("kaydet"):
 			oyun.kaydet()
 		kb.text = "Kaydedildi")
-	var vb: Node = p.get_child(0)
+	var vb: Node = p.get_child(p.get_child_count() - 1)
 	vb.add_child(kb)
-	vb.move_child(kb, max(0, vb.get_child_count() - 3))
+	vb.move_child(kb, max(0, vb.get_child_count() - 5))
 	ayar_p = _ortala(p)
 	ayar_p.visible = false
+	UI.ahsap = false
 
 
 func _ortala(c: Control) -> Control:
