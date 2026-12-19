@@ -131,7 +131,7 @@ func _ana_kur() -> void:
 	slogan.modulate = Color(1, 1, 1, 0.92)
 	_golge(slogan)
 	v.add_child(slogan)
-	var surum := UI.etiket("v0.2.125 · 2026-12-19", 11, Color("#f1e8d6"), 600)
+	var surum := UI.etiket("v0.2.126 · 2026-12-19", 11, Color("#f1e8d6"), 600)
 	surum.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	surum.modulate = Color(1, 1, 1, 0.8)
 	_golge(surum)
@@ -504,7 +504,7 @@ func _onizleme_kur() -> Control:
 	cam.fov = 38
 	cam.position = Vector3(0, 1.0, 3.6)
 	vp.add_child(cam)
-	cam.look_at_from_position(Vector3(0, 1.1, 3.7), Vector3(0, 1.0, 0))
+	cam.look_at_from_position(Vector3(0, 0.95, 2.8), Vector3(0, 0.82, 0))
 	_onizleme = Node3D.new()
 	vp.add_child(_onizleme)
 	var cerc := PanelContainer.new()
