@@ -4,7 +4,7 @@ Taslak. Onaylanmadan oyuna işlenmedi.
 
 Çalışma notu, oyunun parçası değil. Kaynak: `HIKAYE-parseller.md`, `HIKAYE-kararlar.md`. Kart biçimi `NPC-sessiz-vadi.md` ile aynı. Koordinatlar ve teknik alanlar bölgeler yapılınca doldurulur. Ödüllerdeki sayılar öneridir.
 
-**8 yeni NPC:** Hasan Usta, Gülay (Korkuteli) · Dr. Nevin, Yusuf (Panematikos) · Reis Bora, Deniz (Fabrika) · Ayşe Nine (Kurt Deresi) · Muhtar Fikret (Sisli Koru → Çamlıbel → Hapishane).
+**8 yeni NPC (+1 istisna: Bekçi Salih):** Hasan Usta, Gülay (Korkuteli) · Dr. Nevin, Yusuf (Panematikos) · Reis Bora, Deniz (Fabrika) · Ayşe Nine (Kurt Deresi) · Muhtar Fikret (Sisli Koru → Çamlıbel → Hapishane).
 **Çıkarıldı (2026-12-15):** Çoban Rıza (rolü Muhtar Fikret'e geçti), Melek (kaset emaneti Fikret'e, Atlas'ı anlatma Ayşe Nine'ye ve Fikret'in defterine), Er Okan (Karanlık Koru'daki ölü nöbetçinin defterine; kaptan söylentisi Fikret'e; kamyonları Kemal doğrular), Hermes-2 Lideri (ikinci ekip adsız bir birlik olarak kalır; sesi Ramo, uyarıları Kurt-1).
 Karanlık Koru'da yeni NPC yok (bilinçli).
 
@@ -31,6 +31,17 @@ Karanlık Koru'da yeni NPC yok (bilinçli).
 - **Ödül:** 5 bandaj, ilk yardım çantası, 40 XP.
 - **Sonraki halka:** Hasan Usta'yı gösterir: "Trafodaki deli adam. Ama haklı olabilir." Kafile Korkuteli'den geçerken katılır ve tahliye listesine girer (öneri: Sefer 2).
 - **Teknik:** henüz yok.
+
+## BEKÇİ SALİH
+- **Yer:** Korkuteli, giriş barikatı ve doğudaki karakol yolu (oyunda `mapov.js` bölge 7, ilk NPC). Görünüm: karta göre henüz seçilmedi.
+- **Hikâye rolü:** Kasabanın sokak bekçisi. Herkes gittikten sonra barikatı gece gündüz gözleyen adam. 8 yeni NPC kararına bilinçli istisna (2026-12-19): oyunda zaten çalışan, Kara Bayrak'ın Korkuteli'yi aradığını oyuncuya ilk söyleyen kişi.
+- **Kişilik / ses:** Az konuşur, kısa cümle kurar, yola bakarak konuşur. "Gece rahat uyuyorum." Övünmez, "al, işine yarar" demez.
+- **Motivasyon:** Kasabayı ayakta tutmak; Kara Bayrak'ın burada ne aradığını öğrenmek.
+- **Oyundaki işlevi:** "Barikat" (6 kalas), "Kara Bayrak izi" (karakolu temizle), "Karakol deposu" (Kara Bayrak listesi). Liste kablo, yakıt ve harita istiyor, yani hat ve Atlas'ı arıyorlar.
+- **Ödül:** Konserve, mermi, bandaj, el feneri.
+- **Sonraki halka:** Listeyi Hasan Usta'ya ve oradan Panematikos'a bağlar.
+- **Teknik:** `mapov.js` "7" u listesi.
+
 
 ---
 
