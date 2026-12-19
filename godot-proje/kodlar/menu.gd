@@ -510,6 +510,12 @@ func _onizleme_kur() -> Control:
 	var cerc := PanelContainer.new()
 	cerc.add_theme_stylebox_override("panel", UI.kutu(Color("#6a5a3a"), MUREKKEP, 2))
 	cerc.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	var arka := TextureRect.new()
+	arka.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	arka.texture = load("res://varliklar/arayuz/sicil_bg.jpg")
+	arka.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
+	arka.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	cerc.add_child(arka)
 	cerc.add_child(kap)
 	return cerc
 
