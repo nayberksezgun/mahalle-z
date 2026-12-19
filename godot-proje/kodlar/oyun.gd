@@ -611,6 +611,15 @@ func _ready() -> void:
 			print("TUT sonra i=", _bayrak.get("tutI"), " g=", tut_gorev().get("t"))
 			if "--shot" in args:
 				get_tree().create_timer(1.0).timeout.connect(_ekran_kaydet))
+	if "--murtest" in args:
+		get_tree().create_timer(0.8).timeout.connect(func() -> void:
+			pusu_yon.basla()
+			pusu_yon._murat_kur()
+			px = pusu_yon.mx - 1.3
+			pz = pusu_yon.mz
+			cam_x = px
+			cam_z = pz)
+		get_tree().create_timer(2.5).timeout.connect(_ekran_kaydet)
 	if "--pusutest" in args:
 		get_tree().create_timer(0.8).timeout.connect(func() -> void:
 			px = 45.0

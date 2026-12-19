@@ -70,7 +70,10 @@ func _murat_kur() -> void:
 			break
 	mk = KARAKTER.new()
 	o.add_child(mk)
-	mk.kur("m", "mur")
+	mk.ten = Color("#c89878")
+	mk.sac = Color("#2a2018")
+	mk.kur("m", "ask")   # web: zeytin yeşili ceketli Murat
+	mk.poz()
 	mg = MeshInstance3D.new()
 	mg.mesh = Modeller._meshler_ham.get("shadow")
 	mg.material_override = o._golge_mat(0.35)
@@ -157,7 +160,8 @@ func kare(dt: float) -> void:
 	if m.has("node"):
 		mk.position = Vector3(mx, 0, mz)
 		mg.position = Vector3(mx, 0, mz)
-		mk.rotation.y = yaw
+		mk.yaw = yaw
+		mk.poz()
 		m["x"] = mx
 		m["z"] = mz
 		m["yaw"] = yaw
