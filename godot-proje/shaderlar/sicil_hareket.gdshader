@@ -23,5 +23,6 @@ void fragment() {
 	// bulut/duman parlaması
 	float gl = 0.5 + 0.5 * sin(TIME * 0.6 + UV.x * 5.0);
 	c.rgb += vec3(0.08, 0.03, 0.0) * sky * gl * 0.5;
-	COLOR = c;
+	float fd = distance(UV, vec2(0.675, 0.835));
+	COLOR = vec4(c.rgb * mix(0.55, 1.0, smoothstep(0.25, 0.0, fd)), c.a);
 }
