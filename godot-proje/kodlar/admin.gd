@@ -1,0 +1,327 @@
+extends CanvasLayer
+## Geliştirici paneli (web: initAdmin). Ana menüde logoya 5 kez basınca açılır; oyunda sol üstte ⚙ düğmesi çıkar.
+## Şimdilik oyunda olan şeylere bağlı: karakter, eşya/alet, dünya (saat, kamera).
+
+const UI := preload("res://kodlar/ui.gd")
+const SEKMELER := ["Karakter", "Eşya", "Dünya", "Test"]
+const TEST_YOL := "user://test.cfg"
+# Test listesi: [grup, [[id, metin], ...]] — denendikçe işaretlenir, "Sıfırla" ile temizlenir.
+const TESTLER := [
+	["Menü ve giriş", [
+		["m1", "Ana menü: Yeni oyun → dosya oluştur → Dosyayı onayla"],
+		["m2", "Helikopter girişi oynuyor, sonra oyun başlıyor"],
+		["m3", "Ayarlar açılıyor, duraklat menüsü (II) çalışıyor"],
+	]],
+	["Çanta ve üretim", [
+		["c1", "Çantada konserve ye: açlık artıyor"],
+		["c2", "Üretim: Taş Balta yapılıyor, ağaç kesiliyor"],
+		["c3", "Eşya bırak, yerden geri al"],
+	]],
+	["Zombiler", [
+		["z1", "Zombi seni görünce kovalıyor, yavaş yürüyor"],
+		["z2", "Eğilince geç fark ediyor, koşunca erken"],
+		["z3", "Vurunca geri tepiyor, ölünce eşya düşüyor"],
+		["z4", "Can bitince ÖLDÜN yazısı, menüye dönüyor"],
+		["z5", "Gece zombi sayısı artıyor"],
+		["z6", "Görünmezlik açıkken zombiler fark etmiyor"],
+	]],
+	["Tabanca", [
+		["t1", "Ateş edince şarjör sayacı düşüyor (sağ altta)"],
+		["t2", "Şarjör bitince otomatik doluyor, mermi bitince uyarı"],
+		["t3", "Ateş sesi yakındaki zombileri çekiyor"],
+	]],
+	["Haydutlar", [
+		["h1", "Pusuya 11 m yaklaşınca hepsi saldırıya geçiyor"],
+		["h2", "Silahlılar uzaktan ateş ediyor, silahsızlar yakına geliyor"],
+		["h3", "Dördü ölünce 'Haydut Pususu temizlendi!' çıkıyor"],
+		["h4", "Haydutlar ganimet düşürüyor (mermi dahil)"],
+	]],
+	["NPC ve görevler", [
+		["n1", "NPC'ye yaklaşınca adı çıkıyor, el düğmesi yanıyor, konuşuyor"],
+		["n2", "Orhan: 3 pil + 4 konserve → ödül alınıyor"],
+		["n3", "Sabri önce kilitli, Orhan'dan sonra açılıyor"],
+		["n4", "Pusuyu temizleyince Kazım ödül veriyor"],
+		["n5", "Nuray: 8 kumaş → okul çantası"],
+		["n6", "Sol üstte görev ve eşya sayacı görünüyor"],
+	]],
+	["Yağma", [
+		["y1", "Kasa/konteyner/tır: ara penceresi açılıyor, Al ve Hepsini al"],
+		["y2", "Çanta doluyken 'Çanta dolu!' uyarısı"],
+		["y3", "Pusudaki Yağmacı Kasası'ndan alev atar çıkıyor"],
+		["y4", "Sabaha atlayınca bazı kasalar yeniden doluyor"],
+	]],
+	["Ses ve müzik", [
+		["s1", "Menüde müzik çalıyor; ilk dokunuştan sonra ses açılıyor"],
+		["s2", "Oyunda gündüz/gece müziği ve orman/gece ortam sesi var"],
+		["s3", "Vuruş, ağaç kesme, adım, tabanca ve zombi sesleri geliyor"],
+		["s4", "Ayarlardan müzik/efekt/ses kapatınca susuyor"],
+	]],
+	["Silahlar (menzilli)", [
+		["a1", "Alev atar: basılı tut, zombi yanıyor; odunla yakıt doluyor"],
+		["a2", "Buharlı çivi atar: çivi harcar, basınç zamanla doluyor"],
+		["a3", "Zıpkın atıcı: zıpkın harcar, uzaktan sert vurur"],
+	]],
+	["Üs kurma", [
+		["u1", "Çantada İnşa sekmesi: Kur'a bas, hayalet çıkıyor; Döndür/Kur/İptal"],
+		["u2", "Kamp ateşi gece ışık veriyor, yanında can doluyor"],
+		["u3", "Çit ve barikat yolu kapatıyor"],
+		["u4", "Çivili tuzak zombiye hasar veriyor, ayı kapanı kilitliyor"],
+		["u5", "Üretim masası: yanındayken masa tarifleri yapılabiliyor"],
+		["u6", "Yatak: gece uyuyunca sabah oluyor, can doluyor"],
+		["u7", "Sandık: eşya Koy / Al çalışıyor"],
+		["u8", "Bostan: tohum ek, 150 sn sonra sebze topla; toplayıcı su veriyor"],
+		["u10", "Baraka kur, kapısına gel: GİR. İçeride yatak/sandık/masa kurulur, kapıdan ÇIK"],
+		["u11", "Kümes: tavuk yakala (eğilip yaklaş), kümese koy, yem ver, sabah yumurta topla"],
+		["u12", "Bostan 2. ve 3. seviye (3. seviyede 10 tohum yeri) yükseltmesi çalışıyor"],
+		["u9", "Çık-gir 'Devam et': kurulan yapılar yerinde"],
+	]],
+	["Kayıt", [
+		["k1", "Çık, 'Devam et': konum, çanta, kesilen ağaçlar aynı"],
+		["k2", "Yeni oyun eski kaydı siliyor"],
+		["k3", "Telefonda siteyi kapat-aç: Devam et çalışıyor"],
+	]],
+]
+
+var test_durum := {}
+
+
+var oyun: Node
+var panel: PanelContainer
+var icerik: VBoxContainer
+var sekme := 0
+var acik_bolum := {}
+var sekme_dugme: Array = []
+
+
+func _init() -> void:
+	layer = 31
+	process_mode = Node.PROCESS_MODE_ALWAYS
+
+
+func kur(o: Node) -> void:
+	oyun = o
+	var d := UI.dugme("⚙", false, 38, 18)
+	d.position = Vector2(10, 114)
+	d.size = Vector2(38, 38)
+	d.custom_minimum_size = Vector2(38, 38)
+	d.pressed.connect(func() -> void:
+		panel.visible = not panel.visible
+		_ciz())
+	add_child(d)
+
+	panel = UI.panel(Color(0.08, 0.08, 0.06, 0.96))
+	panel.visible = false
+	panel.anchor_right = 1.0
+	panel.offset_left = 8
+	panel.offset_right = -8
+	panel.offset_top = 160
+	panel.offset_bottom = 640
+	add_child(panel)
+	var v := VBoxContainer.new()
+	v.add_theme_constant_override("separation", 6)
+	panel.add_child(v)
+	v.add_child(UI.etiket("GELİŞTİRİCİ PANELİ — oyuncular görmez", 11, Color("#c0392b"), 800))
+	var s := HBoxContainer.new()
+	s.add_theme_constant_override("separation", 6)
+	for i in SEKMELER.size():
+		var b := UI.dugme(SEKMELER[i], false, 34, 13)
+		b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		b.pressed.connect(func() -> void:
+			sekme = i
+			_ciz())
+		s.add_child(b)
+		sekme_dugme.append(b)
+	v.add_child(s)
+	var sc := ScrollContainer.new()
+	sc.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	sc.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	v.add_child(sc)
+	icerik = VBoxContainer.new()
+	icerik.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	icerik.add_theme_constant_override("separation", 4)
+	sc.add_child(icerik)
+
+
+func _bolum(ad: String, id: String, govde: Callable) -> void:
+	var b := UI.dugme("%s  %s" % [ad, "▾" if acik_bolum.get(id, false) else "▸"], false, 36, 13)
+	b.alignment = HORIZONTAL_ALIGNMENT_LEFT
+	b.pressed.connect(func() -> void:
+		acik_bolum[id] = not acik_bolum.get(id, false)
+		_ciz())
+	icerik.add_child(b)
+	if acik_bolum.get(id, false):
+		var g := GridContainer.new()
+		g.columns = 3
+		g.add_theme_constant_override("h_separation", 4)
+		g.add_theme_constant_override("v_separation", 4)
+		g.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		icerik.add_child(g)
+		govde.call(g)
+
+
+func _dugme(kap: Control, yazi: String, f: Callable) -> void:
+	var b := UI.dugme(yazi, false, 34, 11)
+	b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	b.pressed.connect(f)
+	kap.add_child(b)
+
+
+func _anahtar(ad: String, ozellik: String) -> void:
+	icerik.add_child(UI.satir(ad, UI.ac_kapa(Oturum.get(ozellik), func(v: bool) -> void: Oturum.set(ozellik, v))))
+
+
+func _test_yukle() -> void:
+	var c := ConfigFile.new()
+	if c.load(TEST_YOL) == OK:
+		for k in c.get_section_keys("test"):
+			test_durum[k] = c.get_value("test", k, false)
+
+
+func _test_kaydet() -> void:
+	var c := ConfigFile.new()
+	for k in test_durum:
+		c.set_value("test", k, test_durum[k])
+	c.save(TEST_YOL)
+
+
+func _test_ciz() -> void:
+	var o := oyun
+	if test_durum.is_empty():
+		_test_yukle()
+	var top := 0
+	var tam := 0
+	for g in TESTLER:
+		for t in g[1]:
+			top += 1
+			if test_durum.get(t[0], false):
+				tam += 1
+	var ust := HBoxContainer.new()
+	var sy := UI.etiket("%d / %d denendi" % [tam, top], 14, Color("#f0b04a"), 800)
+	sy.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	ust.add_child(sy)
+	var sf := UI.dugme("Sıfırla", false, 32, 12)
+	sf.custom_minimum_size.x = 84
+	sf.pressed.connect(func() -> void:
+		test_durum.clear()
+		_test_kaydet()
+		_ciz())
+	ust.add_child(sf)
+	icerik.add_child(ust)
+	_bolum("Hızlı geçiş ve eşya", "tgit", func(g: Control) -> void:
+		_dugme(g, "Başlangıç", func() -> void: o.isinla(o.veri.start.x, o.veri.start.z))
+		_dugme(g, "Uçak enkazı", func() -> void: o.isinla(52.0, 84.0))
+		_dugme(g, "Nöbetçi Kampı", func() -> void: o.isinla(33.0, 95.0))
+		_dugme(g, "Hurdacı Kampı", func() -> void: o.isinla(84.0, 89.0))
+		_dugme(g, "Haydut Pususu", func() -> void: o.isinla(106.0, 104.0))
+		_dugme(g, "Alev atar kasası", func() -> void: o.isinla(115.7, 99.5))
+		_dugme(g, "Nuray Kampı", func() -> void: o.isinla(111.0, 119.0))
+		_dugme(g, "Tabanca+mermi", func() -> void:
+			o.aletler.append({"id": "tabanca", "dur": 0.0})
+			o.ver("sarjor", 2)
+			o.ver("mermi", 30))
+		_dugme(g, "İnşa malzemesi", func() -> void:
+			o.lvl = maxi(o.lvl, 6)
+			for k in ["odun", "tas", "demir", "dal", "kalas", "civi", "kumas", "bosKonserve", "tohum", "su"]:
+				o.ver(k, 10))
+		_dugme(g, "Steampunk silahlar", func() -> void:
+			for t in ["alevAtar", "civiAtar", "zipkinAtici"]:
+				o.aletler.append({"id": t, "dur": 100.0})
+			o.ver("zipkin", 5)
+			o.ver("civi", 20)
+			o.ver("odun", 5))
+		_dugme(g, "Haydutları sil", func() -> void:
+			for q in o.zombi_yon.liste.duplicate():
+				if q.has("insan"):
+					o.zombi_yon._oldur(q))
+		_dugme(g, "Görevi bitir", func() -> void:
+			for n in o.npc_yon.liste:
+				var gq = o.npc_yon._gecerli(n)
+				if gq != null and o.npc_yon._durum(n) == 1:
+					o.npc_yon._tamamla(n, gq))
+		_dugme(g, "Görev eşyaları", func() -> void:
+			for k in {"pil": 3, "konserve": 4, "demir": 8, "telefon": 2, "kumas": 8}.keys():
+				o.ver(k, {"pil": 3, "konserve": 4, "demir": 8, "telefon": 2, "kumas": 8}[k])))
+	for g in TESTLER:
+		icerik.add_child(UI.etiket(String(g[0]).to_upper(), 12, Color("#c9bfa6"), 800))
+		for t in g[1]:
+			var id: String = t[0]
+			var h := HBoxContainer.new()
+			h.add_theme_constant_override("separation", 8)
+			var b := UI.dugme("☑" if test_durum.get(id, false) else "☐", test_durum.get(id, false), 34, 16)
+			b.custom_minimum_size.x = 40
+			b.pressed.connect(func() -> void:
+				test_durum[id] = not test_durum.get(id, false)
+				_test_kaydet()
+				_ciz())
+			h.add_child(b)
+			var l := UI.etiket(t[1], 13, UI.KREM, 600)
+			l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+			l.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+			h.add_child(l)
+			icerik.add_child(h)
+
+
+func _ciz() -> void:
+	for i in sekme_dugme.size():
+		UI.stil(sekme_dugme[i], UI.TURUNCU if i == sekme else UI.KAHVE, Color("#2a1a08") if i == sekme else UI.KREM)
+	for c in icerik.get_children():
+		c.queue_free()
+	var o := oyun
+	if sekme == 3:
+		_test_ciz()
+		return
+	if sekme == 0:
+		_anahtar("Ölümsüzlük", "god")
+		_anahtar("Sınırsız stamina", "sinirsiz_enerji")
+		_anahtar("Görünmezlik (zombi, haydut)", "gorunmez")
+		_anahtar("Hızlı koşu (x2)", "hizli")
+		icerik.add_child(UI.etiket("ANINDA", 12, Color("#c9bfa6"), 800))
+		_bolum("Hızlı işlemler", "an", func(g: Control) -> void:
+			_dugme(g, "Canı doldur", func() -> void: o.can = o.can_max())
+			_dugme(g, "Açlık/Susuzluk doldur", func() -> void:
+				o.aclik = 100.0
+				o.su = 100.0)
+			_dugme(g, "Stamina doldur", func() -> void:
+				o.enerji = 100.0
+				o.yorgun = false)
+			_dugme(g, "Zombi çağır (5)", func() -> void:
+				for i in 5:
+					o.zombi_yon.dogur(true))
+			_dugme(g, "Zombileri sil", func() -> void:
+				for q in o.zombi_yon.liste:
+					q.node.queue_free()
+					q.golge.queue_free()
+				o.zombi_yon.liste.clear())
+			_dugme(g, "+100 XP", func() -> void: o.xp_ekle(100))
+			_dugme(g, "Seviye +1", func() -> void: o.xp_ekle(o.gereken_xp(o.lvl) - o.xp)))
+	elif sekme == 1:
+		_bolum("Aletler", "alet", func(g: Control) -> void:
+			for k in o.ALETLER:
+				if k == "el":
+					continue
+				_dugme(g, o.ALETLER[k].n, func() -> void:
+					o.aletler.append({"id": k, "dur": o.ALETLER[k].max})
+					o.ipucu(o.ALETLER[k].n + " eklendi"))
+			_dugme(g, "Tüm aletler", func() -> void:
+				for k in o.ALETLER:
+					if k != "el":
+						o.aletler.append({"id": k, "dur": o.ALETLER[k].max})))
+		_bolum("Eşyalar · +10", "esya", func(g: Control) -> void:
+			for k in o.ESYALAR:
+				_dugme(g, o.ESYALAR[k][0], func() -> void: o.ver(k, 10)))
+		_bolum("Hızlı paket", "paket", func(g: Control) -> void:
+			_dugme(g, "Malzeme +10", func() -> void:
+				for k in ["dal", "tas", "odun", "demir", "civi"]:
+					o.ver(k, 10))
+			_dugme(g, "Malzeme +50", func() -> void:
+				for k in ["dal", "tas", "odun", "demir", "civi"]:
+					o.ver(k, 50)))
+	else:
+		_bolum("Kamera ve saat", "dunya", func(_g: Control) -> void: pass)
+		icerik.add_child(UI.satir("Saat", UI.kaydirici(o.tod, func(v: float) -> void: o.tod = clampf(v, 0.0, 0.99))))
+		icerik.add_child(UI.satir("Kamera yüksekliği", UI.kaydirici((o.kamera_carpan - 1.0) / 2.0, func(v: float) -> void: o.kamera_carpan = 1.0 + v * 2.0)))
+		var sabah := UI.dugme("Sabaha atla", false, 34, 12)
+		sabah.pressed.connect(func() -> void:
+			o.tod = 0.02
+			o._yeni_gun())
+		icerik.add_child(sabah)

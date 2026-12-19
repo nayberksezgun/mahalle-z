@@ -1,0 +1,105 @@
+; Engine configuration file.
+; It's best edited using the editor UI and not directly,
+; since the parameters that go here are not all obvious.
+;
+; Format:
+;   [section] ; section goes between []
+;   param=value ; assign values to parameters
+
+config_version=5
+
+[application]
+
+config/name="Mahalle Z"
+run/main_scene="res://sahneler/menu.tscn"
+config/features=PackedStringArray("4.8", "GL Compatibility")
+config/icon="res://icon.png"
+
+[autoload]
+
+Modeller="*res://kodlar/modeller.gd"
+Oturum="*res://kodlar/oturum.gd"
+Ses="*res://kodlar/ses.gd"
+
+[display]
+
+window/size/viewport_width=390
+window/size/viewport_height=844
+window/stretch/mode="canvas_items"
+window/stretch/aspect="expand"
+window/handheld/orientation=1
+
+[input_devices]
+
+pointing/emulate_touch_from_mouse=true
+
+[rendering]
+
+textures/canvas_textures/default_texture_filter=0
+renderer/rendering_method="gl_compatibility"
+renderer/rendering_method.mobile="gl_compatibility"
+textures/vram_compression/import_etc2_astc=true
+anti_aliasing/quality/msaa_3d=1
+
+[shader_globals]
+
+mz_sun_dir={
+"type": "vec3",
+"value": Vector3(0.415, -0.83, -0.373)
+}
+mz_sun={
+"type": "vec3",
+"value": Vector3(1, 0.93, 0.82)
+}
+mz_amb={
+"type": "vec3",
+"value": Vector3(0.5, 0.52, 0.56)
+}
+mz_fog_color={
+"type": "vec3",
+"value": Vector3(0.33, 0.34, 0.31)
+}
+mz_fog_near={
+"type": "float",
+"value": 16.0
+}
+mz_fog_far={
+"type": "float",
+"value": 34.0
+}
+mz_player={
+"type": "vec3",
+"value": Vector3(0, -99, -999)
+}
+mz_l0={
+"type": "vec4",
+"value": Vector4(0, -99, 0, 1)
+}
+mz_c0={
+"type": "vec3",
+"value": Vector3(0, 0, 0)
+}
+mz_l1={
+"type": "vec4",
+"value": Vector4(0, -99, 0, 1)
+}
+mz_c1={
+"type": "vec3",
+"value": Vector3(0, 0, 0)
+}
+mz_l2={
+"type": "vec4",
+"value": Vector4(0, -99, 0, 1)
+}
+mz_c2={
+"type": "vec3",
+"value": Vector3(0, 0, 0)
+}
+mz_l3={
+"type": "vec4",
+"value": Vector4(0, -99, 0, 1)
+}
+mz_c3={
+"type": "vec3",
+"value": Vector3(0, 0, 0)
+}

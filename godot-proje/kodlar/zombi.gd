@@ -1,0 +1,549 @@
+extends Node
+## Zombiler: web'deki spawnZombie + zombi yapay zekası + vuruş + yağma (game.js).
+## Zombi: yürüyen, yavaş, gece hızlanan. Görünce/duyunca kovalar, yakına gelince vurur.
+
+const EFEKT := preload("res://kodlar/efekt.gd")
+const KARAKTER := preload("res://kodlar/karakter.gd")
+const MESLEK := ["itf", "dok", "ins", "ask", "cif", "isz"]
+# web: LOOT.zombie (ağırlıklı tablo)
+const YAGMA := [["tohum", 2], ["bosKonserve", 1], ["kumas", 3], ["konserve", 1], ["civi", 2], ["bandaj", 1], ["su", 1]]
+
+var o: Node3D               # oyun.gd
+var liste: Array = []       # canlılar
+var olenler: Array = []     # düşme animasyonundakiler
+var basladi := false
+var son_dogma := 0.0
+var oldurulen := 0
+var _gurultu_ipucu := false
+var olu := {}   # kamp id -> ölen üyelerin sıra numaraları (kayıt)
+var grup := {}   # kamp grubu -> {al, t0, uyeler, bayrak, ad}
+const KAMP_SOZ := ["Burası bizim! Defol!", "Yanlış yere geldin, yabancı.", "Çantanı bırak, belki yaşarsın."]
+# web: camps.js 'pusu' (Sessiz Vadi 112,96): dört haydut, ikisi silahlı
+var KAMPLAR: Array = []   # veri/kamplar.json (harita editöründen üretilir)
+
+
+func kur(oyun: Node3D) -> void:
+	o = oyun
+	var f := FileAccess.open("res://veri/kamplar.json" if o.bolge == "sessiz_vadi" else "res://veri/%s_kamplar.json" % o.bolge, FileAccess.READ)
+	if f != null:
+		KAMPLAR = JSON.parse_string(f.get_as_text())
+		for k in KAMPLAR:
+			k["bayrak"] = o.on_ek() + str(k.bayrak)
+
+
+# ---------------- doğma ----------------
+func _bos(x: float, z: float) -> bool:
+	return o.bos_mu(x, z, 0.3) and not o.denizde(x, z)
+
+
+func yarat(x: float, zz: float, hp := 3.0, cins := "", meslek := "") -> Dictionary:
+	var k := KARAKTER.new()
+	o.add_child(k)
+	k.kur(cins if cins != "" else ("m" if randf() < 0.5 else "f"), meslek if meslek != "" else MESLEK[randi() % MESLEK.size()], true)
+	var g := MeshInstance3D.new()
+	g.mesh = Modeller._meshler_ham.get("shadow")
+	g.material_override = o._golge_mat(0.35)
+	o.add_child(g)
+	var q := {
+		"x": x, "z": zz, "fx": 0.0, "fz": 1.0, "hp": hp, "max": hp, "cd": 0.0, "hit": 0.0,
+		"walk": randf() * 6.0, "spd": 0.8 + randf() * 0.35, "wander": randf() * TAU, "wt": 0.0,
+		"turn": 1 if randf() < 0.5 else -1, "ch": false, "mv": 0.0, "side_t": 0.0, "side_a": 0.0,
+		"snd": null, "node": k, "golge": g,
+	}
+	k.position = Vector3(x, 0, zz)
+	liste.append(q)
+	return q
+
+
+func kamp_kur() -> void:
+	for kmp in KAMPLAR:
+		if o._bayrak.has(kmp.bayrak):
+			continue
+		var g := {"al": false, "t0": 0.0, "uyeler": [], "bayrak": kmp.bayrak, "ad": kmp.ad}
+		grup[kmp.id] = g
+		var yi := -1
+		for y in kmp.yer:
+			yi += 1
+			if (olu.get(kmp.id, []) as Array).has(yi):
+				continue
+			var q := yarat_insan(float(y[0]), float(y[1]), int(y[2]) == 1, kmp.id, int(kmp.lv))
+			q["yi"] = yi
+			g.uyeler.append(q)
+
+
+func yarat_insan(x: float, zz: float, silahli: bool, gid: String, lv: int) -> Dictionary:
+	if not _bos(x, zz):
+		var bulundu := false
+		for r in [0.4, 0.8, 1.2, 1.6, 2.2]:
+			for k in 12:
+				var tx: float = x + cos(k * TAU / 12.0) * r
+				var tz: float = zz + sin(k * TAU / 12.0) * r
+				if not bulundu and _bos(tx, tz):
+					x = tx
+					zz = tz
+					bulundu = true
+	var k := KARAKTER.new()
+	k.tint = Color(0.62, 0.5, 0.5)
+	o.add_child(k)
+	k.kur("m", "isz")
+	var gl := MeshInstance3D.new()
+	gl.mesh = Modeller._meshler_ham.get("shadow")
+	gl.material_override = o._golge_mat(0.35)
+	o.add_child(gl)
+	var hp := float(8 + lv * 5 + (3 if silahli else 0))
+	var q := {
+		"x": x, "z": zz, "fx": 0.0, "fz": 1.0, "hp": hp, "max": hp, "cd": 0.0, "hit": 0.0,
+		"walk": 0.0, "spd": 2.0, "wander": 0.0, "wt": 0.0, "turn": 1, "ch": false, "mv": 0.0,
+		"side_t": 0.0, "side_a": 0.0, "snd": null, "node": k, "golge": gl,
+		"insan": true, "gun": silahli, "ai": "guard", "grup": gid, "lv": lv, "gt": 1.1,
+		"dmg": roundi(4 + lv * 2.3), "xp": roundi(20 + lv * 14), "ad": "HAYDUT",
+	}
+	k.position = Vector3(x, 0, zz)
+	liste.append(q)
+	return q
+
+
+func dogur(her_yerde: bool) -> bool:
+	var s: float = o.R2 / 2.0
+	for t in 80:
+		var x := 2.0 + randf() * (s - 4.0)
+		var z := 2.0 + randf() * (s - 4.0)
+		var d := Vector2(x - o.px, z - o.pz).length()
+		if d < (16.0 if her_yerde else 13.0) or d > 30.0 or not _bos(x, z):
+			continue
+		yarat(x, z)
+		return true
+	return false
+
+
+# ---------------- gürültü ----------------
+## web: noiseAt(x, z, r): yakındaki uyuyan zombiler sese gider
+func ses(x: float, z: float, r: float) -> void:
+	var n := 0
+	for q in liste:
+		if not q.ch and not q.has("insan") and Vector2(q.x - x, q.z - z).length() < r:
+			q.snd = {"x": x + (randf() - 0.5) * 3.0, "z": z + (randf() - 0.5) * 3.0, "t": 9.0}
+			n += 1
+	if n > 0 and not _gurultu_ipucu:
+		_gurultu_ipucu = true
+		o.ipucu("Gürültü zombileri çekiyor!")
+
+
+# ---------------- vuruş ----------------
+func en_yakin_mesafe() -> float:
+	var bd := 99.0
+	for q in liste:
+		if q.has("insan"):
+			continue
+		bd = minf(bd, Vector2(q.x - o.px, q.z - o.pz).length())
+	return bd
+
+
+var _inilti_t := 3.0
+
+
+func en_yakin(r: float):
+	var best = null
+	var bd := r
+	for q in liste:
+		var d := Vector2(q.x - o.px, q.z - o.pz).length()
+		if d < bd:
+			bd = d
+			best = q
+	return best
+
+
+func nisan(rng: float, cone: float):
+	var best = null
+	var bd := rng
+	for q in liste:
+		var dx: float = q.x - o.px
+		var dz: float = q.z - o.pz
+		var d := Vector2(dx, dz).length()
+		if d > rng or d < 0.3:
+			continue
+		if (dx * o.fx + dz * o.fz) / d < cone or d > bd:
+			continue
+		best = q
+		bd = d
+	if best != null:
+		o.fx = (best.x - o.px) / bd
+		o.fz = (best.z - o.pz) / bd
+	return best
+
+
+func hasar_ver(q: Dictionary, dmg: float) -> void:
+	q.hp -= dmg
+	q.hit = 0.2
+	q.ch = true
+	Ses.vurus(q.has("insan"))
+	EFEKT.kan(o, q.x, q.z, q.has("insan"))
+	o.hud.yukselen(q.x, q.z, "-%s" % snappedf(dmg, 0.1), Color("#ffd24a"), 1.9)
+	if q.hp <= 0 and liste.has(q):
+		_oldur(q)
+
+
+## alev atar: 3.5 m içindeki öndeki zombileri yakar
+func alev(dmg: float) -> void:
+	for q in liste.duplicate():
+		var dx: float = q.x - o.px
+		var dz: float = q.z - o.pz
+		var d := Vector2(dx, dz).length()
+		if d > 3.5 or d < 0.05:
+			continue
+		if (dx * o.fx + dz * o.fz) / d < 0.55:
+			continue
+		q.hp -= dmg
+		q.hit = 0.1
+		q.ch = true
+		q["burn"] = 3.2
+		if q.hp <= 0:
+			_oldur(q)
+
+
+func iz(x0: float, z0: float, x1: float, z1: float, renk := Color(1, 0.9, 0.5)) -> void:
+	var mi := MeshInstance3D.new()
+	var bm := BoxMesh.new()
+	var u := Vector2(x1 - x0, z1 - z0).length()
+	bm.size = Vector3(0.05, 0.05, maxf(u, 0.1))
+	mi.mesh = bm
+	var m := StandardMaterial3D.new()
+	m.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	m.albedo_color = renk
+	mi.material_override = m
+	mi.position = Vector3((x0 + x1) / 2.0, 1.0, (z0 + z1) / 2.0)
+	mi.rotation.y = atan2(x1 - x0, z1 - z0)
+	o.add_child(mi)
+	o.get_tree().create_timer(0.1).timeout.connect(mi.queue_free)
+
+
+func vur(T: Dictionary, dmg: float, rch: float) -> bool:
+	var vuruldu := false
+	for q in liste.duplicate():
+		var dx: float = q.x - o.px
+		var dz: float = q.z - o.pz
+		var d := Vector2(dx, dz).length()
+		if d > rch:
+			continue
+		if d > 0.35 and (dx * o.fx + dz * o.fz) / d < (0.55 if T.has("reach") else 0.2):
+			continue
+		vuruldu = true
+		q.hp -= dmg
+		q.hit = 0.2
+		q.ch = true
+		Ses.vurus(q.has("insan"))
+		EFEKT.kan(o, q.x, q.z, q.has("insan"))
+		o.hud.yukselen(q.x, q.z, "-%s" % snappedf(dmg, 0.1), Color("#ffd24a"), 1.9)
+		var k: float = (0.7 if T.has("reach") else 0.5) / maxf(d, 0.01)
+		_git(q, dx * k, dz * k)
+		if q.hp <= 0:
+			_oldur(q)
+	return vuruldu
+
+
+func _oldur(q: Dictionary) -> void:
+	EFEKT.olum(o, q.x, q.z, q.has("insan"))
+	liste.erase(q)
+	oldurulen += 1
+	o.oldurulen = oldurulen
+	o.xp_ekle(int(q.xp) if q.has("insan") else (60 if q.has("old") else 10))
+	o.jadd("ask", 1)
+	o.hava_yon.sk_kullan("dovus")
+	o.dg_ekle("kill", 1)
+	q["dt"] = 0.0
+	olenler.append(q)
+	if q.has("insan"):
+		var dh := {"konserve": 2, "su": 1, "bandaj": 1 + (1 if q.lv > 2 else 0), "kumas": 2}
+		if q.gun:
+			dh["mermi"] = 2 + int(q.lv)
+		var jj := 0
+		for id in dh:
+			var aa := jj * 1.9
+			o.yere_birak(id, dh[id], q.x + cos(aa) * 0.4, q.z + sin(aa) * 0.4, 240.0)
+			jj += 1
+		var g: Dictionary = grup[q.grup]
+		if not olu.has(q.grup):
+			olu[q.grup] = []
+		(olu[q.grup] as Array).append(int(q.get("yi", -1)))
+		if g.uyeler.all(func(u): return not liste.has(u)):
+			o._bayrak[g.bayrak] = 1
+			o.hud.duyur("%s temizlendi!" % g.ad, "Haberi götür.", 3.0)
+		return
+	if q.has("bayrak"):
+		o._bayrak[str(q.bayrak)] = 1
+	if q.has("drop"):
+		var jd := 0
+		for id in q.drop:
+			var ad2 := jd * 2.1
+			o.yere_birak(id, int(q.drop[id]), q.x + cos(ad2) * 0.4, q.z + sin(ad2) * 0.4, 600.0)
+			jd += 1
+		return
+	# yağma: 1-2 eşya, %25 deri
+	var n := 1 + (1 if randf() < 0.4 else 0)
+	var top := 0
+	for a in YAGMA:
+		top += a[1]
+	var dusen := {}
+	for i in n:
+		var r := randf() * top
+		for a in YAGMA:
+			r -= a[1]
+			if r <= 0:
+				dusen[a[0]] = dusen.get(a[0], 0) + 1
+				break
+	if randf() < 0.25:
+		dusen["deri"] = dusen.get("deri", 0) + 1
+	var j := 0
+	for id in dusen:
+		var a := j * 2.4
+		o.yere_birak(id, dusen[id], q.x + cos(a) * 0.35, q.z + sin(a) * 0.35, 120.0)
+		j += 1
+
+
+# ---------------- düşman insanlar ----------------
+func _uyeler(g: Dictionary) -> Array:
+	return g.uyeler.filter(func(u): return liste.has(u))
+
+
+func _alarm(g: Dictionary, q: Dictionary, simdi: bool) -> void:
+	if not g.al:
+		g.al = true
+		g.t0 = Time.get_ticks_msec() / 1000.0 + (0.0 if simdi else 1.5)
+		o.hud.yukselen(q.x, q.z, "Saldırın!" if simdi else KAMP_SOZ[randi() % KAMP_SOZ.size()], Color("#ffe9b0"), 2.3)
+	elif simdi:
+		g.t0 = 0.0
+
+
+func _insan(q: Dictionary, dt: float, d: float, dx: float, dz: float) -> Array:
+	var g: Dictionary = grup[q.grup]
+	if Oturum.gorunmez and q.ai == "hostile":
+		q.ai = "guard"
+	if q.ai == "guard":
+		if q.hp < q.max or q.hit > 0.0:
+			_alarm(g, q, true)
+		elif d < 11.0 and not Oturum.gorunmez:
+			_alarm(g, q, false)
+		if g.al and Time.get_ticks_msec() / 1000.0 >= g.t0:
+			for u in _uyeler(g):
+				if u.ai == "guard":
+					u.ai = "hostile"
+					u.cd = 0.7
+			o.hud.duyur("Kamp saldırıya geçti!", "", 1.4)
+		return [0.0, 0.0, 0.0]
+	if d > 34.0:
+		for u in _uyeler(g):
+			u.ai = "guard"
+		g.al = false
+		return [0.0, 0.0, 0.0]
+	if q.gun and d < 11.0:
+		q.fx = dx / d
+		q.fz = dz / d
+		q.gt -= dt
+		if q.gt <= 0.0 and o.bos_mu((q.x + o.px) / 2.0, (q.z + o.pz) / 2.0, 0.05):
+			q.gt = 1.5 + randf() * 0.7
+			iz(q.x, q.z, o.px, o.pz)
+			Ses.cal("shot", 0.35)
+			ses(q.x, q.z, 26.0)
+			if randf() < maxf(0.35, 0.78 - d * 0.04):
+				o.hasar_al(float(q.dmg))
+	return [dx / d, dz / d, 0.0 if (q.gun and d < 6.5) else 2.0]
+
+
+# ---------------- hareket ----------------
+func _git(q: Dictionary, mx: float, mz: float) -> bool:
+	var m := false
+	if mx != 0.0 and _bos(q.x + mx, q.z):
+		q.x += mx
+		m = true
+	if mz != 0.0 and _bos(q.x, q.z + mz):
+		q.z += mz
+		m = true
+	return m
+
+
+func kare(dt: float, tt: float) -> void:
+	for q in liste.duplicate():
+		if q.get("burn", 0.0) > 0.0:
+			q["burn"] -= dt
+			q.hp -= dt * 1.1
+			if q.hp <= 0.0:
+				_oldur(q)
+	_inilti_t -= dt
+	if _inilti_t <= 0.0:
+		_inilti_t = 4.0 + randf() * 6.0
+		for q in liste:
+			if not q.has("insan") and q.ch and Vector2(q.x - o.px, q.z - o.pz).length() < 14.0:
+				Ses.zombi_ses("g", 0.5)
+				break
+	# düşenler
+	for q in olenler.duplicate():
+		q.dt += dt
+		var u: float = minf(1.0, q.dt / 0.45)
+		var k: Node3D = q.node
+		k.poz()
+		k.transform = Transform3D(k.transform.basis * Basis(Vector3.RIGHT, -u * 1.5), Vector3(q.x, -u * 0.25, q.z))
+		q.golge.position = Vector3(q.x, 0, q.z)
+		if q.dt > 1.4:
+			k.queue_free()
+			q.golge.queue_free()
+			olenler.erase(q)
+	if o.olu:
+		return
+	if not basladi:
+		basladi = true
+		if not o.bolge.begins_with("hapis_") and o.bolge != "ogretici":
+			for i in 8:
+				dogur(true)
+		kamp_kur()
+	var nt: float = o._gece()
+	var hedef := 3 + (1 if o.gun > 4 else 0) + (1 if nt > 0.5 else 0)
+	son_dogma -= dt
+	var zsay := liste.filter(func(u): return not u.has("insan")).size()
+	if zsay < hedef and son_dogma <= 0.0 and not o.bolge.begins_with("hapis_") and o.bolge != "ogretici":
+		dogur(false)
+		son_dogma = 1.5 if nt > 0.5 else 4.0
+	# duyma menzili (web: sense)
+	var gur := (0.4 if o.mv > 0.0 else 0.28) if o.egiliyor else (1.0 if o.mv > 0.0 else 0.8)
+	var sense := (lerpf(6.5, 10.0, nt) * gur + (3.0 if o.kosuyor else 0.0) + (4.0 if o.gurultu_t > 0.0 else 0.0))
+	o.hud.gurultu(sense)
+	if Oturum.meslek_id() == "isz":
+		sense *= 0.85
+	if Oturum.gorunmez:
+		sense = 0.0
+	for q in liste.duplicate():
+		q.hit = maxf(0.0, q.hit - dt)
+		q.cd = maxf(0.0, q.cd - dt)
+		var dx: float = o.px - q.x
+		var dz: float = o.pz - q.z
+		var d := maxf(Vector2(dx, dz).length(), 0.001)
+		if d > 60.0 and not q.ch and not q.has("insan") and not q.has("kal"):
+			q.node.queue_free()
+			q.golge.queue_free()
+			liste.erase(q)
+			continue
+		if q.has("uyku") and q.uyku:
+			if d < 3.4 or q.hit > 0.0 or o.gurultu_t > 0.0 and d < 7.0:
+				q.uyku = false
+				q.ch = true
+			else:
+				continue
+		if q.has("insan"):
+			pass
+		elif d < sense:
+			if not q.ch:
+				Ses.zombi_fark()
+			q.ch = true
+			q.snd = null
+		elif q.ch and d > sense * 1.8 + 3.0:
+			q.ch = false
+		var vx := 0.0
+		var vz := 0.0
+		var sp := 0.0
+		if q.has("insan"):
+			var r := _insan(q, dt, d, dx, dz)
+			vx = r[0]
+			vz = r[1]
+			sp = r[2]
+			q.ch = q.ai == "hostile"
+		elif q.ch:
+			vx = dx / d
+			vz = dz / d
+			sp = q.spd * lerpf(1.0, 1.4, nt)
+		elif q.snd != null and q.snd.t > 0.0:
+			q.snd.t -= dt
+			var sx: float = q.snd.x - q.x
+			var sz: float = q.snd.z - q.z
+			var sd := maxf(Vector2(sx, sz).length(), 0.001)
+			if sd < 1.6:
+				q.snd = null
+			else:
+				vx = sx / sd
+				vz = sz / sd
+				sp = q.spd * 0.85
+		else:
+			q.wt -= dt
+			if q.wt <= 0.0:
+				q.wander += (randf() - 0.5) * 2.4
+				q.wt = 1.0 + randf() * 2.5
+			vx = cos(q.wander)
+			vz = sin(q.wander)
+			sp = q.spd * 0.35
+		if q.get("kilit", 0.0) > 0.0:
+			q["kilit"] -= dt
+			sp = 0.0
+		# birbirini itme
+		for p in liste:
+			if p == q:
+				continue
+			var ex: float = q.x - p.x
+			var ez: float = q.z - p.z
+			var e := ex * ex + ez * ez
+			if e < 0.36 and e > 0.0:
+				vx += ex * 0.9
+				vz += ez * 0.9
+		if q.side_t > 0.0 and q.ch:
+			q.side_t -= dt
+			vx = cos(q.side_a)
+			vz = sin(q.side_a)
+		if q.hit > 0.0 or d < 0.6:
+			sp = 0.0
+		var st: float = sp * dt
+		var yurudu := false
+		if st > 0.0:
+			if _git(q, vx * st, vz * st):
+				yurudu = true
+			else:
+				var b0 := atan2(vz, vx)
+				var bitti := false
+				for sg in [q.turn, -q.turn]:
+					for k in range(1, 7):
+						var a: float = b0 + sg * k * 0.5
+						if _bos(q.x + cos(a) * 0.55, q.z + sin(a) * 0.55):
+							_git(q, cos(a) * st, sin(a) * st)
+							q.side_a = a
+							q.side_t = 0.45 + randf() * 0.4
+							q.turn = sg
+							q.wander = a
+							bitti = true
+							yurudu = true
+							break
+					if bitti:
+						break
+				if not bitti:
+					q.turn = -q.turn
+			var l := maxf(Vector2(vx, vz).length(), 0.001)
+			q.walk += dt * 6.0 * q.spd
+			q.fx = lerpf(q.fx, vx / l, 0.2)
+			q.fz = lerpf(q.fz, vz / l, 0.2)
+		q.mv = 0.6 if yurudu else 0.0
+		# saldırı
+		if q.has("insan"):
+			if q.ai == "hostile" and not q.gun and d < 0.8 and q.cd <= 0.0 and q.hit <= 0.0 and not Oturum.gorunmez:
+				q.cd = 0.9
+				o.hasar_al(float(q.dmg))
+		elif d < 0.8 and q.cd <= 0.0 and q.hit <= 0.0 and not Oturum.gorunmez:
+			q.cd = 1.1
+			o.hasar_al(9.0)
+			Ses.cal("hit", 0.5)
+		# görünüm
+		var k: Node3D = q.node
+		k.position = Vector3(q.x, 0, q.z)
+		k.yaw = atan2(q.fx, q.fz)
+		k.walk = q.walk
+		k.move = q.mv
+		k.crouch = 0
+		k.swim = false
+		k.flash_ayarla(0.7 if q.hit > 0.0 else 0.0)
+		k.lunge = clampf((q.cd - (0.85 if q.has("insan") else 0.85)) / 0.25, 0.0, 1.0) if q.cd > 0.85 else 0.0
+		if k.lunge > 0.0 and not q.has("insan"):
+			k.position += Vector3(q.fx, 0, q.fz).normalized() * 0.22 * k.lunge
+		k.poz()
+		q.golge.position = Vector3(q.x, 0, q.z)
+	# eski yağmaları temizle
+	for p in o.toplananlar.duplicate():
+		if p.has("omur"):
+			p.omur -= dt
+			if p.omur <= 0.0 or not p.alive:
+				if p.mi:
+					p.mi.queue_free()
+				o.toplananlar.erase(p)
