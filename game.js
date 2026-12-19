@@ -218,7 +218,7 @@ function swatches(elId,arr,key){const el=$(elId);el.innerHTML=arr.map((c,i)=>`<b
 swatches('swSkin',SKINS,'skin');swatches('swHair',HAIRS,'hair');
 $('gSeg').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;$('gSeg').querySelectorAll('button').forEach(x=>x.classList.remove('on'));b.classList.add('on');look.g=b.dataset.g});
 $('jobs').innerHTML=JOBS.map((j,i)=>`<button class="job ${i===0?'on':''}" data-j="${i}" style="--c:${j.ic}"><i></i><span>${j.n}</span></button>`).join('');
-function showJob(){const j=J(),m=typeof JMIN!=='undefined'&&JMIN[j.id];$('story').innerHTML=`<p>${j.story}</p><div class="ab"><em>${j.ab}</em><span>${j.abd}</span></div>${m?`<div class="ab neg"><em>− ${m[0]}</em><span>${m[1]}</span></div>`:''}`}
+function showJob(){try{sicilUpd()}catch(e){}const j=J(),m=typeof JMIN!=='undefined'&&JMIN[j.id];$('story').innerHTML=`<p>${j.story}</p><div class="ab"><em>${j.ab}</em><span>${j.abd}</span></div>${m?`<div class="ab neg"><em>− ${m[0]}</em><span>${m[1]}</span></div>`:''}`}
 $('jobs').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;$('jobs').querySelectorAll('button').forEach(x=>x.classList.remove('on'));b.classList.add('on');look.job=+b.dataset.j;showJob()});
 showJob();
 $('go').addEventListener('click',startGame);
