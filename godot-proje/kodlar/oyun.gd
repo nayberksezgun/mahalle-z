@@ -1495,6 +1495,16 @@ func _joy_ciz(dx: float, dy: float) -> void:
 	knob.position = Vector2(joy_x0 - 25 + dx, joy_y0 - 25 + dy)
 
 
+## Konuşma kutusu gibi arayüz parmağın kalkışını yutarsa joystik basılı kalmasın
+func _input(ev: InputEvent) -> void:
+	if joy_on and ev is InputEventScreenTouch and not ev.pressed and ev.index == joy_id:
+		joy_on = false
+		joy_id = -1
+		joy_dx = 0
+		joy_dy = 0
+		_joy_eve()
+
+
 func _unhandled_input(ev: InputEvent) -> void:
 	if insa_yon != null and insa_yon.aktif != "":
 		var pos := Vector2(-1, -1)
@@ -3539,6 +3549,12 @@ func _process(delta: float) -> void:
 		_kare_son(dt, Time.get_ticks_msec() / 1000.0)
 		zombi_yon.kare(dt, 0.0)
 		return
+	if joy_on and get_tree().paused:
+		joy_on = false
+		joy_id = -1
+		joy_dx = 0
+		joy_dy = 0
+		_joy_eve()
 	var mx := joy_dx
 	var mz := joy_dy
 	if Input.is_physical_key_pressed(KEY_A) or Input.is_physical_key_pressed(KEY_LEFT):

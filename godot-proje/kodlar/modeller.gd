@@ -71,7 +71,7 @@ var _tripo := {}
 
 
 func tripo_var(meslek: String) -> bool:
-	return TRIPO.has(meslek) and ResourceLoader.exists(TRIPO[meslek].yol)
+	return "--tripo" in OS.get_cmdline_user_args() and TRIPO.has(meslek) and ResourceLoader.exists(TRIPO[meslek].yol)
 
 
 func tripo(meslek: String) -> Dictionary:

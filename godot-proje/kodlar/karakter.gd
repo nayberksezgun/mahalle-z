@@ -159,6 +159,8 @@ func kur(cinsiyet: String, meslek: String, is_zombi := false) -> void:
 		_tripo_kur(meslek)
 		return
 	var on := ("z_" + meslek) if zombi else (cinsiyet + "_" + meslek)
+	if not Modeller.var_mi(on + "_leg"):
+		on = ("z_" if zombi else (cinsiyet + "_")) + "siv"   # özel kişiler (Murat, Elif) için yedek görünüm
 	leg_l = _parca(on + "_leg")
 	leg_r = _parca(on + "_leg")
 	torso = _parca(on + "_torso")
