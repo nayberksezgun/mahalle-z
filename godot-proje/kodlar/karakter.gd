@@ -41,9 +41,80 @@ var atk_y := 0.0
 var atk_z := 0.0
 
 
+## Çizili (sprite) mod: oyuncu için 2D çizim kareleri kullanılır (web'deki 3D parçalar çizilmez)
+var sprite_mod := false
+var _spr: Sprite3D
+var _spr_on := ""
+static var _tex_onbellek := {}
+const SPR_YUKSEK := 340.0   # karedeki karakterin piksel boyu
+const SPR_BOY := 1.85       # modelin yerel boyu
+
+
+static func _spr_tex(ad: String) -> Texture2D:
+	if not _tex_onbellek.has(ad):
+		_tex_onbellek[ad] = load("res://varliklar/oyuncu/%s.png" % ad)
+	return _tex_onbellek[ad]
+
+
+func _spr_kur(cinsiyet: String, meslek: String) -> void:
+	_spr_on = "%s_%s" % [cinsiyet, meslek]
+	_spr = Sprite3D.new()
+	_spr.texture_filter = BaseMaterial3D.TEXTURE_FILTER_NEAREST
+	_spr.billboard = BaseMaterial3D.BILLBOARD_FIXED_Y
+	_spr.alpha_cut = SpriteBase3D.ALPHA_CUT_DISCARD
+	_spr.pixel_size = SPR_BOY / SPR_YUKSEK
+	_spr.centered = true
+	_spr.position = Vector3(0, 364.0 * _spr.pixel_size * 0.5, 0)
+	_spr.shaded = false
+	_spr.double_sided = true
+	_spr.texture = _spr_tex(_spr_on + "_f0")
+	add_child(_spr)
+
+
+func _spr_guncelle() -> void:
+	var f := Vector2(sin(yaw), cos(yaw))   # karakterin baktığı yön (x, z); kamera +z tarafında
+	var yon := "f"
+	var ayna := false
+	if absf(f.y) >= absf(f.x):
+		yon = "f" if f.y > 0.0 else "b"
+	else:
+		yon = "s"
+		ayna = f.x < 0.0
+	var n := 3 if yon == "s" else 4
+	var k := 0
+	if move > 0.05:
+		var ph := int(fposmod(walk, TAU) / TAU * 4.0) % 4   # 0..3
+		if yon == "s":
+			k = [0, 1, 2, 1][ph]
+		else:
+			var kare := 3 if yon == "f" else 2
+			k = [0, kare, 0, kare][ph]
+			ayna = ph == 3
+	var ad := "%s_%s%d" % [_spr_on, yon, k]
+	var t := _spr_tex(ad)
+	if t == null:
+		t = _spr_tex(_spr_on + "_f0")
+	_spr.texture = t
+	_spr.flip_h = ayna
+	_spr.scale = Vector3(1, 0.72 if crouch > 0 else 1.0, 1)
+	_spr.rotation_degrees.z = 0.0
+	_spr.visible = true
+
+
 func kur(cinsiyet: String, meslek: String, is_zombi := false) -> void:
 	kadin = cinsiyet == "f"
 	zombi = is_zombi
+	if sprite_mod and not zombi:
+		leg_l = MeshInstance3D.new()
+		leg_r = MeshInstance3D.new()
+		torso = MeshInstance3D.new()
+		arm_l = MeshInstance3D.new()
+		arm_r = MeshInstance3D.new()
+		head = MeshInstance3D.new()
+		for m in [leg_l, leg_r, torso, arm_l, arm_r, head]:
+			add_child(m)
+		_spr_kur(cinsiyet, meslek)
+		return
 	var on := ("z_" + meslek) if zombi else (cinsiyet + "_" + meslek)
 	leg_l = _parca(on + "_leg")
 	leg_r = _parca(on + "_leg")
@@ -63,6 +134,9 @@ func flash_ayarla(v: float) -> void:
 	if is_equal_approx(v, _flash):
 		return
 	_flash = v
+	if _spr:
+		_spr.modulate = Color(1, 0.55, 0.55) if v > 0.0 else Color(1, 1, 1)
+		return
 	for mi in _adlar:
 		mi.mesh = _mesh_ver(_adlar[mi], v)
 
@@ -159,6 +233,8 @@ func poz() -> void:
 		bb = T(0, 0.9, 0) * RX(1.1) * T(0, -0.9, 0)
 	elif cr:
 		bb = T(0, 0.88 + c.dy, 0) * RX(c.lean) * T(0, -0.88, 0)
+	if _spr:
+		_spr_guncelle()
 	var zk := 0.7 if zombi else 1.0
 	for sx in [-1, 1]:
 		var lg: Transform3D = (bb if sm else Transform3D.IDENTITY) * T(sx * 0.13, 0.88 + (c.dy * 0.45 if cr else 0.0), 0)
@@ -203,6 +279,8 @@ func giyim_ayarla(lv: Dictionary) -> void:
 	if imza == _giy_imza:
 		return
 	_giy_imza = imza
+	if _spr:
+		return
 	for m in _giy_mi:
 		if is_instance_valid(m):
 			m.queue_free()
