@@ -136,7 +136,7 @@ func _ana_kur() -> void:
 	slogan.modulate = Color(1, 1, 1, 0.92)
 	_golge(slogan)
 	v.add_child(slogan)
-	var surum := UI.etiket("v0.2.130 · 2026-12-19", 11, Color("#f1e8d6"), 600)
+	var surum := UI.etiket("v0.2.131 · 2026-12-19", 11, Color("#f1e8d6"), 600)
 	surum.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	surum.modulate = Color(1, 1, 1, 0.8)
 	_golge(surum)
@@ -548,13 +548,6 @@ func _onizleme_kur() -> Control:
 	km.shader = load("res://shaderlar/sicil_karakter.gdshader")
 	kap.material = km
 	cerc.add_child(kap)
-	_adam_tr = TextureRect.new()
-	_adam_tr.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-	_adam_tr.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
-	_adam_tr.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	_adam_tr.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
-	_adam_kap = kap
-	cerc.add_child(_adam_tr)
 	var sis := ColorRect.new()
 	sis.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	var sm2 := ShaderMaterial.new()
@@ -564,34 +557,7 @@ func _onizleme_kur() -> Control:
 	return cerc
 
 
-var _adam_tr: TextureRect
-var _adam_kap: Control
-const KAR_SIRA := ["itf", "ask", "dok", "ins", "cif", "isz"]
-
-
-## Önizleme: mesleğe ve cinsiyete göre çizili karakter; sürükleyince önden/yandan/arkadan görünür
-func _adam_ciz() -> void:
-	var a := fposmod(_donus, TAU)
-	var v := 0
-	var ayna := false
-	if a >= PI * 0.25 and a < PI * 0.75:
-		v = 1
-	elif a >= PI * 0.75 and a < PI * 1.25:
-		v = 2
-	elif a >= PI * 1.25 and a < PI * 1.75:
-		v = 1
-		ayna = true
-	_adam_tr.texture = load("res://varliklar/arayuz/kar/%s_%s_%d.png" % [Oturum.cins, Oturum.meslek_id(), v])
-	_adam_tr.flip_h = ayna
-
-
 func _onizleme_ciz() -> void:
-	if _adam_tr:
-		var cizim := "--cizim" in OS.get_cmdline_user_args()
-		_adam_tr.visible = cizim
-		_adam_kap.modulate.a = 0.0 if cizim else 1.0
-		if cizim:
-			_adam_ciz()
 	for c in _onizleme.get_children():
 		c.queue_free()
 	var k := KARAKTER.new()
@@ -599,7 +565,6 @@ func _onizleme_ciz() -> void:
 	k.ten = Color(Oturum.CILTLER[Oturum.cilt_i])
 	k.sac = Color(Oturum.SACLAR[Oturum.sac_i])
 	k.yaw = _donus
-	k.kutu_mod = "--kutu" in OS.get_cmdline_user_args()
 	k.kur(Oturum.cins, Oturum.meslek_id())
 	k.poz()
 	k.name = "k"
@@ -643,8 +608,6 @@ func _basla() -> void:
 func _don_giris(e: InputEvent) -> void:
 	if e is InputEventMouseMotion and (e.button_mask & MOUSE_BUTTON_MASK_LEFT) != 0:
 		_donus += e.relative.x * 0.012
-		if _adam_tr and _adam_tr.visible:
-			_adam_ciz()
 		if _onizleme and _onizleme.has_node("k"):
 			var k: Node3D = _onizleme.get_node("k")
 			k.yaw = _donus

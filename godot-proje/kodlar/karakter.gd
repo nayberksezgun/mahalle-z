@@ -41,123 +41,9 @@ var atk_y := 0.0
 var atk_z := 0.0
 
 
-## Çizili (sprite) mod: oyuncu için 2D çizim kareleri kullanılır (web'deki 3D parçalar çizilmez)
-var sprite_mod := false
-var tripo := false
-var _bacak_x := 0.13
-var _kol_x := 0.0
-var kutu_mod := false
-const KUTUKAR := preload("res://kodlar/kutukar.gd")
-
-
-func _kutu_kur(cinsiyet: String, meslek: String) -> void:
-	var d: Dictionary = KUTUKAR.al(cinsiyet, meslek)
-	var m := Modeller.mat(true, false, tint).duplicate() as ShaderMaterial
-	m.set_shader_parameter("atlas", d.tex)
-	for ad in ["leg_l", "leg_r", "torso", "arm_l", "arm_r", "head"]:
-		var mi := MeshInstance3D.new()
-		var tur: String = ad.substr(0, 3) if ad.begins_with("leg") or ad.begins_with("arm") else ad
-		mi.mesh = d[tur]
-		mi.material_override = m
-		add_child(mi)
-		set(ad, mi)
-	_kutu_mat = m
-var _spr: Sprite3D
-var _kutu_mat: ShaderMaterial
-var _spr_on := ""
-static var _tex_onbellek := {}
-const SPR_YUKSEK := 340.0   # karedeki karakterin piksel boyu
-const SPR_BOY := 1.85       # modelin yerel boyu
-
-
-static func _spr_tex(ad: String) -> Texture2D:
-	if not _tex_onbellek.has(ad):
-		_tex_onbellek[ad] = load("res://varliklar/oyuncu/%s.png" % ad)
-	return _tex_onbellek[ad]
-
-
-func _spr_kur(cinsiyet: String, meslek: String) -> void:
-	_spr_on = "%s_%s" % [cinsiyet, meslek]
-	_spr = Sprite3D.new()
-	_spr.texture_filter = BaseMaterial3D.TEXTURE_FILTER_NEAREST
-	_spr.billboard = BaseMaterial3D.BILLBOARD_FIXED_Y
-	_spr.alpha_cut = SpriteBase3D.ALPHA_CUT_DISCARD
-	_spr.pixel_size = SPR_BOY / SPR_YUKSEK
-	_spr.centered = true
-	_spr.position = Vector3(0, 364.0 * _spr.pixel_size * 0.5, 0)
-	_spr.shaded = false
-	_spr.double_sided = true
-	_spr.texture = _spr_tex(_spr_on + "_f0")
-	add_child(_spr)
-
-
-func _spr_guncelle() -> void:
-	var f := Vector2(sin(yaw), cos(yaw))   # karakterin baktığı yön (x, z); kamera +z tarafında
-	var yon := "f"
-	var ayna := false
-	if absf(f.y) >= absf(f.x):
-		yon = "f" if f.y > 0.0 else "b"
-	else:
-		yon = "s"
-		ayna = f.x < 0.0
-	var n := 3 if yon == "s" else 4
-	var k := 0
-	if move > 0.05:
-		var ph := int(fposmod(walk, TAU) / TAU * 4.0) % 4   # 0..3
-		if yon == "s":
-			k = [0, 1, 2, 1][ph]
-		else:
-			var kare := 3 if yon == "f" else 2
-			k = [0, kare, 0, kare][ph]
-			ayna = ph == 3
-	var ad := "%s_%s%d" % [_spr_on, yon, k]
-	var t := _spr_tex(ad)
-	if t == null:
-		t = _spr_tex(_spr_on + "_f0")
-	_spr.texture = t
-	_spr.flip_h = ayna
-	_spr.scale = Vector3(1, 0.72 if crouch > 0 else 1.0, 1)
-	_spr.rotation_degrees.z = 0.0
-	_spr.visible = true
-
-
-func _tripo_kur(meslek: String) -> void:
-	tripo = true
-	var d: Dictionary = Modeller.tripo(meslek)
-	_bacak_x = d.legx
-	_kol_x = d.armx
-	var m := Modeller.mat(true, false, tint).duplicate() as ShaderMaterial
-	m.set_shader_parameter("atlas", d.tex)
-	_kutu_mat = m
-	var al := {"leg_l": d.leg, "leg_r": d.leg, "torso": d.torso, "arm_l": d.arm_b, "arm_r": d.arm_a, "head": d.head}
-	for ad in al:
-		var mi := MeshInstance3D.new()
-		mi.mesh = al[ad]
-		mi.material_override = m
-		add_child(mi)
-		set(ad, mi)
-
-
 func kur(cinsiyet: String, meslek: String, is_zombi := false) -> void:
 	kadin = cinsiyet == "f"
 	zombi = is_zombi
-	if kutu_mod and not zombi:
-		_kutu_kur(cinsiyet, meslek)
-		return
-	if sprite_mod and not zombi:
-		leg_l = MeshInstance3D.new()
-		leg_r = MeshInstance3D.new()
-		torso = MeshInstance3D.new()
-		arm_l = MeshInstance3D.new()
-		arm_r = MeshInstance3D.new()
-		head = MeshInstance3D.new()
-		for m in [leg_l, leg_r, torso, arm_l, arm_r, head]:
-			add_child(m)
-		_spr_kur(cinsiyet, meslek)
-		return
-	if not zombi and cinsiyet == "m" and Modeller.tripo_var(meslek):
-		_tripo_kur(meslek)
-		return
 	var on := ("z_" + meslek) if zombi else (cinsiyet + "_" + meslek)
 	if not Modeller.var_mi(on + "_leg"):
 		on = ("z_" if zombi else (cinsiyet + "_")) + "siv"   # özel kişiler (Murat, Elif) için yedek görünüm
@@ -179,12 +65,6 @@ func flash_ayarla(v: float) -> void:
 	if is_equal_approx(v, _flash):
 		return
 	_flash = v
-	if _kutu_mat:
-		_kutu_mat.set_shader_parameter("emit", v)
-		return
-	if _spr:
-		_spr.modulate = Color(1, 0.55, 0.55) if v > 0.0 else Color(1, 1, 1)
-		return
 	for mi in _adlar:
 		mi.mesh = _mesh_ver(_adlar[mi], v)
 
@@ -281,11 +161,9 @@ func poz() -> void:
 		bb = T(0, 0.9, 0) * RX(1.1) * T(0, -0.9, 0)
 	elif cr:
 		bb = T(0, 0.88 + c.dy, 0) * RX(c.lean) * T(0, -0.88, 0)
-	if _spr:
-		_spr_guncelle()
 	var zk := 0.7 if zombi else 1.0
 	for sx in [-1, 1]:
-		var lg: Transform3D = (bb if sm else Transform3D.IDENTITY) * T(sx * _bacak_x, 0.88 + (c.dy * 0.45 if cr else 0.0), 0)
+		var lg: Transform3D = (bb if sm else Transform3D.IDENTITY) * T(sx * 0.13, 0.88 + (c.dy * 0.45 if cr else 0.0), 0)
 		if cr:
 			lg = lg * RX(c.lg + sx * sw * zk) * S(1, c.ls, 1)
 		else:
@@ -307,7 +185,7 @@ func poz() -> void:
 	else:
 		la = -sw * 0.8 + br * 0.03
 		ra = atk if atk_var else sw * 0.8 - br * 0.03
-	var ox := _kol_x if _kol_x > 0.0 else (0.29 if kadin else 0.32)
+	var ox := 0.29 if kadin else 0.32
 	arm_l.transform = bb * T(-ox, 1.44 + bob, 0) * RX(la) * RZ(-0.1)
 	var ay := atk_y if atk_var else 0.0
 	var az := (0.05 + atk_z) if atk_var else 0.1
@@ -327,8 +205,6 @@ func giyim_ayarla(lv: Dictionary) -> void:
 	if imza == _giy_imza:
 		return
 	_giy_imza = imza
-	if _spr:
-		return
 	for m in _giy_mi:
 		if is_instance_valid(m):
 			m.queue_free()

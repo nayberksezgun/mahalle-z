@@ -1254,8 +1254,6 @@ func _oyuncu_kur() -> void:
 	cam_x = px
 	cam_z = pz
 	oyuncu = KARAKTER.new()
-	oyuncu.sprite_mod = "--cizim" in OS.get_cmdline_user_args()
-	oyuncu.kutu_mod = "--kutu" in OS.get_cmdline_user_args()
 	add_child(oyuncu)
 	oyuncu.ten = Color(Oturum.CILTLER[Oturum.cilt_i])
 	oyuncu.sac = Color(Oturum.SACLAR[Oturum.sac_i])
@@ -1263,7 +1261,6 @@ func _oyuncu_kur() -> void:
 	golge = MeshInstance3D.new()
 	golge.mesh = Modeller._meshler_ham.get("shadow")
 	golge.material_override = _golge_mat(0.35)
-	golge.visible = not oyuncu.sprite_mod
 	add_child(golge)
 	# alınabilecek eşyanın etrafındaki ince halka (web: meshes.ring)
 	var st := SurfaceTool.new()
