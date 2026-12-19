@@ -515,6 +515,9 @@ func _onizleme_kur() -> Control:
 	arka.texture = load("res://varliklar/arayuz/sicil_bg.jpg")
 	arka.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
 	arka.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	var sm := ShaderMaterial.new()
+	sm.shader = load("res://shaderlar/sicil_hareket.gdshader")
+	arka.material = sm
 	cerc.add_child(arka)
 	cerc.add_child(kap)
 	return cerc
