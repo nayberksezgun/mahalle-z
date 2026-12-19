@@ -99,6 +99,9 @@ canvas{display:block}
 .seg{display:flex;gap:6px}.seg button{flex:1;border:0;border-radius:10px;padding:10px;font:800 14px/1 Rubik;background:rgba(255,255,255,.08);color:var(--txt);cursor:pointer;min-height:42px}
 .seg button.on{background:var(--parch);color:var(--ink)}
 #nm{width:100%;font:700 16px/1 Rubik;padding:11px 12px;border-radius:10px;border:1px solid var(--line);background:rgba(255,255,255,.06);color:var(--txt)}
+#sicil{background:var(--parch);color:var(--ink);border-radius:6px;padding:8px 10px;text-align:center;border-bottom:3px solid #8a7a5a}#sicil.hide{display:none}#sicil b{display:block;font:900 14px/1.1 Rubik;letter-spacing:1px;border-bottom:2px solid var(--ink);padding-bottom:5px;margin-bottom:5px}#sicil span{font:700 12px/1.3 Rubik}
+#stamp{position:absolute;left:50%;top:56%;z-index:5;pointer-events:none;opacity:0;font:900 min(34px,8.6vw)/1 Rubik;letter-spacing:2px;white-space:nowrap;color:#c23b2a;border:4px solid #c23b2a;border-radius:6px;padding:7px 12px;background:rgba(232,220,192,.6);text-shadow:0 0 1px #c23b2a;transform:translate(-50%,-50%) rotate(-10deg) scale(2.6)}
+#stamp.go{animation:stampIn .32s cubic-bezier(.2,1.4,.4,1) forwards}@keyframes stampIn{0%{opacity:0;transform:translate(-50%,-50%) rotate(-10deg) scale(2.6)}60%{opacity:1}100%{opacity:.95;transform:translate(-50%,-50%) rotate(-10deg) scale(1)}}
 #go{font:900 19px/1 Rubik;padding:15px;border-radius:12px;border:0;background:#9cb84a;color:#17200a;cursor:pointer;box-shadow:0 4px 0 #5a6e22}
 
 @media (max-height:800px){#create h1{font-size:34px}#create .top p{font-size:12px}#create .panel{padding:9px;gap:6px;margin:8px}.seg button{min-height:34px;padding:7px;font-size:13px}.sw button{width:28px;height:28px}.sw{gap:6px}#nm{padding:8px 10px;font-size:15px}#go{padding:12px;font-size:17px}#story{font-size:11.5px;line-height:1.3;min-height:0!important;padding:7px 9px!important}#story *{font-size:inherit}}
@@ -530,6 +533,7 @@ body.lefty #act{right:auto;left:4px}body.lefty #hand{right:auto;left:118px}body.
  <div id="create" class="hide">
   <div class="top"><button id="cBack" style="pointer-events:auto;position:absolute;left:12px;top:calc(14px + env(safe-area-inset-top));font:800 14px Rubik;padding:9px 14px;border-radius:12px;border:1px solid var(--line);background:rgba(18,16,14,.85);color:var(--parch);cursor:pointer">← Geri</button><h1 aria-label="Mahalle Z" class="clogo"><svg width="300" height="78" viewBox="0 0 300 78" style="display:block;margin:0 auto;overflow:visible"><defs><filter id="rgc"><feTurbulence baseFrequency=".09" numOctaves="2" seed="9" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale="2.5"/></filter></defs><g filter="url(#rgc)" font-family="Anton,Rubik,sans-serif" font-weight="900" font-size="46" letter-spacing="5"><text x="5" y="58" fill="#000" opacity=".7" textLength="212" lengthAdjust="spacingAndGlyphs">MAHALLE</text><text x="2" y="55" fill="#f1e5cf" textLength="212" lengthAdjust="spacingAndGlyphs">MAHALLE</text><text x="238" y="63" fill="#000" opacity=".7" font-size="64">Z</text><text x="235" y="60" fill="#e0483a" font-size="64">Z</text></g></svg></h1><p>Kıyametten sonraki ilk sabah. Kılıf mesleğin ne?</p></div>
   <div class="panel">
+   <div id="sicil" class="hide"><b>PERSONEL SİCİL FORMU</b><span id="sicilS"></span></div>
    <input id="nm" maxlength="16" value="Hayatta Kalan" aria-label="İsim">
    <div class="seg" id="gSeg"><button data-g="m" class="on">Erkek</button><button data-g="f">Kadın</button></div>
    <div class="opt">Ten<div class="sw" id="swSkin"></div></div>
@@ -538,6 +542,7 @@ body.lefty #act{right:auto;left:4px}body.lefty #hand{right:auto;left:118px}body.
    <div id="story"></div>
    <button id="go">Hayatta kalmaya başla</button>
   </div>
+  <div id="stamp">ONAYLANDI</div>
  </div>
  <div id="pauseM" class="hide"><div class="mbox" id="pMain"><h2>Duraklatıldı</h2><button class="mbtn pri" id="pCont">Devam et</button><button class="mbtn" id="pUn">Sıkıştım</button><button class="mbtn" id="pRec">Atlas’ın kayıtları</button><button class="mbtn" id="pSet">Ayarlar</button><button class="mbtn fsBtn">Tam ekran</button><button class="mbtn" id="pMenu">Menüye dön</button></div>
   <div class="mbox hide" id="pSetP"><h2>Ayarlar</h2><div class="mrow"><span>Müzik</span><button class="mtg" id="pMus">Açık</button></div><div class="mrow"><span>Müzik seviyesi</span><input type="range" id="pMVol" min="0" max="100"></div><div class="mrow"><span>Efekt sesleri</span><button class="mtg" id="pSfx">Açık</button></div><div class="mrow"><span>Ortam sesleri</span><button class="mtg" id="pAmb">Açık</button></div><div class="mrow"><span>Ses seviyesi</span><input type="range" id="pVol" min="0" max="100"></div><div class="mrow"><span>Otomatik vuruş</span><button class="mtg" id="pAuto">Açık</button></div><div class="mrow"><span>Sol el modu</span><button class="mtg" id="pLeft">Kapalı</button></div><button class="mbtn pri" id="pSave">💾 Şimdi kaydet</button><button class="mbtn credBtn">Emeği Geçenler</button><button class="mbtn svx">Kaydı dışa aktar</button><button class="mbtn svi">Kaydı içe aktar</button><button class="mbtn" id="pBack">Geri</button></div></div>
