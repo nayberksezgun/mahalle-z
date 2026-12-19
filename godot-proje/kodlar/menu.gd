@@ -504,7 +504,7 @@ func _onizleme_kur() -> Control:
 	cam.fov = 38
 	cam.position = Vector3(0, 1.0, 3.6)
 	vp.add_child(cam)
-	cam.look_at_from_position(Vector3(0, 0.95, 3.2), Vector3(0, 0.8, 0))
+	cam.look_at_from_position(Vector3(0, 1.3, 4.6), Vector3(0, 0.98, 0))
 	_onizleme = Node3D.new()
 	vp.add_child(_onizleme)
 	var cerc := PanelContainer.new()
@@ -519,7 +519,28 @@ func _onizleme_kur() -> Control:
 	sm.shader = load("res://shaderlar/sicil_hareket.gdshader")
 	arka.material = sm
 	cerc.add_child(arka)
+	var golge := Control.new()
+	golge.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	golge.draw.connect(func() -> void:
+		var w := golge.size.x
+		var h := golge.size.y
+		var pts := PackedVector2Array()
+		for i in 32:
+			var a := TAU * i / 32.0
+			pts.append(Vector2(w * 0.5 + cos(a) * w * 0.26, h * 0.865 + sin(a) * h * 0.035))
+		golge.draw_colored_polygon(pts, Color(0, 0, 0, 0.55)))
+	golge.resized.connect(golge.queue_redraw)
+	cerc.add_child(golge)
+	var km := ShaderMaterial.new()
+	km.shader = load("res://shaderlar/sicil_karakter.gdshader")
+	kap.material = km
 	cerc.add_child(kap)
+	var sis := ColorRect.new()
+	sis.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	var sm2 := ShaderMaterial.new()
+	sm2.shader = load("res://shaderlar/sicil_sis.gdshader")
+	sis.material = sm2
+	cerc.add_child(sis)
 	return cerc
 
 
