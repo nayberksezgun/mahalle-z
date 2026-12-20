@@ -75,6 +75,25 @@ func _yeni_model_tak(cinsiyet: String, meslek: String) -> void:
 	_yeni.position = Vector3(0, YENI_BOY * 0.5, 0)
 	for p in [leg_l, leg_r, torso, arm_l, arm_r, head]:
 		p.visible = false
+	_yeni_boya(_yeni)
+
+
+const YENI_SHADER := preload("res://shaderlar/mz_model.gdshader")
+
+## Yeni modelin malzemesini oyunun ışık/sis shader'ına çevirir (dokuyu korur)
+func _yeni_boya(n: Node) -> void:
+	if n is MeshInstance3D and n.mesh:
+		for i in n.mesh.get_surface_count():
+			var m0 = n.mesh.surface_get_material(i)
+			if m0 is BaseMaterial3D and m0.albedo_texture:
+				var sm := ShaderMaterial.new()
+				sm.shader = YENI_SHADER
+				sm.set_shader_parameter("tex", m0.albedo_texture)
+				sm.set_shader_parameter("tint", Vector3(tint.r, tint.g, tint.b))
+				sm.set_shader_parameter("emit", 0.0)
+				n.set_surface_override_material(i, sm)
+	for c in n.get_children():
+		_yeni_boya(c)
 
 
 static func meslek_dosya(meslek: String) -> String:
