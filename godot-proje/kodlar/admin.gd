@@ -9,7 +9,7 @@ const TEST_YOL := "user://test.cfg"
 const TESTLER := [
 	["Menü ve giriş", [
 		["m1", "Ana menü: Yeni oyun → dosya oluştur → Dosyayı onayla"],
-		["m2", "Helikopter girişi oynuyor, sonra oyun başlıyor"],
+		["m2", "Oyun doğrudan başlıyor (helikopter girişi yok), tabanca ve 2 şarjör var"],
 		["m3", "Ayarlar açılıyor, duraklat menüsü (II) çalışıyor"],
 	]],
 	["Çanta ve üretim", [

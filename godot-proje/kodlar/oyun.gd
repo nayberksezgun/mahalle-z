@@ -243,9 +243,7 @@ func _ready() -> void:
 		envanter["bandaj"] = 1
 		hud.duyur("Öğretici alanı", "Adım adım görevleri tamamla.", 3.0)
 	if Oturum.giris:
-		giris = GIRIS.new()
-		add_child(giris)
-		giris.kur(self)
+		_hizli_basla()   # helikopter sahnesi kaldırıldı; oyun doğrudan başlar
 	if "--shot" in args:
 		_ekran_karesi = 40
 	for a in args:
@@ -1255,6 +1253,21 @@ func _golge_mat(a: float) -> ShaderMaterial:
 	m.shader = GOLGE
 	m.set_shader_parameter("alpha", a)
 	return m
+
+
+## Helikopter girişi yerine: aynı başlangıç ekipmanı ve ipuçlarıyla doğrudan oyuna başla
+func _hizli_basla() -> void:
+	Oturum.giris = false
+	fx = 0.0
+	fz = 1.0
+	var j: Dictionary = Oturum.meslek()
+	aletler.append({"id": "tabanca", "dur": 0.0})
+	pusu_yon.basla()
+	envanter["sarjor"] = 2
+	get_tree().create_timer(0.7).timeout.connect(func() -> void: ipucu("Vadi… Telsiz sustu. Önce hayatta kalmalıyım."))
+	get_tree().create_timer(2.6).timeout.connect(func() -> void: ipucu("Tabanca: 2 şarjör. Zombilere ateş et!"))
+	get_tree().create_timer(4.5).timeout.connect(func() -> void: hud.duyur("%s · %s" % [j.n, j.ab], j.abd, 3.2))
+	get_tree().create_timer(8.0).timeout.connect(func() -> void: ipucu("Kuzeyde duman gördüm. Sağ kalanlar orada olabilir; önce onlara sor."))
 
 
 func _oyuncu_kur() -> void:
