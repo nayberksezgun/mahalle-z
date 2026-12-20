@@ -41,7 +41,11 @@ var atk_y := 0.0
 var atk_z := 0.0
 
 
-func kur(cinsiyet: String, meslek: String, is_zombi := false) -> void:
+var _yeni: Node3D = null   # yeni düşük poligon model (varliklar/karakterler/*.glb)
+const YENI_BOY := 1.8      # eski karakterin yerel yüksekliği, yeni model buna ölçeklenir
+
+
+func kur(cinsiyet: String, meslek: String, is_zombi := false, yeni_model := false) -> void:
 	kadin = cinsiyet == "f"
 	zombi = is_zombi
 	var on := ("z_" + meslek) if zombi else (cinsiyet + "_" + meslek)
@@ -53,6 +57,169 @@ func kur(cinsiyet: String, meslek: String, is_zombi := false) -> void:
 	arm_l = _parca(on + "_arm")
 	arm_r = _parca(on + "_arm")
 	head = _parca(on + "_head")
+	if yeni_model and not zombi:
+		_yeni_model_tak(cinsiyet, meslek)
+	elif zombi and yeni_model:
+		_zombi_model_tak()
+
+
+## Zombi için yeni voxel modellerinden birini seçer (ağırlıklı rastgele)
+const ZOMBI_MODELLER := [["zombi_normal", 50], ["zombi_kosan", 20], ["zombi_zirhli", 15], ["zombi_zehir", 15]]
+
+
+func _zombi_model_tak() -> void:
+	var top := 0
+	for z in ZOMBI_MODELLER:
+		if ResourceLoader.exists("res://varliklar/karakterler/%s.glb" % z[0]):
+			top += int(z[1])
+	if top == 0:
+		return
+	var r := randi() % top
+	var ad := ""
+	for z in ZOMBI_MODELLER:
+		if not ResourceLoader.exists("res://varliklar/karakterler/%s.glb" % z[0]):
+			continue
+		r -= int(z[1])
+		if r < 0:
+			ad = str(z[0])
+			break
+	_yeni_yol_tak("res://varliklar/karakterler/%s.glb" % ad)
+
+
+## Oyuncu için yeni modeli takar; eski parçalar gizlenir (poz() onları kullanmaya devam eder)
+func _yeni_model_tak(cinsiyet: String, meslek: String) -> void:
+	var yol := "res://varliklar/karakterler/%s_%s.glb" % [meslek_dosya(meslek), "k" if cinsiyet == "f" else "e"]
+	if not ResourceLoader.exists(yol):
+		yol = "res://varliklar/karakterler/%s_e.glb" % meslek_dosya(meslek)
+	_yeni_yol_tak(yol)
+
+
+func _yeni_yol_tak(yol: String) -> void:
+	if not ResourceLoader.exists(yol):
+		return
+	var ps: PackedScene = load(yol)
+	if ps == null:
+		return
+	_yeni = ps.instantiate()
+	add_child(_yeni)
+	_yeni.scale = Vector3.ONE * YENI_BOY
+	_yeni.position = Vector3(0, YENI_BOY * 0.5, 0)
+	for p in [leg_l, leg_r, torso, arm_l, arm_r, head]:
+		p.layers = 0   # çizilmez ama çocukları (alet) çizilmeye devam eder
+	_yeni_boya(_yeni)
+	_iskelet_hazirla()
+
+
+# --- yeni modelin iskeleti: poz() açılarını kemiklere uygular ---
+var _sk: Skeleton3D = null
+var _kidx := {}
+var _krest := {}   # kemik -> global dinlenme basis'i
+var _kol_isaret := 1.0
+var _kol_acik := 0.0   # A-poz kollarını gövdeye yaklaştırma (rad); modelden ölçülür
+
+
+func _iskelet_hazirla() -> void:
+	_sk = null
+	_kidx.clear()
+	_krest.clear()
+	if _yeni == null:
+		return
+	var l := _yeni.find_children("*", "Skeleton3D", true, false)
+	if l.is_empty():
+		return
+	_sk = l[0]
+	for i in _sk.get_bone_count():
+		_kidx[_sk.get_bone_name(i)] = i
+	for i in _sk.get_bone_count():
+		var pr := _sk.get_bone_parent(i)
+		var rb: Basis = _sk.get_bone_rest(i).basis
+		_krest[i] = (_krest[pr] * rb) if pr >= 0 else rb
+	# kolun dikeyden açısı (dinlenme pozunda) -> bu kadarını kapat
+	var gt := {}
+	for i in _sk.get_bone_count():
+		var pr2 := _sk.get_bone_parent(i)
+		var rt: Transform3D = _sk.get_bone_rest(i)
+		gt[i] = (gt[pr2] * rt) if pr2 >= 0 else rt
+	var ua: int = _kidx.get("UpperArm.L", _kidx.get("UpperArm_L", -1))
+	var hd: int = _kidx.get("Hand.L", _kidx.get("Hand_L", -1))
+	_kol_acik = 0.0
+	if ua >= 0 and hd >= 0:
+		var v: Vector3 = (gt[hd] as Transform3D).origin - (gt[ua] as Transform3D).origin
+		_kol_acik = clampf(atan2(absf(v.x), absf(v.y)) * 0.85, 0.0, 0.8)
+		# +x kolu için hangi yön el x'ini küçültüyor
+		var a1: Vector3 = Basis(Vector3.FORWARD, -_kol_acik) * v
+		var a2: Vector3 = Basis(Vector3.FORWARD, _kol_acik) * v
+		_kol_isaret = 1.0 if absf(a1.x) <= absf(a2.x) else -1.0
+
+
+## Aleti yeni modelin alet elindeki (+x, ".L") kemiğe taşır
+func _tool_el() -> void:
+	if _sk == null or _tool_mi == null or _yeni == null:
+		return
+	var h: int = _kidx.get("Hand.L", _kidx.get("Hand_L", -1))
+	var la_i: int = _kidx.get("LowerArm.L", _kidx.get("LowerArm_L", -1))
+	if h < 0 or la_i < 0:
+		return
+	var inv := global_transform.affine_inverse() * _sk.global_transform
+	var ph := _sk.get_bone_global_pose(h).origin
+	var pl := _sk.get_bone_global_pose(la_i).origin
+	var dir := (ph - pl).normalized()
+	var pos: Vector3 = inv * (ph + dir * 0.07)
+	_tool_mi.transform = Transform3D(arm_r.transform.basis * Basis(Vector3.RIGHT, gun_a) * Basis.from_scale(Vector3.ONE / SC), pos)
+
+
+func _kemik_ad(ad: String) -> String:
+	if _kidx.has(ad):
+		return ad
+	return ad.replace(".", "_")
+
+
+## sw: yürüme salınımı, a_x/a_y: eski sistemdeki "+x" ve "-x" kol açıları (RX), hx: baş eğimi, lean: gövde eğimi
+func _iskelet_poz(sw: float, kol_p: float, kol_n: float, hx: float, lean: float) -> void:
+	if _sk == null:
+		return
+	var d := {}
+	# model +X tarafı (".L" kemikleri) eski sistemde +x tarafı (sağ kol / alet kolu)
+	d["UpperLeg.L"] = Basis(Vector3.RIGHT, sw)
+	d["UpperLeg.R"] = Basis(Vector3.RIGHT, -sw)
+	d["UpperArm.L"] = Basis(Vector3.RIGHT, kol_p) * Basis(Vector3.FORWARD, -_kol_acik * _kol_isaret)
+	d["UpperArm.R"] = Basis(Vector3.RIGHT, kol_n) * Basis(Vector3.FORWARD, _kol_acik * _kol_isaret)
+	d["Head"] = Basis(Vector3.RIGHT, hx)
+	d["Spine"] = Basis(Vector3.RIGHT, lean)
+	var gcur := {}
+	for i in _sk.get_bone_count():
+		var pr := _sk.get_bone_parent(i)
+		var pb: Basis = gcur[pr] if pr >= 0 else Basis.IDENTITY
+		var ad := _sk.get_bone_name(i).replace("_", ".")
+		var lb: Basis = _sk.get_bone_rest(i).basis
+		if d.has(ad):
+			lb = pb.inverse() * (d[ad] as Basis) * (_krest[i] as Basis)
+			_sk.set_bone_pose_rotation(i, lb.get_rotation_quaternion())
+		else:
+			_sk.set_bone_pose_rotation(i, lb.get_rotation_quaternion())
+		gcur[i] = pb * lb
+
+
+const YENI_SHADER := preload("res://shaderlar/mz_model.gdshader")
+
+## Yeni modelin malzemesini oyunun ışık/sis shader'ına çevirir (dokuyu korur)
+func _yeni_boya(n: Node) -> void:
+	if n is MeshInstance3D and n.mesh:
+		for i in n.mesh.get_surface_count():
+			var m0 = n.mesh.surface_get_material(i)
+			if m0 is BaseMaterial3D and m0.albedo_texture:
+				var sm := ShaderMaterial.new()
+				sm.shader = YENI_SHADER
+				sm.set_shader_parameter("tex", m0.albedo_texture)
+				sm.set_shader_parameter("tint", Vector3(tint.r, tint.g, tint.b))
+				sm.set_shader_parameter("emit", 0.0)
+				n.set_surface_override_material(i, sm)
+	for c in n.get_children():
+		_yeni_boya(c)
+
+
+static func meslek_dosya(meslek: String) -> String:
+	return {"itf": "itfaiyeci", "dok": "doktor", "ins": "insaat", "ask": "asker", "cif": "ciftci", "isz": "issiz"}.get(meslek, meslek)
 
 
 var _adlar := {}
@@ -122,7 +289,7 @@ static func S(x: float, y: float, z: float) -> Transform3D:
 
 func _tool_guncelle() -> void:
 	if tool_id == _tool_ad:
-		if _tool_mi:
+		if _tool_mi and _yeni == null:
 			_tool_mi.rotation.x = gun_a
 		return
 	_tool_ad = tool_id
@@ -140,6 +307,14 @@ func _tool_guncelle() -> void:
 	_tool_mi.rotation.x = gun_a
 	_tool_mi.scale = Vector3.ONE / SC
 	arm_r.add_child(_tool_mi)
+	if _yeni != null:
+		arm_r.remove_child(_tool_mi)
+		add_child(_tool_mi)   # yeni modelde alet elin kemiğini izler (_tool_el)
+
+
+## eski sistemde leg_r (sx=+1) RX(+sw) kullanır
+func sx_leg(v: float) -> float:
+	return v
 
 
 func poz() -> void:
@@ -192,6 +367,11 @@ func poz() -> void:
 	arm_r.transform = bb * T(ox, 1.44 + bob, 0) * RY(ay) * RX(ra) * RZ(az)
 	var hx: float = (0.35 + 0.3 * lunge) if zombi else (-0.9 if sm else (-c.lean * 0.55 if cr else 0.0))
 	head.transform = bb * T(0, 1.5 + bob, 0) * RX(hx)
+	if _yeni != null:
+		_yeni.position.y = YENI_BOY * 0.5 + bob
+		var lean: float = c.lean if cr else 0.0
+		_iskelet_poz(sx_leg(sw * zk), ra, la, hx * 0.5, lean * 0.6)
+		_tool_el()
 
 
 # --- giyim (kask, eldiven, pantolon, bot, gövde, çanta) ---

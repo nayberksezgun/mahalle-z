@@ -39,7 +39,7 @@ func _bos(x: float, z: float) -> bool:
 func yarat(x: float, zz: float, hp := 3.0, cins := "", meslek := "") -> Dictionary:
 	var k := KARAKTER.new()
 	o.add_child(k)
-	k.kur(cins if cins != "" else ("m" if randf() < 0.5 else "f"), meslek if meslek != "" else MESLEK[randi() % MESLEK.size()], true)
+	k.kur(cins if cins != "" else ("m" if randf() < 0.5 else "f"), meslek if meslek != "" else MESLEK[randi() % MESLEK.size()], true, true)
 	var g := MeshInstance3D.new()
 	g.mesh = Modeller._meshler_ham.get("shadow")
 	g.material_override = o._golge_mat(0.35)

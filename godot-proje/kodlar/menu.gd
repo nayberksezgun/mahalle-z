@@ -521,7 +521,7 @@ func _onizleme_kur() -> Control:
 	cam.fov = 38
 	cam.position = Vector3(0, 1.0, 3.6)
 	vp.add_child(cam)
-	cam.look_at_from_position(Vector3(0, 0.9, 2.3), Vector3(0, 0.78, 0))
+	cam.look_at_from_position(Vector3(0, 0.84, 2.15), Vector3(0, 0.79, 0))
 	_onizleme = Node3D.new()
 	vp.add_child(_onizleme)
 	if "--kpng" in OS.get_cmdline_user_args():
@@ -577,7 +577,7 @@ func _onizleme_ciz() -> void:
 	k.ten = Color(Oturum.CILTLER[Oturum.cilt_i])
 	k.sac = Color(Oturum.SACLAR[Oturum.sac_i])
 	k.yaw = _donus
-	k.kur(Oturum.cins, Oturum.meslek_id())
+	k.kur(Oturum.cins, Oturum.meslek_id(), false, true)
 	k.poz()
 	k.name = "k"
 

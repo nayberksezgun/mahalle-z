@@ -1269,7 +1269,7 @@ func _oyuncu_kur() -> void:
 	add_child(oyuncu)
 	oyuncu.ten = Color(Oturum.CILTLER[Oturum.cilt_i])
 	oyuncu.sac = Color(Oturum.SACLAR[Oturum.sac_i])
-	oyuncu.kur(Oturum.cins, Oturum.meslek_id())
+	oyuncu.kur(Oturum.cins, Oturum.meslek_id(), false, true)
 	golge = MeshInstance3D.new()
 	golge.mesh = Modeller._meshler_ham.get("shadow")
 	golge.material_override = _golge_mat(0.35)
