@@ -24,7 +24,7 @@ static func _slug(ad: String) -> String:
 	var t := ad.to_lower()
 	for p in [["ı", "i"], ["İ", "i"], ["i̇", "i"], ["ş", "s"], ["ğ", "g"], ["ü", "u"], ["ö", "o"], ["ç", "c"], ["â", "a"]]:
 		t = t.replace(p[0], p[1])
-	for onek in ["yarali ", "hurdaci ", "usta ", "nobetci ", "sokak bekcisi ", "mahkum ", "reis ", "dr. ", "hanim", "amca"]:
+	for onek in ["yarali ", "hurdaci ", "usta ", " usta", "nobetci ", "sokak bekcisi ", "mahkum ", "reis ", "dr. ", "hanim", "amca"]:
 		t = t.replace(onek, "")
 	return t.strip_edges().replace(" ", "_").replace(".", "")
 
