@@ -616,22 +616,17 @@ func _basla() -> void:
 	get_tree().change_scene_to_file("res://sahneler/oyun.tscn")
 
 
-## Önizleme: parmakla sürükleyince karakter döner (kendiliğinden dönmez)
+## Önizleme: sürükleme kapalı; karakter kendiliğinden hafifçe sağa sola döner (arkası görünmesin)
 func _don_giris(e: InputEvent) -> void:
-	if e is InputEventMouseMotion and (e.button_mask & MOUSE_BUTTON_MASK_LEFT) != 0:
-		_donus += e.relative.x * 0.012
-		if _onizleme and _onizleme.has_node("k"):
-			var k: Node3D = _onizleme.get_node("k")
-			k.yaw = _donus
-			k.poz()
-		get_viewport().set_input_as_handled()
-	elif e is InputEventScreenDrag:
+	if e is InputEventMouseMotion or e is InputEventScreenDrag:
 		get_viewport().set_input_as_handled()
 
 
 func _process(_dt: float) -> void:
 	if _onizleme and olustur.visible and _onizleme.has_node("k"):
-		_onizleme.get_node("k").poz()  # nefes animasyonu
+		var k: Node3D = _onizleme.get_node("k")
+		k.yaw = sin(Time.get_ticks_msec() * 0.0009) * 0.55
+		k.poz()  # nefes animasyonu + sağa sola dönüş
 
 
 func _ekran_kaydet() -> void:
