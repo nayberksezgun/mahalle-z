@@ -18,6 +18,9 @@ func _ready() -> void:
 	env.environment.background_color = Color(0.55, 0.6, 0.62)
 	env.environment.ambient_light_color = Color.WHITE
 	env.environment.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
+	if args.has("--seffaf"):
+		get_viewport().transparent_bg = true
+		env.environment.background_mode = Environment.BG_CLEAR_COLOR
 	add_child(env)
 	var k = preload("res://kodlar/karakter.gd").new()
 	add_child(k)
@@ -36,8 +39,12 @@ func _ready() -> void:
 	k.poz()
 	var cam := Camera3D.new()
 	add_child(cam)
-	cam.position = Vector3(0, 1.1, 2.0)
+	cam.position = Vector3(0, 1.0, 2.0)
 	cam.look_at(Vector3(0, 0.95, 0))
+	if args.has("--seffaf"):
+		cam.fov = 30
+		cam.position = Vector3(0, 0.95, 4.2)
+		cam.look_at(Vector3(0, 0.95, 0))
 	await get_tree().create_timer(0.8).timeout
 	get_viewport().get_texture().get_image().save_png(yol)
 	get_tree().quit()

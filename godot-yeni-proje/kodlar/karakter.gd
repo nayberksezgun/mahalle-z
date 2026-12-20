@@ -85,7 +85,8 @@ func _yeni_model_tak(cinsiyet: String, meslek: String) -> void:
 var _sk: Skeleton3D = null
 var _kidx := {}
 var _krest := {}   # kemik -> global dinlenme basis'i
-const KOL_ACIK := 0.5   # A-poz kollarını gövdeye yaklaştırma (rad)
+var _kol_isaret := 1.0
+var _kol_acik := 0.0   # A-poz kollarını gövdeye yaklaştırma (rad); modelden ölçülür
 
 
 func _iskelet_hazirla() -> void:
@@ -104,6 +105,22 @@ func _iskelet_hazirla() -> void:
 		var pr := _sk.get_bone_parent(i)
 		var rb: Basis = _sk.get_bone_rest(i).basis
 		_krest[i] = (_krest[pr] * rb) if pr >= 0 else rb
+	# kolun dikeyden açısı (dinlenme pozunda) -> bu kadarını kapat
+	var gt := {}
+	for i in _sk.get_bone_count():
+		var pr2 := _sk.get_bone_parent(i)
+		var rt: Transform3D = _sk.get_bone_rest(i)
+		gt[i] = (gt[pr2] * rt) if pr2 >= 0 else rt
+	var ua: int = _kidx.get("UpperArm.L", _kidx.get("UpperArm_L", -1))
+	var hd: int = _kidx.get("Hand.L", _kidx.get("Hand_L", -1))
+	_kol_acik = 0.0
+	if ua >= 0 and hd >= 0:
+		var v: Vector3 = (gt[hd] as Transform3D).origin - (gt[ua] as Transform3D).origin
+		_kol_acik = clampf(atan2(absf(v.x), absf(v.y)) * 0.85, 0.0, 0.8)
+		# +x kolu için hangi yön el x'ini küçültüyor
+		var a1: Vector3 = Basis(Vector3.FORWARD, -_kol_acik) * v
+		var a2: Vector3 = Basis(Vector3.FORWARD, _kol_acik) * v
+		_kol_isaret = 1.0 if absf(a1.x) <= absf(a2.x) else -1.0
 
 
 ## Aleti yeni modelin alet elindeki (+x, ".L") kemiğe taşır
@@ -136,8 +153,8 @@ func _iskelet_poz(sw: float, kol_p: float, kol_n: float, hx: float, lean: float)
 	# model +X tarafı (".L" kemikleri) eski sistemde +x tarafı (sağ kol / alet kolu)
 	d["UpperLeg.L"] = Basis(Vector3.RIGHT, sw)
 	d["UpperLeg.R"] = Basis(Vector3.RIGHT, -sw)
-	d["UpperArm.L"] = Basis(Vector3.RIGHT, kol_p) * Basis(Vector3.FORWARD, -KOL_ACIK)
-	d["UpperArm.R"] = Basis(Vector3.RIGHT, kol_n) * Basis(Vector3.FORWARD, KOL_ACIK)
+	d["UpperArm.L"] = Basis(Vector3.RIGHT, kol_p) * Basis(Vector3.FORWARD, -_kol_acik * _kol_isaret)
+	d["UpperArm.R"] = Basis(Vector3.RIGHT, kol_n) * Basis(Vector3.FORWARD, _kol_acik * _kol_isaret)
 	d["Head"] = Basis(Vector3.RIGHT, hx)
 	d["Spine"] = Basis(Vector3.RIGHT, lean)
 	var gcur := {}

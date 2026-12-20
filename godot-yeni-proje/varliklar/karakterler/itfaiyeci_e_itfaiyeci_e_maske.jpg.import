@@ -2,13 +2,10 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://dwphub201tgg0"
+uid="uid://c7lgyfw4qhjvp"
 path="res://.godot/imported/itfaiyeci_e_itfaiyeci_e_maske.jpg-7bdf0c535ceb35bdaad7a4a31781db2b.ctex"
 metadata={
 "vram_texture": false
-}
-generator_parameters={
-"md5": "ad27c3fa463e81f20e24125075b00d20"
 }
 
 [deps]
@@ -27,7 +24,7 @@ compress/rdo_quality_loss=0.0
 compress/hdr_compression=1
 compress/normal_map=0
 compress/channel_pack=0
-mipmaps/generate=true
+mipmaps/generate=false
 mipmaps/limit=-1
 mipmaps/preserve_alpha_test_coverage=false
 mipmaps/alpha_test_threshold=0.5
