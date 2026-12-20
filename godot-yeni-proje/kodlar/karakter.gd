@@ -41,7 +41,11 @@ var atk_y := 0.0
 var atk_z := 0.0
 
 
-func kur(cinsiyet: String, meslek: String, is_zombi := false) -> void:
+var _yeni: Node3D = null   # yeni düşük poligon model (varliklar/karakterler/*.glb)
+const YENI_BOY := 1.8      # eski karakterin yerel yüksekliği, yeni model buna ölçeklenir
+
+
+func kur(cinsiyet: String, meslek: String, is_zombi := false, yeni_model := false) -> void:
 	kadin = cinsiyet == "f"
 	zombi = is_zombi
 	var on := ("z_" + meslek) if zombi else (cinsiyet + "_" + meslek)
@@ -53,6 +57,28 @@ func kur(cinsiyet: String, meslek: String, is_zombi := false) -> void:
 	arm_l = _parca(on + "_arm")
 	arm_r = _parca(on + "_arm")
 	head = _parca(on + "_head")
+	if yeni_model and not zombi:
+		_yeni_model_tak(cinsiyet, meslek)
+
+
+## Oyuncu için yeni modeli takar; eski parçalar gizlenir (poz() onları kullanmaya devam eder)
+func _yeni_model_tak(cinsiyet: String, meslek: String) -> void:
+	var yol := "res://varliklar/karakterler/%s_%s.glb" % [meslek_dosya(meslek), "k" if cinsiyet == "f" else "e"]
+	if not ResourceLoader.exists(yol):
+		return
+	var ps: PackedScene = load(yol)
+	if ps == null:
+		return
+	_yeni = ps.instantiate()
+	add_child(_yeni)
+	_yeni.scale = Vector3.ONE * YENI_BOY
+	_yeni.position = Vector3(0, YENI_BOY * 0.5, 0)
+	for p in [leg_l, leg_r, torso, arm_l, arm_r, head]:
+		p.visible = false
+
+
+static func meslek_dosya(meslek: String) -> String:
+	return {"dok": "doktor", "ins": "insaat", "ask": "asker", "cif": "ciftci", "isz": "issiz"}.get(meslek, meslek)
 
 
 var _adlar := {}

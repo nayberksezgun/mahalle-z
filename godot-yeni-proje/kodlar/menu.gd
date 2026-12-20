@@ -577,7 +577,7 @@ func _onizleme_ciz() -> void:
 	k.ten = Color(Oturum.CILTLER[Oturum.cilt_i])
 	k.sac = Color(Oturum.SACLAR[Oturum.sac_i])
 	k.yaw = _donus
-	k.kur(Oturum.cins, Oturum.meslek_id())
+	k.kur(Oturum.cins, Oturum.meslek_id(), false, true)
 	k.poz()
 	k.name = "k"
 

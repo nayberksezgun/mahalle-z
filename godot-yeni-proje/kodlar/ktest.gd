@@ -23,7 +23,7 @@ func _ready() -> void:
 	add_child(k)
 	k.ten = Color(0.851, 0.6431, 0.4784)
 	k.sac = Color(0.102, 0.0784, 0.0627)
-	k.kur("m", meslek, zombi)
+	k.kur("m", meslek, zombi, args.has("--yeni"))
 	k.yaw = 0.5
 	k.poz()
 	var cam := Camera3D.new()

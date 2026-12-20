@@ -5,9 +5,6 @@ const YOL := "user://ayar.cfg"
 
 # web: JOBS (chars.js) + JMIN (eksi yanlar)
 const MESLEKLER := [
-	{"id": "itf", "n": "İtfaiyeci", "ic": "#c23b2a", "ab": "Balta Ustası", "abd": "Ağaçlardan +1 odun. Balta ağaçta daha az yıpranır.",
-		"eksi": "Ağır ekipman alışkanlığı", "eksid": "Koşarken enerji %15 daha çabuk biter.",
-		"story": "Eskiden yanan binalardan insanları, ağaç tepesindeki yavru kedileri kurtarıyordun. Vakit artık değişti, kendini kurtarma vakti. Eski yoldaşın ise hâlâ elinin altında gibi."},
 	{"id": "dok", "n": "Doktor", "ic": "#4a9ab0", "ab": "Şifacı", "abd": "Bandaj iki kat etkili. Enerjin %7 daha az harcanır.",
 		"eksi": "Kavgadan anlamaz", "eksid": "Yakın dövüş hasarı %15 az.",
 		"story": "Yoğun nöbetlerin etkisi hâlâ sürüyor. Eskiden kurtardığın canların bir çoğu karşına dikilmiş durumda. Artık sarabileceğin yaraları kalmamış."},
