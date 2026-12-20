@@ -1,28 +1,28 @@
 shader_type canvas_item;
-// Sicil formu önizleme arka planı: akan sis, titreyen ateş, yanıp sönen kule ışığı, kıpırdayan bulutlar.
+// Sicil formu önizleme arka planı (orman + varil ateşi): sallanan ağaç tepeleri, akan sis, titreyen ateş, uçuşan kıvılcımlar.
 void fragment() {
 	vec2 uv = UV;
-	float sky = 1.0 - smoothstep(0.26, 0.36, uv.y);
-	uv.x += sin(TIME * 0.35 + uv.y * 14.0) * 0.004 * sky;
-	float fog = smoothstep(0.34, 0.42, UV.y) * (1.0 - smoothstep(0.50, 0.58, UV.y));
-	fog += smoothstep(0.55, 0.62, UV.y) * (1.0 - smoothstep(0.70, 0.78, UV.y));
-	uv.x += sin(TIME * 0.5 + UV.y * 22.0) * 0.006 * fog;
-	uv.y += sin(TIME * 0.4 + UV.x * 9.0) * 0.002 * fog;
+	float tepe = 1.0 - smoothstep(0.25, 0.8, uv.y);
+	uv.x += sin(TIME * 0.9 + uv.y * 7.0) * 0.004 * tepe;
+	uv.x += sin(TIME * 0.5 + uv.y * 19.0) * 0.003 * smoothstep(0.5, 0.75, UV.y) * (1.0 - smoothstep(0.75, 0.85, UV.y));
 	vec4 c = texture(TEXTURE, uv);
+	// akan sis
+	float sis = smoothstep(0.52, 0.62, UV.y) * (1.0 - smoothstep(0.68, 0.8, UV.y));
+	float n = 0.5 + 0.5 * sin(UV.x * 9.0 - TIME * 0.45) * sin(UV.x * 4.0 + TIME * 0.2 + UV.y * 8.0);
+	c.rgb += vec3(0.55, 0.65, 0.62) * sis * n * 0.16;
 	// ateş titremesi
-	vec2 f = vec2(0.675, 0.835);
-	float d = length((UV - f) * vec2(1.0, 0.56));
+	vec2 f = vec2(0.73, 0.78);
+	float d = length((UV - f) * vec2(1.0, 0.72));
 	float fl = 0.55 + 0.25 * sin(TIME * 13.0) + 0.12 * sin(TIME * 31.0 + 1.3) + 0.08 * sin(TIME * 7.0);
-	c.rgb += vec3(1.0, 0.52, 0.12) * exp(-d * d * 900.0) * fl * 0.55;
-	c.rgb += vec3(0.9, 0.4, 0.1) * exp(-d * d * 60.0) * fl * 0.10;
-	// kule ışığı
-	vec2 b = vec2(0.545, 0.098);
-	float db = length((UV - b) * vec2(1.0, 0.56));
-	float bl = step(fract(TIME * 0.7), 0.35);
-	c.rgb += vec3(1.0, 0.1, 0.05) * exp(-db * db * 2500.0) * bl * 0.9;
-	// bulut/duman parlaması
-	float gl = 0.5 + 0.5 * sin(TIME * 0.6 + UV.x * 5.0);
-	c.rgb += vec3(0.08, 0.03, 0.0) * sky * gl * 0.5;
-	float fd = distance(UV, vec2(0.675, 0.835));
-	COLOR = vec4(c.rgb * mix(0.55, 1.0, smoothstep(0.25, 0.0, fd)), c.a);
+	c.rgb += vec3(1.0, 0.52, 0.12) * exp(-d * d * 260.0) * fl * 0.35;
+	c.rgb += vec3(0.9, 0.4, 0.1) * exp(-d * d * 22.0) * fl * 0.16;
+	// kıvılcımlar
+	for (int i = 0; i < 7; i++) {
+		float fi = float(i);
+		float t = fract(TIME * (0.16 + 0.03 * fi) + fi * 0.37);
+		vec2 p = vec2(f.x + sin(fi * 2.7 + TIME * 1.3 + t * 6.0) * 0.06 * t, f.y - 0.05 - t * 0.42);
+		float k = step(abs(UV.x - p.x), 0.008) * step(abs(UV.y - p.y), 0.006) * (1.0 - t);
+		c.rgb += vec3(1.0, 0.7, 0.25) * k;
+	}
+	COLOR = c;
 }

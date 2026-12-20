@@ -142,7 +142,7 @@ func _ana_kur2() -> void:
 	slogan.modulate = Color(1, 1, 1, 0.92)
 	_golge(slogan)
 	v.add_child(slogan)
-	var surum := UI.etiket("v0.2.136 · 2026-12-20", 11, Color("#f1e8d6"), 600)
+	var surum := UI.etiket("v0.2.137 · 2026-12-20", 11, Color("#f1e8d6"), 600)
 	surum.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	surum.modulate = Color(1, 1, 1, 0.8)
 	_golge(surum)
@@ -536,10 +536,10 @@ func _onizleme_kur() -> Control:
 	cerc.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	var arka := TextureRect.new()
 	arka.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-	arka.texture = load("res://varliklar/arayuz/sicil_bg.jpg")
+	arka.texture = load("res://varliklar/arayuz/sicil_orman.jpg")
 	arka.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
 	arka.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	arka.modulate = Color(0.55, 0.58, 0.62)
+	arka.modulate = Color(1.0, 1.0, 1.0)
 	var sm := ShaderMaterial.new()
 	sm.shader = load("res://shaderlar/sicil_hareket.gdshader")
 	arka.material = sm
