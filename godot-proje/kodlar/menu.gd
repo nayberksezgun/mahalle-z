@@ -343,6 +343,7 @@ func _olustur_kur() -> void:
 	_isim.text_changed.connect(func(t: String) -> void:
 		Oturum.ad = t
 		_sicil_yaz())
+	_isim.gui_input.connect(_isim_dokun)
 	v.add_child(_isim)
 
 	var cs := HBoxContainer.new()
@@ -500,6 +501,25 @@ func _renk_satiri(ad: String, renkler: Array, liste: Array, sec: Callable) -> Co
 		h.add_child(b)
 		liste.append([Color(renkler[i]), b])
 	return h
+
+
+## Telefonda (web) ekran klavyesi açılmıyor: dokununca tarayıcının kendi isim kutusunu aç
+func _isim_dokun(e: InputEvent) -> void:
+	if not OS.has_feature("web"):
+		return
+	var dokundu: bool = (e is InputEventScreenTouch and e.pressed) or (e is InputEventMouseButton and e.pressed and e.button_index == MOUSE_BUTTON_LEFT)
+	if not dokundu:
+		return
+	get_viewport().set_input_as_handled()
+	_isim.release_focus()
+	var js := "window.prompt('Adın nedir?', %s)" % JSON.stringify(_isim.text)
+	var r = JavaScriptBridge.eval(js)
+	if r == null:
+		return
+	var t := str(r).strip_edges().substr(0, 16)
+	_isim.text = t
+	Oturum.ad = t
+	_sicil_yaz()
 
 
 func _onizleme_kur() -> Control:
