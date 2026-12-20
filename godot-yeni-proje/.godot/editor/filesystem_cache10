@@ -3,7 +3,7 @@
 export_presets.cfg::TextFile::-1::1797434505::0::1::::<><><>0<>0<><>::
 icon.png::CompressedTexture2D::99320102709979034::1797378262::1797781817::1::::<><><>0<>0<>d04e415d267c628ab87741f97c869e90<>res://.godot/imported/icon.png-487276ed1e3a0c39cad0279d744ee560.ctex::
 YENI-NOTU.md::TextFile::-1::1797764611::0::1::::<><><>0<>0<><>::
-::res://kodlar/::1797781809
+::res://kodlar/::1797783388
 admin.gd::GDScript::220308082351032813::1797781809::0::1::::<>CanvasLayer<><>0<>0<><>::
 balik.gd::GDScript::3080309894884858493::1797419514::0::1::::<>Node<><>0<>0<><>::
 baskin.gd::GDScript::3429341774229935600::1797421660::0::1::::<>Node<><>0<>0<><>::
@@ -20,12 +20,12 @@ hava.gd::GDScript::8743414527027966375::1797417492::0::1::::<>Node<><>0<>0<><>::
 hud.gd::GDScript::5458272257887748506::1797622492::0::1::::<>CanvasLayer<><>0<>0<><>::
 insa.gd::GDScript::6362607673159429247::1797622065::0::1::::<>CanvasLayer<><>0<>0<><>::
 kamp.gd::GDScript::3146953811682945157::1797420128::0::1::::<>Node<><>0<>0<><>::
-karakter.gd::GDScript::6049075063736908018::1797782966::0::1::::<>Node3D<><>0<>0<><>::
+karakter.gd::GDScript::6049075063736908018::1797783315::0::1::::<>Node3D<><>0<>0<><>::
 karanlik.gd::GDScript::8961493028417593269::1797415910::0::1::::<>CanvasLayer<><>0<>0<><>::
 kesit.gd::GDScript::2048713601019672377::1797381824::0::1::::<>Control<><>0<>0<><>::
 kopek.gd::GDScript::5764390618585570098::1797421485::0::1::::<>Node<><>0<>0<><>::
-ktest.gd::GDScript::565433553375024810::1797781809::0::1::::<>Node3D<><>0<>0<><>::
-menu.gd::GDScript::7519846159672192397::1797781809::0::1::::<>Control<><>0<>0<><>::
+ktest.gd::GDScript::565433553375024810::1797783274::0::1::::<>Node3D<><>0<>0<><>::
+menu.gd::GDScript::7519846159672192397::1797783388::0::1::::<>Control<><>0<>0<><>::
 menu_logo.gd::GDScript::8155032795903617123::1797449235::0::1::::<>Control<><>0<>0<><>::
 merkez.gd::GDScript::5625296479444437158::1797621180::0::1::::<>Control<><>0<>0<><>::
 modeller.gd::GDScript::4155763554737357304::1797764580::0::1::::<>Node<><>0<>0<><>::
@@ -310,7 +310,7 @@ hr0.png::CompressedTexture2D::1356148703071007192::1797381824::1797781819::1::::
 hr1.png::CompressedTexture2D::8980743945368936122::1797381824::1797781819::1::::<><><>0<>0<>70ae98091847f804815ac321c4c2c9e4<>res://.godot/imported/hr1.png-ca2b592a0c8539ddfdce5cc7c2ad5f07.ctex::
 hr2.png::CompressedTexture2D::819319340461772859::1797381824::1797781819::1::::<><><>0<>0<>ea0b6d9750c421bb0bd442a59bc14270<>res://.godot/imported/hr2.png-8d4ac7ac19cf52a50d4438d1ac27fed4.ctex::
 pilot.png::CompressedTexture2D::5073521470679505513::1797381824::1797781819::1::::<><><>0<>0<>214d78bb4d7813e4f452896ff11899ec<>res://.godot/imported/pilot.png-d54c29540321051f11fc206afa758fe4.ctex::
-::res://varliklar/karakterler/::1797782966
+::res://varliklar/karakterler/::1797782969
 asker_e.glb::PackedScene::5271236813066077351::1797781809::1797781819::1::::<><><>0<>0<>94ef8b272a1cec055c8e1214b94bad1f<>res://.godot/imported/asker_e.glb-dbc8fea2fabd0bc1a61d3141832fbbee.scn::uid://dh2ug4meabk5a::::res://varliklar/karakterler/asker_e_asker_e_maske.jpg
 asker_e_asker_e_maske.jpg::CompressedTexture2D::7707548752420503212::1797781809::1797781815::1::::<><><>0<>0<>a741fcb720c6eab958d2c43ef0d85c6d<>res://.godot/imported/asker_e_asker_e_maske.jpg-00f8cc1a1db9ded5067af98f46c135c8.ctex::
 asker_k.glb::PackedScene::3197695300268671953::1797781809::1797781819::1::::<><><>0<>0<>bf225b7f84ed5fa244e734dcbbca6b1c<>res://.godot/imported/asker_k.glb-81f82f233beead98718fef3fb3e53c75.scn::uid://dl0ujn16vga15::::res://varliklar/karakterler/asker_k_asker_k_maske.jpg
