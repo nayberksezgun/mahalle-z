@@ -26,7 +26,7 @@ func _ready() -> void:
 	add_child(k)
 	k.ten = Color(0.851, 0.6431, 0.4784)
 	k.sac = Color(0.102, 0.0784, 0.0627)
-	k.kur("m", meslek, zombi, args.has("--yeni"))
+	k.kur("f" if args.has("--kadin") else "m", meslek, zombi, args.has("--yeni"))
 	k.yaw = 0.5
 	for a in args:
 		if a.begins_with("--walk="):

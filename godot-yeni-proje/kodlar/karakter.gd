@@ -59,6 +59,31 @@ func kur(cinsiyet: String, meslek: String, is_zombi := false, yeni_model := fals
 	head = _parca(on + "_head")
 	if yeni_model and not zombi:
 		_yeni_model_tak(cinsiyet, meslek)
+	elif zombi and yeni_model:
+		_zombi_model_tak()
+
+
+## Zombi için yeni voxel modellerinden birini seçer (ağırlıklı rastgele)
+const ZOMBI_MODELLER := [["zombi_normal", 50], ["zombi_kosan", 20], ["zombi_zirhli", 15], ["zombi_zehir", 15]]
+
+
+func _zombi_model_tak() -> void:
+	var top := 0
+	for z in ZOMBI_MODELLER:
+		if ResourceLoader.exists("res://varliklar/karakterler/%s.glb" % z[0]):
+			top += int(z[1])
+	if top == 0:
+		return
+	var r := randi() % top
+	var ad := ""
+	for z in ZOMBI_MODELLER:
+		if not ResourceLoader.exists("res://varliklar/karakterler/%s.glb" % z[0]):
+			continue
+		r -= int(z[1])
+		if r < 0:
+			ad = str(z[0])
+			break
+	_yeni_yol_tak("res://varliklar/karakterler/%s.glb" % ad)
 
 
 ## Oyuncu için yeni modeli takar; eski parçalar gizlenir (poz() onları kullanmaya devam eder)
@@ -66,6 +91,10 @@ func _yeni_model_tak(cinsiyet: String, meslek: String) -> void:
 	var yol := "res://varliklar/karakterler/%s_%s.glb" % [meslek_dosya(meslek), "k" if cinsiyet == "f" else "e"]
 	if not ResourceLoader.exists(yol):
 		yol = "res://varliklar/karakterler/%s_e.glb" % meslek_dosya(meslek)
+	_yeni_yol_tak(yol)
+
+
+func _yeni_yol_tak(yol: String) -> void:
 	if not ResourceLoader.exists(yol):
 		return
 	var ps: PackedScene = load(yol)
