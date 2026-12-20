@@ -145,7 +145,7 @@ func _iskelet_hazirla() -> void:
 	_kol_acik = 0.0
 	if ua >= 0 and hd >= 0:
 		var v: Vector3 = (gt[hd] as Transform3D).origin - (gt[ua] as Transform3D).origin
-		_kol_acik = clampf(atan2(absf(v.x), absf(v.y)) * 0.85, 0.0, 0.8)
+		_kol_acik = clampf(atan2(absf(v.x), absf(v.y)) * 0.45, 0.0, 0.8)
 		# +x kolu için hangi yön el x'ini küçültüyor
 		var a1: Vector3 = Basis(Vector3.FORWARD, -_kol_acik) * v
 		var a2: Vector3 = Basis(Vector3.FORWARD, _kol_acik) * v

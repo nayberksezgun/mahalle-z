@@ -323,13 +323,15 @@ func _olustur_kur() -> void:
 
 	# ad (form çizgisi)
 	_isim = LineEdit.new()
-	_isim.text = Oturum.ad
+	_isim.text = ""
+	_isim.placeholder_text = "Adını yaz"
 	_isim.max_length = 16
 	_isim.custom_minimum_size = Vector2(0, 44)
 	_isim.add_theme_font_override("font", HUD.yazi_tipi(800))
 	_isim.add_theme_font_size_override("font_size", 18)
 	_isim.add_theme_color_override("font_color", MUREKKEP)
 	_isim.add_theme_color_override("caret_color", MUREKKEP)
+	_isim.add_theme_color_override("font_placeholder_color", Color(0.16, 0.13, 0.1, 0.45))
 	var cs_n := StyleBoxFlat.new()
 	cs_n.bg_color = Color(0, 0, 0, 0)
 	cs_n.border_width_bottom = 2
@@ -355,12 +357,6 @@ func _olustur_kur() -> void:
 		_cins_dugmeleri.append([c[0], b])
 	v.add_child(cs)
 
-	v.add_child(_renk_satiri("Ten", Oturum.CILTLER, _cilt_dugmeleri, func(i: int) -> void:
-		Oturum.cilt_i = i
-		_yenile()))
-	v.add_child(_renk_satiri("Saç", Oturum.SACLAR, _sac_dugmeleri, func(i: int) -> void:
-		Oturum.sac_i = i
-		_yenile()))
 
 	var izgara := GridContainer.new()
 	izgara.columns = 3
@@ -482,11 +478,11 @@ func _sicil_yaz() -> void:
 		return
 	var ad := _isim.text.strip_edges()
 	if ad == "":
-		ad = "Hayatta Kalan"
+		ad = "........"
 	ad = ad.replace("[", "[lb]")
 	var cins := "[lb]X[rb] Erkek  [lb] [rb] Kadın" if Oturum.cins == "m" else "[lb] [rb] Erkek  [lb]X[rb] Kadın"
 	var mes: String = str(Oturum.meslek().n).replace("i", "İ").to_upper()
-	_sicil.text = "Adı: [u]%s[/u]\nCinsiyet: %s\nTen: %s\nSaç: %s\nKılıf meslek: [b]%s[/b]" % [ad, cins, _kutu_yaz(Oturum.CILTLER.size(), Oturum.cilt_i), _kutu_yaz(Oturum.SACLAR.size(), Oturum.sac_i), mes]
+	_sicil.text = "Adı: [u]%s[/u]\nCinsiyet: %s\nKılıf meslek: [b]%s[/b]" % [ad, cins, mes]
 
 
 func _renk_satiri(ad: String, renkler: Array, liste: Array, sec: Callable) -> Control:
@@ -521,7 +517,7 @@ func _onizleme_kur() -> Control:
 	cam.fov = 38
 	cam.position = Vector3(0, 1.0, 3.6)
 	vp.add_child(cam)
-	cam.look_at_from_position(Vector3(0, 0.84, 2.15), Vector3(0, 0.79, 0))
+	cam.look_at_from_position(Vector3(0, 0.84, 1.7), Vector3(0, 0.77, 0))
 	_onizleme = Node3D.new()
 	vp.add_child(_onizleme)
 	if "--kpng" in OS.get_cmdline_user_args():
