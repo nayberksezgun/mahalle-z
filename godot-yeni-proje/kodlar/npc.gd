@@ -19,6 +19,16 @@ var dlg: CanvasLayer
 var izleyici: Label
 
 
+## "YARALI KAZIM" -> "kazim" (özel NPC model dosyası: npc_<slug>_e/k.glb)
+static func _slug(ad: String) -> String:
+	var t := ad.to_lower()
+	for p in [["ı", "i"], ["İ", "i"], ["i̇", "i"], ["ş", "s"], ["ğ", "g"], ["ü", "u"], ["ö", "o"], ["ç", "c"], ["â", "a"]]:
+		t = t.replace(p[0], p[1])
+	for onek in ["yarali ", "hurdaci ", "usta ", "nobetci ", "sokak bekcisi ", "mahkum ", "reis ", "dr. ", "hanim", "amca"]:
+		t = t.replace(onek, "")
+	return t.strip_edges().replace(" ", "_").replace(".", "")
+
+
 func kur(oyun: Node3D) -> void:
 	o = oyun
 	dlg = DIYALOG.new()
@@ -32,8 +42,12 @@ func kur(oyun: Node3D) -> void:
 		var g: Array = GORUNUM.get(d.gorunum, GORUNUM["cem"])
 		var k := KARAKTER.new()
 		o.add_child(k)
+		var slug := _slug(str(d.get("ad", "")))
+		var ck := "k" if g[0] == "f" else "e"
 		if str(d.get("gorunum", "")) == "mur":
 			k.kur("m", "murat", false, true)
+		elif ResourceLoader.exists("res://varliklar/karakterler/npc_%s_%s.glb" % [slug, ck]):
+			k.kur(g[0], "npc_" + slug, false, true)
 		else:
 			k.kur(g[0], MESLEK.get(d.id, "isz"), false, MESLEK.has(d.id))
 		var gl := MeshInstance3D.new()
