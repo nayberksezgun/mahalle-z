@@ -60,26 +60,8 @@ func _zemin() -> void:
 	z.color = Color("#0a0907")
 	z.set_anchors_preset(Control.PRESET_FULL_RECT)
 	add_child(z)
-	var v := 1 + randi() % 3
-	var bg := TextureRect.new()
-	bg.texture = load("res://varliklar/arayuz/menu_bg%d.jpg" % v)
-	bg.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-	bg.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
-	bg.set_anchors_preset(Control.PRESET_FULL_RECT)
-	bg.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	add_child(bg)
-	# web: canlı sahne (zombiler yürür) -> webden alınan döngü video
-	var vp := VideoStreamPlayer.new()
-	vp.stream = load("res://varliklar/arayuz/menu_bg%d.ogv" % v)
-	vp.loop = true
-	vp.expand = true
-	vp.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	var vs := get_viewport_rect().size
-	var sc := maxf(vs.x / 390.0, vs.y / 844.0)
-	vp.size = Vector2(390.0, 844.0) * sc
-	vp.position = (vs - vp.size) * 0.5
-	add_child(vp)
-	vp.play()
+	var arka := preload("res://kodlar/menu_arka.gd").new()
+	add_child(arka)
 	# web: linear-gradient(.88 üst, .28 %24, 0 %46, .88 alt)
 	var g := Gradient.new()
 	g.offsets = PackedFloat32Array([0.0, 0.24, 0.46, 1.0])
