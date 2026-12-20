@@ -1,0 +1,286 @@
+extends CanvasLayer
+## Kasa, çöp konteyneri, tır, araç bagajı ve uçak enkazı: "ara" penceresi (web: openLoot / roll).
+## Veri: veri/yagma.json (web dünyasından alınan 27 yer + eşya tabloları).
+
+const UI := preload("res://kodlar/ui.gd")
+const ESYA := preload("res://kodlar/esya.gd")
+const KATLI := ["demir", "civi", "kumas", "odun"]
+
+var o: Node3D
+var liste: Array = []
+var tablo: Dictionary = {}
+var panel: PanelContainer
+var baslik: Label
+var icerik: VBoxContainer
+var mesaj: Label
+var aktif = null
+
+
+func _init() -> void:
+	layer = 34
+	process_mode = Node.PROCESS_MODE_ALWAYS
+
+
+func kur(oyun: Node3D) -> void:
+	o = oyun
+	var f := FileAccess.open("res://veri/yagma.json" if o.bolge == "sessiz_vadi" else "res://veri/%s_yagma.json" % o.bolge, FileAccess.READ)
+	var v = JSON.parse_string(f.get_as_text())
+	tablo = v.loot
+	for y in v.yerler:
+		var l: Dictionary = y.duplicate(true)
+		l["full"] = bool(y.get("full", true))
+		l["cnt"] = 0
+		l["nz"] = false
+		if l.cont is Dictionary:
+			l["cont"] = _tam(l.cont)
+		else:
+			l["cont"] = null
+		l["cont0"] = (l.cont as Dictionary).duplicate() if l.cont != null else {}
+		liste.append(l)
+	panel = UI.panel(Color(0.1, 0.09, 0.07, 0.97))
+	panel.visible = false
+	panel.anchor_left = 0.5
+	panel.anchor_right = 0.5
+	panel.anchor_top = 0.5
+	panel.anchor_bottom = 0.5
+	panel.offset_left = -176
+	panel.offset_right = 176
+	panel.offset_top = -230
+	panel.offset_bottom = 200
+	add_child(panel)
+	var vb := VBoxContainer.new()
+	vb.add_theme_constant_override("separation", 8)
+	panel.add_child(vb)
+	baslik = UI.etiket("", 18, UI.KREM, 800)
+	vb.add_child(baslik)
+	vb.add_child(UI.etiket("Almak istediğine dokun", 12, Color("#c9bfa6"), 700))
+	var sc := ScrollContainer.new()
+	sc.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	sc.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	vb.add_child(sc)
+	icerik = VBoxContainer.new()
+	icerik.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	icerik.add_theme_constant_override("separation", 6)
+	sc.add_child(icerik)
+	mesaj = UI.etiket("", 13, Color("#f0b04a"), 800)
+	mesaj.custom_minimum_size.y = 18
+	vb.add_child(mesaj)
+	var alt := HBoxContainer.new()
+	alt.add_theme_constant_override("separation", 8)
+	var hepsi := UI.dugme("Hepsini al", true, 44, 14)
+	hepsi.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	hepsi.pressed.connect(hepsini_al)
+	alt.add_child(hepsi)
+	var kp := UI.dugme("Kapat", false, 44, 14)
+	kp.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	kp.pressed.connect(kapat)
+	alt.add_child(kp)
+	vb.add_child(alt)
+
+
+static func _tam(d: Dictionary) -> Dictionary:
+	var r := {}
+	for k in d:
+		r[k] = d[k] if d[k] is String else int(d[k])
+	return r
+
+
+# web: roll0
+func zar(kind: String) -> Dictionary:
+	var tb: Array = tablo.get(kind, tablo.crate)
+	var top := 0.0
+	for a in tb:
+		top += a[1]
+	var n := (4 + randi() % 3) if kind == "truck" else (1 + (1 if randf() < 0.5 else 0))
+	var got := {}
+	for i in n:
+		var r := randf() * top
+		for a in tb:
+			r -= a[1]
+			if r < 0.0:
+				var c := (1 + randi() % 2) if a[0] in KATLI else 1
+				got[a[0]] = int(got.get(a[0], 0)) + c
+				break
+	return got
+
+
+func ac(l: Dictionary) -> void:
+	if l.get("olum", false) and o.eski_sen_yakin():
+		o.ipucu("Eski sen eşyalarını taşıyor. Önce onu alt et!")
+		return
+	Ses.cal("door", 0.7)
+	if l.get("trap", 0):
+		o.alarm_baslat()
+	if l.cont == null:
+		l.cont = zar(l.kind)
+	l.cont.erase("cakmak")
+	var rb: Dictionary = o._bayrak.get("rqB", {})
+	if int(o._bayrak.get("rq", 0)) == 1 and not rb.is_empty() and str(rb.k) == o.bolge and o.ic and int(o.bina_yon.aktif.get("bi", -1)) == int(rb.bi) \
+			and not o._bayrak.has("atlas") and not o._bayrak.has("rqPut") and int(o.envanter.get("radyo", 0)) == 0 and not l.get("olum", false):
+		l.cont["radyo"] = 1
+		o._bayrak["rqPut"] = 1
+	if not l.nz:
+		l.nz = true
+		if not o.egiliyor and Oturum.meslek_id() != "isz":
+			o.zombi_yon.ses(o.px, o.pz, 6.0)
+	if l.cont.is_empty():
+		_bitir(l)
+		return
+	aktif = l
+	baslik.text = l.name if l.name != null else "Kutu"
+	mesaj.text = ""
+	o.get_tree().paused = true
+	panel.visible = true
+	_ciz()
+
+
+func kapat() -> void:
+	aktif = null
+	panel.visible = false
+	o.get_tree().paused = false
+
+
+func _ad(k: String, c: Dictionary) -> String:
+	if k.begins_with("__tool"):
+		return ESYA.ALET[c[k]].n
+	if k.begins_with("__gear_"):
+		return str(ESYA.GEARN[k.substr(7)][int(c[k].l) - 1])
+	return "%s  ×%d" % [ESYA.ESYA.get(k, [k])[0], c[k]]
+
+
+func _ciz() -> void:
+	for ch in icerik.get_children():
+		ch.queue_free()
+	var c: Dictionary = aktif.cont
+	for k in c.keys():
+		var h := HBoxContainer.new()
+		h.add_theme_constant_override("separation", 8)
+		var ikid: String = str(c[k]) if k.begins_with("__tool") else k
+		if k.begins_with("__gear_"):
+			ikid = "g_%s%d" % [k.substr(7), int(c[k].l)]
+		var ik := ESYA.ikon(ikid)
+		if ik != null:
+			var tr := TextureRect.new()
+			tr.texture = ik
+			tr.custom_minimum_size = Vector2(34, 34)
+			tr.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+			tr.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+			h.add_child(tr)
+		var e := UI.etiket(_ad(k, c), 15, UI.KREM, 700)
+		e.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		h.add_child(e)
+		var b := UI.dugme("Al", false, 36, 13)
+		b.custom_minimum_size.x = 70
+		var kk: String = k
+		b.pressed.connect(func() -> void:
+			_al(kk)
+			_sonra())
+		h.add_child(b)
+		icerik.add_child(h)
+
+
+func _al(k: String) -> void:
+	var l: Dictionary = aktif
+	var c: Dictionary = l.cont
+	if not c.has(k):
+		return
+	if k.begins_with("__gear_"):
+		var gs := k.substr(7)
+		var gl: int = int(c[k].l)
+		var mev: int = o.hava_yon.glv(gs)
+		var daha: bool = (ESYA.CRK[mev] >= ESYA.CRK[gl]) if gs == "canta" else (mev >= gl)
+		if daha:
+			mesaj.text = "Zaten bu parçanın aynısını ya da daha iyisini giyiyorsun."
+			return
+		o.hava_yon.gear()[gs] = {"l": gl, "d": float(c[k].d)}
+		o.hud.duyur("+ " + str(ESYA.GEARN[gs][gl - 1]) + "!", "", 2.0)
+		c.erase(k)
+	elif k.begins_with("__tool"):
+		var tid: String = c[k]
+		o.aletler.append({"id": tid, "dur": float(ESYA.ALET[tid].max)})
+		if tid == "tabanca" and o.mag <= 0:
+			o.mag = 8
+		o.hud.duyur("+ " + ESYA.ALET[tid].n + "!", "", 2.0)
+		c.erase(k)
+	else:
+		var al: int = o.ver(k, c[k], o.px, o.pz)
+		if al < c[k]:
+			mesaj.text = "Çanta dolu!"
+		c[k] -= al
+		if c[k] <= 0:
+			c.erase(k)
+		if al == 0:
+			return
+	if l.cnt == 0:
+		l.cnt = 1
+		o.xp_ekle(15 if l.kind == "truck" else 6)
+
+
+func hepsini_al() -> void:
+	if aktif == null:
+		return
+	for k in aktif.cont.keys():
+		_al(k)
+	_sonra()
+
+
+func _sonra() -> void:
+	if aktif == null:
+		return
+	if aktif.cont.is_empty():
+		_bitir(aktif)
+	else:
+		_ciz()
+
+
+func _bitir(l: Dictionary) -> void:
+	l.full = false
+	l.cont = null
+	l.cnt = 0
+	if l.kind == "truck":
+		o.hud.duyur("Tır yağmalandı!")
+	if l.get("olum", false):
+		o.olum_bitti()
+	else:
+		o.dg_ekle("loot", 1)
+		o.tut_say("looted")
+	kapat()
+
+
+func yeni_gun() -> void:
+	for l in liste:
+		if not l.full and l.kind != "truck" and not l.start and not l.once and randf() < 0.3:
+			l.full = true
+
+
+func en_yakin():
+	var best = null
+	var bd := 99.0
+	for l in liste:
+		if not l.full:
+			continue
+		var d := Vector2(l.x - o.px, l.z - o.pz).length()
+		if d < float(l.r) and d < bd:
+			bd = d
+			best = l
+	return best
+
+
+# ---- kayıt ----
+func durum() -> Array:
+	var r: Array = []
+	for i in liste.size():
+		var l: Dictionary = liste[i]
+		if l.get("dyn", false):
+			continue
+		if not l.full or l.cont != null or l.cnt > 0:
+			r.append([i, 1 if l.full else 0, l.cont, l.cnt])
+	return r
+
+
+func yukle(d: Array) -> void:
+	for e in d:
+		var l: Dictionary = liste[int(e[0])]
+		l.full = int(e[1]) == 1
+		l.cont = _tam(e[2]) if e[2] is Dictionary else null
+		l.cnt = int(e[3])

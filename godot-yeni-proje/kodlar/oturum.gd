@@ -1,0 +1,174 @@
+extends Node
+## Oyuncunun seçimleri ve ayarlar (autoload: Oturum). Ayarlar user://ayar.cfg dosyasında saklanır.
+
+const YOL := "user://ayar.cfg"
+
+# web: JOBS (chars.js) + JMIN (eksi yanlar)
+const MESLEKLER := [
+	{"id": "itf", "n": "İtfaiyeci", "ic": "#c23b2a", "ab": "Balta Ustası", "abd": "Ağaçlardan +1 odun. Balta ağaçta daha az yıpranır.",
+		"eksi": "Ağır ekipman alışkanlığı", "eksid": "Koşarken enerji %15 daha çabuk biter.",
+		"story": "Eskiden yanan binalardan insanları, ağaç tepesindeki yavru kedileri kurtarıyordun. Vakit artık değişti, kendini kurtarma vakti. Eski yoldaşın ise hâlâ elinin altında gibi."},
+	{"id": "dok", "n": "Doktor", "ic": "#4a9ab0", "ab": "Şifacı", "abd": "Bandaj iki kat etkili. Enerjin %7 daha az harcanır.",
+		"eksi": "Kavgadan anlamaz", "eksid": "Yakın dövüş hasarı %15 az.",
+		"story": "Yoğun nöbetlerin etkisi hâlâ sürüyor. Eskiden kurtardığın canların bir çoğu karşına dikilmiş durumda. Artık sarabileceğin yaraları kalmamış."},
+	{"id": "ins", "n": "İnşaat Ustası", "ic": "#e0a02a", "ab": "Usta Eller", "abd": "İnşaat ve üretim malzemeleri %25 daha ucuz.",
+		"eksi": "Gürültücü", "eksid": "İnşa ve tamir 2 kat ses çıkarır.",
+		"story": "Eskiden insanların yaşayabileceği alanlar inşa ediyordun. Artık onları uzak tutmak için kendi alanını inşa etmek zorundasın."},
+	{"id": "ask", "n": "Asker", "ic": "#5a6a3c", "ab": "Savaşçı", "abd": "Silah hasarı %25, maksimum can +25 artar.",
+		"eksi": "İştahlı", "eksid": "Açlık %15 daha hızlı düşer.",
+		"story": "Savaşın ön saflarında yer aldın, ne kadar korkunç olabileceğini çok iyi biliyorsun. Disiplinin ve soğukkanlılığının seni buradan kurtaracağını biliyorsun."},
+	{"id": "cif", "n": "Çiftçi", "ic": "#b0662c", "ab": "Yeşil Parmak", "abd": "Bostan 2 kat hızlı ürün verir. Açlık ve susuzluk %15 daha yavaş azalır.",
+		"eksi": "Şehir yabancısı", "eksid": "Şehirdeki sandıklardan daha az eşya çıkar.",
+		"story": "Sabrın neler kazandırabileceğini çok iyi biliyorsun, seni hayatta tutacak yegâne şeyin bu olduğunu biliyorsun. Toprağı, mevsimi ve havayı okumakta üstüne yoktur."},
+	{"id": "isz", "n": "İşsiz", "ic": "#7a7e82", "ab": "Sokak Zekâsı", "abd": "XP kazancı %30 artar. Zombilerin seni fark etme mesafesi %15 azalır.",
+		"eksi": "Zayıf", "eksid": "Maksimum can 15 eksik.",
+		"story": "Ev genci."},
+]
+const CILTLER := ["#f1c9a5", "#d9a47a", "#a8714a", "#6e4630"]
+const SACLAR := ["#2b211c", "#6b4a2b", "#c9a35c", "#8a8a8a", "#7a2e1f"]
+
+var ad := "Hayatta Kalan"
+var cins := "m"
+var meslek_i := 0
+var cilt_i := 1
+var sac_i := 0
+
+var ayar := {"mus": true, "mvol": 0.7, "sfx": true, "amb": true, "auto": true, "sol": false, "ses": 0.8}
+
+# geliştirici paneli
+var giris := false   # yeni oyun açılışı (helikopter) oynasın mı
+var admin_acik := false
+var god := false
+var sinirsiz_enerji := false
+var gorunmez := false
+var hizli := false
+
+
+func _ready() -> void:
+	yukle()
+	get_tree().root.size_changed.connect(_pencere_oran)
+	_pencere_oran()
+
+
+## Geniş ekranda (PC) telefon sütunu gibi ortada dar göster (web ile aynı); telefonda tam ekran.
+func _pencere_oran() -> void:
+	var w := get_tree().root
+	var s := Vector2(w.size)
+	if s.y <= 0.0:
+		return
+	if s.x / s.y > 0.62:
+		w.content_scale_aspect = Window.CONTENT_SCALE_ASPECT_KEEP
+		w.content_scale_size = Vector2i(430, 844)
+	else:
+		w.content_scale_aspect = Window.CONTENT_SCALE_ASPECT_EXPAND
+		w.content_scale_size = Vector2i(390, 844)
+
+
+func meslek() -> Dictionary:
+	return MESLEKLER[meslek_i]
+
+
+func meslek_id() -> String:
+	return MESLEKLER[meslek_i].id
+
+
+func yukle() -> void:
+	var c := ConfigFile.new()
+	if c.load(YOL) != OK:
+		return
+	for k in ayar.keys():
+		ayar[k] = c.get_value("ayar", k, ayar[k])
+	admin_acik = c.get_value("admin", "acik", false)
+
+
+func kaydet() -> void:
+	var c := ConfigFile.new()
+	for k in ayar.keys():
+		c.set_value("ayar", k, ayar[k])
+	c.set_value("admin", "acik", admin_acik)
+	c.save(YOL)
+
+
+# ---- kayıt (oyun ilerlemesi) ----
+const KAYIT := "user://kayit.json"
+var ogretici := false   # öğretici alanı (kayıt yazılmaz)
+var devam := false   # menüden "Devam et" ile açıldı
+
+
+func kayit_var() -> bool:
+	return FileAccess.file_exists(KAYIT)
+
+
+func kayit_oku() -> Dictionary:
+	if not kayit_var():
+		return {}
+	var f := FileAccess.open(KAYIT, FileAccess.READ)
+	var d = JSON.parse_string(f.get_as_text())
+	return d if d is Dictionary else {}
+
+
+func kayit_sil() -> void:
+	if kayit_var():
+		DirAccess.remove_absolute(ProjectSettings.globalize_path(KAYIT))
+
+
+## Devam et: karakter bilgilerini kayıttan yükle
+func kayit_profil() -> bool:
+	var d := kayit_oku()
+	if d.is_empty():
+		return false
+	ad = d.get("ad", ad)
+	cins = d.get("cins", cins)
+	meslek_i = int(d.get("meslek_i", meslek_i))
+	cilt_i = int(d.get("cilt_i", cilt_i))
+	sac_i = int(d.get("sac_i", sac_i))
+	devam = true
+	giris = false
+	return true
+
+
+func tam_ekran(ac: bool) -> void:
+	DisplayServer.window_set_mode(DisplayServer.WINDOW_MODE_FULLSCREEN if ac else DisplayServer.WINDOW_MODE_WINDOWED)
+
+
+# ---- bölgeler (haritadaki 4x4 ızgara; her bölge ayrı pakette, gerektiğinde indirilir) ----
+const BOLGELER := {5: ["burgaz", 192], 9: ["hapishane", 172], 0: ["sisli_koru", 174], 1: ["kurt_deresi", 180], 2: ["fabrika", 148], 3: ["panematikos", 128], 10: ["belediye", 160], 12: ["yesilkoy", 136], 4: ["karanlik_koru", 182], 6: ["sessiz_vadi", 136], 7: ["korkuteli", 176], 8: ["camlibel", 144], 11: ["yaban_tepe", 156], 13: ["degirmendere", 172], 14: ["sarikaya", 146], 15: ["sarnic", 164]}
+const PCK_SURUM := "10"
+var bolge_ad := ""          # devam ederken / geçişte açılacak bölge ("" = Sessiz Vadi)
+var _pck_yuklu := {}
+
+
+## Bölge paketi yüklü mü? (Sessiz Vadi ana pakette)
+func bolge_hazir(ad: String) -> bool:
+	return ad == "sessiz_vadi" or _pck_yuklu.has(ad) or (ResourceLoader.exists("res://varliklar/" + ad + "_1.glb") and OS.get_environment("MZ_PCKTEST") == "")
+
+
+## Bölge paketini indirip yükler. Başarılıysa true.
+func bolge_hazirla(ad0: String) -> bool:
+	if bolge_hazir(ad0):
+		return true
+	var ad := "hapishane" if ad0.begins_with("hapis_") else ad0   # iç katlar hapishane paketinde
+	var yerel := "user://bolge_%s_%s.pck" % [ad, PCK_SURUM]
+	if not FileAccess.file_exists(yerel):
+		var taban := ""
+		if OS.has_feature("web"):
+			taban = str(JavaScriptBridge.eval("new URL('../godot/', window.location.href).href"))
+		else:
+			taban = OS.get_environment("MZ_BOLGE_URL")
+		if taban == "":
+			return false
+		var h := HTTPRequest.new()
+		add_child(h)
+		h.download_file = yerel
+		if h.request(taban + ad + ".pck?v=" + PCK_SURUM) != OK:
+			h.queue_free()
+			return false
+		var r: Array = await h.request_completed
+		h.queue_free()
+		if int(r[0]) != HTTPRequest.RESULT_SUCCESS or int(r[1]) != 200:
+			DirAccess.remove_absolute(ProjectSettings.globalize_path(yerel))
+			return false
+	if not ProjectSettings.load_resource_pack(yerel):
+		return false
+	_pck_yuklu[ad] = true
+	return true
