@@ -142,7 +142,7 @@ func _ana_kur2() -> void:
 	slogan.modulate = Color(1, 1, 1, 0.92)
 	_golge(slogan)
 	v.add_child(slogan)
-	var surum := UI.etiket("YENİ v0.3.2 · 2026-12-20", 11, Color("#f1e8d6"), 600)
+	var surum := UI.etiket("YENİ v0.3.3 · 2026-12-20", 11, Color("#f1e8d6"), 600)
 	surum.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	surum.modulate = Color(1, 1, 1, 0.8)
 	_golge(surum)
@@ -521,7 +521,7 @@ func _onizleme_kur() -> Control:
 	cam.fov = 38
 	cam.position = Vector3(0, 1.0, 3.6)
 	vp.add_child(cam)
-	cam.look_at_from_position(Vector3(0, 0.9, 2.3), Vector3(0, 0.78, 0))
+	cam.look_at_from_position(Vector3(0, 0.84, 2.15), Vector3(0, 0.79, 0))
 	_onizleme = Node3D.new()
 	vp.add_child(_onizleme)
 	if "--kpng" in OS.get_cmdline_user_args():
@@ -540,6 +540,9 @@ func _onizleme_kur() -> Control:
 	arka.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
 	arka.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	arka.modulate = Color(1.0, 1.0, 1.0)
+	var sm := ShaderMaterial.new()
+	sm.shader = load("res://shaderlar/sicil_hareket.gdshader")
+	arka.material = sm
 	cerc.add_child(arka)
 	var golge := Control.new()
 	golge.mouse_filter = Control.MOUSE_FILTER_IGNORE
