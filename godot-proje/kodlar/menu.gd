@@ -142,7 +142,7 @@ func _ana_kur2() -> void:
 	slogan.modulate = Color(1, 1, 1, 0.92)
 	_golge(slogan)
 	v.add_child(slogan)
-	var surum := UI.etiket("v0.2.138 · 2026-12-20", 11, Color("#f1e8d6"), 600)
+	var surum := UI.etiket("v0.2.139 · 2026-12-21", 11, Color("#f1e8d6"), 600)
 	surum.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	surum.modulate = Color(1, 1, 1, 0.8)
 	_golge(surum)
