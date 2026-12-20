@@ -25,6 +25,14 @@ func _ready() -> void:
 	k.sac = Color(0.102, 0.0784, 0.0627)
 	k.kur("m", meslek, zombi, args.has("--yeni"))
 	k.yaw = 0.5
+	for a in args:
+		if a.begins_with("--walk="):
+			k.move = 1.0
+			k.walk = float(a.substr(7))
+		if a.begins_with("--tool="):
+			k.tool_id = a.substr(7)
+		if a.begins_with("--yaw="):
+			k.yaw = float(a.substr(6))
 	k.poz()
 	var cam := Camera3D.new()
 	add_child(cam)
