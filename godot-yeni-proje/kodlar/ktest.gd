@@ -34,6 +34,10 @@ func _ready() -> void:
 			k.walk = float(a.substr(7))
 		if a.begins_with("--tool="):
 			k.tool_id = a.substr(7)
+		if a == "--nisan":
+			k.atk_var = true
+			k.atk = -1.5
+			k.gun_a = 0.75
 		if a.begins_with("--yaw="):
 			k.yaw = float(a.substr(6))
 	k.poz()
@@ -45,6 +49,9 @@ func _ready() -> void:
 		cam.fov = 30
 		cam.position = Vector3(0, 0.95, 4.2)
 		cam.look_at(Vector3(0, 0.95, 0))
+	if args.has("--ust"):
+		cam.position = Vector3(0, 3.2, 2.2)
+		cam.look_at(Vector3(0, 0.8, 0))
 	await get_tree().create_timer(0.8).timeout
 	get_viewport().get_texture().get_image().save_png(yol)
 	get_tree().quit()
