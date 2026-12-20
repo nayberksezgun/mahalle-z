@@ -32,7 +32,10 @@ func kur(oyun: Node3D) -> void:
 		var g: Array = GORUNUM.get(d.gorunum, GORUNUM["cem"])
 		var k := KARAKTER.new()
 		o.add_child(k)
-		k.kur(g[0], MESLEK.get(d.id, "isz"))
+		if str(d.get("gorunum", "")) == "mur":
+			k.kur("m", "murat", false, true)
+		else:
+			k.kur(g[0], MESLEK.get(d.id, "isz"), false, MESLEK.has(d.id))
 		var gl := MeshInstance3D.new()
 		gl.mesh = Modeller._meshler_ham.get("shadow")
 		gl.material_override = o._golge_mat(0.35)
