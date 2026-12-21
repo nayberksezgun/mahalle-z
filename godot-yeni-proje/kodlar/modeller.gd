@@ -19,6 +19,7 @@ func _ready() -> void:
 		sahne.free()
 	_meshler_ham["tool_tabanca"] = _tabanca_mesh()
 	_aletleri_kur()
+	_yeni_dogayi_bagla()
 
 
 ## Tabanca: yeni, daha ince ve ayrıntılı model (namlu, sürgü, kabza, tetik koruması, nişangah)
@@ -194,3 +195,15 @@ func boya(mi: MeshInstance3D, occ := false, tint := Color(1, 1, 1), emit := 0.0)
 	for i in mi.mesh.get_surface_count():
 		mi.set_surface_override_material(i, mat(dokulu_mu(mi.mesh, i), occ, tint, emit))
 
+
+
+## Yeni voxel ağaç/kaya modelleri, eski tree_N / rock_N adlarının yerine geçer (dünya düğümleri bu adlarla yerleştirilir)
+func _yeni_dogayi_bagla() -> void:
+	for i in 10:
+		var k := "yeniAgac_%d" % (i % 3)
+		if _meshler_ham.has(k):
+			_meshler_ham["tree_%d" % i] = _meshler_ham[k]
+	for i in 2:
+		var k2 := "yeniKaya_%d" % i
+		if _meshler_ham.has(k2):
+			_meshler_ham["rock_%d" % i] = _meshler_ham[k2]

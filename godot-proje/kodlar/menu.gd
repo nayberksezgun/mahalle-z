@@ -136,7 +136,7 @@ func _ana_kur2() -> void:
 	sp.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
 	sp.add_child(slogan)
 	v.add_child(sp)
-	var surum := UI.etiket("v0.2.158 · 2026-12-21", 11, Color("#f1e8d6"), 600)
+	var surum := UI.etiket("v0.2.159 · 2026-12-21", 11, Color("#f1e8d6"), 600)
 	surum.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	surum.modulate = Color(1, 1, 1, 0.8)
 	_golge(surum)

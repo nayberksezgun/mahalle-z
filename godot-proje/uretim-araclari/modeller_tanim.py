@@ -253,31 +253,29 @@ def kumes():
 
 
 def agac():
+    """Çam ağacı: gövde + kademeli kare katmanlar (menü görseline uygun)."""
     vs = []
     for s in range(3):
         v = Voxel(0.06)
-        import math
-        rnd = lambda a, b: (a + (b - a) * hs(s, a * 10, b * 10 + 7))
-        h = 1.3 + 0.3 * s
-        for y in np.arange(0, h, 0.06):
-            w = 0.14 - 0.03 * (y / h)
+        H = [2.6, 3.1, 3.6][s]
+        for y in np.arange(0, 1.0, 0.06):
+            w = 0.16 - 0.04 * y
             v.box(-w, y, -w, w, y + 0.06, w, lambda i, j, k: hexc(['#5a3f26', '#6a4a2c', '#4a321d'][(i + k) % 3]))
-        # kök
-        for ang in range(5):
-            a = ang * 1.26 + s
-            v.line((0, 0.2, 0), (math.cos(a) * 0.3, 0.0, math.sin(a) * 0.3), '#5a3f26', 2)
-        # taç: toplanmış yeşil küme
-        cs = [(0, h + 0.4, 0, 0.55), (-0.45, h + 0.1, 0.1, 0.4), (0.45, h + 0.15, -0.1, 0.42), (0.1, h + 0.1, 0.45, 0.4), (-0.1, h + 0.15, -0.45, 0.4), (0.0, h + 0.8, 0.0, 0.35)]
-        for (cx, cy, cz, r) in cs:
+        layers = int((H - 0.7) / 0.24)
+        for L in range(layers):
+            y = 0.7 + L * 0.24
+            t = L / max(1, layers - 1)
+            r = 1.0 * (1 - t) ** 0.9 + 0.12
+            r *= 1.0 - 0.18 * (L % 2)
             n = int(r / 0.06) + 1
             for i in range(-n, n + 1):
-                for j in range(-n, n + 1):
-                    for k in range(-n, n + 1):
-                        d = (i * i + j * j + k * k) ** 0.5 * 0.06
-                        if d <= r and hs(i + int(cx * 10), j + int(cy * 10), k + int(cz * 10)) > 0.12:
-                            g = 0.55 + 0.35 * hs(i, j, k, 3) + 0.2 * (j / n)
-                            col = np.array([0.18, 0.42, 0.16]) * g + np.array([0.0, 0.05, 0.0])
-                            v.put(cx + i * 0.06, cy + j * 0.06, cz + k * 0.06, np.clip(col, 0, 1), 0.02)
+                for k in range(-n, n + 1):
+                    d = max(abs(i), abs(k)) * 0.06 + 0.4 * min(abs(i), abs(k)) * 0.06
+                    if d <= r and hs(i + L * 7, k, s + 3) > 0.08:
+                        g = 0.55 + 0.35 * hs(i, k, L + s) + 0.25 * t
+                        col = np.array([0.10, 0.30, 0.13]) * g
+                        for yy in np.arange(y, y + 0.24, 0.06):
+                            v.put(i * 0.06, yy, k * 0.06, np.clip(col * (0.85 + 0.2 * hs(i, int(yy * 17), k)), 0, 1), 0.04)
         vs.append(centre(v))
     return vs
 
@@ -337,7 +335,7 @@ def bina():
 
 
 if __name__ == '__main__':
-    m = {'home_0': baraka(), 'bed': yatak(), 'bench': tezgah(), 'fenceSeg': cit(), 'fire': ates(), 'yeniTavuk': tavuk(), 'yeniKumes': kumes(), 'yeniBina': bina()}
+    m = {'home_0': baraka(), 'bed': yatak(), 'bench': tezgah(), 'fenceSeg': cit(), 'fire': ates(), 'yeniTavuk': tavuk(), 'yeniKumes': kumes()}
     for i, t in enumerate(agac()):
         m['yeniAgac_%d' % i] = t
     for i, t in enumerate(kaya()):
