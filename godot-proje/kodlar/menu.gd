@@ -62,11 +62,10 @@ func _zemin() -> void:
 	z.set_anchors_preset(Control.PRESET_FULL_RECT)
 	add_child(z)
 	add_child(preload("res://kodlar/menu_sahne.gd").new())
-	add_child(preload("res://kodlar/menu_arka.gd").new())
 	# web: linear-gradient(.88 üst, .28 %24, 0 %46, .88 alt)
 	var g := Gradient.new()
-	g.offsets = PackedFloat32Array([0.0, 0.24, 0.46, 1.0])
-	g.colors = PackedColorArray([Color(0.024, 0.024, 0.02, 0.88), Color(0.024, 0.024, 0.02, 0.28), Color(0.04, 0.035, 0.03, 0.0), Color(0.04, 0.035, 0.03, 0.88)])
+	g.offsets = PackedFloat32Array([0.0, 0.22, 0.42, 0.55, 1.0])
+	g.colors = PackedColorArray([Color(0.024, 0.024, 0.02, 0.85), Color(0.024, 0.024, 0.02, 0.35), Color(0.03, 0.025, 0.02, 0.45), Color(0.03, 0.025, 0.02, 0.78), Color(0.03, 0.025, 0.02, 0.92)])
 	var gt := GradientTexture2D.new()
 	gt.gradient = g
 	gt.fill_from = Vector2(0, 0)
@@ -122,10 +121,22 @@ func _ana_kur2() -> void:
 	v.add_child(bs)
 	var slogan := UI.etiket("Hayatta kal.\nKardeşini bul.\nSırları çöz.", 14, Color("#f1e8d6"), 600)
 	slogan.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	slogan.modulate = Color(1, 1, 1, 0.92)
-	_golge(slogan)
-	v.add_child(slogan)
-	var surum := UI.etiket("v0.2.149 · 2026-12-21", 11, Color("#f1e8d6"), 600)
+	slogan.add_theme_font_size_override("font_size", 15)
+	slogan.add_theme_color_override("font_outline_color", Color("#1a1008"))
+	slogan.add_theme_constant_override("outline_size", 4)
+	var sp := PanelContainer.new()
+	var sbx := StyleBoxFlat.new()
+	sbx.bg_color = Color(0.04, 0.03, 0.02, 0.68)
+	sbx.set_corner_radius_all(10)
+	sbx.content_margin_left = 18
+	sbx.content_margin_right = 18
+	sbx.content_margin_top = 8
+	sbx.content_margin_bottom = 8
+	sp.add_theme_stylebox_override("panel", sbx)
+	sp.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+	sp.add_child(slogan)
+	v.add_child(sp)
+	var surum := UI.etiket("v0.2.150 · 2026-12-21", 11, Color("#f1e8d6"), 600)
 	surum.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	surum.modulate = Color(1, 1, 1, 0.8)
 	_golge(surum)
