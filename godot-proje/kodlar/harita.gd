@@ -240,9 +240,29 @@ func _noktalar(c: Control, org: Vector2, olcek: float, r: float) -> void:
 		c.draw_arc(rp, (7.0 + ph * 5.0) * maxf(1.0, r / 2.0), 0.0, TAU, 24, Color(1.0, 0.85, 0.3, 0.95), 2.0)
 		c.draw_circle(rp, r * 1.4, Color(1.0, 0.85, 0.3))
 	var pp := org + Vector2(o.px, o.pz) * olcek
-	c.draw_circle(pp, r * 1.7, Color.WHITE)
-	var yaw := Vector2(o.fx, o.fz).normalized()
-	c.draw_line(pp, pp + yaw * r * 4.0, Color("#ff5a4a"), 2.0)
+	_avatar(c, pp, maxf(10.0, r * 2.6), Vector2(o.fx, o.fz).normalized())
+
+
+## web mapAvatar: koyu daire + beyaz halka, yüz, saç, mesleğe göre ceket/şapka, bakış yönünü gösteren ok
+func _avatar(c: Control, pp: Vector2, fs: float, yon: Vector2) -> void:
+	var r := fs / 2.0
+	var mes: Dictionary = Oturum.MESLEKLER[Oturum.meslek_i]
+	var ceket := Color(str(mes.ic))
+	var ten := Color(Oturum.CILTLER[Oturum.cilt_i])
+	var sac := Color(Oturum.SACLAR[Oturum.sac_i])
+	c.draw_circle(pp, r * 1.15, Color(0.08, 0.085, 0.07, 0.85))
+	c.draw_arc(pp, r * 1.15, 0.0, TAU, 28, Color.WHITE, 2.0)
+	c.draw_rect(Rect2(pp + Vector2(-r * 0.78, r * 0.5), Vector2(r * 1.56, r * 0.58)), ceket)
+	c.draw_circle(pp + Vector2(0, -r * 0.1), r * 0.5, ten)
+	c.draw_arc(pp + Vector2(0, -r * 0.2), r * 0.52, PI, TAU, 14, sac, r * 0.34)
+	if Oturum.meslek_id() != "isz":
+		c.draw_arc(pp + Vector2(0, -r * 0.22), r * 0.56, PI, TAU, 14, ceket, r * 0.2)
+		c.draw_rect(Rect2(pp + Vector2(-r * 0.7, -r * 0.26), Vector2(r * 1.4, r * 0.12)), ceket)
+	c.draw_rect(Rect2(pp + Vector2(-r * 0.22, -r * 0.08), Vector2(r * 0.1, r * 0.1)), Color("#111111"))
+	c.draw_rect(Rect2(pp + Vector2(r * 0.12, -r * 0.08), Vector2(r * 0.1, r * 0.1)), Color("#111111"))
+	var d := yon if yon.length() > 0.01 else Vector2.DOWN
+	var n := Vector2(-d.y, d.x)
+	c.draw_colored_polygon(PackedVector2Array([pp + d * r * 1.55, pp + d * r * 1.15 + n * r * 0.28, pp + d * r * 1.15 - n * r * 0.28]), Color.WHITE)
 
 
 func _mini_ciz() -> void:
