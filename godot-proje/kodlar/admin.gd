@@ -9,7 +9,7 @@ const TEST_YOL := "user://test.cfg"
 const TESTLER := [
 	["Menü ve giriş", [
 		["m1", "Ana menü: Yeni oyun → dosya oluştur → Dosyayı onayla"],
-		["m2", "Oyun doğrudan başlıyor (helikopter girişi yok), tabanca ve 2 şarjör var"],
+		["m2", "Yeni oyun başlıyor (helikopter girişinden sonra), tabanca ve 2 şarjör var"],
 		["m3", "Ayarlar açılıyor, duraklat menüsü (II) çalışıyor"],
 	]],
 	["Çanta ve üretim", [
@@ -74,6 +74,19 @@ const TESTLER := [
 		["u11", "Kümes: tavuk yakala (eğilip yaklaş), kümese koy, yem ver, sabah yumurta topla"],
 		["u12", "Bostan 2. ve 3. seviye (3. seviyede 10 tohum yeri) yükseltmesi çalışıyor"],
 		["u9", "Çık-gir 'Devam et': kurulan yapılar yerinde"],
+	]],
+	["Yeni görünümler (kontrol)", [
+		["g1", "Menü: hareketli Burgazada arka planı, dikenli MAHALLE logosu (2. A aşağı iner), tahta düğmeler okunuyor"],
+		["g2", "Yeni oyun: helikopter iniş girişi 7 sn oynuyor, sonra oyun başlıyor"],
+		["g3", "Çam ağaçları (voxel) ve koyu kayalar her yerde, ağaç kesilince çalışıyor"],
+		["g4", "Zemin toprak/çim tonunda, kamp (62,103) görünümü: Cemal Amca, Ali, ateş, tabela"],
+		["g5", "Köprüde yürürken oyuncu tahtaya gömülmüyor"],
+		["g6", "Haritada oyuncu işareti: ceket/ten/saç rengi karaktere uyuyor, yön oku dönüyor"],
+		["g7", "Tavuk yeni voxel modeli, kümes yeni model"],
+		["g8", "Sandık ve Geliştirilmiş Sandık yeni voxel modelle kuruluyor (evin içi), boyut uygun"],
+		["g9", "İnşa süresi: Kur'a basınca çekiçle 'İnşa ediliyor %' çıkıyor, uzaklaşınca duruyor"],
+		["g10", "Murat konuşması bitince karakter kendi kendine yürümüyor"],
+		["g11", "Baraka, yatak, tezgâh, çit, kamp ateşi yeni voxel modelleriyle görünüyor"],
 	]],
 	["Kayıt", [
 		["k1", "Çık, 'Devam et': konum, çanta, kesilen ağaçlar aynı"],
