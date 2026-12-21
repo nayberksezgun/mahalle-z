@@ -40,7 +40,25 @@ func _ready() -> void:
 		k.sac = Color(0.1, 0.08, 0.06)
 		k.kur("m" if rng.randf() < 0.5 else "f", "isz", true, true)
 		k.yaw = 0.0
-		var d := {"k": k, "spd": rng.randf_range(0.55, 0.95), "walk": rng.randf() * 6.0}
+		var gm := MeshInstance3D.new()
+		var gq := QuadMesh.new()
+		gq.size = Vector2(1.1, 0.7)
+		gm.mesh = gq
+		gm.rotation.x = -PI / 2
+		var gmat := StandardMaterial3D.new()
+		gmat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+		gmat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+		var gg := Gradient.new()
+		gg.colors = PackedColorArray([Color(0, 0, 0, 0.6), Color(0, 0, 0, 0.0)])
+		var gt := GradientTexture2D.new()
+		gt.gradient = gg
+		gt.fill = GradientTexture2D.FILL_RADIAL
+		gt.fill_from = Vector2(0.5, 0.5)
+		gt.fill_to = Vector2(1.0, 0.5)
+		gmat.albedo_texture = gt
+		gm.material_override = gmat
+		vp.add_child(gm)
+		var d := {"g": gm, "k": k, "spd": rng.randf_range(0.55, 0.95), "walk": rng.randf() * 6.0}
 		_yerlestir(d, rng.randf_range(-13.0, -2.0))
 		_zombiler.append(d)
 
@@ -63,9 +81,10 @@ func _process(dt: float) -> void:
 	_t += dt
 	for d in _zombiler:
 		d.z += d.spd * dt
-		d.walk += dt * 5.0 * d.spd
+		d.walk += dt * 9.0 * d.spd
 		var k: Node3D = d.k
-		k.position = Vector3(d.x + sin(_t * 0.6 + d.walk) * 0.12, 0, d.z)
+		k.position = Vector3(d.x, absf(sin(d.walk)) * 0.04, d.z)
+		(d.g as Node3D).position = Vector3(d.x, 0.01, d.z)
 		k.move = 1.0
 		k.walk = d.walk
 		k.yaw = sin(_t * 0.4 + d.x) * 0.25
