@@ -22,6 +22,7 @@ var _cilt_dugmeleri: Array = []
 var _sac_dugmeleri: Array = []
 var _cins_dugmeleri: Array = []
 var _isim: LineEdit
+var _isim_son: int = -9999
 var _donus := 0.0
 
 
@@ -512,8 +513,13 @@ func _isim_dokun(e: InputEvent) -> void:
 		return
 	get_viewport().set_input_as_handled()
 	_isim.release_focus()
+	var simdi := Time.get_ticks_msec()
+	if simdi - _isim_son < 1500:
+		return   # dokunma + taklit fare olayı iki kez gelir
+	_isim_son = simdi
 	var js := "window.prompt('Adın nedir?', %s)" % JSON.stringify(_isim.text)
 	var r = JavaScriptBridge.eval(js)
+	_isim_son = Time.get_ticks_msec()
 	if r == null:
 		return
 	var t := str(r).strip_edges().substr(0, 16)

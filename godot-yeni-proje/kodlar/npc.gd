@@ -46,6 +46,8 @@ func kur(oyun: Node3D) -> void:
 		var ck := "k" if g[0] == "f" else "e"
 		if str(d.get("gorunum", "")) == "mur":
 			k.kur("m", "murat", false, true)
+			k.tool_id = "zipkinAtici"
+			k.gun_a = 0.75
 		elif ResourceLoader.exists("res://varliklar/karakterler/npc_%s_%s.glb" % [slug, ck]):
 			k.kur(g[0], "npc_" + slug, false, true)
 		else:

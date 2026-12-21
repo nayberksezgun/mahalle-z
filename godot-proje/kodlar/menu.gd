@@ -22,6 +22,7 @@ var _cilt_dugmeleri: Array = []
 var _sac_dugmeleri: Array = []
 var _cins_dugmeleri: Array = []
 var _isim: LineEdit
+var _isim_son: int = -9999
 var _donus := 0.0
 
 
@@ -124,7 +125,7 @@ func _ana_kur2() -> void:
 	slogan.modulate = Color(1, 1, 1, 0.92)
 	_golge(slogan)
 	v.add_child(slogan)
-	var surum := UI.etiket("v0.2.141 · 2026-12-21", 11, Color("#f1e8d6"), 600)
+	var surum := UI.etiket("v0.2.142 · 2026-12-21", 11, Color("#f1e8d6"), 600)
 	surum.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	surum.modulate = Color(1, 1, 1, 0.8)
 	_golge(surum)
@@ -494,8 +495,13 @@ func _isim_dokun(e: InputEvent) -> void:
 		return
 	get_viewport().set_input_as_handled()
 	_isim.release_focus()
+	var simdi := Time.get_ticks_msec()
+	if simdi - _isim_son < 1500:
+		return   # dokunma + taklit fare olayı iki kez gelir
+	_isim_son = simdi
 	var js := "window.prompt('Adın nedir?', %s)" % JSON.stringify(_isim.text)
 	var r = JavaScriptBridge.eval(js)
+	_isim_son = Time.get_ticks_msec()
 	if r == null:
 		return
 	var t := str(r).strip_edges().substr(0, 16)

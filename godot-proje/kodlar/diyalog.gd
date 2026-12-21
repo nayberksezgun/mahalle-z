@@ -59,6 +59,9 @@ func _ready() -> void:
 func soyle(ad: String, metin: String, secenekler: Array, devam: Callable) -> void:
 	## secenekler: [[etiket, Callable], ...]; boşsa tek "Devam" düğmesi.
 	kutu.visible = true
+	var ata := get_parent()
+	if ata != null and "vur_basili" in ata:
+		ata.vur_basili = false   # konuşma açılırken basılı kalan vuruş düğmesi takılı kalmasın
 	ad_l.text = ad
 	metin_l.text = metin
 	for c in dugmeler.get_children():

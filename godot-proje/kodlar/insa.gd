@@ -566,14 +566,22 @@ func _tavuk_node() -> Node3D:
 		mi.material_override = m
 		mi.position = p
 		n.add_child(mi)
-	kutu.call(Vector3(0, 0.28, 0), Vector3(0.28, 0.24, 0.4), Color("#f2eee2"))
-	kutu.call(Vector3(0, 0.46, 0.2), Vector3(0.14, 0.2, 0.14), Color("#f2eee2"))
-	kutu.call(Vector3(0, 0.58, 0.2), Vector3(0.05, 0.07, 0.1), Color("#c8302a"))
-	kutu.call(Vector3(0, 0.45, 0.3), Vector3(0.05, 0.04, 0.07), Color("#e0a030"))
-	kutu.call(Vector3(0, 0.36, -0.22), Vector3(0.1, 0.16, 0.1), Color("#d8d0bc"))
-	kutu.call(Vector3(-0.07, 0.08, 0), Vector3(0.04, 0.16, 0.04), Color("#e0a030"))
-	kutu.call(Vector3(0.07, 0.08, 0), Vector3(0.04, 0.16, 0.04), Color("#e0a030"))
-	n.scale = Vector3(1.3, 1.3, 1.3)
+	kutu.call(Vector3(0, 0.2, 0), Vector3(0.2, 0.17, 0.28), Color("#f2eee2"))        # gövde
+	kutu.call(Vector3(0, 0.21, 0.12), Vector3(0.21, 0.18, 0.09), Color("#ece6d6"))   # göğüs
+	kutu.call(Vector3(0, 0.325, 0.15), Vector3(0.09, 0.13, 0.09), Color("#f2eee2"))  # boyun/baş
+	kutu.call(Vector3(0, 0.41, 0.15), Vector3(0.03, 0.05, 0.07), Color("#c8302a"))   # ibik
+	kutu.call(Vector3(0, 0.32, 0.205), Vector3(0.04, 0.03, 0.05), Color("#e0a030"))  # gaga
+	kutu.call(Vector3(0, 0.275, 0.195), Vector3(0.025, 0.04, 0.02), Color("#c8302a")) # gerdan
+	kutu.call(Vector3(-0.047, 0.34, 0.17), Vector3(0.012, 0.02, 0.02), Color("#1a1a1a"))
+	kutu.call(Vector3(0.047, 0.34, 0.17), Vector3(0.012, 0.02, 0.02), Color("#1a1a1a"))
+	kutu.call(Vector3(0, 0.27, -0.16), Vector3(0.07, 0.14, 0.06), Color("#d8d0bc"))   # kuyruk
+	kutu.call(Vector3(-0.11, 0.21, -0.01), Vector3(0.025, 0.11, 0.2), Color("#e4dccb")) # kanatlar
+	kutu.call(Vector3(0.11, 0.21, -0.01), Vector3(0.025, 0.11, 0.2), Color("#e4dccb"))
+	kutu.call(Vector3(-0.045, 0.055, 0.0), Vector3(0.03, 0.11, 0.03), Color("#e0a030")) # bacaklar
+	kutu.call(Vector3(0.045, 0.055, 0.0), Vector3(0.03, 0.11, 0.03), Color("#e0a030"))
+	kutu.call(Vector3(-0.045, 0.01, 0.025), Vector3(0.05, 0.02, 0.08), Color("#e0a030")) # ayaklar
+	kutu.call(Vector3(0.045, 0.01, 0.025), Vector3(0.05, 0.02, 0.08), Color("#e0a030"))
+	n.scale = Vector3(1.15, 1.15, 1.15)
 	return n
 
 

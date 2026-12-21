@@ -72,7 +72,9 @@ func _murat_kur() -> void:
 	o.add_child(mk)
 	mk.ten = Color("#c89878")
 	mk.sac = Color("#2a2018")
-	mk.kur("m", "ask")   # web: zeytin yeşili ceketli Murat
+	mk.kur("m", "murat", false, true)
+	mk.tool_id = "zipkinAtici"
+	mk.gun_a = 0.75
 	mk.poz()
 	mg = MeshInstance3D.new()
 	mg.mesh = Modeller._meshler_ham.get("shadow")

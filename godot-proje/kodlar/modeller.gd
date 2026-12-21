@@ -17,6 +17,54 @@ func _ready() -> void:
 			if c is MeshInstance3D and c.mesh:
 				_meshler_ham[String(c.name)] = c.mesh
 		sahne.free()
+	_meshler_ham["tool_tabanca"] = _tabanca_mesh()
+
+
+## Tabanca: yeni, daha ince ve ayrıntılı model (namlu, sürgü, kabza, tetik koruması, nişangah)
+static func _tabanca_mesh() -> ArrayMesh:
+	var kutular := [
+		[-.028, -.03, -.02, .028, .036, .27, "#6b707a"],     # sürgü
+		[-.017, -.014, .27, .017, .022, .315, "#1d1e22"],   # namlu ucu
+		[-.026, -.062, -.02, .026, -.03, .17, "#2a2c30"],   # gövde
+		[-.026, -.098, -.036, .026, -.062, .025, "#5a3a22"], # kabza üst
+		[-.026, -.145, -.05, .026, -.098, .008, "#4a2e1a"],  # kabza alt (eğik)
+		[-.02, -.078, .05, .02, -.062, .09, "#2a2c30"],     # tetik koruması
+		[-.007, -.072, .055, .007, -.05, .066, "#9aa0aa"],   # tetik
+		[-.006, .036, .245, .006, .052, .265, "#d8dce2"],    # arpacık
+		[-.014, .036, -.005, .014, .05, .018, "#d8dce2"],    # arka nişangah
+	]
+	var v := PackedVector3Array()
+	var n := PackedVector3Array()
+	var c := PackedColorArray()
+	var idx := PackedInt32Array()
+	for b in kutular:
+		var a := Vector3(b[0], b[1], b[2])
+		var z := Vector3(b[3], b[4], b[5])
+		var col := Color(b[6])
+		var yuz := [
+			[Vector3(1, 0, 0), [Vector3(z.x, a.y, a.z), Vector3(z.x, z.y, a.z), Vector3(z.x, z.y, z.z), Vector3(z.x, a.y, z.z)]],
+			[Vector3(-1, 0, 0), [Vector3(a.x, a.y, z.z), Vector3(a.x, z.y, z.z), Vector3(a.x, z.y, a.z), Vector3(a.x, a.y, a.z)]],
+			[Vector3(0, 1, 0), [Vector3(a.x, z.y, a.z), Vector3(a.x, z.y, z.z), Vector3(z.x, z.y, z.z), Vector3(z.x, z.y, a.z)]],
+			[Vector3(0, -1, 0), [Vector3(a.x, a.y, z.z), Vector3(a.x, a.y, a.z), Vector3(z.x, a.y, a.z), Vector3(z.x, a.y, z.z)]],
+			[Vector3(0, 0, 1), [Vector3(z.x, a.y, z.z), Vector3(z.x, z.y, z.z), Vector3(a.x, z.y, z.z), Vector3(a.x, a.y, z.z)]],
+			[Vector3(0, 0, -1), [Vector3(a.x, a.y, a.z), Vector3(a.x, z.y, a.z), Vector3(z.x, z.y, a.z), Vector3(z.x, a.y, a.z)]],
+		]
+		for f in yuz:
+			var t := v.size()
+			for p in f[1]:
+				v.append(p)
+				n.append(f[0])
+				c.append(col)
+			idx.append_array([t, t + 1, t + 2, t, t + 2, t + 3])
+	var arr := []
+	arr.resize(Mesh.ARRAY_MAX)
+	arr[Mesh.ARRAY_VERTEX] = v
+	arr[Mesh.ARRAY_NORMAL] = n
+	arr[Mesh.ARRAY_COLOR] = c
+	arr[Mesh.ARRAY_INDEX] = idx
+	var m := ArrayMesh.new()
+	m.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arr)
+	return m
 
 
 ## Malzeme: dokulu mu, ağaç gibi oyuncunun önündeyse seyrelsin mi, renk tonu, parlama
