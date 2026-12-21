@@ -65,7 +65,7 @@ func _zemin() -> void:
 	# web: linear-gradient(.88 üst, .28 %24, 0 %46, .88 alt)
 	var g := Gradient.new()
 	g.offsets = PackedFloat32Array([0.0, 0.22, 0.42, 0.55, 1.0])
-	g.colors = PackedColorArray([Color(0.024, 0.024, 0.02, 0.85), Color(0.024, 0.024, 0.02, 0.35), Color(0.03, 0.025, 0.02, 0.45), Color(0.03, 0.025, 0.02, 0.78), Color(0.03, 0.025, 0.02, 0.92)])
+	g.colors = PackedColorArray([Color(0.024, 0.024, 0.02, 0.85), Color(0.024, 0.024, 0.02, 0.35), Color(0.03, 0.025, 0.02, 0.3), Color(0.03, 0.025, 0.02, 0.6), Color(0.03, 0.025, 0.02, 0.85)])
 	var gt := GradientTexture2D.new()
 	gt.gradient = g
 	gt.fill_from = Vector2(0, 0)
@@ -136,7 +136,7 @@ func _ana_kur2() -> void:
 	sp.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
 	sp.add_child(slogan)
 	v.add_child(sp)
-	var surum := UI.etiket("v0.2.154 · 2026-12-21", 11, Color("#f1e8d6"), 600)
+	var surum := UI.etiket("v0.2.155 · 2026-12-21", 11, Color("#f1e8d6"), 600)
 	surum.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	surum.modulate = Color(1, 1, 1, 0.8)
 	_golge(surum)
