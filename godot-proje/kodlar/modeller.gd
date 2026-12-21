@@ -18,6 +18,7 @@ func _ready() -> void:
 				_meshler_ham[String(c.name)] = c.mesh
 		sahne.free()
 	_meshler_ham["tool_tabanca"] = _tabanca_mesh()
+	_aletleri_kur()
 
 
 ## Tabanca: yeni, daha ince ve ayrıntılı model (namlu, sürgü, kabza, tetik koruması, nişangah)
@@ -65,6 +66,87 @@ static func _tabanca_mesh() -> ArrayMesh:
 	var m := ArrayMesh.new()
 	m.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arr)
 	return m
+
+
+const ALET_ES := {
+	"tabanca": "tabanca", "zipkinAtici": "zipkinAtici", "tasBalta": "tasBalta", "tasKazma": "tasKazma",
+	"civili": "sopa", "tahtaOlta": "tasOlta", "tasOlta": "tasOlta", "demirOlta": "tasOlta", "celikOlta": "tasOlta",
+	"cekic": "cekic", "bicak": "bicak", "mizrak": "mizrak", "levye": "levye", "beysbol": "beysbol",
+	"demirBalta": "demirBalta", "demirKazma": "demirKazma",
+}
+
+
+## Elle çizilmiş alet resimlerinden (varliklar/aletler/*.png) piksel-kalınlaştırılmış alet modeli üretir.
+## Resmin üstü aletin ucu, altı sapı; z ekseni boyunca uzanır, y sağ-sol, x kalınlık.
+static func _alet_mesh(resim: Image, uz: float, z0: float, gx: float) -> ArrayMesh:
+	var w := resim.get_width()
+	var h := resim.get_height()
+	var s: float = uz / float(h)
+	var sx: float = minf(s, 0.02)
+	var kat := 3
+	var v := PackedVector3Array()
+	var n := PackedVector3Array()
+	var c := PackedColorArray()
+	var idx := PackedInt32Array()
+	var ek := func(p: Array, nm: Vector3, col: Color) -> void:
+		var t := v.size()
+		for q in p:
+			v.append(q)
+			n.append(nm)
+			c.append(col)
+		idx.append_array([t, t + 1, t + 2, t, t + 2, t + 3])
+	var dolu := func(px: int, py: int) -> bool:
+		return px >= 0 and py >= 0 and px < w and py < h and resim.get_pixel(px, py).a > 0.5
+	var x0: float = -0.5 * kat * sx
+	var x1: float = 0.5 * kat * sx
+	for py in h:
+		for px in w:
+			if not dolu.call(px, py):
+				continue
+			var col := resim.get_pixel(px, py)
+			col.a = 1.0
+			var yb: float = -(float(px) - gx * w) * s - s * 0.5
+			var ya: float = yb + s
+			var zt: float = (float(h - py)) * s - z0
+			var zb: float = zt - s
+			var yl := Vector3(0, 1, 0)
+			# ön ve arka yüzler
+			ek.call([Vector3(x1, yb, zb), Vector3(x1, ya, zb), Vector3(x1, ya, zt), Vector3(x1, yb, zt)], Vector3(1, 0, 0), col)
+			ek.call([Vector3(x0, yb, zt), Vector3(x0, ya, zt), Vector3(x0, ya, zb), Vector3(x0, yb, zb)], Vector3(-1, 0, 0), col)
+			var yan := col.darkened(0.25)
+			if not dolu.call(px, py - 1):   # üst
+				ek.call([Vector3(x0, yb, zt), Vector3(x1, yb, zt), Vector3(x1, ya, zt), Vector3(x0, ya, zt)], Vector3(0, 0, 1), yan)
+			if not dolu.call(px, py + 1):   # alt
+				ek.call([Vector3(x0, ya, zb), Vector3(x1, ya, zb), Vector3(x1, yb, zb), Vector3(x0, yb, zb)], Vector3(0, 0, -1), yan)
+			if not dolu.call(px - 1, py):   # +y yan (resimde sol)
+				ek.call([Vector3(x1, ya, zb), Vector3(x0, ya, zb), Vector3(x0, ya, zt), Vector3(x1, ya, zt)], Vector3(0, 1, 0), yan)
+			if not dolu.call(px + 1, py):   # -y yan (resimde sağ)
+				ek.call([Vector3(x0, yb, zb), Vector3(x1, yb, zb), Vector3(x1, yb, zt), Vector3(x0, yb, zt)], Vector3(0, -1, 0), yan)
+	var arr := []
+	arr.resize(Mesh.ARRAY_MAX)
+	arr[Mesh.ARRAY_VERTEX] = v
+	arr[Mesh.ARRAY_NORMAL] = n
+	arr[Mesh.ARRAY_COLOR] = c
+	arr[Mesh.ARRAY_INDEX] = idx
+	var m := ArrayMesh.new()
+	m.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arr)
+	return m
+
+
+func _aletleri_kur() -> void:
+	var f := FileAccess.open("res://varliklar/aletler/spec.json", FileAccess.READ)
+	if f == null:
+		return
+	var spec: Dictionary = JSON.parse_string(f.get_as_text())
+	for id in ALET_ES:
+		var k: String = ALET_ES[id]
+		if not spec.has(k):
+			continue
+		var tx: Texture2D = load("res://varliklar/aletler/%s.png" % k)
+		if tx == null:
+			continue
+		var sp: Dictionary = spec[k]
+		_meshler_ham["tool_" + id] = _alet_mesh(tx.get_image(), float(sp.len), float(sp.z0), float(sp.gx))
 
 
 ## Malzeme: dokulu mu, ağaç gibi oyuncunun önündeyse seyrelsin mi, renk tonu, parlama
