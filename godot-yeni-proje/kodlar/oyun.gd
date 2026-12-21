@@ -1258,6 +1258,7 @@ func _golge_mat(a: float) -> ShaderMaterial:
 ## Helikopter girişi yerine: aynı başlangıç ekipmanı ve ipuçlarıyla doğrudan oyuna başla
 func _hizli_basla() -> void:
 	Oturum.giris = false
+	add_child(preload("res://kodlar/heli_giris.gd").new())
 	fx = 0.0
 	fz = 1.0
 	var j: Dictionary = Oturum.meslek()
