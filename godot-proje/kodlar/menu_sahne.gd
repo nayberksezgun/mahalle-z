@@ -109,10 +109,10 @@ func _duman(p: Vector2, adet: int, yay: float) -> void:
 	d.gravity = Vector2(14, -4)
 	d.initial_velocity_min = 8.0
 	d.initial_velocity_max = 20.0
-	d.scale_amount_min = 10.0
-	d.scale_amount_max = 26.0
+	d.scale_amount_min = 5.0
+	d.scale_amount_max = 11.0
 	var dg := Gradient.new()
-	dg.colors = PackedColorArray([Color(0.12, 0.12, 0.13, 0.0), Color(0.12, 0.12, 0.14, 0.32), Color(0.1, 0.1, 0.12, 0.0)])
+	dg.colors = PackedColorArray([Color(0.12, 0.12, 0.13, 0.0), Color(0.12, 0.12, 0.14, 0.1), Color(0.1, 0.1, 0.12, 0.0)])
 	d.color_ramp = dg
 	var tex := _radyal(Color(1, 1, 1, 1), Color(1, 1, 1, 0))
 	d.texture = tex
