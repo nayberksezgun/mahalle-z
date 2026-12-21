@@ -218,7 +218,7 @@ func _a_durum() -> Dictionary:
 
 func _yazi_ciz() -> void:
 	var ad := _a_durum()
-	var piv := Vector2(169.4, 83.53510895883777)
+	var piv := Vector2(459.5 / 826.0 * 300.0, 83.5)
 	_yc.draw_set_transform(piv + Vector2(0, roundf(float(ad.dy))), deg_to_rad(float(ad.rot)), Vector2(1, float(ad.sy)))
 	_yc.draw_texture_rect(_tita, Rect2(-piv, Vector2(300, 83.53510895883777)), false, Color(1, 1, 1, float(ad.op)))
 	_yc.draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
