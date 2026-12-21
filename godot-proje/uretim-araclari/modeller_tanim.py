@@ -1,0 +1,311 @@
+#!/usr/bin/env python3
+"""Mahalle Z yeni voxel modeller: baraka, yatak, tezgâh, çit, kamp ateşi, tavuk, kümes, ağaç, kaya.
+Çalıştır: python3 modeller_tanim.py ../varliklar/yeni_objeler.glb"""
+import sys
+import numpy as np
+from voxel_modeller import Voxel, centre, yaz_glb, hexc, hs
+
+AHSAP = ['#7a5a3a', '#6b4d31', '#8a6844', '#5f452c']
+ESKI = ['#6e5239', '#5a4330', '#7d6246', '#4f3a28']
+
+
+def tahta(i, j, k, pal=AHSAP, yon='x', satir=3):
+    """Yatay tahta bandı: her satır biraz farklı ton, bantlar arası koyu çizgi."""
+    s = j // satir
+    c = hexc(pal[int(hs(s, 3, 0) * len(pal)) % len(pal)])
+    if j % satir == 0:
+        c = c * 0.78
+    return c
+
+
+def dikey(i, j, k, pal=AHSAP):
+    s = i // 2 + k // 2
+    c = hexc(pal[int(hs(s, 5, 1) * len(pal)) % len(pal)])
+    return c * (0.8 if (i % 2 == 0 and k % 2 == 0) else 1.0)
+
+
+def baraka():
+    v = Voxel(0.05)
+    W, H = 1.2, 1.1        # duvar yarı genişlik (x), yükseklik
+    Z0, Z1 = -1.05, 1.2    # arka/ön duvar
+    # taban kütükleri
+    v.box(-W - 0.05, 0, Z0 - 0.05, W + 0.05, 0.1, Z1 + 0.05, '#5a452e')
+    # arka, yan duvarlar: yatay tahtalar
+    v.box(-W, 0.1, Z0, W, H, Z0 + 0.1, lambda i, j, k: tahta(i, j, k, ESKI))
+    v.box(-W, 0.1, Z0, -W + 0.1, H, Z1, lambda i, j, k: tahta(i, j, k, AHSAP))
+    v.box(W - 0.1, 0.1, Z0, W, H, Z1, lambda i, j, k: tahta(i, j, k, AHSAP))
+    # ön duvar: kapının iki yanı dikey tahta
+    kx = 0.3
+    v.box(-W, 0.1, Z1 - 0.1, -kx, H, Z1, lambda i, j, k: dikey(i, j, k, ESKI))
+    v.box(kx, 0.1, Z1 - 0.1, W, H, Z1, lambda i, j, k: dikey(i, j, k, ESKI))
+    v.box(-kx, 0.95, Z1 - 0.1, kx, H, Z1, '#5f452c')       # kapı üstü
+    # iç karanlık
+    v.box(-kx, 0.1, Z1 - 0.1, kx, 0.95, Z1 - 0.05, '#1a1410', jit=0.02)
+    # kapı pervazı
+    v.box(-kx - 0.06, 0.1, Z1 - 0.02, -kx, 1.0, Z1 + 0.04, '#4a3622')
+    v.box(kx, 0.1, Z1 - 0.02, kx + 0.06, 1.0, Z1 + 0.04, '#4a3622')
+    v.box(-kx - 0.06, 0.95, Z1 - 0.02, kx + 0.06, 1.02, Z1 + 0.04, '#4a3622')
+    # kumaş perde (kapının önünde, yırtık alt kenar)
+    def perde(i, j, k):
+        if j * 0.05 < 0.2 and hs(i, j, 9) < 0.45 and (i % 2 == 0):
+            return None
+        return hexc('#d8cdb0') * (0.92 + 0.08 * hs(i, 1, 2))
+    v.box(-0.22, 0.12, Z1 + 0.02, 0.22, 0.95, Z1 + 0.07, perde)
+    v.box(-0.27, 0.93, Z1 + 0.0, 0.27, 1.0, Z1 + 0.1, '#6a4c30')   # perde çubuğu
+    # köşe direkleri
+    for sx in (-1, 1):
+        for z in (Z0, Z1 - 0.15):
+            x0 = sx * W - (0.0 if sx > 0 else -0.0)
+            v.box(sx * W - 0.08 if sx > 0 else sx * W - 0.02, 0.0, z - 0.02, sx * W + 0.02 if sx > 0 else sx * W + 0.08, H + 0.12, z + 0.18, '#4f3a28')
+    # yatay çapraz destek (ön duvar)
+    v.line((-W + 0.05, 0.2, Z1 + 0.03), (-kx - 0.1, 0.9, Z1 + 0.03), '#5a432c', 2)
+    # çatı: ön/arka eğimli, sırt x boyunca
+    ridge = 1.8
+    eave = H + 0.05
+    zc = (Z0 + Z1) / 2
+    half = (Z1 - Z0) / 2 + 0.25
+    xs0, xs1 = -W - 0.25, W + 0.25
+    for ci in range(int(xs0 / 0.05), int(xs1 / 0.05) + 1):
+        x = ci * 0.05
+        for ck in range(int((zc - half) / 0.05), int((zc + half) / 0.05) + 1):
+            z = ck * 0.05
+            t = abs(z - zc) / half
+            y = ridge - (ridge - eave) * t
+            ý = y
+            front = z > zc
+            # çatı kaplaması: tahta kaplama + prelit bez
+            # bez parçaları (ön eğim): mavi, yeşil, bej; arka eğim: bej-mavi
+            u = (x - xs0) / (xs1 - xs0)
+            kum = None
+            if front:
+                if u < 0.34:
+                    kum = '#6f9ec4'
+                elif u < 0.66:
+                    kum = '#7aa56e'
+                else:
+                    kum = '#cdbd96'
+                # ortada tahta yama
+                if 0.38 < u < 0.62 and 0.25 < t < 0.55:
+                    kum = None
+            else:
+                kum = '#6f9ec4' if u < 0.5 else '#cdbd96'
+                if u > 0.55 and t > 0.45:
+                    kum = '#7aa56e'
+            alt = ý - 0.07
+            for yy in np.arange(alt, ý + 0.001, 0.05):
+                col = hexc(AHSAP[int(hs(ci // 2, ck // 1, 4) * 4) % 4])
+                if kum is not None and yy > ý - 0.04:
+                    col = hexc(kum) * (0.93 + 0.1 * hs(ci, ck, 5))
+                    # bez kıvrımı
+                    if ck % 6 == 0:
+                        col = col * 0.9
+                v.put(x, yy, z, col, 0.03)
+    # kenar kirişleri (çıkıntılı gövde kütükleri)
+    for sz_ in (-1, 1):
+        zz = zc + sz_ * (half - 0.05)
+        v.box(xs0 - 0.1, eave - 0.1, zz - 0.06, xs1 + 0.1, eave, zz + 0.06, '#4a3622')
+    v.box(xs0 - 0.05, ridge - 0.02, zc - 0.07, xs1 + 0.05, ridge + 0.08, zc + 0.07, '#4a3622')
+    # halatlar (çaprazlama)
+    for off in (-0.55, 0.35):
+        for sgn in (1, -1):
+            za = zc + sgn * (half - 0.05)
+            v.line((off, eave + 0.04, za), (off + 0.5, ridge + 0.04, zc + sgn * 0.02), '#cdb27a', 1)
+    # tahta yama (bez üstü, ön eğim)
+    for q in range(5):
+        x = -0.3 + q * 0.14
+        v.box(x, 1.48, 0.32, x + 0.12, 1.5, 0.8, lambda i, j, k: hexc(AHSAP[(i + k) % 4]) * 1.05)
+    # çatı taşları
+    for (x, z) in ((-1.2, 0.5), (1.2, 0.45), (-0.9, -0.55), (0.8, -0.6), (0.0, 0.95)):
+        t = abs(z - zc) / half
+        y = ridge - (ridge - eave) * t
+        v.box(x - 0.1, y + 0.02, z - 0.1, x + 0.1, y + 0.18, z + 0.1, '#8a8a86', 0.1)
+    # yan destek sırığı
+    v.line((W + 0.3, 0.0, Z1 - 0.1), (W - 0.1, 1.0, Z1 - 0.25), '#5a432c', 2)
+    v.line((-W - 0.3, 0.0, 0.2), (-W + 0.0, 1.0, 0.1), '#5a432c', 2)
+    # basamak
+    v.box(-0.35, 0, Z1 + 0.1, 0.35, 0.08, Z1 + 0.3, lambda i, j, k: tahta(i, j + k, k, AHSAP, satir=2))
+    return centre(v)
+
+
+def yatak():
+    v = Voxel(0.05)
+    # ayaklar ve çerçeve
+    for x in (-0.42, 0.34):
+        for z in (-0.95, 0.85):
+            v.box(x, 0, z, x + 0.1, 0.3, z + 0.1, '#5a432c')
+    v.box(-0.45, 0.2, -0.95, 0.45, 0.3, 0.95, lambda i, j, k: tahta(i, j, k, AHSAP, satir=2))
+    # baş ucu
+    v.box(-0.45, 0.2, -1.0, 0.45, 0.7, -0.9, lambda i, j, k: dikey(i, j, k, AHSAP))
+    v.box(-0.45, 0.2, 0.9, 0.45, 0.42, 0.98, lambda i, j, k: dikey(i, j, k, AHSAP))
+    # şilte
+    v.box(-0.4, 0.3, -0.9, 0.4, 0.42, 0.9, '#d7ccae')
+    # yamalı battaniye (yeşil/mavi/kahve karolar)
+    def bat(i, j, k):
+        if k * 0.05 < -0.1:
+            return None
+        s = ((i // 4) + (k // 4)) % 3
+        return ['#7aa56e', '#6f9ec4', '#a9835a'][s]
+    v.box(-0.42, 0.4, -0.1, 0.42, 0.46, 0.92, bat)
+    # yastık
+    v.box(-0.3, 0.42, -0.85, 0.3, 0.52, -0.4, '#ece3c8')
+    return centre(v)
+
+
+def tezgah():
+    v = Voxel(0.05)
+    for x in (-0.68, 0.58):
+        for z in (-0.33, 0.23):
+            v.box(x, 0, z, x + 0.1, 0.8, z + 0.1, '#5a432c')
+    v.box(-0.7, 0.8, -0.35, 0.7, 0.9, 0.35, lambda i, j, k: tahta(i, j, k, AHSAP, satir=2) if False else hexc(AHSAP[(k // 2) % 4]) * (0.8 if k % 2 == 0 else 1.0))
+    # alt raf
+    v.box(-0.6, 0.25, -0.3, 0.6, 0.3, 0.3, '#5f452c')
+    # çapraz destekler
+    v.line((-0.6, 0.35, -0.3), (-0.6, 0.78, -0.05), '#4f3a28', 2)
+    v.line((0.6, 0.35, -0.3), (0.6, 0.78, -0.05), '#4f3a28', 2)
+    # üst: alet kutusu, testere, çekiç, mengene
+    v.box(-0.1, 0.9, -0.28, 0.25, 1.0, -0.05, '#7c5a36')
+    v.box(-0.1, 1.0, -0.27, 0.25, 1.1, -0.25, '#7c5a36')
+    v.box(-0.1, 1.0, -0.08, 0.25, 1.1, -0.06, '#7c5a36')
+    v.box(-0.1, 1.1, -0.27, 0.25, 1.15, -0.06, '#8c8c88')
+    v.box(-0.55, 0.9, 0.05, 0.05, 0.93, 0.1, '#b9bec6')    # testere
+    v.box(-0.55, 0.9, 0.1, -0.35, 0.92, 0.2, '#a9835a')
+    v.box(0.35, 0.9, 0.0, 0.6, 0.95, 0.05, '#5a432c')       # çekiç sapı
+    v.box(0.55, 0.9, -0.05, 0.65, 1.0, 0.1, '#8c8f94')
+    v.box(-0.62, 0.9, -0.3, -0.42, 1.05, -0.12, '#6b6e75')   # mengene
+    return centre(v)
+
+
+def cit():
+    v = Voxel(0.04)
+    for x in (-0.46, 0.38):
+        v.box(x, 0, -0.06, x + 0.08, 1.1, 0.06, '#5a432c')
+    for y in (0.35, 0.8):
+        v.box(-0.5, y, -0.04, 0.5, y + 0.1, 0.04, lambda i, j, k: hexc(AHSAP[(i // 3) % 4]))
+    for n in range(9):
+        x = -0.38 + n * 0.095
+        v.box(x, 0.05, -0.03, x + 0.06, 1.0 + 0.04 * (n % 3), 0.03, lambda i, j, k: hexc(ESKI[(i + n) % 4]))
+    return centre(v)
+
+
+def ates():
+    v = Voxel(0.04)
+    import math
+    for a in range(10):
+        t = a / 10 * 2 * math.pi
+        x, z = math.cos(t) * 0.42, math.sin(t) * 0.42
+        v.box(x - 0.09, 0, z - 0.09, x + 0.09, 0.14 + 0.04 * (a % 2), z + 0.09, ['#8a8a86', '#767672', '#9a9a95'][a % 3], 0.1)
+    # odunlar
+    v.line((-0.25, 0.08, -0.2), (0.25, 0.14, 0.2), '#6a4a2c', 3)
+    v.line((0.25, 0.08, -0.2), (-0.25, 0.14, 0.2), '#5a3c22', 3)
+    v.box(-0.2, 0, -0.2, 0.2, 0.06, 0.2, '#2a2420')    # kül
+    return centre(v)
+
+
+def tavuk():
+    v = Voxel(0.025)
+    B = '#f3efe3'
+    v.box(-0.09, 0.12, -0.12, 0.09, 0.27, 0.12, B)          # gövde
+    v.box(-0.09, 0.14, 0.1, 0.09, 0.3, 0.17, '#ece6d6')      # göğüs
+    v.box(-0.04, 0.27, 0.1, 0.04, 0.4, 0.17, B)              # boyun
+    v.box(-0.045, 0.34, 0.1, 0.045, 0.44, 0.2, B)           # kafa
+    v.box(-0.015, 0.44, 0.12, 0.015, 0.5, 0.18, '#c8302a')   # ibik
+    v.box(-0.02, 0.37, 0.2, 0.02, 0.4, 0.24, '#e0a030')      # gaga
+    v.box(-0.012, 0.3, 0.17, 0.012, 0.35, 0.2, '#c8302a')    # gerdan
+    v.box(-0.05, 0.38, 0.17, -0.04, 0.41, 0.2, '#1a1a1a')
+    v.box(0.04, 0.38, 0.17, 0.05, 0.41, 0.2, '#1a1a1a')
+    v.box(-0.03, 0.22, -0.2, 0.03, 0.36, -0.12, '#d8d0bc')   # kuyruk
+    v.box(-0.115, 0.15, -0.08, -0.09, 0.26, 0.07, '#e2d9c6')  # kanatlar
+    v.box(0.09, 0.15, -0.08, 0.115, 0.26, 0.07, '#e2d9c6')
+    for x in (-0.04, 0.025):
+        v.box(x, 0.0, -0.01, x + 0.02, 0.12, 0.02, '#e0a030')
+        v.box(x - 0.01, 0.0, 0.0, x + 0.03, 0.02, 0.07, '#e0a030')
+    return centre(v)
+
+
+def kumes():
+    v = Voxel(0.04)
+    # ayaklar
+    for x in (-0.55, 0.47):
+        for z in (-0.42, 0.34):
+            v.box(x, 0, z, x + 0.08, 0.35, z + 0.08, '#4f3a28')
+    # gövde (yatay tahta)
+    v.box(-0.55, 0.35, -0.42, 0.55, 1.0, 0.42, lambda i, j, k: tahta(i, j, k, AHSAP, satir=3))
+    # kapı deliği (ön +z)
+    v.erase(-0.12, 0.35, 0.38, 0.12, 0.75, 0.43)
+    v.box(-0.12, 0.35, 0.38, 0.12, 0.75, 0.4, '#241b13', 0.02)
+    v.box(-0.12, 0.35, 0.39, 0.12, 0.38, 0.5, '#d6b85a')     # saman
+    # rampa
+    v.line((0.0, 0.0, 0.8), (0.0, 0.33, 0.45), '#6a4a2c', 4)
+    # pencere ızgara
+    v.box(0.2, 0.62, 0.38, 0.42, 0.85, 0.44, '#4a3622')
+    v.box(0.24, 0.66, 0.4, 0.38, 0.8, 0.45, '#2a2d33', 0.02)
+    # çatı: tek eğim
+    for ck in range(-14, 15):
+        z = ck * 0.04
+        y = 1.2 - (z + 0.5) * 0.35
+        for ci in range(-15, 15):
+            x = ci * 0.04
+            v.put(x, y, z, hexc(AHSAP[(ci // 3) % 4]) * 1.0, 0.04)
+            v.put(x, y - 0.04, z, hexc(AHSAP[(ci // 3) % 4]) * 0.85, 0.04)
+    # bez yama
+    v.box(0.0, 1.15 - 0.2, -0.1, 0.4, 1.17 - 0.2, 0.3, '#d9ceae')
+    return centre(v)
+
+
+def agac():
+    vs = []
+    for s in range(3):
+        v = Voxel(0.06)
+        import math
+        rnd = lambda a, b: (a + (b - a) * hs(s, a * 10, b * 10 + 7))
+        h = 1.3 + 0.3 * s
+        for y in np.arange(0, h, 0.06):
+            w = 0.14 - 0.03 * (y / h)
+            v.box(-w, y, -w, w, y + 0.06, w, lambda i, j, k: hexc(['#5a3f26', '#6a4a2c', '#4a321d'][(i + k) % 3]))
+        # kök
+        for ang in range(5):
+            a = ang * 1.26 + s
+            v.line((0, 0.2, 0), (math.cos(a) * 0.3, 0.0, math.sin(a) * 0.3), '#5a3f26', 2)
+        # taç: toplanmış yeşil küme
+        cs = [(0, h + 0.4, 0, 0.55), (-0.45, h + 0.1, 0.1, 0.4), (0.45, h + 0.15, -0.1, 0.42), (0.1, h + 0.1, 0.45, 0.4), (-0.1, h + 0.15, -0.45, 0.4), (0.0, h + 0.8, 0.0, 0.35)]
+        for (cx, cy, cz, r) in cs:
+            n = int(r / 0.06) + 1
+            for i in range(-n, n + 1):
+                for j in range(-n, n + 1):
+                    for k in range(-n, n + 1):
+                        d = (i * i + j * j + k * k) ** 0.5 * 0.06
+                        if d <= r and hs(i + int(cx * 10), j + int(cy * 10), k + int(cz * 10)) > 0.12:
+                            g = 0.55 + 0.35 * hs(i, j, k, 3) + 0.2 * (j / n)
+                            col = np.array([0.18, 0.42, 0.16]) * g + np.array([0.0, 0.05, 0.0])
+                            v.put(cx + i * 0.06, cy + j * 0.06, cz + k * 0.06, np.clip(col, 0, 1), 0.02)
+        vs.append(centre(v))
+    return vs
+
+
+def kaya():
+    out = []
+    for s in range(2):
+        v = Voxel(0.06)
+        w = 0.55 + 0.1 * s
+        for i in range(-12, 13):
+            for k in range(-12, 13):
+                x, z = i * 0.06, k * 0.06
+                d = (x * x + z * z) ** 0.5
+                top = (0.5 + 0.1 * s) * max(0.0, 1 - (d / w) ** 2) ** 0.7 + 0.1 * hs(i, k, s)
+                if top > 0.07:
+                    for y in np.arange(0, top, 0.06):
+                        g = 0.5 + 0.25 * hs(i, int(y * 20), k) + 0.15 * (y / 0.6)
+                        moss = hs(i + 5, k, 8) > 0.88 and y > top - 0.1
+                        col = np.array([0.38, 0.52, 0.28]) if moss else np.array([g, g * 1.02, g * 0.98])
+                        v.put(x, y, z, np.clip(col * 0.55, 0, 1), 0.02)
+        out.append(centre(v))
+    return out
+
+
+if __name__ == '__main__':
+    m = {'home_0': baraka(), 'bed': yatak(), 'bench': tezgah(), 'fenceSeg': cit(), 'fire': ates(), 'yeniTavuk': tavuk(), 'yeniKumes': kumes()}
+    for i, t in enumerate(agac()):
+        m['yeniAgac_%d' % i] = t
+    for i, t in enumerate(kaya()):
+        m['yeniKaya_%d' % i] = t
+    yaz_glb(m, sys.argv[1])

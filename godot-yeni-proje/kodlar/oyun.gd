@@ -3091,6 +3091,8 @@ var _nisan_bit := 0.0
 func _vurus_pozu() -> void:
 	# web: armA / armY / armZ
 	oyuncu.atk_var = vurus_t > 0
+	if insa_yon != null and not insa_yon.insaat.is_empty():
+		return
 	oyuncu.tool_id = "" if alet().id == "el" else str(alet().id)
 	# web: tabanca / menzilli aletler vuruşta sallanmaz, kol öne kalkar ve nişan alır
 	var ad: Dictionary = ALETLER.get(str(alet().id), {})

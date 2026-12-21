@@ -287,7 +287,14 @@ func _onayla() -> void:
 		o.envanter[id] -= int(Y2[2][id])
 		if o.envanter[id] <= 0:
 			o.envanter.erase(id)
-	yerlestir(k, gx, gz, rot, 0 if (k == "home" or k == "kumes") else 5, o.ic)
+	insaat = {"k": k, "x": gx, "z": gz, "r": rot, "t": 0.0, "s": INSAAT_SURE.get(k, 8.0), "ic": o.ic, "px": o.px, "pz": o.pz}
+	iptal()
+	return
+
+
+func _insaat_bitir(b: Dictionary) -> void:
+	var k: String = b.k
+	yerlestir(k, b.x, b.z, b.r, 0 if (k == "home" or k == "kumes") else 5, b.ic)
 	if k == "bed":
 		for hy in yapilar:
 			if hy.k == "home":
@@ -296,6 +303,7 @@ func _onayla() -> void:
 	o.xp_ekle(4)
 	Ses.cal("place", 0.9)
 	_guncelle()
+	var Y2: Array = YAPILAR[k]
 	if not var_mi(Y2[2]) or say(k) >= int(Y2[8]):
 		iptal()
 
@@ -307,14 +315,12 @@ func yerlestir(k: String, x: float, z: float, r: float, kul := 5, ic := false) -
 	if k == "kumes":
 		mi.mesh = null
 	var sev := clampi(int(kul), 0, 2) if k == "home" else 0
-	mi.mesh = null if k == "kumes" else Modeller.mesh("home_%d" % sev if k == "home" else (BOSTAN_MESH[bostan_sev] if k == "garden" else Y[4]), false, Color(0.75, 0.78, 0.85) if k == "barikat3" else Color(1, 1, 1), emit)
+	mi.mesh = Modeller.mesh("yeniKumes", false, Color(1, 1, 1), 0.0) if k == "kumes" else Modeller.mesh("home_%d" % sev if k == "home" else (BOSTAN_MESH[bostan_sev] if k == "garden" else Y[4]), false, Color(0.75, 0.78, 0.85) if k == "barikat3" else Color(1, 1, 1), emit)
 	mi.transform = Transform3D(Basis(Vector3.UP, r), Vector3(x, 0.0, z))
 	o.add_child(mi)
 	var y := {"k": k, "x": x, "z": z, "r": r, "node": mi, "kul": float(kul), "cd": 0.0, "dep": {}, "ic": ic}
 	if k == "collector":
 		y.kul = 0.0
-	if k == "kumes":
-		_kumes_gorsel(mi)
 	if k == "fire":
 		var fl := Modeller.mesh("flame", false, Color(1, 1, 1), 1.0)
 		var fm := MeshInstance3D.new()
@@ -950,7 +956,30 @@ func _tasi(k: String, al: bool) -> void:
 	_sandik_ciz()
 
 
+var insaat: Dictionary = {}
+const INSAAT_SURE := {"home": 20.0, "bed": 6.0, "chest": 5.0, "chest2": 7.0, "bench": 10.0, "fence": 15.0, "kumes": 12.0, "fire": 4.0, "garden": 10.0, "barikat": 15.0, "barikat3": 30.0}
+
+
+func _insaat_kare(dt: float) -> void:
+	if insaat.is_empty():
+		return
+	var yakin: bool = Vector2(o.px - float(insaat.x), o.pz - float(insaat.z)).length() < 5.0
+	if yakin:
+		insaat.t += dt
+		o.oyuncu.tool_id = "cekic"
+		o.oyuncu.gun_a = 0.5 + 0.7 * absf(sin(insaat.t * 7.0))
+		if fmod(insaat.t, 0.45) < dt:
+			Ses.cal("place", 0.6)
+	o.ipucu("İnşa ediliyor %%%d" % int(100.0 * insaat.t / insaat.s) if yakin else "İnşaata yaklaş")
+	if insaat.t >= insaat.s:
+		var b := insaat
+		insaat = {}
+		o.oyuncu.tool_id = ""
+		_insaat_bitir(b)
+
+
 func kare(dt: float) -> void:
+	_insaat_kare(dt)
 	if aktif != "":
 		_guncelle()
 	_isik_t += dt
