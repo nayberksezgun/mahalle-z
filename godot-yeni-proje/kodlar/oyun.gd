@@ -3704,6 +3704,8 @@ func _process(delta: float) -> void:
 			vur()
 	_vurus_pozu()
 	var hedef_y := -0.62 if yuzuyor else 0.0
+	if not yuzuyor and nehir_yon != null and nehir_yon.var_mi and nehir_yon._guverte(px, pz, nehir_yon.asama()):
+		hedef_y = 0.29
 	py += (hedef_y - py) * minf(1.0, dt * 7)
 	# karakter
 	oyuncu.position = Vector3(px, py, pz)
