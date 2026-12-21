@@ -92,6 +92,14 @@ func soyle(ad: String, metin: String, secenekler: Array, devam: Callable) -> voi
 
 func dizi(satirlar: Array, son: Callable, i := 0) -> void:
 	if i >= satirlar.size():
+		var ata := get_parent()
+		if ata != null and "joy_on" in ata:
+			ata.joy_on = false
+			ata.joy_id = -1
+			ata.joy_dx = 0.0
+			ata.joy_dy = 0.0
+		if ata != null and "oyuncu" in ata and ata.oyuncu != null:
+			ata.oyuncu.move = 0.0
 		son.call()
 		return
 	var a: Array = satirlar[i]
