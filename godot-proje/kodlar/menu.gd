@@ -61,6 +61,13 @@ func _zemin() -> void:
 	z.color = Color("#0a0907")
 	z.set_anchors_preset(Control.PRESET_FULL_RECT)
 	add_child(z)
+	var bg := TextureRect.new()
+	bg.texture = load("res://varliklar/menu_arka.png")
+	bg.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	bg.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
+	bg.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	bg.set_anchors_preset(Control.PRESET_FULL_RECT)
+	add_child(bg)
 	var arka := preload("res://kodlar/menu_arka.gd").new()
 	add_child(arka)
 	# web: linear-gradient(.88 üst, .28 %24, 0 %46, .88 alt)
@@ -125,7 +132,7 @@ func _ana_kur2() -> void:
 	slogan.modulate = Color(1, 1, 1, 0.92)
 	_golge(slogan)
 	v.add_child(slogan)
-	var surum := UI.etiket("v0.2.144 · 2026-12-21", 11, Color("#f1e8d6"), 600)
+	var surum := UI.etiket("v0.2.145 · 2026-12-21", 11, Color("#f1e8d6"), 600)
 	surum.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	surum.modulate = Color(1, 1, 1, 0.8)
 	_golge(surum)

@@ -302,8 +302,42 @@ def kaya():
     return out
 
 
+def bina():
+    v = Voxel(0.1)
+    W, D, H = 4.0, 2.4, 7.0
+    def duvar(i, j, k):
+        y = j * 0.1
+        kat = int(y // 2.3)
+        x = i * 0.1
+        pencere = (y % 2.3) > 1.0 and (y % 2.3) < 1.9 and (int(abs(x) * 10 // 9) % 2 == 0) and abs(x) < W - 0.4
+        if pencere:
+            return '#1b2024' if hs(i // 9, kat, 3) > 0.35 else '#3a4a50'
+        c = hexc('#8d8a80') * (0.85 + 0.15 * hs(i // 3, j // 3, 2))
+        if y % 2.3 < 0.12:
+            c = c * 0.7
+        return c
+    v.box(-W, 0, -D, W, H, D, duvar)
+    v.box(-W + 0.4, 0, D - 0.1, W - 0.4, H, D, duvar)
+    # çökmüş köşe
+    v.erase(W - 1.6, H - 1.8, -D, W, H, D)
+    v.erase(-W, H - 0.8, -D, -W + 1.0, H, D)
+    v.box(-W - 0.2, H - 0.8 if False else 0, -D - 0.2, W + 0.2, 0.3, D + 0.2, '#55524a')
+    # çatı parçası
+    v.box(-W, H, -D, W - 1.7, H + 0.2, D, '#4a4640')
+    # kapı
+    v.erase(-0.6, 0, D - 0.2, 0.6, 1.9, D + 0.1)
+    v.box(-0.6, 0, D - 0.3, 0.6, 1.9, D - 0.2, '#14110e')
+    # sarmaşık
+    for i in range(-35, 36):
+        for k in (D,):
+            if hs(i, 1, 6) > 0.6:
+                h = 0.5 + hs(i, 2, 6) * 3.0
+                v.box(i * 0.1, 0, k - 0.1, i * 0.1 + 0.1, h, k + 0.1, '#3f5a2e')
+    return centre(v)
+
+
 if __name__ == '__main__':
-    m = {'home_0': baraka(), 'bed': yatak(), 'bench': tezgah(), 'fenceSeg': cit(), 'fire': ates(), 'yeniTavuk': tavuk(), 'yeniKumes': kumes()}
+    m = {'home_0': baraka(), 'bed': yatak(), 'bench': tezgah(), 'fenceSeg': cit(), 'fire': ates(), 'yeniTavuk': tavuk(), 'yeniKumes': kumes(), 'yeniBina': bina()}
     for i, t in enumerate(agac()):
         m['yeniAgac_%d' % i] = t
     for i, t in enumerate(kaya()):
