@@ -89,6 +89,7 @@ const TESTLER := [
 		["g12", "Ahşap/Taş Barikat, Ayı Kapanı, Teneke Alarm, Yağmur Toplayıcı yeni voxel modelle kuruluyor"],
 		["g13", "Hafif çam ağaçları: iPad/eski telefonda akıcı, WebGL hatasıyla kapanma yok"],
 		["g14", "iPad: tavuk yakala, çantayı aç: WebGL hatası vermiyor (MSAA kapatıldı)"],
+		["g15", "Menü arka planı aydınlık: iskele, vapur ve helikopter net görünüyor, yazılar okunuyor"],
 		["g11", "Baraka, yatak, tezgâh, çit, kamp ateşi yeni voxel modelleriyle görünüyor"],
 	]],
 	["Kayıt", [
