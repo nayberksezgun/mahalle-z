@@ -61,7 +61,35 @@ static func stil(b: Button, zemin: Color, yazi: Color) -> void:
 	b.focus_mode = Control.FOCUS_NONE
 
 
+static func _tahta_kutu(ton: Color) -> StyleBoxTexture:
+	var sb := StyleBoxTexture.new()
+	sb.texture = load("res://varliklar/tahta_dugme.png")
+	sb.texture_margin_left = 22
+	sb.texture_margin_right = 22
+	sb.texture_margin_top = 16
+	sb.texture_margin_bottom = 16
+	sb.content_margin_left = 20
+	sb.content_margin_right = 20
+	sb.content_margin_top = 6
+	sb.content_margin_bottom = 8
+	sb.modulate_color = ton
+	return sb
+
+
 static func _ahsap_dugme(b: Button, birincil: bool) -> void:
+	if ResourceLoader.exists("res://varliklar/tahta_dugme.png"):
+		var t := Color(1.25, 1.0, 0.7) if birincil else Color(1, 1, 1)
+		b.add_theme_stylebox_override("normal", _tahta_kutu(t))
+		b.add_theme_stylebox_override("hover", _tahta_kutu(t.lightened(0.12)))
+		b.add_theme_stylebox_override("pressed", _tahta_kutu(t.darkened(0.25)))
+		b.add_theme_stylebox_override("focus", _tahta_kutu(t))
+		for k in ["font_color", "font_hover_color", "font_pressed_color"]:
+			b.add_theme_color_override(k, Color("#f6e3b4"))
+		b.add_theme_color_override("font_outline_color", Color("#2a1606"))
+		b.add_theme_constant_override("outline_size", 5)
+		b.add_theme_font_override("font", HUD.yazi_tipi(900))
+		b.focus_mode = Control.FOCUS_NONE
+		return
 	var z := Color("#c8892c") if birincil else Color("#8a5e30")
 	var y := Color("#2a1604") if birincil else Color("#fff1d0")
 	b.add_theme_stylebox_override("normal", ahsap_kutu(z, z))
