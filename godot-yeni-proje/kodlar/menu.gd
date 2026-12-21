@@ -138,16 +138,13 @@ func _ana_kur2() -> void:
 	var bs := Control.new()
 	bs.custom_minimum_size = Vector2(0, 18)
 	v.add_child(bs)
-	var slogan := UI.etiket("Hayatta kal.\nKardeşini bul.\nSırları çöz.", 14, Color("#f1e8d6"), 600)
-	slogan.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	slogan.modulate = Color(1, 1, 1, 0.92)
-	_golge(slogan)
-	v.add_child(slogan)
-	var surum := UI.etiket("YENİ v0.3.5 · 2026-12-20", 11, Color("#f1e8d6"), 600)
-	surum.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	surum.modulate = Color(1, 1, 1, 0.8)
-	_golge(surum)
-	v.add_child(surum)
+	var sp := TextureRect.new()
+	sp.texture = preload("res://varliklar/tabela_slogan.png")
+	sp.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	sp.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	sp.custom_minimum_size = Vector2(260, 118)
+	sp.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+	v.add_child(sp)
 	var bosluk := Control.new()
 	bosluk.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	v.add_child(bosluk)
@@ -187,12 +184,21 @@ func _ana_kur2() -> void:
 	_bilgi = UI.etiket("", 12, Color("#c9bfa6"))
 	_bilgi.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	v.add_child(_bilgi)
+	var surum := UI.etiket("YENİ v0.3.5 · 2026-12-20", 11, Color("#f1e8d6"), 600)
+	surum.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	surum.modulate = Color(1, 1, 1, 0.8)
+	_golge(surum)
+	surum.set_anchors_preset(Control.PRESET_BOTTOM_WIDE)
+	surum.offset_top = -26
+	surum.offset_bottom = -8
+	surum.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	add_child(surum)
 	var mc := MarginContainer.new()
 	mc.set_anchors_preset(Control.PRESET_FULL_RECT)
 	mc.add_theme_constant_override("margin_left", 48)
 	mc.add_theme_constant_override("margin_right", 48)
 	mc.add_theme_constant_override("margin_top", 105)
-	mc.add_theme_constant_override("margin_bottom", 78)
+	mc.add_theme_constant_override("margin_bottom", 34)
 	v.alignment = BoxContainer.ALIGNMENT_BEGIN
 	v.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	mc.add_child(v)
