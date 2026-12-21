@@ -86,6 +86,8 @@ const TESTLER := [
 		["g8", "Sandık ve Geliştirilmiş Sandık yeni voxel modelle kuruluyor (evin içi), boyut uygun"],
 		["g9", "İnşa süresi: Kur'a basınca çekiçle 'İnşa ediliyor %' çıkıyor, uzaklaşınca duruyor"],
 		["g10", "Murat konuşması bitince karakter kendi kendine yürümüyor"],
+		["g12", "Ahşap/Taş Barikat, Ayı Kapanı, Teneke Alarm, Yağmur Toplayıcı yeni voxel modelle kuruluyor"],
+		["g13", "Hafif çam ağaçları: iPad/eski telefonda akıcı, WebGL hatasıyla kapanma yok"],
 		["g11", "Baraka, yatak, tezgâh, çit, kamp ateşi yeni voxel modelleriyle görünüyor"],
 	]],
 	["Kayıt", [

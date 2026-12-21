@@ -256,26 +256,26 @@ def agac():
     """Çam ağacı: gövde + kademeli kare katmanlar (menü görseline uygun)."""
     vs = []
     for s in range(3):
-        v = Voxel(0.06)
+        v = Voxel(0.1)
         H = [2.6, 3.1, 3.6][s]
-        for y in np.arange(0, 1.0, 0.06):
+        for y in np.arange(0, 1.0, 0.1):
             w = 0.16 - 0.04 * y
-            v.box(-w, y, -w, w, y + 0.06, w, lambda i, j, k: hexc(['#5a3f26', '#6a4a2c', '#4a321d'][(i + k) % 3]))
-        layers = int((H - 0.7) / 0.24)
+            v.box(-w, y, -w, w, y + 0.1, w, lambda i, j, k: hexc(['#5a3f26', '#6a4a2c', '#4a321d'][(i + k) % 3]))
+        layers = int((H - 0.7) / 0.3)
         for L in range(layers):
-            y = 0.7 + L * 0.24
+            y = 0.7 + L * 0.3
             t = L / max(1, layers - 1)
             r = 1.0 * (1 - t) ** 0.9 + 0.12
             r *= 1.0 - 0.18 * (L % 2)
-            n = int(r / 0.06) + 1
+            n = int(r / 0.1) + 1
             for i in range(-n, n + 1):
                 for k in range(-n, n + 1):
-                    d = max(abs(i), abs(k)) * 0.06 + 0.4 * min(abs(i), abs(k)) * 0.06
+                    d = max(abs(i), abs(k)) * 0.1 + 0.4 * min(abs(i), abs(k)) * 0.1
                     if d <= r and hs(i + L * 7, k, s + 3) > 0.08:
                         g = 0.55 + 0.35 * hs(i, k, L + s) + 0.25 * t
                         col = np.array([0.10, 0.30, 0.13]) * g
-                        for yy in np.arange(y, y + 0.24, 0.06):
-                            v.put(i * 0.06, yy, k * 0.06, np.clip(col * (0.85 + 0.2 * hs(i, int(yy * 17), k)), 0, 1), 0.04)
+                        for yy in np.arange(y, y + 0.3, 0.1):
+                            v.put(i * 0.1, yy, k * 0.1, np.clip(col * (0.85 + 0.2 * hs(i, int(yy * 17), k)), 0, 1), 0.04)
         vs.append(centre(v))
     return vs
 
@@ -357,8 +357,63 @@ def sandik(gelismis=False):
     return centre(v)
 
 
+def barikat():
+    """Ahşap barikat: çapraz ayaklar, üç yatay kalas, sivri uçlar."""
+    v = Voxel(0.04)
+    for sx in (-0.5, 0.5):
+        v.line((sx - 0.08, 0.0, -0.12), (sx + 0.08, 0.85, 0.12), '#5a4330', 3)
+        v.line((sx + 0.08, 0.0, -0.12), (sx - 0.08, 0.85, 0.12), '#4f3a28', 3)
+    for y in (0.22, 0.46, 0.70):
+        v.box(-0.62, y, -0.1, 0.62, y + 0.14, 0.1, lambda i, j, k: tahta(i, j, k, ESKI, satir=2))
+    for x in (-0.5, -0.15, 0.2, 0.55):
+        v.line((x, 0.84, 0.0), (x + 0.04, 1.0, 0.0), '#3a2c1c', 2)
+    return centre(v)
+
+
+def kapan():
+    """Ayı kapanı: dişli çene halkası ve tetik plakası."""
+    import math
+    v = Voxel(0.03)
+    v.box(-0.3, 0, -0.3, 0.3, 0.04, 0.3, '#3b3f44')
+    for a in range(20):
+        t = a / 20 * 2 * math.pi
+        x, z = math.cos(t) * 0.26, math.sin(t) * 0.26
+        v.box(x - 0.03, 0.04, z - 0.03, x + 0.03, 0.14 if a % 2 == 0 else 0.1, z + 0.03, '#8a8d90')
+    v.box(-0.09, 0.04, -0.09, 0.09, 0.08, 0.09, '#6a4a2c')
+    v.line((0.0, 0.04, 0.26), (0.0, 0.04, 0.42), '#4a4d52', 1)
+    return centre(v)
+
+
+def alarm():
+    """Teneke alarm: iki kazık arasında ip ve asılı teneke kutular."""
+    v = Voxel(0.03)
+    for sx in (-0.75, 0.75):
+        v.box(sx - 0.04, 0, -0.04, sx + 0.04, 0.72, 0.04, '#5a4330')
+    v.line((-0.75, 0.62, 0.0), (0.75, 0.62, 0.0), '#c9bfa6', 1)
+    for i, x in enumerate((-0.5, -0.2, 0.1, 0.4)):
+        v.box(x - 0.07, 0.34 - 0.03 * (i % 2), -0.07, x + 0.07, 0.56 - 0.03 * (i % 2), 0.07,
+              lambda a, b, c, i=i: hexc(['#9aa1a6', '#b08a5a', '#8a9096', '#a67c52'][i]) * (0.85 + 0.15 * hs(a, b, c)))
+        v.line((x, 0.56 - 0.03 * (i % 2), 0.0), (x, 0.62, 0.0), '#c9bfa6', 1)
+    return centre(v)
+
+
+def toplayici():
+    """Yağmur toplayıcı: tahta ayaklı varil, üstte huni ve musluk."""
+    v = Voxel(0.05)
+    for sx in (-0.45, 0.45):
+        for sz in (-0.45, 0.45):
+            v.box(sx - 0.05, 0, sz - 0.05, sx + 0.05, 0.4, sz + 0.05, '#5a4330')
+    v.box(-0.5, 0.4, -0.5, 0.5, 0.48, 0.5, '#6a4a2c')
+    for y in np.arange(0.48, 1.0, 0.05):
+        r = 0.4 - 0.03 * abs(y - 0.74) * 2
+        v.box(-r, y, -r, r, y + 0.05, r, lambda i, j, k: hexc('#3f6f8a') * (0.8 + 0.3 * hs(i, j // 3, k)) if (j // 5) % 4 else hexc('#2a2f33'))
+    v.box(-0.45, 1.0, -0.45, 0.45, 1.05, 0.45, '#8fb4c8')
+    v.box(-0.06, 0.52, 0.4, 0.06, 0.62, 0.55, '#8a8d90')
+    return centre(v)
+
+
 if __name__ == '__main__':
-    m = {'home_0': baraka(), 'bed': yatak(), 'bench': tezgah(), 'fenceSeg': cit(), 'fire': ates(), 'yeniTavuk': tavuk(), 'yeniKumes': kumes(), 'chest': sandik(), 'chest2': sandik(True)}
+    m = {'home_0': baraka(), 'bed': yatak(), 'bench': tezgah(), 'fenceSeg': cit(), 'fire': ates(), 'yeniTavuk': tavuk(), 'yeniKumes': kumes(), 'chest': sandik(), 'chest2': sandik(True), 'barikat': barikat(), 'kapan': kapan(), 'alarm': alarm(), 'collector': toplayici()}
     for i, t in enumerate(agac()):
         m['yeniAgac_%d' % i] = t
     for i, t in enumerate(kaya()):
