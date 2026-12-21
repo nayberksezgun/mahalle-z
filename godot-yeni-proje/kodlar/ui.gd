@@ -83,10 +83,13 @@ static func _ahsap_dugme(b: Button, birincil: bool) -> void:
 		b.add_theme_stylebox_override("hover", _tahta_kutu(t.lightened(0.12)))
 		b.add_theme_stylebox_override("pressed", _tahta_kutu(t.darkened(0.25)))
 		b.add_theme_stylebox_override("focus", _tahta_kutu(t))
+		# oyma yazı: koyu çukur renk + alt kenarda ince açık vurgu
 		for k in ["font_color", "font_hover_color", "font_pressed_color"]:
-			b.add_theme_color_override(k, Color("#f6e3b4"))
-		b.add_theme_color_override("font_outline_color", Color("#2a1606"))
-		b.add_theme_constant_override("outline_size", 5)
+			b.add_theme_color_override(k, Color("#2a1608"))
+		b.add_theme_color_override("font_shadow_color", Color(1.0, 0.86, 0.6, 0.6))
+		b.add_theme_constant_override("shadow_offset_x", 0)
+		b.add_theme_constant_override("shadow_offset_y", 2)
+		b.add_theme_constant_override("outline_size", 0)
 		b.add_theme_font_override("font", HUD.yazi_tipi(900))
 		b.focus_mode = Control.FOCUS_NONE
 		return

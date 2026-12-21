@@ -19,6 +19,7 @@ func _ready() -> void:
 	add_child(_kok)
 	var img := TextureRect.new()
 	img.texture = load("res://varliklar/menu_arka.png")
+	img.modulate = Color(1.55, 1.5, 1.5)
 	img.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	img.size = OR
 	img.mouse_filter = Control.MOUSE_FILTER_IGNORE
