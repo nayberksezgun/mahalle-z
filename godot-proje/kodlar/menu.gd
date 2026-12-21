@@ -62,6 +62,7 @@ func _zemin() -> void:
 	z.set_anchors_preset(Control.PRESET_FULL_RECT)
 	add_child(z)
 	add_child(preload("res://kodlar/menu_sahne.gd").new())
+	add_child(preload("res://kodlar/menu_arka.gd").new())
 	# web: linear-gradient(.88 üst, .28 %24, 0 %46, .88 alt)
 	var g := Gradient.new()
 	g.offsets = PackedFloat32Array([0.0, 0.24, 0.46, 1.0])
@@ -124,7 +125,7 @@ func _ana_kur2() -> void:
 	slogan.modulate = Color(1, 1, 1, 0.92)
 	_golge(slogan)
 	v.add_child(slogan)
-	var surum := UI.etiket("v0.2.148 · 2026-12-21", 11, Color("#f1e8d6"), 600)
+	var surum := UI.etiket("v0.2.149 · 2026-12-21", 11, Color("#f1e8d6"), 600)
 	surum.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	surum.modulate = Color(1, 1, 1, 0.8)
 	_golge(surum)

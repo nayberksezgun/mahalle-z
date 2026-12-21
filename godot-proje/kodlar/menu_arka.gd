@@ -29,7 +29,7 @@ func _ready() -> void:
 	var cam := Camera3D.new()
 	cam.fov = 70
 	vp.add_child(cam)
-	cam.look_at_from_position(Vector3(0, 0.95, 1.0), Vector3(0, 0.95, -8))
+	cam.look_at_from_position(Vector3(-1.6, 0.95, 1.0), Vector3(0.2, 0.95, -8))
 	var rng := RandomNumberGenerator.new()
 	rng.seed = 7
 	# zombiler
@@ -72,7 +72,7 @@ func _mat(c: Color) -> StandardMaterial3D:
 
 func _yerlestir(d: Dictionary, z: float) -> void:
 	var k: Node3D = d.k
-	d["x"] = randf_range(-1.9, 1.9)
+	d["x"] = randf_range(-1.2, 1.4)
 	d["z"] = z
 	k.position = Vector3(d.x, 0, z)
 

@@ -102,9 +102,9 @@ func _duzen() -> void:
 	var v := size
 	if v.x < 2.0:
 		v = get_viewport_rect().size
-	var s := maxf(v.x / OR.x, v.y / OR.y) * (1.05 + 0.025 * sin(_t * 0.15))
+	var s := maxf(v.x / OR.x, v.y / OR.y) * 1.05
 	_kok.scale = Vector2(s, s)
-	_kok.position = (v - OR * s) * 0.5 + Vector2(sin(_t * 0.2) * 6.0, 0)
+	_kok.position = (v - OR * s) * 0.5
 
 
 func _process(dt: float) -> void:
