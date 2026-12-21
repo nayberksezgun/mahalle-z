@@ -168,14 +168,14 @@ func _yazi_kur() -> void:
 	tr.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	tr.texture = _tit
 	tr.position = Vector2(0, 0)
-	tr.size = Vector2(300, 85.8)
+	tr.size = Vector2(300, 83.53510895883777)
 	tr.stretch_mode = TextureRect.STRETCH_SCALE
 	tr.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	tr.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
 	tr.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(tr)
 	_yc = Control.new()
-	_yc.size = Vector2(300, 85.8)
+	_yc.size = Vector2(300, 83.53510895883777)
 	_yc.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
 	_yc.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_yc.draw.connect(_yazi_ciz)
@@ -218,9 +218,9 @@ func _a_durum() -> Dictionary:
 
 func _yazi_ciz() -> void:
 	var ad := _a_durum()
-	var piv := Vector2(169.4, 85.8)
+	var piv := Vector2(169.4, 83.53510895883777)
 	_yc.draw_set_transform(piv + Vector2(0, roundf(float(ad.dy))), deg_to_rad(float(ad.rot)), Vector2(1, float(ad.sy)))
-	_yc.draw_texture_rect(_tita, Rect2(-piv, Vector2(300, 85.8)), false, Color(1, 1, 1, float(ad.op)))
+	_yc.draw_texture_rect(_tita, Rect2(-piv, Vector2(300, 83.53510895883777)), false, Color(1, 1, 1, float(ad.op)))
 	_yc.draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
 
 
