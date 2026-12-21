@@ -1156,7 +1156,7 @@ func _dunya_kur() -> void:
 				if c.name == "sea":
 					Modeller.boya(c, false, Color(0.92, 0.97, 1.02))
 				else:
-					Modeller.boya(c)
+					Modeller.boya(c, false, Color(1.07, 0.98, 0.86))
 
 
 static func _tr(x: float, y: float, z: float, yaw := 0.0, s := 1.0) -> Transform3D:
