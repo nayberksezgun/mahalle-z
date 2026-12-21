@@ -334,8 +334,31 @@ def bina():
     return centre(v)
 
 
+def sandik(gelismis=False):
+    """Ahşap sandık; gelişmiş olanda metal bantlar ve kilit."""
+    v = Voxel(0.04)
+    W, D, H = 0.5, 0.3, 0.42
+    pal = ESKI if not gelismis else AHSAP
+    v.box(-W, 0, -D, W, H * 0.62, D, lambda i, j, k: tahta(i, j, k, pal, satir=3))
+    # kapak: hafif yuvarlak
+    for j in range(0, 6):
+        e = 0.05 * (j / 5.0) ** 2 * 3
+        v.box(-W + e, H * 0.62 + j * 0.04, -D + e, W - e, H * 0.62 + j * 0.04 + 0.04, D - e,
+              lambda i, jj, k: tahta(i, jj, k, pal, satir=2))
+    band = '#3b3f44' if gelismis else '#4a3622'
+    for bx in (-W * 0.62, W * 0.62):
+        v.box(bx - 0.05, 0, -D - 0.02, bx + 0.05, H * 0.62 + 0.24, D + 0.02, band)
+    v.box(-W - 0.02, 0, -D - 0.02, -W + 0.04, 0.06, D + 0.02, '#3a2c1c')
+    v.box(W - 0.04, 0, -D - 0.02, W + 0.02, 0.06, D + 0.02, '#3a2c1c')
+    # kilit
+    v.box(-0.06, H * 0.62 - 0.08, D, 0.06, H * 0.62 + 0.08, D + 0.04, '#c9a43a' if gelismis else '#7a6a4a')
+    if gelismis:
+        v.box(-W, H * 0.62, -D - 0.02, W, H * 0.62 + 0.04, D + 0.02, '#3b3f44')
+    return centre(v)
+
+
 if __name__ == '__main__':
-    m = {'home_0': baraka(), 'bed': yatak(), 'bench': tezgah(), 'fenceSeg': cit(), 'fire': ates(), 'yeniTavuk': tavuk(), 'yeniKumes': kumes()}
+    m = {'home_0': baraka(), 'bed': yatak(), 'bench': tezgah(), 'fenceSeg': cit(), 'fire': ates(), 'yeniTavuk': tavuk(), 'yeniKumes': kumes(), 'chest': sandik(), 'chest2': sandik(True)}
     for i, t in enumerate(agac()):
         m['yeniAgac_%d' % i] = t
     for i, t in enumerate(kaya()):
