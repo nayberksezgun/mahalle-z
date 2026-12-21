@@ -6,7 +6,7 @@ const UI := preload("res://kodlar/ui.gd")
 
 # k: [ad, seviye, gereken, açıklama, model, yarı_x, yarı_z, engel?, en çok, ızgara adımı]
 const YAPILAR := {
-	"home": ["Baraka", 1, {"odun": 10, "dal": 4}, "Küçük tahta baraka. Kapısına gelip GİR. Yatak ve sandık evin içine kurulur.", "home_0", 1.45, 1.3, true, 1, 0.5],
+	"home": ["Baraka", 1, {"odun": 10, "dal": 4, "kumas": 4, "tas": 3}, "Tahta, kumaş ve taştan derme çatma baraka. Kapısına gelip GİR. Yatak ve sandık evin içine kurulur.", "home_0", 1.45, 1.3, true, 1, 0.5],
 	"fire": ["Kamp Ateşi", 1, {"odun": 5, "tas": 3}, "Gece ışık verir, yanında canın yenilenir.", "fire", 0.5, 0.5, false, 2, 0.5],
 	"fence": ["Tahta Çit (parça)", 2, {"odun": 2, "dal": 1}, "Tek tek koyarsın, istediğin yöne çevirirsin.", "fenceSeg", 0.5, 0.25, true, 80, 0.5],
 	"barikat": ["Tahta Barikat", 3, {"kalas": 2, "civi": 3}, "Sağlam engel, üstünde çiviler var.", "barikat", 0.62, 0.25, true, 30, 0.5],
