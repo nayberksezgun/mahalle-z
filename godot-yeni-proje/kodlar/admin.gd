@@ -97,7 +97,7 @@ const TESTLER := [
 		["g20", "Daha küçük oyun paketi (45 MB): karakterler ve NPC yüzleri net görünüyor, iPad çökmüyor"],
 		["g21", "Link paylaşınca görselli önizleme; ana ekrana ekleyince yanan Z ikonu"],
 		["g22", "Ayarlar > Hata bildir: sürüm ve cihaz bilgisi kopyalanabilir pencerede çıkıyor"],
-		["g23", "Açılışta Godot logosu yerine Mahalle Z yükleme ekranı (ateş, kıvılcım, duman, deniz, yıldız hareketli) ve yüzdeli çubuk görünüyor"],
+		["g23", "Açılışta Godot logosu yerine yalnız yanan Z harfli yükleme ekranı (ateş, kıvılcım, duman, deniz, yıldız hareketli) ve yüzdeli çubuk görünüyor"],
 		["g11", "Baraka, yatak, tezgâh, çit, kamp ateşi yeni voxel modelleriyle görünüyor"],
 	]],
 	["Kayıt", [

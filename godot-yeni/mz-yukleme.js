@@ -4,7 +4,7 @@
 	if (!c || !c.getContext) return;
 	var x = c.getContext('2d'), W = 756, H = 1344, t0 = performance.now(), son = t0;
 	var bg = new Image(), logo = new Image();
-	bg.src = 'mz-yk-arka.jpg'; logo.src = 'mz-yk-logo.png';
+	bg.src = 'mz-yk-arka.jpg'; logo.src = 'mz-yk-logo.png?v=2';
 	function R(a, b) { return a + Math.random() * (b - a); }
 	var isik = [[685, 925, 1.5, '255,140,38'], [487, 548, 0.7, '255,128,30'], [605, 585, 0.7, '255,128,30'], [695, 548, 0.8, '255,128,30'], [572, 725, 1.1, '255,204,102']]
 		.map(function (a) { return { x: a[0], y: a[1], s: a[2] * 1.3, r: a[3], h: R(7, 13), f: R(0, 6) }; });
