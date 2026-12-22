@@ -115,6 +115,18 @@ const GODOT_CONFIG = {"args":[],"canvasResizePolicy":2,"emscriptenPoolSize":8,"e
 const GODOT_THREADS_ENABLED = false;
 const engine = new Engine(GODOT_CONFIG);
 try { if (navigator.storage && navigator.storage.persist) { navigator.storage.persist(); } } catch (e) {}
+try {
+	const cv = document.getElementById('canvas');
+	if (cv) {
+		cv.addEventListener('webglcontextlost', function () {
+			try {
+				const t = Date.now(), son = Number(sessionStorage.getItem('mz_reload') || 0);
+				if (t - son > 60000) { sessionStorage.setItem('mz_reload', String(t)); setTimeout(function () { location.reload(); }, 400); }
+			} catch (e) {}
+		}, false);
+	}
+} catch (e) {}
+
 
 (function () {
 	const statusOverlay = document.getElementById('status');
