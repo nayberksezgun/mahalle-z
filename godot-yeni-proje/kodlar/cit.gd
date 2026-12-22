@@ -7,7 +7,7 @@ const KAPI_EN := 3.2
 
 ## bölge -> [alan, çit modeli, kapılar ("k" kuzey, "g" güney), nöbetçili mi]
 const KAMPLAR := {
-	"sessiz_vadi": [[Rect2(50, 94, 23, 21), "fence", {"g": 66.0, "k": 55.0}, true]],
+	"sessiz_vadi": [[Rect2(50, 107, 23, 21), "fence", {"g": 66.0, "k": 55.0}, true]],
 	"fabrika": [[Rect2(111, 53, 15, 15), "barikat", {"g": 118.0}, true], [Rect2(132, 40, 12, 12), "fence", {"g": 138.0}, false]],
 	"korkuteli": [[Rect2(3, 24, 19, 20), "fence", {"g": 19.5, "k": 10.0}, false]],
 	"panematikos": [[Rect2(50, 90, 16, 16), "barikat", {"k": 54.0}, true]],

@@ -59,13 +59,13 @@ func _npc(id: String) -> Dictionary:
 func _elif_kur() -> void:
 	var e := _b("elf")
 	var cx := 60.0
-	var cz := 102.0
-	var hx := 53.2
-	var hz := 78.2
+	var cz := 115.0
+	var hx := 47.2
+	var hz := 107.2
 	for c in [[1.2, -3.9], [-1.6, -3.9], [3.2, -2.4], [-5.0, -2.4], [-3.0, 3.6], [3.0, 3.2]]:
-		if o.bos_mu(51.98 + c[0], 82.12 + c[1], 0.3):
-			hx = 51.98 + c[0]
-			hz = 82.12 + c[1]
+		if o.bos_mu(45.98 + c[0], 111.12 + c[1], 0.3):
+			hx = 45.98 + c[0]
+			hz = 111.12 + c[1]
 			break
 	if e == 3:
 		elif_x = cx - 0.3
@@ -109,9 +109,9 @@ func _iz_ciz() -> void:
 	var m2 := StandardMaterial3D.new()
 	m2.albedo_color = Color("#3a1a14")
 	m2.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-	var s0 := Vector2(50.0, 96.0)
+	var s0 := Vector2(50.0, 109.0)
 	var e1 := Vector2(elif_x, elif_z)
-	var e2 := Vector2(36.0, 120.0)
+	var e2 := Vector2(36.0, 129.0)
 	for tr in [[e1, 0.5, m1, 0.0], [e2, 0.5, m2, 1.0]]:
 		var ex: Vector2 = tr[0]
 		var L := s0.distance_to(ex)
@@ -244,7 +244,7 @@ func konus(n: Dictionary) -> void:
 			o.ver("konserve", 2)
 			o.ver("bandaj", 2)
 			elif_x = 61.3
-			elif_z = 102.6
+			elif_z = 115.6
 			elif_n["x"] = elif_x
 			elif_n["z"] = elif_z
 			elif_k.position = Vector3(elif_x, 0, elif_z)

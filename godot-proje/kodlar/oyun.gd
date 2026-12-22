@@ -771,14 +771,14 @@ func _ready() -> void:
 			_yeniden_dog())
 	if "--nhtest" in args:
 		px = 39.0
-		pz = 61.0
+		pz = 97.0
 		cam_x = px
 		cam_z = pz
 		_bayrak["brgS"] = int(_bayrak.get("brgS", 2))
 		get_tree().create_timer(0.5).timeout.connect(func() -> void:
 			nehir_yon.goster_as = -1
 			nehir_yon._kopru_guncelle()
-			print("NHTEST var=", nehir_yon.var_mi, " asama=", nehir_yon.asama(), " suicinde(60,57)=", nehir_yon.su_icinde(60.0, 57.0), " kopru=", nehir_yon.su_icinde(39.0, 56.5)))
+			print("NHTEST var=", nehir_yon.var_mi, " asama=", nehir_yon.asama(), " suicinde(60,57)=", nehir_yon.su_icinde(60.0, 93.0), " kopru=", nehir_yon.su_icinde(39.0, 92.5)))
 	if "--nhtest3" in args:
 		for k in ["kalas", "kontrplak", "civi", "tas", "celik"]:
 			envanter[k] = 200
@@ -2312,12 +2312,37 @@ func kaydet() -> void:
 		"qs": canta_ui.qs_kayit(), "qsg": canta_ui.qs_gordu.keys(),
 	}
 	var bs: Dictionary = Oturum.kayit_oku().get("b", {})
-	bs[bolge] = {"dugum": dg, "alinan": es0, "birakilan": yeni, "yagma": yagma_yon.durum(), "insa": insa_yon.durum(), "harita": harita_yon.durum(), "olu": zombi_yon.olu}
+	bs[bolge] = {"dugum": dg, "alinan": es0, "birakilan": yeni, "yagma": yagma_yon.durum(), "insa": insa_yon.durum(), "harita": harita_yon.durum(), "olu": zombi_yon.olu, "y2": 1}
 	d["b"] = bs
 	d["gezilen"] = harita_yon.gezilen
 	var f := FileAccess.open(Oturum.KAYIT, FileAccess.WRITE)
 	if f:
 		f.store_string(JSON.stringify(d))
+
+
+## Nehir aşağı alınmadan önceki kayıtlar: konumları yeni yerleşime taşı.
+func _nehir_goc(eski: Dictionary, burada: bool) -> Dictionary:
+	var rb := eski.duplicate(true)
+	rb.erase("dugum")
+	rb.erase("alinan")
+	var yz := func(z: float) -> float:
+		if z < 45.0:
+			return z
+		return z + 36.0 if z <= 69.0 else 105.0 + (z - 69.0) * 29.0 / 65.0
+	for b in rb.get("birakilan", []):
+		b[2] = yz.call(float(b[2]))
+	for y in rb.get("insa", []):
+		if str(y[0]) != "_tavuk" and not (y.size() > 6 and bool(y[6])):
+			y[2] = yz.call(float(y[2]))
+	var ev = _bayrak.get("ev")
+	if ev is Dictionary and str(ev.get("b", "")) == "sessiz_vadi":
+		ev["z"] = yz.call(float(ev.z))
+	if burada:
+		px = float(veri.start.x)
+		pz = float(veri.start.z)
+		cam_x = px
+		cam_z = pz
+	return rb
 
 
 func _kayit_uygula() -> void:
@@ -2352,6 +2377,8 @@ func _kayit_uygula() -> void:
 	var rb: Dictionary = d.get("b", {}).get(bolge, {})
 	if rb.is_empty() and bolge == "sessiz_vadi" and d.has("dugum"):
 		rb = d   # eski kayıt biçimi
+	if bolge == "sessiz_vadi" and not rb.is_empty() and not rb.has("y2"):
+		rb = _nehir_goc(rb, str(d.get("bolge", "sessiz_vadi")) == "sessiz_vadi")
 	zombi_yon.olu = {}
 	var oluk: Dictionary = rb.get("olu", {})
 	for kk in oluk:

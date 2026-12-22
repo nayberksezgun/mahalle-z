@@ -130,6 +130,7 @@ const TESTLER := [
 		["g53", "Dost kampların çevresinde zombi doğmuyor"],
 		["g54", "Sessiz Vadi: köprünün bizim yakasında en fazla 1 zombi doğuyor"],
 		["g55", "Nehrin ağzında iskele, tekne ve kıyı çizgisi yok"],
+	["g56", "Sessiz Vadi: nehir aşağı alındı, karşı taraf geniş ve boş, kamplar dar şeritte (köprü, kamplar, görevler)"],
 	["g11", "Baraka, yatak, tezgâh, çit, kamp ateşi yeni voxel modelleriyle görünüyor"],
 	]],
 	["Kayıt", [
@@ -266,12 +267,12 @@ func _test_ciz() -> void:
 	icerik.add_child(ust)
 	_bolum("Hızlı geçiş ve eşya", "tgit", func(g: Control) -> void:
 		_dugme(g, "Başlangıç", func() -> void: o.isinla(o.veri.start.x, o.veri.start.z))
-		_dugme(g, "Uçak enkazı", func() -> void: o.isinla(52.0, 84.0))
-		_dugme(g, "Nöbetçi Kampı", func() -> void: o.isinla(33.0, 95.0))
-		_dugme(g, "Hurdacı Kampı", func() -> void: o.isinla(84.0, 89.0))
-		_dugme(g, "Haydut Pususu", func() -> void: o.isinla(106.0, 104.0))
-		_dugme(g, "Alev atar kasası", func() -> void: o.isinla(115.7, 99.5))
-		_dugme(g, "Nuray Kampı", func() -> void: o.isinla(111.0, 119.0))
+		_dugme(g, "Uçak enkazı", func() -> void: o.isinla(46.0, 113.0))
+		_dugme(g, "Nöbetçi Kampı", func() -> void: o.isinla(29.0, 120.0))
+		_dugme(g, "Hurdacı Kampı", func() -> void: o.isinla(83.0, 116.0))
+		_dugme(g, "Haydut Pususu", func() -> void: o.isinla(106.0, 120.0))
+		_dugme(g, "Alev atar kasası", func() -> void: o.isinla(115.7, 115.5))
+		_dugme(g, "Nuray Kampı", func() -> void: o.isinla(102.0, 128.0))
 		_dugme(g, "Tabanca+mermi", func() -> void:
 			o.aletler.append({"id": "tabanca", "dur": 0.0})
 			o.ver("sarjor", 2)

@@ -131,7 +131,7 @@ func _kamp_yani(x: float, z: float) -> bool:
 
 ## Sessiz Vadi'de nehrin güneyi (başlangıç tarafı)
 func _bizim_yaka(z: float) -> bool:
-	return o.bolge == "sessiz_vadi" and z > 57.0
+	return o.bolge == "sessiz_vadi" and z > 93.0
 
 
 # ---------------- gürültü ----------------
