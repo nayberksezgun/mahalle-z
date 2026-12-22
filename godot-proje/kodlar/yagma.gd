@@ -113,6 +113,8 @@ func ac(l: Dictionary) -> void:
 		o.alarm_baslat()
 	if l.cont == null:
 		l.cont = zar(l.kind)
+		for k in l.get("ek", {}):   # görev eşyası: ilk açılışta kesin çıkar
+			l.cont[k] = int(l.cont.get(k, 0)) + int(l.ek[k])
 	l.cont.erase("cakmak")
 	var rb: Dictionary = o._bayrak.get("rqB", {})
 	if int(o._bayrak.get("rq", 0)) == 1 and not rb.is_empty() and str(rb.k) == o.bolge and o.ic and int(o.bina_yon.aktif.get("bi", -1)) == int(rb.bi) \

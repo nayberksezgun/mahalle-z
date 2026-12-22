@@ -91,6 +91,8 @@ func en_yakin(r: float):
 	var bd := r
 	for n in liste:
 		var d := Vector2(n.x - o.px, n.z - o.pz).length()
+		if n.id == "kemal":
+			d -= 1.2   # parmaklığın arkasında: dışarıdan konuşulabilsin
 		if d < bd:
 			bd = d
 			best = n
