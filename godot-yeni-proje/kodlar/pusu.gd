@@ -20,6 +20,9 @@ func kur(oyun: Node3D) -> void:
 	o = oyun
 	if o.bolge != "sessiz_vadi":
 		return
+	# eski kayıt: Murat’la tanışılmış ama Hatice’yle henüz konuşulmamış
+	if int(o._bayrak.get("murF", 0)) == 1 and not o._bayrak.has("ms") and int(o._bayrak.get("elfH", 0)) == 0 and int(o._bayrak.get("elf", 1)) == 1:
+		o._bayrak["ms"] = 2
 	if int(o._bayrak.get("murF", 0)) == 0 and o._bayrak.has("pusuB"):
 		basla(false)
 
@@ -110,8 +113,12 @@ func _git(hx: float, hz: float, sp: float, dt: float) -> void:
 
 
 func kare(dt: float) -> void:
-	if ph < 0 or o.olu or o.get_tree().paused or o.ic:
+	if o.bolge != "sessiz_vadi" or o.olu or o.get_tree().paused or o.ic:
 		return
+	if ph < 0:
+		_yoldas(dt)
+		return
+	_kamp_murat_goster(false)
 	t += dt
 	var hp_min: float = o.can_max() * 0.28
 	if o.can < hp_min:
@@ -146,11 +153,6 @@ func kare(dt: float) -> void:
 	var gd := maxf(0.001, sqrt(gx * gx + gz * gz))
 	var near := _zombi_yakin(12.0)
 	var want := 6.0 if near else 2.3
-	if ph == 4:
-		want = 3.2
-		if Vector2(60.0 - mx, 102.0 - mz).length() < 18.0 or Vector2(60.0 - o.px, 102.0 - o.pz).length() < 24.0:
-			_temizle()
-			return
 	if gd > 40.0:
 		mx = o.px - o.fx * 2.0
 		mz = o.pz - o.fz * 2.0
@@ -187,8 +189,8 @@ func _konus() -> void:
 			o.aletler.append({"id": "mizrak", "dur": float(o.ALETLER["mizrak"].max)})
 			o.ipucu("Murat sana bir mızrak verdi.")
 		o.xp_ekle(40)
-		ph = 4
-		t = 0.0
+		ph = -1
+		o._bayrak["ms"] = 1
 		o.hud.duyur("Yeni görev: Elif", "Kuzeydeki kampa git. Murat’ın kız kardeşi kayıp.", 4.6)
 		o.dg_goster()
 		o.npc_yon._son())
@@ -199,5 +201,200 @@ func _temizle() -> void:
 		mk.queue_free()
 		mg.queue_free()
 	m = {}
+	mk = null
 	ph = -1
 	o._bayrak["murF"] = 1
+
+
+# ------------------------------------------------------------ yoldaşlık
+## _bayrak.ms: 1 kampa götürüyor, 2 kampta, 3 Elif izine götürüyor, 4 yaralı (baraka lazım), 5 barakada yatıyor, 6 bitti
+var _takil := 0.0
+var _son_uzak := 0.0
+var _seslen := 0.0
+
+
+func _ms() -> int:
+	return int(o._bayrak.get("ms", 0))
+
+
+func _kamp_murat() -> Dictionary:
+	for n in o.npc_yon.liste:
+		if n.id == "murat":
+			return n
+	return _saklanan
+
+
+var _saklanan: Dictionary = {}
+
+
+## Yanımızda bir Murat varken kamptaki ikizini sakla
+func _kamp_murat_goster(g: bool) -> void:
+	var n := _kamp_murat()
+	if n.is_empty():
+		return
+	if g and not _saklanan.is_empty():
+		o.npc_yon.liste.append(n)
+		_saklanan = {}
+	elif not g and _saklanan.is_empty():
+		_saklanan = n
+		o.npc_yon.liste.erase(n)
+	n.node.visible = g
+	n.golge.visible = g
+
+
+func _murat_koy(x: float, z: float) -> void:
+	if m.is_empty():
+		_murat_kur()
+		ph = -1
+	mx = x
+	mz = z
+	_ciz()
+
+
+func _ciz() -> void:
+	mk.position = Vector3(mx, 0, mz)
+	mg.position = Vector3(mx, 0, mz)
+	mk.yaw = yaw
+	mk.poz()
+
+
+func _yanima() -> void:
+	for i in 16:
+		var a := i * 0.4
+		var x: float = o.px + cos(a) * 1.8
+		var z: float = o.pz + sin(a) * 1.8
+		if o.bos_mu(x, z, 0.3):
+			_murat_koy(x, z)
+			return
+	_murat_koy(o.px, o.pz)
+
+
+## Önden yürür; geride kalırsan durup seni bekler
+func _onden(hx: float, hz: float, dt: float) -> void:
+	var gd := Vector2(o.px - mx, o.pz - mz).length()
+	var hd := Vector2(hx - mx, hz - mz).length()
+	_seslen -= dt
+	if gd > 7.0 and Vector2(o.px - hx, o.pz - hz).length() > hd:
+		yaw = lerp_angle(yaw, atan2(o.px - mx, o.pz - mz), minf(1.0, dt * 8.0))
+		if _seslen <= 0.0 and gd < 30.0:
+			_seslen = 6.0
+			o.hud.yukselen(mx, mz, "Bu taraftan, bekliyorum!", Color("#ffe9b0"), 2.0)
+		return
+	if hd < 0.5:
+		return
+	_git(hx, hz, 2.9, dt)
+	_takil += dt
+	if _takil > 2.0:
+		# ağaca / kayaya takıldıysa hedefe doğru boş bir noktaya atla
+		if _son_uzak - hd < 1.0 and _son_uzak > 0.0:
+			var yon := Vector2(hx - mx, hz - mz).normalized()
+			for k in range(3, 14):
+				var p := Vector2(mx, mz) + yon * minf(k * 0.5, hd)
+				if o.bos_mu(p.x, p.y, 0.3):
+					mx = p.x
+					mz = p.y
+					break
+		_takil = 0.0
+		_son_uzak = hd
+
+
+func _ev() -> Dictionary:
+	for y in o.insa_yon.yapilar:
+		if y.k == "home" and not y.ic:
+			return y
+	return {}
+
+
+func _sohbet(L: Array, son: Callable) -> void:
+	o.get_tree().paused = true
+	o.npc_yon.dlg.dizi(L, func() -> void:
+		son.call()
+		o.dg_goster()
+		o.kaydet()
+		o.npc_yon._son())
+
+
+func _yaralan() -> void:
+	var pn: String = str(Oturum.ad).to_upper()
+	o.tod = 0.8
+	mk.move = 0.0
+	_sohbet([["MURAT", "Hava karardı… Bu karanlıkta iz seçilmiyor."], ["MURAT", "Ah! Bacağım! Keskin bir sac… Yürüyemiyorum doğru dürüst."], [pn, "Geri dönemeyiz. Elif dışarıda."], ["MURAT", "Bu halde seni de yavaşlatırım. Bir baraka kur, sabaha kadar yatayım. Al, çantamda bez var."]], func() -> void:
+		o._bayrak["ms"] = 4
+		o.ver("kumas", 4)
+		o.hud.duyur("Yeni görev: Baraka kur", "10 odun, 4 dal, 4 kumaş, 3 taş. Odun için Taş Balta yap.", 5.0))
+
+
+func _yatir(ev: Dictionary) -> void:
+	var kenar := float(o.INSA.EV_YARI[clampi(int(ev.kul), 0, 2)].y) + 0.7
+	mx = float(ev.x) + 0.9
+	mz = float(ev.z) + kenar
+	mk.move = 0.0
+	_ciz()
+	mk.rotation.x = -PI / 2.0
+	mk.position.y = 0.2
+
+
+func _yoldas(dt: float) -> void:
+	var s := _ms()
+	if s == 0 or s == 6 or o.kamp_yon == null:
+		return
+	var elf := int(o._bayrak.get("elf", 0))
+	if elf >= 2:
+		# Elif bulundu: Murat kampa döndü
+		if elf == 3:
+			_temizle()
+			_kamp_murat_goster(true)
+			o._bayrak["ms"] = 6
+		return
+	var km := _kamp_murat()
+	if s == 2:
+		if int(o._bayrak.get("elfH", 0)) == 1 and not km.is_empty():
+			_kamp_murat_goster(false)
+			_murat_koy(float(km.x), float(km.z))
+			o._bayrak["ms"] = 3
+			o.hud.duyur("Murat yol gösteriyor", "Onu takip et. Geride kalırsan bekler.", 3.8)
+		return
+	_kamp_murat_goster(false)
+	if m.is_empty():
+		_yanima()
+	mk.move = 0.0
+	if s == 1:
+		if km.is_empty():
+			return
+		_onden(float(km.x), float(km.z), dt)
+		if Vector2(float(km.x) - mx, float(km.z) - mz).length() < 1.6:
+			_temizle()
+			_kamp_murat_goster(true)
+			o._bayrak["ms"] = 2
+			o.dg_goster()
+			return
+	elif s == 3:
+		var hx: float = o.kamp_yon.elif_x
+		var hz: float = o.kamp_yon.elif_z
+		_onden(hx, hz, dt)
+		if Vector2(hx - mx, hz - mz).length() < 31.0 and Vector2(o.px - mx, o.pz - mz).length() < 7.0:
+			_ciz()
+			_yaralan()
+			return
+	elif s == 4:
+		# topallayarak seni izler
+		var gd := Vector2(o.px - mx, o.pz - mz).length()
+		if gd > 30.0:
+			_yanima()
+		elif gd > 2.5:
+			_git(o.px, o.pz, 2.1, dt)
+		var ev := _ev()
+		if not ev.is_empty() and Vector2(o.px - float(ev.x), o.pz - float(ev.z)).length() < 7.0:
+			_yatir(ev)
+			_sohbet([["MURAT", "Elin hızlıymış. Sağ ol… Şuraya uzanayım."], ["MURAT", "Sabah oldu mu sen devam et. Küçük izler uçak enkazına gidiyor. Ben burada beklerim."]], func() -> void:
+				o._bayrak["ms"] = 5
+				if o._gece() > 0.3:
+					o.tod = 0.999
+				o.hud.duyur("Görev: Elif’i bul", "Sabah oldu. Küçük ayak izlerini izle.", 4.2))
+			return
+	elif s == 5:
+		var e2 := _ev()
+		if not e2.is_empty():
+			_yatir(e2)
+		return
+	_ciz()

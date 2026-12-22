@@ -138,7 +138,7 @@ func kare(dt: float) -> void:
 	if not var_mi or o.olu:
 		return
 	var e := _b("elf")
-	if e == 1 and _b("elfH") == 1:
+	if e == 1 and _b("elfH") == 1 and not (_b("ms") >= 2 and _b("ms") <= 4):
 		var d := Vector2(elif_x - o.px, elif_z - o.pz).length()
 		if d < 26.0 and not zombi_cikti:
 			zombi_cikti = true

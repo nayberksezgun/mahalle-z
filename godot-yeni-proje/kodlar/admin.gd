@@ -103,6 +103,10 @@ const TESTLER := [
 		["g26", "Yeni oyunda tabanca elde başlıyor"],
 		["g27", "Yeni oyunda öğretici görevleri yok; sağda GÖREVLER başlığıyla hikâye görevi"],
 		["g28", "iPhone: joystick takılı kalmıyor, parmağı kaldırınca karakter duruyor"],
+		["g29", "Konuşmadan sonra Murat önden kampa götürüyor, geride kalınca bekliyor, kaybolmuyor"],
+		["g30", "Hatice’yle konuşunca Murat Elif izine götürüyor, yolda gece olup yaralanıyor"],
+		["g31", "Baraka kurunca Murat yanında yatıyor, sabah oluyor"],
+		["g32", "Baraka kurmadan Elif bulunamıyor; sonrasında enkazda bulunuyor"],
 		["g11", "Baraka, yatak, tezgâh, çit, kamp ateşi yeni voxel modelleriyle görünüyor"],
 	]],
 	["Kayıt", [

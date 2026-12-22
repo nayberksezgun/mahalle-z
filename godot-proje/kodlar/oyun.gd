@@ -1973,6 +1973,13 @@ func ana_gorev() -> Dictionary:
 			return {"t": "Korkuteli tamam", "h": "Kablo haritası Panematikos’a gidiyor."}
 		"sessiz_vadi":
 			var ef := int(_bayrak.get("elf", 0))
+			var ms := int(_bayrak.get("ms", 0))
+			if ms == 1 and ef == 1:
+				return {"t": "Murat’ı takip et", "h": "Seni kuzeydeki kampa götürüyor. Geride kalırsan bekler."}
+			if ms == 3 and ef == 1:
+				return {"t": "Murat’ı takip et", "h": "Elif’in izlerine götürüyor."}
+			if ms == 4 and ef == 1:
+				return {"t": "Baraka kur", "h": "Murat yaralı. 10 odun, 4 dal, 4 kumaş, 3 taş topla. Odun için Taş Balta lazım."}
 			if ef == 1 and int(_bayrak.get("elfH", 0)) == 0:
 				return {"t": "Kuzeydeki kampa git", "h": "Hatice Hanım seni bekliyor. Kamp vadinin kuzeyinde, haritada işaretli. Kız kardeşi Elif kayıp."}
 			if ef == 1:
