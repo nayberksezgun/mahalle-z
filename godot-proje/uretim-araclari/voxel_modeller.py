@@ -123,25 +123,34 @@ def yaz_glb(modeller, yol):
     buf = bytearray()
     views, accs, meshes, nodes = [], [], [], []
 
-    def ekle(arr, target):
+    def ekle(arr, target, stride=None):
         while len(buf) % 4:
             buf.append(0)
         off = len(buf)
         buf.extend(arr.tobytes())
-        views.append({"buffer": 0, "byteOffset": off, "byteLength": arr.nbytes, "target": target})
+        v = {"buffer": 0, "byteOffset": off, "byteLength": arr.nbytes, "target": target}
+        if stride:
+            v["byteStride"] = stride
+        views.append(v)
         return len(views) - 1
 
     for ad, vx in modeller.items():
         P, N, C, I = vx.mesh()
+        n = len(P)
+        N4 = np.zeros((n, 4), np.int8)
+        N4[:, :3] = np.round(N * 127).astype(np.int8)
+        C4 = np.full((n, 4), 255, np.uint8)
+        C4[:, :3] = np.clip(np.round(C * 255), 0, 255).astype(np.uint8)
         vp = ekle(P, 34962)
-        vn = ekle(N, 34962)
-        vc = ekle(C, 34962)
+        vn = ekle(N4, 34962, 4)
+        vc = ekle(C4, 34962, 4)
+        I = I.astype(np.uint16) if n < 65535 else I
         vi = ekle(I, 34963)
         a0 = len(accs)
-        accs.append({"bufferView": vp, "componentType": 5126, "count": len(P), "type": "VEC3", "min": P.min(0).tolist(), "max": P.max(0).tolist()})
-        accs.append({"bufferView": vn, "componentType": 5126, "count": len(N), "type": "VEC3"})
-        accs.append({"bufferView": vc, "componentType": 5126, "count": len(C), "type": "VEC3"})
-        accs.append({"bufferView": vi, "componentType": 5125, "count": len(I), "type": "SCALAR"})
+        accs.append({"bufferView": vp, "componentType": 5126, "count": n, "type": "VEC3", "min": P.min(0).tolist(), "max": P.max(0).tolist()})
+        accs.append({"bufferView": vn, "componentType": 5120, "normalized": True, "count": n, "type": "VEC3"})
+        accs.append({"bufferView": vc, "componentType": 5121, "normalized": True, "count": n, "type": "VEC4"})
+        accs.append({"bufferView": vi, "componentType": 5123 if n < 65535 else 5125, "count": len(I), "type": "SCALAR"})
         meshes.append({"name": ad, "primitives": [{"attributes": {"POSITION": a0, "NORMAL": a0 + 1, "COLOR_0": a0 + 2}, "indices": a0 + 3, "mode": 4}]})
         nodes.append({"name": ad, "mesh": len(meshes) - 1})
     j = {"asset": {"version": "2.0", "generator": "voxel_modeller"}, "scene": 0, "scenes": [{"nodes": list(range(len(nodes)))}],

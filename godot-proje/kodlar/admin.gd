@@ -92,6 +92,8 @@ const TESTLER := [
 		["g15", "Menü arka planı aydınlık: iskele, vapur ve helikopter net görünüyor, yazılar okunuyor"],
 		["g16", "Menüde slogan tabelası (HAYATTA KAL / SIRLARI ÇÖZ / KARDEŞİNİ BUL) görünüyor, sürüm yazısı en altta"],
 		["g17", "Tahta menü düğmelerinde yazı oyulmuş gibi görünüyor (koyu çukur yazı, alt kenarda açık vurgu)"],
+		["g18", "Kulübe ve Ev yükseltmesi, Bostan yeni voxel modelle görünüyor (kiremit çatı, taş temel, sıralı fidan)"],
+		["g19", "Yerdeki dallar, mantar, taş, hurda yığını ve kuru ağaç yeni voxel modelle; toplanınca kayboluyor"],
 		["g11", "Baraka, yatak, tezgâh, çit, kamp ateşi yeni voxel modelleriyle görünüyor"],
 	]],
 	["Kayıt", [

@@ -412,10 +412,175 @@ def toplayici():
     return centre(v)
 
 
+def _cati(v, x0, x1, z0, z1, yb, yr, renk):
+    """Sırtı x boyunca uzanan basamaklı çatı (voxel)."""
+    zc = (z0 + z1) / 2
+    half = (z1 - z0) / 2
+    n = int((yr - yb) / 0.1)
+    for s in range(n + 1):
+        t = s / max(1, n)
+        zz = half * (1 - t) + 0.02
+        y = yb + s * 0.1
+        v.box(x0, y, zc - zz, x1, y + 0.1, zc + zz,
+              lambda i, j, k, s=s: hexc(renk) * (0.82 + 0.25 * hs(i // 2, s, k // 2)))
+
+
+def kulube():
+    """Kütük kulübe (yükseltme 1): yuvarlak kütük duvar, kapı ve pencere, tahta çatı."""
+    v = Voxel(0.1)
+    W, Z0, Z1, H = 1.45, -1.25, 1.25, 2.0
+    v.box(-W - 0.1, 0, Z0 - 0.1, W + 0.1, 0.2, Z1 + 0.1, '#5a5348')
+    def kutuk(i, j, k):
+        c = hexc(['#6b4a2c', '#7a5634', '#5d3f25'][(j // 2) % 3])
+        return c * (0.88 + 0.18 * hs(i // 2, j, k // 2))
+    v.box(-W, 0.2, Z0, W, H, Z0 + 0.3, kutuk)
+    v.box(-W, 0.2, Z0, -W + 0.3, H, Z1, kutuk)
+    v.box(W - 0.3, 0.2, Z0, W, H, Z1, kutuk)
+    kx = 0.45
+    v.box(-W, 0.2, Z1 - 0.3, -kx, H, Z1, kutuk)
+    v.box(kx, 0.2, Z1 - 0.3, W, H, Z1, kutuk)
+    v.box(-kx, 1.5, Z1 - 0.3, kx, H, Z1, kutuk)
+    v.box(-kx, 0.2, Z1 - 0.3, kx, 1.5, Z1 - 0.2, '#1a1410')
+    v.box(-kx - 0.1, 0.2, Z1 - 0.1, -kx, 1.6, Z1 + 0.1, '#4a3622')
+    v.box(kx, 0.2, Z1 - 0.1, kx + 0.1, 1.6, Z1 + 0.1, '#4a3622')
+    v.box(-kx - 0.1, 1.5, Z1 - 0.1, kx + 0.1, 1.6, Z1 + 0.1, '#4a3622')
+    # pencere (yan duvar)
+    v.box(W - 0.35, 1.0, -0.4, W - 0.25, 1.6, 0.4, '#2a3a44')
+    v.box(W - 0.4, 0.95, -0.45, W - 0.2, 1.0, 0.45, '#4a3622')
+    v.box(W - 0.4, 1.6, -0.45, W - 0.2, 1.65, 0.45, '#4a3622')
+    _cati(v, -W - 0.45, W + 0.45, Z0 - 0.45, Z1 + 0.45, H, 3.0, '#6a4a30')
+    v.box(-0.2, 2.6, Z1 - 0.2, 0.2, 3.0, Z1 + 0.2, '#4f3a28') if False else None
+    return centre(v)
+
+
+def ev():
+    """Ev (yükseltme 2): taş temel, sıvalı üst duvar, kiremit çatı, baca."""
+    v = Voxel(0.1)
+    W, Z0, Z1, H = 1.7, -1.45, 1.45, 2.2
+    def tas(i, j, k):
+        return hexc('#8a857a') * (0.8 + 0.3 * hs(i // 2, j // 2, k // 2))
+    def siva(i, j, k):
+        return hexc('#d9cdb0') * (0.9 + 0.1 * hs(i // 3, j // 3, k // 3))
+    for (a, b, c, d) in [(-W, Z0, W, Z0 + 0.3), (-W, Z0, -W + 0.3, Z1), (W - 0.3, Z0, W, Z1)]:
+        v.box(a, 0, b, c, 0.7, d, tas)
+        v.box(a, 0.7, b, c, H, d, siva)
+    kx = 0.5
+    for (a, c) in [(-W, -kx), (kx, W)]:
+        v.box(a, 0, Z1 - 0.3, c, 0.7, Z1, tas)
+        v.box(a, 0.7, Z1 - 0.3, c, H, Z1, siva)
+    v.box(-kx, 1.7, Z1 - 0.3, kx, H, Z1, siva)
+    v.box(-kx, 0, Z1 - 0.3, kx, 1.7, Z1 - 0.2, '#1a1410')
+    v.box(-kx - 0.1, 0, Z1 - 0.1, -kx, 1.8, Z1 + 0.1, '#5a3f26')
+    v.box(kx, 0, Z1 - 0.1, kx + 0.1, 1.8, Z1 + 0.1, '#5a3f26')
+    v.box(-kx - 0.1, 1.7, Z1 - 0.1, kx + 0.1, 1.8, Z1 + 0.1, '#5a3f26')
+    for z in (-0.6, 0.6):
+        v.box(W - 0.35, 1.1, z - 0.3, W - 0.25, 1.8, z + 0.3, '#2a3a44')
+        v.box(W - 0.4, 1.05, z - 0.35, W - 0.2, 1.1, z + 0.35, '#5a3f26')
+        v.box(W - 0.4, 1.8, z - 0.35, W - 0.2, 1.85, z + 0.35, '#5a3f26')
+    _cati(v, -W - 0.4, W + 0.4, Z0 - 0.4, Z1 + 0.4, H, 3.1, '#9a4a32')
+    v.box(0.9, 2.2, -0.9, 1.3, 3.3, -0.5, tas)
+    return centre(v)
+
+
+def bostan():
+    """Bostan: tahta çerçeveli yükseltilmiş toprak yatağı, sıralı fidanlar."""
+    v = Voxel(0.05)
+    W, D = 0.8, 0.6
+    v.box(-W, 0, -D, W, 0.2, D, lambda i, j, k: hexc('#4a3220') * (0.8 + 0.3 * hs(i, j, k)))
+    for (a, b, c, d) in [(-W, -D, W, -D + 0.05), (-W, D - 0.05, W, D), (-W, -D, -W + 0.05, D), (W - 0.05, -D, W, D)]:
+        v.box(a, 0, b, c, 0.27, d, lambda i, j, k: tahta(i, j, k, AHSAP, satir=2))
+    for r in (-0.3, 0.0, 0.3):
+        for x in np.arange(-0.6, 0.65, 0.2):
+            v.box(x - 0.02, 0.2, r - 0.02, x + 0.03, 0.27, r + 0.03, '#3f7a2c')
+    return centre(v)
+
+
+def dallar():
+    """Yerdeki dal demeti (6 çeşit): birkaç ince çubuk, farklı yönlerde."""
+    out = []
+    for s in range(6):
+        v = Voxel(0.03)
+        n = 3 + s % 3
+        for q in range(n):
+            a = (hs(q, s, 1) - 0.5) * 1.1 + (0.6 if s % 2 else 0)
+            L = 0.5 + 0.4 * hs(q, s, 2)
+            x0 = (hs(q, s, 3) - 0.5) * 0.3
+            ca, sa = np.cos(a), np.sin(a)
+            for t in np.arange(0, L, 0.03):
+                col = hexc(['#6b4a2c', '#7a5634', '#5d3f25'][q % 3]) * (0.9 + 0.2 * hs(q, int(t * 30), s))
+                v.put(x0 + sa * t, 0.0 + 0.03 * (q % 2), -L / 2 + ca * t, col, 0.02)
+        for q in range(n):
+            pass
+        out.append(centre(v))
+    return out
+
+
+def mantarlar():
+    out = []
+    for s in range(2):
+        v = Voxel(0.03)
+        for (x, z, h, r) in [(-0.06, 0.0, 0.09, 0.07), (0.07, 0.03, 0.06, 0.05)][: 2 - 0]:
+            for y in np.arange(0, h, 0.03):
+                v.put(x, y, z, hexc('#e8dfc8'), 0.02)
+            for i in range(-3, 4):
+                for k in range(-3, 4):
+                    if i * i + k * k <= 9:
+                        v.put(x + i * 0.03, h, z + k * 0.03, hexc(['#c8402a', '#a8743a'][s]) * (0.9 + 0.2 * hs(i, k, s)), 0.02)
+        out.append(centre(v))
+    return out
+
+
+def tas():
+    v = Voxel(0.04)
+    for i in range(-7, 8):
+        for k in range(-5, 6):
+            d = (i * i / 49.0 + k * k / 30.0)
+            if d < 1:
+                top = 0.16 * (1 - d) ** 0.5 + 0.03 * hs(i, k, 4)
+                for y in np.arange(0, max(top, 0.04), 0.04):
+                    g = 0.5 + 0.2 * hs(i, int(y * 25), k)
+                    v.put(i * 0.04, y, k * 0.04, np.array([g, g, g * 0.97]) * 0.6, 0.02)
+    return centre(v)
+
+
+def hurda():
+    """Hurda yığını: paslı metal levhalar, boru ve teneke."""
+    v = Voxel(0.05)
+    v.box(-0.5, 0, -0.4, 0.2, 0.08, 0.3, lambda i, j, k: hexc('#7a5a44') * (0.8 + 0.3 * hs(i, j, k)))
+    v.box(-0.1, 0.08, -0.2, 0.55, 0.2, 0.35, lambda i, j, k: hexc('#5b6670') * (0.8 + 0.3 * hs(i, j, k)))
+    v.box(-0.4, 0.08, 0.1, 0.1, 0.22, 0.55, lambda i, j, k: hexc('#8a6a4c') * (0.8 + 0.3 * hs(i, j, k)))
+    v.box(0.2, 0.2, -0.1, 0.5, 0.52, 0.2, lambda i, j, k: hexc('#9a5a38') * (0.8 + 0.3 * hs(i, j, k)))
+    v.line((-0.5, 0.1, 0.5), (0.4, 0.45, -0.4), '#4a4f55', 2)
+    return centre(v)
+
+
+def olu_agac():
+    """Kuru ağaç: çıplak gövde ve kırık dallar."""
+    v = Voxel(0.06)
+    for y in np.arange(0, 2.1, 0.06):
+        w = 0.2 - 0.06 * min(1.0, y / 2.0)
+        n = int(w / 0.06) + 1
+        for i in range(-n, n + 1):
+            for k in range(-n, n + 1):
+                if (i * i + k * k) * 0.0036 <= w * w:
+                    v.put(i * 0.06, y, k * 0.06, hexc(['#5a4a3a', '#6a5a48', '#4a3c2e'][(i + k + int(y * 8)) % 3]), 0.03)
+    for (y0, dx, dz) in [(1.0, 1, 0), (1.4, -1, 0.5), (1.7, 0.4, -1)]:
+        for t in np.arange(0, 0.6, 0.06):
+            v.put(dx * t, y0 + t * 0.6, dz * t, hexc('#5a4a3a'), 0.02)
+    return centre(v)
+
+
 if __name__ == '__main__':
-    m = {'home_0': baraka(), 'bed': yatak(), 'bench': tezgah(), 'fenceSeg': cit(), 'fire': ates(), 'yeniTavuk': tavuk(), 'yeniKumes': kumes(), 'chest': sandik(), 'chest2': sandik(True), 'barikat': barikat(), 'kapan': kapan(), 'alarm': alarm(), 'collector': toplayici()}
+    m = {'home_0': baraka(), 'bed': yatak(), 'bench': tezgah(), 'fenceSeg': cit(), 'fire': ates(), 'yeniTavuk': tavuk(), 'yeniKumes': kumes(), 'chest': sandik(), 'chest2': sandik(True), 'barikat': barikat(), 'kapan': kapan(), 'alarm': alarm(), 'collector': toplayici(), 'home_1': kulube(), 'home_2': ev(), 'garden': bostan()}
     for i, t in enumerate(agac()):
         m['yeniAgac_%d' % i] = t
     for i, t in enumerate(kaya()):
         m['yeniKaya_%d' % i] = t
+    for i, t in enumerate(dallar()):
+        m['pickDal_%d' % i] = t
+    for i, t in enumerate(mantarlar()):
+        m['pickMantar_%d' % i] = t
+    m['pickTas'] = tas()
+    m['scrap'] = hurda()
+    m['deadTree'] = olu_agac()
     yaz_glb(m, sys.argv[1])
