@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="tr">
 	<head>
 		<meta charset="utf-8">
 		<meta name="viewport" content="width=device-width, user-scalable=no, initial-scale=1.0">
@@ -91,7 +91,7 @@ body {
 }
 		</style>
 		<link id="-gd-engine-icon" rel="icon" type="image/png" href="index.icon.png" />
-<link rel="apple-touch-icon" href="index.apple-touch-icon.png"/>
+<link rel="apple-touch-icon" href="mz-ikon-180.png"/>
 
 	</head>
 	<body>
@@ -121,6 +121,7 @@ try {
 		cv.addEventListener('webglcontextlost', function () {
 			try {
 				const t = Date.now(), son = Number(sessionStorage.getItem('mz_reload') || 0);
+				try { localStorage.setItem('mz_ctx', String(Number(localStorage.getItem('mz_ctx') || 0) + 1)); } catch (e) {}
 				if (t - son > 60000) { sessionStorage.setItem('mz_reload', String(t)); setTimeout(function () { location.reload(); }, 400); }
 			} catch (e) {}
 		}, false);

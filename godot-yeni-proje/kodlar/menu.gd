@@ -188,6 +188,7 @@ func _ana_kur2() -> void:
 	surum.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	surum.modulate = Color(1, 1, 1, 0.8)
 	_golge(surum)
+	Engine.set_meta("surum", surum.text)
 	surum.set_anchors_preset(Control.PRESET_BOTTOM_WIDE)
 	surum.offset_top = -26
 	surum.offset_bottom = -8

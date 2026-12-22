@@ -1,9 +1,22 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="tr">
 	<head>
 		<meta charset="utf-8">
 		<meta name="viewport" content="width=device-width, user-scalable=no, initial-scale=1.0">
 		<title>Mahalle Z</title>
+		<meta name="description" content="Hayatta kal, sırları çöz, kardeşini bul. Telefonda oynanan zombi hayatta kalma oyunu.">
+		<meta property="og:type" content="website">
+		<meta property="og:title" content="Mahalle Z">
+		<meta property="og:description" content="Hayatta kal, sırları çöz, kardeşini bul.">
+		<meta property="og:url" content="https://nayberksezgun.github.io/mahalle-z/godot/">
+		<meta property="og:image" content="https://nayberksezgun.github.io/mahalle-z/godot/mz-paylasim.jpg">
+		<meta property="og:image:width" content="1200">
+		<meta property="og:image:height" content="630">
+		<meta name="twitter:card" content="summary_large_image">
+		<meta name="apple-mobile-web-app-title" content="Mahalle Z">
+		<meta name="mobile-web-app-capable" content="yes">
+		<meta name="apple-mobile-web-app-capable" content="yes">
+		<meta name="theme-color" content="#141118">
 		<style>
 html, body, #canvas {
 	margin: 0;
@@ -91,7 +104,7 @@ body {
 }
 		</style>
 		<link id="-gd-engine-icon" rel="icon" type="image/png" href="index.icon.png" />
-<link rel="apple-touch-icon" href="index.apple-touch-icon.png"/>
+<link rel="apple-touch-icon" href="mz-ikon-180.png"/>
 
 	</head>
 	<body>
@@ -111,7 +124,7 @@ body {
 
 		<script src="index.js"></script>
 		<script>
-const GODOT_CONFIG = {"args":[],"canvasResizePolicy":2,"emscriptenPoolSize":8,"ensureCrossOriginIsolationHeaders":true,"executable":"index","experimentalVK":false,"fileSizes":{"index.pck":45059240,"index.wasm":32012415},"focusCanvas":true,"gdextensionLibs":[],"godotPoolSize":4};
+const GODOT_CONFIG = {"args":[],"canvasResizePolicy":2,"emscriptenPoolSize":8,"ensureCrossOriginIsolationHeaders":true,"executable":"index","experimentalVK":false,"fileSizes":{"index.pck":45060120,"index.wasm":32012415},"focusCanvas":true,"gdextensionLibs":[],"godotPoolSize":4};
 const GODOT_THREADS_ENABLED = false;
 const engine = new Engine(GODOT_CONFIG);
 try { if (navigator.storage && navigator.storage.persist) { navigator.storage.persist(); } } catch (e) {}
@@ -121,6 +134,7 @@ try {
 		cv.addEventListener('webglcontextlost', function () {
 			try {
 				const t = Date.now(), son = Number(sessionStorage.getItem('mz_reload') || 0);
+				try { localStorage.setItem('mz_ctx', String(Number(localStorage.getItem('mz_ctx') || 0) + 1)); } catch (e) {}
 				if (t - son > 60000) { sessionStorage.setItem('mz_reload', String(t)); setTimeout(function () { location.reload(); }, 400); }
 			} catch (e) {}
 		}, false);

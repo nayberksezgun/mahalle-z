@@ -95,6 +95,8 @@ const TESTLER := [
 		["g18", "Kulübe ve Ev yükseltmesi, Bostan yeni voxel modelle görünüyor (kiremit çatı, taş temel, sıralı fidan)"],
 		["g19", "Yerdeki dallar, mantar, taş, hurda yığını ve kuru ağaç yeni voxel modelle; toplanınca kayboluyor"],
 		["g20", "Daha küçük oyun paketi (45 MB): karakterler ve NPC yüzleri net görünüyor, iPad çökmüyor"],
+		["g21", "Link paylaşınca görselli önizleme; ana ekrana ekleyince yanan Z ikonu"],
+		["g22", "Ayarlar > Hata bildir: sürüm ve cihaz bilgisi kopyalanabilir pencerede çıkıyor"],
 		["g11", "Baraka, yatak, tezgâh, çit, kamp ateşi yeni voxel modelleriyle görünüyor"],
 	]],
 	["Kayıt", [

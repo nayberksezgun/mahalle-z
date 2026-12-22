@@ -267,10 +267,24 @@ static func ayar_kutusu(kapat: Callable) -> PanelContainer:
 	var di := dugme("Kaydı içe aktar")
 	di.pressed.connect(func() -> void: kayit_ice(p))
 	v.add_child(di)
+	var hb := dugme("Hata bildir")
+	hb.pressed.connect(func() -> void: hata_bildir(hb))
+	v.add_child(hb)
 	var geri := dugme("Geri")
 	geri.pressed.connect(kapat)
 	v.add_child(geri)
 	return p
+
+
+## Sürüm ve cihaz bilgisini kopyalanabilir metin olarak verir
+static func hata_bildir(d: Button) -> void:
+	var t := "Mahalle Z hata bildirimi\nSürüm: %s\nBölge: %s\n" % [str(Engine.get_meta("surum", "?")), str(Oturum.bolge_ad)]
+	if OS.has_feature("web"):
+		t += str(JavaScriptBridge.eval("'Cihaz: ' + navigator.userAgent + '\\nEkran: ' + screen.width + 'x' + screen.height + ' @' + devicePixelRatio + '\\nWebGL kaybi: ' + (localStorage.getItem('mz_ctx') || 0)", true))
+		JavaScriptBridge.eval("window.prompt('Bu metni kopyalayıp bize gönderin, ne yaparken olduğunu da yazın:', %s)" % JSON.stringify(t.replace("\n", " | ")), true)
+	else:
+		DisplayServer.clipboard_set(t)
+		d.text = "Kopyalandı"
 
 
 ## Kaydı panoya kopyala (+ web'de dosya olarak indir)
