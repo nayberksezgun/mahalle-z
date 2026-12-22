@@ -253,11 +253,9 @@ func gurultu(sn: float) -> void:
 func _duyuru_kur() -> void:
 	duyuru_kutu = PanelContainer.new()
 	var sb := StyleBoxFlat.new()
-	sb.bg_color = Color("#e8dcc0")
-	sb.set_corner_radius_all(4)
-	sb.shadow_color = Color("#8a7a5a")
-	sb.shadow_size = 0
-	sb.shadow_offset = Vector2(0, 4)
+	sb.bg_color = Color("#e6d6ae")
+	sb.set_border_width_all(3)
+	sb.border_color = Color("#4a2f18")
 	sb.content_margin_left = 10
 	sb.content_margin_right = 10
 	sb.content_margin_top = 5
@@ -371,6 +369,8 @@ func yukselen(x: float, z: float, yazi: String, renk: Color, y := 1.6) -> void:
 
 
 func _process(dt: float) -> void:
+	if engel_kutu != null:   # duyuru açıkken görev kutusu altına karışmasın
+		engel_kutu.modulate.a = move_toward(engel_kutu.modulate.a, 0.0 if duyuru_t > 0.0 else 0.85, dt * 5.0)
 	if ipucu_t > 0:
 		ipucu_t -= dt
 		if ipucu_t <= 0:

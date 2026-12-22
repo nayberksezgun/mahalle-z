@@ -16,14 +16,16 @@ func _init() -> void:
 func _ready() -> void:
 	kutu = PanelContainer.new()
 	var s := StyleBoxFlat.new()
-	s.bg_color = Color("#f4ecd6")
-	s.set_corner_radius_all(16)
+	s.bg_color = Color("#e6d6ae")
+	s.set_border_width_all(4)
+	s.border_color = Color("#4a2f18")
 	s.content_margin_left = 14
 	s.content_margin_right = 14
 	s.content_margin_top = 11
 	s.content_margin_bottom = 12
-	s.shadow_color = Color(0, 0, 0, 0.6)
-	s.shadow_size = 12
+	s.shadow_color = Color(0, 0, 0, 0.45)
+	s.shadow_size = 3
+	s.shadow_offset = Vector2(0, 4)
 	kutu.add_theme_stylebox_override("panel", s)
 	kutu.anchor_left = 0.5
 	kutu.anchor_right = 0.5
@@ -75,8 +77,9 @@ func soyle(ad: String, metin: String, secenekler: Array, devam: Callable) -> voi
 		b.add_theme_color_override("font_hover_color", Color("#f4ecd6"))
 		b.add_theme_color_override("font_pressed_color", Color("#f4ecd6"))
 		var sb := StyleBoxFlat.new()
-		sb.bg_color = Color("#3a2c1c")
-		sb.set_corner_radius_all(10)
+		sb.bg_color = Color("#6b4524")
+		sb.set_border_width_all(2)
+		sb.border_color = Color("#2a1808")
 		sb.content_margin_left = 11
 		sb.content_margin_right = 11
 		sb.content_margin_top = 8

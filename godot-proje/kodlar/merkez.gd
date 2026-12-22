@@ -55,6 +55,7 @@ func _ready() -> void:
 	kaydir.offset_top = 52
 	kaydir.offset_bottom = -70
 	kaydir.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	kaydir.vertical_scroll_mode = ScrollContainer.SCROLL_MODE_SHOW_NEVER
 	add_child(kaydir)
 	satir_kutu = VBoxContainer.new()
 	satir_kutu.size_flags_horizontal = Control.SIZE_EXPAND_FILL

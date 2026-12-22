@@ -293,6 +293,12 @@ func _noktalar(c: Control, org: Vector2, olcek: float, r: float) -> void:
 		var ph := 0.5 + 0.5 * sin(Time.get_ticks_msec() / 250.0)
 		c.draw_arc(rp, (7.0 + ph * 5.0) * maxf(1.0, r / 2.0), 0.0, TAU, 24, Color(1.0, 0.85, 0.3, 0.95), 2.0)
 		c.draw_circle(rp, r * 1.4, Color(1.0, 0.85, 0.3))
+	var ah: Vector2 = o.ana_hedef() if not o.ic else Vector2.INF
+	if ah != Vector2.INF:
+		var hp := org + ah * olcek
+		var h2 := 0.5 + 0.5 * sin(Time.get_ticks_msec() / 250.0)
+		c.draw_arc(hp, (7.0 + h2 * 5.0) * maxf(1.0, r / 2.0), 0.0, TAU, 24, Color(1.0, 0.85, 0.3, 0.95), 2.0)
+		c.draw_circle(hp, r * 1.4, Color(1.0, 0.85, 0.3))
 	var pp := org + Vector2(o.px, o.pz) * olcek
 	_avatar(c, pp, maxf(10.0, r * 2.6), Vector2(o.fx, o.fz).normalized())
 
@@ -383,7 +389,7 @@ func _pusula(c: Control, m: Vector2, r: float) -> void:
 func _lejant_ciz(c: Control) -> void:
 	var f := UI.HUD.yazi_tipi(700)
 	var x := 2.0
-	for l in [[Color("#1f7fa8"), "Kişi"], [Color("#c98a1c"), "Eşya"], [Color("#c23320"), "Haydut kampı"], [MUREKKEP, "Bina, ağaç"]]:
+	for l in [[Color("#1f7fa8"), "Kişi"], [Color("#c98a1c"), "Eşya"], [Color("#c23320"), "Haydut"], [Color("#ffd94d"), "Görev"], [MUREKKEP, "Bina, ağaç"]]:
 		c.draw_circle(Vector2(x + 5, 11), 4.0, l[0])
 		c.draw_string(f, Vector2(x + 13, 15), l[1], HORIZONTAL_ALIGNMENT_LEFT, -1, 11, MUREKKEP)
 		x += 13 + f.get_string_size(l[1], HORIZONTAL_ALIGNMENT_LEFT, -1, 11).x + 14

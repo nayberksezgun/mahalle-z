@@ -118,9 +118,9 @@ func ac(l: Dictionary) -> void:
 	l.cont.erase("cakmak")
 	var rb: Dictionary = o._bayrak.get("rqB", {})
 	if int(o._bayrak.get("rq", 0)) == 1 and not rb.is_empty() and str(rb.k) == o.bolge and o.ic and int(o.bina_yon.aktif.get("bi", -1)) == int(rb.bi) \
-			and not o._bayrak.has("atlas") and not o._bayrak.has("rqPut") and int(o.envanter.get("radyo", 0)) == 0 and not l.get("olum", false):
+			and not o._bayrak.has("atlas") and not (o._bayrak.has("rqPut") and int(o._bayrak.rqPut) == o.gun) and int(o.envanter.get("radyo", 0)) == 0 and not l.get("olum", false):
 		l.cont["radyo"] = 1
-		o._bayrak["rqPut"] = 1
+		o._bayrak["rqPut"] = o.gun
 	if not l.nz:
 		l.nz = true
 		if not o.egiliyor and Oturum.meslek_id() != "isz":

@@ -138,7 +138,12 @@ const TESTLER := [
 		["g60", "Çanta, üretim, inşa, ayarlar ve duraklatma ahşap; yazı ve düğmeler ekrana sığıyor"],
 		["g61", "Çalılar küp yapraklı, kamp ateşi titriyor, vadide gece ay ışığı var"],
 		["g62", "Vadide kulübe gölgeleri yerinde, nehrin karşısında görünmez engel yok, başlangıcın altı orman"],
-		["g11", "Baraka, yatak, tezgâh, çit, kamp ateşi yeni voxel modelleriyle görünüyor"],
+		["g64", "Görev sırası doğru: Cemal Amca’dan sonra önce Usta Remzi ve köprü, köprü bitince radyo, sonra telsiz odası"],
+	["g65", "Haritada ana görevin yeri sarı halkayla görünüyor, açıklamada “Görev” yazıyor"],
+	["g66", "Köprü onarılmadan ölünce şehir yakasında doğmuyorsun; doğduğun yer kapalı değil"],
+	["g67", "Duyuru çıkınca görev kutusu kayboluyor, üst üste binmiyor; konuşma ve ölüm ekranı ahşap/kâğıt görünüyor"],
+	["g68", "Diğer 15 haritada da çalılar küp yapraklı; hiçbir haritada kayanın, ağacın ya da çalının içinde başlamıyorsun"],
+	["g11", "Baraka, yatak, tezgâh, çit, kamp ateşi yeni voxel modelleriyle görünüyor"],
 	]],
 	["Kayıt", [
 		["k1", "Çık, 'Devam et': konum, çanta, kesilen ağaçlar aynı"],

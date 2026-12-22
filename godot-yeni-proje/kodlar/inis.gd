@@ -27,7 +27,7 @@ func gorev() -> Dictionary:
 		return {"t": "Dalgayı durdur", "h": "Rotor sesine gelen zombileri temizle."}
 	if not _balta():
 		return {"t": "Taş Balta yap", "h": "Yerden 3 dal, 2 taş topla; çantadan üret."}
-	return {"t": "Kuzeydeki patikaya yürü", "h": "Vadiye iniyorsun. Geri dönüş yok."}
+	return {"t": "Kuzeye yürü, vadiye in", "h": "Patika yarıda bitiyor. Ormanın içinden kuzeye devam et. Geri dönüş yok."}
 
 
 func _dalga() -> void:

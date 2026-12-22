@@ -241,6 +241,8 @@ func _ready() -> void:
 		_kayit_uygula()
 		if not bos_mu(px, pz, 0.3):
 			_serbest_yer()
+	else:
+		_baslangic_duzelt()
 	hava_yon.kur(self)
 	balik_yon.kur(self)
 	_olum_kur()
@@ -1266,9 +1268,14 @@ func _diger_objeler() -> void:
 	for dd in veri.get("deco", []):
 		_gruba(gruplar, dd[0], _tr(dd[1], 0, dd[2], dd[3], dd[4]), Color.WHITE)
 	var cy := "res://veri/%s_cali.json" % bolge
+	var kap := 1.0
+	if not FileAccess.file_exists(cy):   # diğer bölgeler: eski kutu çalıyı örten yeni çalı
+		cy = "res://veri/cali/%s.json" % bolge
+		kap = 1.12
 	if FileAccess.file_exists(cy) and Modeller.var_mi("cali_0"):
-		for c in JSON.parse_string(FileAccess.get_file_as_string(cy)):
-			_gruba(gruplar, "cali_%d" % int(c[5]), _tr(c[0], 0, c[1], c[2], c[3]), Color(c[4], c[4], c[4]))
+		cali_yer = JSON.parse_string(FileAccess.get_file_as_string(cy))
+		for c in cali_yer:
+			_gruba(gruplar, "cali_%d" % int(c[5]), _tr(c[0], 0, c[1], c[2], c[3] * kap), Color(c[4], c[4], c[4]))
 	_gruplari_kur(gruplar)
 	# tabelalar
 	for s in veri.signs:
@@ -1849,18 +1856,21 @@ func _ogr_bitir() -> void:
 	z.add_child(m)
 	var pc := PanelContainer.new()
 	pc.custom_minimum_size.x = 290
-	pc.add_theme_stylebox_override("panel", UIK.kutu(Color("#e9dcc0"), Color("#8a7a5a"), 3))
+	var lv := UIK.levha()
+	lv.set_content_margin_all(24)
+	pc.add_theme_stylebox_override("panel", lv)
 	m.add_child(pc)
 	var v := VBoxContainer.new()
 	v.add_theme_constant_override("separation", 10)
 	pc.add_child(v)
-	var b := UIK.etiket("Öğretici bitti!", 26, UIK.KOYU, 900)
+	var b := UIK.etiket("Öğretici bitti!", 26, UIK.KREM, 900)
 	b.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	v.add_child(b)
-	var t := UIK.etiket("Artık hazırsın. Ana oyuna geçebilir ya da burada denemeye devam edebilirsin.", 14, UIK.KOYU, 600)
+	var t := UIK.etiket("Artık hazırsın. Ana oyuna geçebilir ya da burada denemeye devam edebilirsin.", 14, UIK.KREM, 600)
 	t.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	t.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	v.add_child(t)
+	UIK.ahsap = true
 	var d := UIK.dugme("Ana menüye dön", true)
 	d.pressed.connect(func() -> void:
 		get_tree().paused = false
@@ -1871,6 +1881,7 @@ func _ogr_bitir() -> void:
 	var k := UIK.dugme("Burada kal")
 	k.pressed.connect(cl.queue_free)
 	v.add_child(k)
+	UIK.ahsap = false
 	add_child(cl)
 
 
@@ -1910,7 +1921,13 @@ func rq_tick() -> void:
 		return
 	if int(_bayrak.get("cmp", 0)) <= 0 or _bayrak.has("atlas"):
 		return
+	if bolge == "sessiz_vadi" and not _bayrak.has("brg"):
+		return   # binaların hepsi nehrin karşısında: önce köprü
 	var rq := int(_bayrak.get("rq", 0))
+	if rq == 2 and int(envanter.get("radyo", 0)) == 0 and not (_bayrak.get("olum", {}) as Dictionary).get("cont", {}).has("radyo"):
+		rq = 0   # radyo kayboldu: yenisi çıksın
+		_bayrak["rq"] = 0
+		_bayrak.erase("rqPut")
 	if rq == 0 and int(envanter.get("radyo", 0)) == 0 and not ic:
 		var best = null
 		var bd := 1.0e9
@@ -2064,25 +2081,30 @@ func ana_gorev() -> Dictionary:
 			var ef := int(_bayrak.get("elf", 0))
 			var ms := int(_bayrak.get("ms", 0))
 			if ms == 1 and ef == 1:
-				return {"t": "Murat’ı takip et", "h": "Seni kuzeydeki kampa götürüyor. Geride kalırsan bekler."}
+				return {"t": "Murat’ı takip et", "h": "Seni Hatice Hanım’ın kampına götürüyor. Geride kalırsan bekler."}
 			if ms == 3 and ef == 1:
 				return {"t": "Murat’ı takip et", "h": "Elif’in izlerine götürüyor."}
 			if ms == 4 and ef == 1:
 				return {"t": "Baraka kur", "h": "Murat yaralı. 10 odun, 4 dal, 4 kumaş, 3 taş topla. Odun için Taş Balta lazım."}
 			if ef == 1 and int(_bayrak.get("elfH", 0)) == 0:
-				return {"t": "Kuzeydeki kampa git", "h": "Hatice Hanım seni bekliyor. Kamp vadinin kuzeyinde, haritada işaretli. Kız kardeşi Elif kayıp."}
+				return {"t": "Kampa git", "h": "Hatice Hanım’la konuş, kızı Elif kayıp. Yeri haritada sarı işaretli."}
 			if ef == 1:
-				return {"t": "Elif’i bul", "h": "Kamptan çıkan küçük ayak izlerini takip et, uçak enkazına çıkıyor. Büyük izlere kanma."}
+				return {"t": "Elif’i bul", "h": "Kampın batısındaki küçük ayak izlerini takip et, uçak enkazına çıkıyor. Büyük izlere kanma."}
 			if ef == 2:
 				return {"t": "Elif’i kampa götür", "h": "Elif seni takip ediyor. Hatice Hanım’a götür. Zombilerden uzak dur."}
 			if int(_bayrak.get("cmp", 0)) == 0:
-				return {"t": "Hatice Hanım’la konuş", "h": "Atlas hakkında bir şey biliyor. Kamp vadinin kuzeyinde."}
+				return {"t": "Hatice Hanım’la konuş", "h": "Atlas hakkında bir şey biliyor. Kampta, haritada sarı işaretli."}
 			if int(_bayrak.get("cem", 0)) == 0:
 				return {"t": "Cemal Amca ile konuş", "h": "Atlas’ın nereye gittiğini biliyor. Kampta."}
-			if not _bayrak.has("atlas") and int(_bayrak.get("cmp", 0)) > 0:
-				return {"t": "Radyoyu aç" if int(envanter.get("radyo", 0)) > 0 else "Bir radyo bul", "h": ("Radyoyu çantadan aç: Atlas yayın yapıyor olabilir." if int(envanter.get("radyo", 0)) > 0 else ("%s: içindeki dolapları ara. Yeri haritada işaretli." % rq_ad() if int(_bayrak.get("rq", 0)) == 1 else "Binalardaki dolap ve raflara bak."))}
 			if not _bayrak.has("brg"):
-				return {"t": "Köprüyü onar", "h": "Usta Remzi malzeme listesini söyler. Nehrin karşısındaki şehre geç."}
+				if not _bayrak.has("brgInfo"):
+					return {"t": "Usta Remzi’yi bul", "h": "Köprüyü o onarır. Doğudaki Hayatta Kalanlar Kampı’nda, haritada sarı işaretli."}
+				var nas: int = nehir_yon.asama()
+				if nehir_yon.yapiliyor():
+					return {"t": "Köprü yapılıyor (%d/5)" % nas, "h": "Bir gün sürer. Uyuyabilir ya da sıradaki malzemeyi toplayabilirsin."}
+				return {"t": "Köprüyü onar (%d/5)" % nas, "h": "Malzemeyi köprünün başına bırak. Orhan, Sabri, Kazım ve Nuray işlerini yaparsan kalas, çivi, taş ve çelik verir."}
+			if not _bayrak.has("atlas"):
+				return {"t": "Radyoyu aç" if int(envanter.get("radyo", 0)) > 0 else "Bir radyo bul", "h": ("Radyoyu çantadan aç: Atlas yayın yapıyor olabilir." if int(envanter.get("radyo", 0)) > 0 else ("%s: içindeki dolapları ara. Yeri haritada işaretli." % rq_ad() if int(_bayrak.get("rq", 0)) == 1 else "Binalardaki dolap ve raflara bak."))}
 			if not _bayrak.has("rec1"):
 				return {"t": "Belediye telsiz odası", "h": "Şehirde (nehrin karşısı, kuzeybatı) eski belediye telsiz odasını ara."}
 			return {"t": "Korkuteli’ye git", "h": "Oraya gidiş aracı henüz hazır değil."}
@@ -2101,7 +2123,7 @@ func atlas_sahne() -> void:
 	get_tree().create_timer(L.size() * 4.5).timeout.connect(func() -> void:
 		ipucu("Bu ses… Atlas?! Kardeşim… yaşıyor! Ana Merkez’e ulaşmalıyım.")
 		xp_ekle(30)
-		hud.duyur("Yeni hedef: Ana Merkez", "Atlas’ın yayınlarını takip et. Cemal Amca yolu biliyor.", 4.2)
+		hud.duyur("Yeni hedef: Ana Merkez", "Atlas’ın yayınlarını takip et. Şehirdeki telsiz odasını ara.", 4.2)
 		dg_goster())
 
 
@@ -2504,18 +2526,21 @@ func _olum_karti() -> void:
 	z.add_child(m)
 	var pc := PanelContainer.new()
 	pc.custom_minimum_size.x = 290
-	pc.add_theme_stylebox_override("panel", UIK.kutu(Color("#e9dcc0"), Color("#8a7a5a"), 3))
+	var lv := UIK.levha()
+	lv.set_content_margin_all(24)
+	pc.add_theme_stylebox_override("panel", lv)
 	m.add_child(pc)
 	var v := VBoxContainer.new()
 	v.add_theme_constant_override("separation", 10)
 	pc.add_child(v)
-	var b := UIK.etiket("Öldün", 34, UIK.KOYU, 900)
+	var b := UIK.etiket("Öldün", 34, UIK.AH_YAZI, 900)
 	b.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	v.add_child(b)
-	var t := UIK.etiket("%s %d. günde düştü.\nSeviye %d · %d zombi" % [Oturum.ad, gun, lvl, oldurulen], 14, UIK.KOYU, 600)
+	var t := UIK.etiket("%s %d. günde düştü.\nSeviye %d · %d zombi" % [Oturum.ad, gun, lvl, oldurulen], 14, UIK.KREM, 600)
 	t.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	t.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	v.add_child(t)
+	UIK.ahsap = true
 	var d := UIK.dugme("Tekrar dene" if bolge == "ogretici" or bolge == "inis" else "Yeniden doğ", true)
 	d.pressed.connect(func() -> void:
 		cl.queue_free()
@@ -2530,6 +2555,7 @@ func _olum_karti() -> void:
 		else:
 			_yeniden_dog())
 	v.add_child(d)
+	UIK.ahsap = false
 	add_child(cl)
 
 
@@ -2562,6 +2588,7 @@ func _yeniden_dog() -> void:
 		_bayrak["olum"] = {"b": bolge, "x": ox, "z": oz, "ax": ox + cos(ao) * ad2, "az": oz + sin(ao) * ad2, "cont": c, "n": 5 + randi() % 6 + 2 * (n - 1), "sp": 0}
 	else:
 		_bayrak.erase("olum")
+	var karsi := bolge == "sessiz_vadi" and not _bayrak.has("brg")   # köprü yoksa şehir yakasında doğma
 	envanter = {}
 	aletler = [{"id": "el", "dur": 0}]
 	alet_i = 0
@@ -2598,7 +2625,9 @@ func _yeniden_dog() -> void:
 			var mg := 26.0 if i < 300 else 8.0
 			var xx := mg + randf() * (nn - 2.0 * mg)
 			var zz := mg + randf() * (nn - 2.0 * mg)
-			if bos_mu(xx, zz, 0.4) and not _su_yani(xx, zz) and (not _bayrak.has("olum") or Vector2(xx - ox, zz - oz).length() > 14.0):
+			if karsi:
+				zz = 106.0 + randf() * (nn - 114.0)
+			if bos_mu(xx, zz, 0.4) and _acik_alan(xx, zz) and not _su_yani(xx, zz) and (not _bayrak.has("olum") or Vector2(xx - ox, zz - oz).length() > 14.0):
 				px = xx
 				pz = zz
 				ok = true
@@ -3510,6 +3539,86 @@ func _su_yani(x: float, z: float) -> bool:
 			if denizde(xx, zz) or (nehir_yon != null and nehir_yon.var_mi and nehir_yon.su_icinde(xx, zz)):
 				return true
 	return false
+
+
+## Bu noktadan çıkış var mı (kaya/ağaç arasında kapalı cep değil)
+func _acik_alan(x: float, z: float) -> bool:
+	var s := Vector2i(floori(x * 2.0), floori(z * 2.0))
+	var gor := {s: true}
+	var sira: Array = [s]
+	var i := 0
+	while i < sira.size() and sira.size() < 700:
+		var c: Vector2i = sira[i]
+		i += 1
+		for k in [Vector2i(1, 0), Vector2i(-1, 0), Vector2i(0, 1), Vector2i(0, -1)]:
+			var q: Vector2i = c + k
+			if not gor.has(q) and bos_mu((q.x + 0.5) / 2.0, (q.y + 0.5) / 2.0, 0.22):
+				gor[q] = true
+				sira.append(q)
+	return sira.size() >= 700
+
+
+var cali_yer: Array = []
+
+
+func _calida(x: float, z: float) -> bool:
+	for c in cali_yer:
+		if absf(float(c[0]) - x) < 1.1 and absf(float(c[1]) - z) < 1.1:
+			return true
+	return false
+
+
+## Yeni oyunda / haritaya ilk girişte: kayanın içinde ya da zombinin dibinde başlama
+func _baslangic_duzelt() -> void:
+	if bolge == "inis" or bolge.begins_with("hapis_"):
+		return
+	if not (bos_mu(px, pz, 0.45) and not _calida(px, pz) and _acik_alan(px, pz)):
+		for i in range(1, 25):
+			var bul := false
+			for a in 16:
+				var xx := px + cos(a * TAU / 16.0) * i * 0.75
+				var zz := pz + sin(a * TAU / 16.0) * i * 0.75
+				if bos_mu(xx, zz, 0.45) and not denizde(xx, zz) and not _calida(xx, zz) and _acik_alan(xx, zz):
+					px = xx
+					pz = zz
+					cam_x = xx
+					cam_z = zz
+					veri.start.x = xx
+					veri.start.z = zz
+					bul = true
+					break
+			if bul:
+				break
+	for q in zombi_yon.liste.duplicate():
+		if not q.has("insan") and not q.has("drop") and Vector2(q.x - px, q.z - pz).length() < 7.0:
+			q.node.queue_free()
+			q.golge.queue_free()
+			zombi_yon.liste.erase(q)
+
+
+## Ana görevin haritadaki yeri (yoksa INF)
+func ana_hedef() -> Vector2:
+	if bolge != "sessiz_vadi" or int(_bayrak.get("murF", 0)) == 0:
+		return Vector2.INF
+	var npc := func(id: String) -> Vector2:
+		for n in npc_yon.liste:
+			if n.id == id:
+				return Vector2(n.x, n.z)
+		return Vector2.INF
+	var ef := int(_bayrak.get("elf", 0))
+	if ef == 1:
+		if int(_bayrak.get("ms", 0)) == 4:
+			return Vector2.INF
+		return npc.call("hatice") if int(_bayrak.get("elfH", 0)) == 0 else Vector2(46.0, 111.0)
+	if ef == 2 or int(_bayrak.get("cmp", 0)) == 0:
+		return npc.call("hatice")
+	if int(_bayrak.get("cem", 0)) == 0:
+		return npc.call("cemal")
+	if not _bayrak.has("brg"):
+		return npc.call("u3") if not _bayrak.has("brgInfo") else Vector2(39.0, 101.0)
+	if _bayrak.has("atlas") and not _bayrak.has("rec1"):
+		return Vector2(30.5, 13.5)
+	return Vector2.INF
 
 
 func _serbest_yer() -> void:

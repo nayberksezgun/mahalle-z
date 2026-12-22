@@ -195,7 +195,7 @@ func _konus() -> void:
 		o.xp_ekle(40)
 		ph = -1
 		o._bayrak["ms"] = 1
-		o.hud.duyur("Yeni görev: Elif", "Kuzeydeki kampa git. Murat’ın kız kardeşi kayıp.", 4.6)
+		o.hud.duyur("Yeni görev: Elif", "Murat’ı takip et, seni kampa götürüyor. Kız kardeşi kayıp.", 4.6)
 		o.dg_goster()
 		o.npc_yon._son())
 
