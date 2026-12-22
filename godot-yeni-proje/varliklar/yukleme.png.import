@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://ceowse7o0uo6r"
-path="res://.godot/imported/yukleme.jpg-a2c6699388f36fc6c299848232074752.ctex"
+uid="uid://d2j7i40uoyhud"
+path="res://.godot/imported/yukleme.png-8009156d26db71f8bd72aa6a5abc181d.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://varliklar/yukleme.jpg"
-dest_files=["res://.godot/imported/yukleme.jpg-a2c6699388f36fc6c299848232074752.ctex"]
+source_file="res://varliklar/yukleme.png"
+dest_files=["res://.godot/imported/yukleme.png-8009156d26db71f8bd72aa6a5abc181d.ctex"]
 
 [params]
 

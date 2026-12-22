@@ -1,10 +1,10 @@
 031fd14c4f62f09d974deed29042f09b
-::res://::1797877160
+::res://::1797926356
 export_presets.cfg::TextFile::-1::1797434505::0::1::::<><><>0<>0<><>::
 icon.png::CompressedTexture2D::99320102709979034::1797378262::1797781817::1::::<><><>0<>0<>d04e415d267c628ab87741f97c869e90<>res://.godot/imported/icon.png-487276ed1e3a0c39cad0279d744ee560.ctex::
 YENI-NOTU.md::TextFile::-1::1797764611::0::1::::<><><>0<>0<><>::
-::res://kodlar/::1797925123
-admin.gd::GDScript::220308082351032813::1797925123::0::1::::<>CanvasLayer<><>0<>0<><>::
+::res://kodlar/::1797926007
+admin.gd::GDScript::220308082351032813::1797926307::0::1::::<>CanvasLayer<><>0<>0<><>::
 balik.gd::GDScript::3080309894884858493::1797419514::0::1::::<>Node<><>0<>0<><>::
 baskin.gd::GDScript::3429341774229935600::1797421660::0::1::::<>Node<><>0<>0<><>::
 bina.gd::GDScript::504654165375469784::1797434243::0::1::::<>Node<><>0<>0<><>::
@@ -26,7 +26,7 @@ karanlik.gd::GDScript::8961493028417593269::1797415910::0::1::::<>CanvasLayer<><
 kesit.gd::GDScript::2048713601019672377::1797381824::0::1::::<>Control<><>0<>0<><>::
 kopek.gd::GDScript::5764390618585570098::1797421485::0::1::::<>Node<><>0<>0<><>::
 ktest.gd::GDScript::565433553375024810::1797788608::0::1::::<>Node3D<><>0<>0<><>::
-menu.gd::GDScript::7519846159672192397::1797924203::0::1::::<>Control<><>0<>0<><>::
+menu.gd::GDScript::7519846159672192397::1797926174::0::1::::<>Control<><>0<>0<><>::
 menu_logo.gd::GDScript::8155032795903617123::1797854537::0::1::::<>Control<><>0<>0<><>::
 merkez.gd::GDScript::5625296479444437158::1797621180::0::1::::<>Control<><>0<>0<><>::
 modeller.gd::GDScript::4155763554737357304::1797875421::0::1::::<>Node<><>0<>0<><>::
@@ -36,7 +36,7 @@ oturum.gd::GDScript::3759498112520958641::1797782966::0::1::::<>Node<><>0<>0<><>
 oyun.gd::GDScript::2466040229364102839::1797857002::0::1::::<>Node3D<><>0<>0<><>::
 pusu.gd::GDScript::1009097575459843472::1797827864::0::1::::<>Node<><>0<>0<><>::
 ses.gd::GDScript::2049759621872096843::1797419073::0::1::::<>Node<><>0<>0<><>::
-ui.gd::GDScript::2525672271479374629::1797924131::0::1::::<>RefCounted<><>0<>0<><>::
+ui.gd::GDScript::2525672271479374629::1797926174::0::1::::<>RefCounted<><>0<>0<><>::
 vahsi.gd::GDScript::4697191508714488845::1797421306::0::1::::<>Node<><>0<>0<><>::
 yagma.gd::GDScript::1835452753149510022::1797434810::0::1::::<>CanvasLayer<><>0<>0<><>::
 zombi.gd::GDScript::708239690866217587::1797788363::0::1::::<>Node<><>0<>0<><>::
@@ -51,7 +51,7 @@ mz_model.gdshader::Shader::2376777021680476682::1797781809::0::1::::<><><>0<>0<>
 sicil_hareket.gdshader::Shader::4784789095676654485::1797781809::0::1::::<><><>0<>0<><>::
 sicil_karakter.gdshader::Shader::6809358462889881249::1797700420::0::1::::<><><>0<>0<><>::
 sicil_sis.gdshader::Shader::4209453019640859024::1797700133::0::1::::<><><>0<>0<><>::
-::res://varliklar/::1797880634
+::res://varliklar/::1797926356
 atlas.png::CompressedTexture2D::7907952134199025693::1797378160::1797781815::1::::<><><>0<>0<>3790ca049f5b2196695fba8d8a64eba3<>res://.godot/imported/atlas.png-8c17ec2d3ff1930fd86da57539c6671c.ctex::
 belediye_1_atlas.png::CompressedTexture2D::3154259550492156211::1797411988::1797781817::1::::<><><>0<>0<>b3f6aa7d6fb816b331c9b85f6c678972<>res://.godot/imported/belediye_1_atlas.png-dd3dc0abbff57c5459d1e417e71c91d0.ctex::
 belediye_2_atlas.png::CompressedTexture2D::8059160291162676794::1797411990::1797781817::1::::<><><>0<>0<>2ff6d4932192251e147c5b603ba7d92b<>res://.godot/imported/belediye_2_atlas.png-8d447426fba668c80e46132b941a625d.ctex::
@@ -116,6 +116,7 @@ yesilkoy_1_atlas.png::CompressedTexture2D::4328788172248861947::1797412003::1797
 yesilkoy_2_atlas.png::CompressedTexture2D::2594338514433553411::1797412004::1797781817::1::::<><><>0<>0<>e255ab147ca8648f42b29eac7bf5b590<>res://.godot/imported/yesilkoy_2_atlas.png-e569e04ec4ebd6e76e7d73b59ab1eef5.ctex::
 yesilkoy_ic_1_atlas.png::CompressedTexture2D::6057039586649083607::1797434249::1797781817::1::::<><><>0<>0<>4b973612a97edcf4d1a795db298b8a33<>res://.godot/imported/yesilkoy_ic_1_atlas.png-965244499ac6c1834b42efab355d757b.s3tc.ctex<*>res://.godot/imported/yesilkoy_ic_1_atlas.png-965244499ac6c1834b42efab355d757b.etc2.ctex::
 yesilkoy_ic_2_atlas.png::CompressedTexture2D::6469997572373310518::1797434248::1797781817::1::::<><><>0<>0<>6c1a215f88eea4bca9f40b2a1443f5c0<>res://.godot/imported/yesilkoy_ic_2_atlas.png-ed820e68b42dbcc3fe4c5ef9cecba6bb.s3tc.ctex<*>res://.godot/imported/yesilkoy_ic_2_atlas.png-ed820e68b42dbcc3fe4c5ef9cecba6bb.etc2.ctex::
+yukleme.png::CompressedTexture2D::9074899021938115367::1797926356::1797926359::1::::<><><>0<>0<>71f2ab19def911c2d97dad145f12899f<>res://.godot/imported/yukleme.png-8009156d26db71f8bd72aa6a5abc181d.ctex::
 ::res://varliklar/aletler/::1797835824
 beysbol.png::CompressedTexture2D::6568113609335005835::1797835507::1797835824::1::::<><><>0<>0<>937490bd4357a97f51c553938c330919<>res://.godot/imported/beysbol.png-98f631fec68fe9df4e129d79c424c882.ctex::
 bicak.png::CompressedTexture2D::5163679969891432513::1797835507::1797835824::1::::<><><>0<>0<>626f927df0f09ba69a51b4ce163b125c<>res://.godot/imported/bicak.png-6dee8faf691d4d7352c6e3645938454e.ctex::
@@ -131,7 +132,7 @@ tasBalta.png::CompressedTexture2D::148161583582519359::1797835507::1797835824::1
 tasKazma.png::CompressedTexture2D::4345074416872087459::1797835507::1797835824::1::::<><><>0<>0<>7e7dd9846db7b09905731e4c8b2d1892<>res://.godot/imported/tasKazma.png-7c2bd558f26118156cbc103ab6dc03dc.ctex::
 tasOlta.png::CompressedTexture2D::8221120432990124341::1797835507::1797835824::1::::<><><>0<>0<>b19e89adb57ebb1ba50e43ddd0b3d9e8<>res://.godot/imported/tasOlta.png-e8407c9e7e92ae9f08062e52791cdc0c.ctex::
 zipkinAtici.png::CompressedTexture2D::4806127720219263871::1797835507::1797835824::1::::<><><>0<>0<>8edd1ad4fdb427031684fcb0439f7f74<>res://.godot/imported/zipkinAtici.png-4378d754195ad6c4a3ef2615424b3410.ctex::
-::res://varliklar/arayuz/::1797781819
+::res://varliklar/arayuz/::1797925991
 act.png::CompressedTexture2D::7597448739985540712::1797379037::1797781818::1::::<><><>0<>0<>337229701098b4c6015fad4f8d24220a<>res://.godot/imported/act.png-698a5bb656e9112b7bd86a81db21f837.ctex::
 act_dn.png::CompressedTexture2D::1138950980145437007::1797379037::1797781818::1::::<><><>0<>0<>809e8584287fd99fc2639aaf2e3d780c<>res://.godot/imported/act_dn.png-407c92e1463cc683c4e1feff7b04bad1.ctex::
 anton.ttf::FontFile::7904898701799371746::1797434923::1797781815::1::::<><><>0<>0<>ef6232cd540698f10a259d2521e8476b<>res://.godot/imported/anton.ttf-fac467fe75056c02f0964e58722817f9.fontdata::
@@ -331,7 +332,7 @@ hr0.png::CompressedTexture2D::1356148703071007192::1797381824::1797781819::1::::
 hr1.png::CompressedTexture2D::8980743945368936122::1797381824::1797781819::1::::<><><>0<>0<>70ae98091847f804815ac321c4c2c9e4<>res://.godot/imported/hr1.png-ca2b592a0c8539ddfdce5cc7c2ad5f07.ctex::
 hr2.png::CompressedTexture2D::819319340461772859::1797381824::1797781819::1::::<><><>0<>0<>ea0b6d9750c421bb0bd442a59bc14270<>res://.godot/imported/hr2.png-8d4ac7ac19cf52a50d4438d1ac27fed4.ctex::
 pilot.png::CompressedTexture2D::5073521470679505513::1797381824::1797781819::1::::<><><>0<>0<>214d78bb4d7813e4f452896ff11899ec<>res://.godot/imported/pilot.png-d54c29540321051f11fc206afa758fe4.ctex::
-::res://varliklar/karakterler/::1797925982
+::res://varliklar/karakterler/::1797925993
 asker_e.glb::PackedScene::5271236813066077351::1797834697::1797835830::1::::<><><>0<>0<>94ef8b272a1cec055c8e1214b94bad1f<>res://.godot/imported/asker_e.glb-dbc8fea2fabd0bc1a61d3141832fbbee.scn::uid://u3dm7bowp5bf::::res://varliklar/karakterler/asker_e_asker2_e_tex.jpg
 asker_e_asker2_e_maske.jpg::CompressedTexture2D::1127669918123336674::1797788272::1797925991::1::::<><><>0<>0<>b16b20ecd1b7700c348b5aa9f6468f2f<>res://.godot/imported/asker_e_asker2_e_maske.jpg-9bd750a17c2ea0e16b1e9716eec4e154.ctex::
 asker_e_asker2_e_tex.jpg::CompressedTexture2D::1461784713337608183::1797835830::1797925991::1::::<><><>0<>0<>bb9ef732692e85c97534c42f389f059c<>res://.godot/imported/asker_e_asker2_e_tex.jpg-43ae639a8649f63b9126754d50c5c2bf.ctex::
