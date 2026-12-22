@@ -308,7 +308,7 @@ func konus(n: Dictionary) -> void:
 		dlg.dizi(satirlar, _son)
 		return
 	if d == 2:
-		dlg.soyle(ad, q.done, [], _son)
+		dlg.soyle(ad, q.get("done", "Yolun açık olsun."), [], _son)
 		return
 	if d == 1:
 		_aktif(n, q)
@@ -319,7 +319,7 @@ func konus(n: Dictionary) -> void:
 		kilit = true
 	dlg.dizi(satirlar, func() -> void:
 		if kilit:
-			dlg.soyle(ad, q.lock, [], _son)
+			dlg.soyle(ad, q.get("lock", "Sonra konuşuruz."), [], _son)
 		elif q.get("t", "") == "rec":   # kayıt dinleme: ayrıca kabul etmeye gerek yok
 			o.gorev[q.qid] = 1
 			_aktif(n, q)

@@ -6,9 +6,9 @@
   "yaw": 3.14,
   "ad": "DENİZ",
   "ln": [
-   "Yaklaşma! ...Ha, sensin. Atlas’ın kardeşi.",
-   "Bacadaki telsiz benim. Atlas’ın bütün yayınlarını kaydediyorum.",
-   "Bu adam ya deli ya da tek dürüst kişi."
+   "Yaklaşma! …Tamam. Bora seni içeri aldıysa konuşuruz.",
+   "Bacadaki telsiz benim. Atlas diye birinin bütün yayınlarını kaydediyorum.",
+   "Bu adam ya deli ya da buralardaki tek dürüst kişi."
   ],
   "gor": [
    {
@@ -55,7 +55,8 @@
     "req": "u0.1",
     "t": "rec",
     "rec": 4,
-    "xp": 120
+    "xp": 120,
+    "done": "Yeni yayın gelince seni ilk ben çağırırım."
    },
    {
     "n": "Bacanın dibi",
@@ -87,7 +88,7 @@
   "ln": [
    "Sen buraya nasıl girdin?",
    "Ben kötü adam değilim. Sadece en son ölen olmak istiyorum.",
-   "Ana Merkez’i ben de arıyorum. Belgeler, ilaçlar. Bunu paylaşabiliriz. Önce işe yarar mısın, onu göreyim."
+   "Burada herkes bir şey arıyor. Önce işe yarar mısın, onu göreyim."
   ],
   "gor": [
    {
@@ -129,9 +130,9 @@
     "n": "Gece saldırısı",
     "h": "Sürü fabrikaya akıyor. Kara Bayrak'la birlikte savun.",
     "a": "Gece sürü gelecek. Adamlarım kapıda, sen yanımda. Hazır mısın?",
-    "b": "Başlayınca geri dönüş yok.",
-    "r": "Dayan! Hepsini temizle.",
-    "ok": "Birlikte savunduk. Sana güvenebilirim. Ana Merkez’i birlikte arayalım. Düşün.",
+    "b": "Adamlarım yerinde. Sen de yerini al.",
+    "r": "Avluyu tut!",
+    "ok": "Birlikte savunduk. Ana Merkez’i ben de arıyorum: belgeler, ilaçlar. Birlikte arayalım. Düşün.",
     "done": "Teklifim açık.",
     "t": "wave",
     "wid": "u1",

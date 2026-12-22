@@ -211,7 +211,7 @@ func _kayitlar() -> void:
 		for n in range(1, 10):
 			if oyun._bayrak.has("rec%d" % n):
 				var_ += 1
-				var d := UI.dugme("%d. parsel kaydı" % n)
+				var d := UI.dugme("%d. kayıt" % n)
 				d.pressed.connect(func() -> void:
 					kayit_p.visible = false
 					kutu.visible = false

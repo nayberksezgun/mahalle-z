@@ -15,8 +15,8 @@
     "h": "6 kalas getir, Salih'e ver.",
     "a": "Giriş barikatı çürüdü. Geceleri o yoldan bir şey geçerse bütün kasaba uyanır. Altı kalas getirirsen yeniden çakarım.",
     "r": "Altı kalas. Hâlâ eksik.",
-    "ok": "Sağlam oldu. Artık geceleri yola bakmayı bırakabilirim. Al şunu, işine yarar.",
-    "done": "Barikat ayakta. Sağ ol.",
+    "ok": "Sağlam oldu. Artık geceleri yola bakmayı bırakabilirim. Şunlar senin.",
+    "done": "Barikat ayakta. Gece rahat uyuyorum.",
     "t": "bring",
     "it": {
      "kalas": 6
@@ -104,8 +104,8 @@
     "h": "Güneydeki eczaneye yerleşen haydutları temizle, Gülay'a haber ver.",
     "a": "Eczaneye birkaç adam yerleşmiş. İçeride kalan ilaçlar hâlâ benim sayılır. Onları dışarı atabilir misin?",
     "r": "Eczane hâlâ onların elinde.",
-    "ok": "İşte raflarım. Boş ama benim. Sağ ol, gerçekten.",
-    "done": "Eczane yeniden benim. Sağ ol.",
+    "ok": "İşte raflarım. Camsız, boş, tozlu… ama yerinde. Al, bunları hak ettin.",
+    "done": "Eczane yeniden benim. Raflar boş ama benim.",
     "t": "clear",
     "cid": 0,
     "rw": {
@@ -136,8 +136,8 @@
     "h": "1 el feneri ve 2 pil getir, Gülay'a ver.",
     "a": "Alt mahalle karanlıkta kaldı. Oradaki yaşlılar dışarı çıkamıyor. Bir el feneri ve iki pil getirirsen sokak sokak dolaşıp onlara bakarım.",
     "r": "Bir el feneri, iki pil.",
-    "ok": "Karanlıktan korkmayan biri lazımdı bu işe. Alt mahallenin yaşlıları sana dua ediyor.",
-    "done": "Alt mahalle yeniden nefes alıyor.",
+    "ok": "Alt mahalle seni sordu. Yaşlılar dua ediyor, ben fenerin pilini sayıyorum.",
+    "done": "Alt mahallede yine fener yanıyor.",
     "t": "bring",
     "it": {
      "fener": 1,
@@ -226,10 +226,10 @@
    {
     "n": "Trafoyu çalıştır",
     "h": "Trafoyu çalıştır. Üç dalga zombiye karşı Hasan'ı ve trafoyu koru.",
-    "a": "Şalteri indirince ses çıkar, ses de ne varsa çeker. Üç dalga bekle. Ben şalterdeyim, sen kapıyı tut.",
-    "b": "Hazır mısın? Başlayınca dönüş yok.",
-    "r": "Dayan! Hepsini temizle.",
-    "ok": "Başardık! Duydun mu? Kasaba nefes aldı.",
+    "a": "Şalteri kaldırınca ses çıkar, ses de ne varsa çeker. Üç dalga bekle. Ben şalterdeyim, sen kapıyı tut.",
+    "b": "Şalter elimde. Kapıyı tutabilecek misin?",
+    "r": "Kapıyı bırakma!",
+    "ok": "Başardık! Duydun mu? Kasaba uyandı.",
     "done": "Trafo çalıştı. Kasaba bir dakikalığına ışığa kavuştu.",
     "t": "wave",
     "req": "u2.2",
@@ -245,11 +245,12 @@
    {
     "n": "Atlas'ın kaydı",
     "h": "Hasan Usta'yla konuş: trafo odasında sana sakladığı bir şey var.",
-    "a": "Trafo odasında eski bir kayıt cihazı buldum. Üstünde 'ATLAS' yazıyor. Bunu senin için sakladım, çocuğum. Dinlemek ister misin?",
+    "a": "Kardeşin buradan geçti, trafoda bir gece kaldı. Bunu bıraktı: “Peşimden gelen olursa ver.” Dinlemek ister misin?",
     "req": "u2.3",
     "t": "rec",
     "rec": 2,
-    "xp": 100
+    "xp": 100,
+    "done": "Hat kuzeye iniyor, Panematikos’a. Kablo yalan söylemez."
    }
   ],
   "gorunum": "ali"

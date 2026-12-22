@@ -6,7 +6,7 @@
   "yaw": 3.14,
   "ad": "YUSUF",
   "ln": [
-   "Dur! Kapıyı kapat. Gece kimseye kapı açmıyoruz. Sana da.",
+   "Dur! Orada kal. Gece kimseye kapı açmıyoruz. Sana da.",
    "Çocuklar arkada. Bir yabancı iyi haber getirmez.",
    "Ama senin yürüyüşün başka. Kovalayan yok mu arkanda?"
   ],
@@ -35,7 +35,7 @@
     "a": "Kuyunun başına silahlı adamlar yerleşti. Su karşılığında çocukları istediler. Temizler misin?",
     "r": "Kuyu hâlâ kapalı.",
     "ok": "Su akıyor. Sonunda içebiliriz.",
-    "done": "Kuyu açık, sağ ol.",
+    "done": "Kuyu açık. Çocuklar sudan korkmuyor artık.",
     "t": "clear",
     "cid": 0,
     "req": "u0",
@@ -51,7 +51,7 @@
     "h": "Bekçi Evi'ndeki sandıktan sanatoryum bahçe kapısı anahtarını bul, Yusuf'a ver.",
     "a": "Sanatoryumun bahçe kapısı kilitli. Anahtar bekçinin evinde, köyün güneyinde. Bulursan sana yolu gösteririm.",
     "r": "Bekçi Evi'nde bir anahtar olmalı.",
-    "ok": "Bu bahçe kapısının anahtarı. İçeri Dr. Nevin var, revirde. Ona güven.",
+    "ok": "Bu bahçe kapısının anahtarı. İçeride Dr. Nevin var, revirde. Ona güven.",
     "done": "Anahtar sende, kapı açık.",
     "t": "bring",
     "it": {
@@ -112,7 +112,7 @@
   "yaw": 3.14,
   "ad": "DR. NEVİN",
   "ln": [
-   "Sen kimsin? Bahçe kapısını kim açtı?",
+   "Sen kimsin? Seni Yusuf mu gönderdi?",
    "Ben burada doktordum. Şimdi bir şeyin bekçisiyim.",
    "Biz tedavi ettiğimizi sanıyorduk."
   ],
@@ -120,16 +120,16 @@
    {
     "n": "İlaç dolabı",
     "h": "Köydeki 3 ilaç dolabından 3 ilaç kutusu topla, Dr. Nevin'e ver.",
-    "a": "Revirin dolapları köye dağılmış. Üç kutu getirirsen sana yardım ederim, çünkü ilaçsız bir revir mezardır.",
+    "a": "Kaçarken herkes revirden bir şey kaptı. Dolapların üçü köyde kaldı. Üç kutu getirirsen sana yardım ederim.",
     "r": "Üç ilaç kutusu.",
-    "ok": "Etiketleri silik ama içlerinde işe yarar şeyler var. Sağ ol.",
+    "ok": "Etiketleri silik ama içlerinde işe yarar şeyler var.",
     "done": "İlaçlar yerinde.",
     "t": "bring",
     "it": {
      "ilacKutu": 3
     },
     "req": "u0.2",
-    "lock": "Önce kapıyı açın, sonra konuşuruz.",
+    "lock": "Önce bahçe kapısını aç, sonra konuşuruz.",
     "rw": {
      "ilkYardim": 1,
      "bandaj": 3
@@ -178,7 +178,7 @@
    {
     "n": "Arşiv",
     "h": "Köydeki 5 arşiv rafından 5 hasta dosyası topla, Dr. Nevin'e ver.",
-    "a": "Hasta dosyaları köye dağılmış. Beş dosya topla, getir. Kayıtta bir şey saklıyorlar.",
+    "a": "Dosyaları da köylüler saklamış, yakacak diye. Beş dosya bul. O kayıtlarda bir şey saklıyorlar.",
     "r": "Beş hasta dosyası.",
     "ok": "Hepsi aynı iki işaret: B-7. Burası yalnız bir sanatoryum değilmiş.",
     "done": "Arşiv elimizde.",
@@ -198,9 +198,9 @@
    {
     "n": "Kaçış",
     "h": "Alarm çalacak. Üç dalga zombiyi karşıla, Dr. Nevin'i koru.",
-    "a": "Arşivi açınca alarm çalacak. Üç dalga gelecek. Ben kapıdayım, sen dayan.",
-    "b": "Hazır mısın? Başlayınca dönüş yok.",
-    "r": "Dayan! Hepsini temizle.",
+    "a": "Dosyaları arşiv odasına geri koyunca alarm çalar. Üç dalga gelir. Ben kapıdayım, sen dayan.",
+    "b": "Alarm başlayınca geri dönüş yok. Hazır mısın?",
+    "r": "Koridoru tut!",
     "ok": "Başardık. Alarm sustu.",
     "done": "Sanatoryumdan çıktık.",
     "t": "wave",
@@ -221,7 +221,8 @@
     "req": "u1.4",
     "t": "rec",
     "rec": 3,
-    "xp": 100
+    "xp": 100,
+    "done": "Kayıt sende. Ben kalıyorum; birilerinin bu adları hatırlaması lazım."
    }
   ],
   "gorunum": "zey"

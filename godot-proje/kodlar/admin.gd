@@ -160,6 +160,8 @@ const TESTLER := [
 	["g83", "Duraklat menüsünde “Görevler” listesi var; ayarlarda “Düşük grafik” açılıp kapanıyor"],
 	["g84", "Yeni sesler: silah, şarjör, kovan, adım (çim, taş, tahta, su), sandık, ağaç devrilmesi, yağmur, ateş, hapishane"],
 	["g85", "Kapının ya da kişinin yanındaki kasa da açılabiliyor (en yakındaki seçiliyor)"],
+	["g86", "Atlas’ın kaydını dinledikten sonra Hasan Usta, Dr. Nevin ve Deniz’le tekrar konuşunca oyun donmuyor"],
+	["g87", "Konuşmalar düzeltildi: radyo yayını, Hatice, Cemal, Elif, Hasan Usta, Dr. Nevin, Deniz, Bora"],
 	["g11", "Baraka, yatak, tezgâh, çit, kamp ateşi yeni voxel modelleriyle görünüyor"],
 	]],
 	["Kayıt", [

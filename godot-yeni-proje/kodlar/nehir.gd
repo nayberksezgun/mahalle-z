@@ -612,7 +612,7 @@ func remzi_konus(n: Dictionary, dlg: Node, son: Callable) -> void:
 		var ln := [
 			"Köprüyü mü soruyorsun? Elbette yaparım, o köprüyü ben de yürüdüm eskiden.",
 			"Ama yarım iş olmaz. Toplam 100 kalas, 100 kontrplak, 50 çivi, 150 taş ve 20 çelik. Bunlardan az gelirse nehir ilk selde alır götürür.",
-			"Hepsini tek seferde yapmayız, beş bölüme böleriz. Her bölümün malzemesi köprünün başına gelince inşaat başlar, bir gün sürer. Boyaların kuruması, kalasların oturması zaman ister.",
+			"Hepsini tek seferde yapmayız, beş bölüme böleriz. Her bölümün malzemesi köprünün başına gelince inşaat başlar, bir gün sürer. Kalasların oturması zaman ister.",
 			"Her bölüm için 20 kalas, 20 kontrplak, 10 çivi, 30 taş, 4 çelik. Ne bulursan köprünün başına bırak, çantanı boşalt.",
 			"Kalas odundan, kontrplak kalas ve kumaştan, çelik demirden çıkar; hepsini tezgâhta yaparsın. Taş ve çivi de senin işin.",
 		]

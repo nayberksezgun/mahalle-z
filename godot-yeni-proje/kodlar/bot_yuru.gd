@@ -50,7 +50,7 @@ func _dugme_bas() -> void:
 	var dlg = o.npc_yon.dlg
 	var dg: Array = dlg.dugmeler.get_children().filter(func(c): return not c.is_queued_for_deletion())
 	var sec: Button = null
-	for ist in ["Kabul et", "Başla", "Dinle", "O benim", "Devam"]:
+	for ist in ["Kabul et", "Başla", "Dinle", "Doğru", "Devam"]:
 		for b in dg:
 			if sec == null and b.text.begins_with(ist):
 				sec = b

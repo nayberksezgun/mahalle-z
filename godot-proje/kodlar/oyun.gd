@@ -447,7 +447,7 @@ func _ready() -> void:
 			duraklat.ac()
 			duraklat._kayitlar()
 			for b in duraklat.kayit_p.find_children("*", "Button", true, false):
-				if b.text == "1. parsel kaydı":
+				if b.text == "1. kayıt":
 					b.pressed.emit()
 			print("RPTEST paused=", get_tree().paused, " dlg=", npc_yon.dlg.visible if npc_yon.dlg is CanvasLayer or npc_yon.dlg is Control else "?"))
 	if "--fishtest" in args:
@@ -2077,7 +2077,7 @@ func ana_gorev() -> Dictionary:
 				return {"t": "Fabrika: Deniz’in telsizi", "h": "Deniz’le antenı onar, yayın kayıtlarını dinle."}
 			return _yol_gorevi({"t": "Fabrika tamam", "h": "Kurt Deresi’nin yolu çökmüş. Deniz, Atlas’ın hapishaneden de geçtiğini söylüyor."})
 		"panematikos":
-			if not kk.call("u0.3"):
+			if not kk.call("u0.2"):
 				return {"t": "Panematikos: köyün güvenini kazan", "h": "Yusuf çocuklarla saklanıyor. Ona yardım et, kuyuyu aç, bahçe kapısının anahtarını bul."}
 			if not kk.call("u1.3"):
 				return {"t": "Panematikos: sanatoryum", "h": "Dr. Nevin revirde. İlaç kutularını topla, jeneratörü çalıştır, arşiv dosyalarını bul."}
@@ -2085,13 +2085,13 @@ func ana_gorev() -> Dictionary:
 				return {"t": "Panematikos: kaçış", "h": "Alarm çalacak. Sanatoryumdan çık, Dr. Nevin’i koru."}
 			if not kk.call("u1.5"):
 				return {"t": "Panematikos: Atlas’ın kaydı", "h": "Dr. Nevin’le konuş: arşiv odasında kayıt var."}
-			return _yol_gorevi({"t": "Panematikos tamam", "h": "Hastalar Burgaz’a götürülmüş. Yol Fabrika’dan geçiyor."})
+			return _yol_gorevi({"t": "Panematikos tamam", "h": "Hastalar Burgaz’a götürülmüş: B-7. Kara Bayrak da bu kodu arıyor, izleri Fabrika’ya çıkıyor."})
 		"korkuteli":
 			if not kk.call("u2.3"):
 				return {"t": "Korkuteli: trafoyu çalıştır", "h": "Hasan Usta trafoda bekliyor. Salih ve Gülay’a yardım et, malzemeleri topla; trafoyu savun."}
 			if not kk.call("u2.4"):
 				return {"t": "Korkuteli: Atlas’ın kaydı", "h": "Trafo çalıştı. Hasan Usta’yla konuş."}
-			return _yol_gorevi({"t": "Korkuteli tamam", "h": "Kablo haritası Panematikos’a gidiyor."})
+			return _yol_gorevi({"t": "Korkuteli tamam", "h": "Hat kuzeye, Panematikos’a gidiyor."})
 		"sessiz_vadi":
 			var ef := int(_bayrak.get("elf", 0))
 			var ms := int(_bayrak.get("ms", 0))
@@ -2104,7 +2104,7 @@ func ana_gorev() -> Dictionary:
 			if ef == 1 and int(_bayrak.get("elfH", 0)) == 0:
 				return {"t": "Kampa git", "h": "Hatice Hanım’la konuş, kızı Elif kayıp. Yeri haritada sarı işaretli."}
 			if ef == 1:
-				return {"t": "Elif’i bul", "h": "Kampın batısındaki küçük ayak izlerini takip et, uçak enkazına çıkıyor. Büyük izlere kanma."}
+				return {"t": "Elif’i bul", "h": "Kamptan çıkan küçük ayak izlerini takip et, uçak enkazına çıkıyor. Büyük izlere kanma."}
 			if ef == 2:
 				return {"t": "Elif’i kampa götür", "h": "Elif seni takip ediyor. Hatice Hanım’a götür. Zombilerden uzak dur."}
 			if int(_bayrak.get("cmp", 0)) == 0:
@@ -2223,13 +2223,13 @@ func radyo_gunu() -> bool:
 func atlas_sahne() -> void:
 	_bayrak["atlas"] = 1
 	Ses.cal("notice", 0.9)
-	var L := ["“…kşşt… burası Ana Merkez… sağ kalan varsa… kşşşt…”", "“…adım Atlas. Burada güvendeyiz. Yiyecek ve ilaç var…”", "“…telsizinizi açık tutun. İki günde bir yayındayım. Kşşt…”"]
+	var L := ["“…kşşt… adım Atlas… sağ kalan varsa beni dinlesin… kşşşt…”", "“…yoldayım. Geçtiğim her yere bir iz bırakıyorum…”", "“…telsizinizi açık tutun. İki günde bir yayındayım. Kşşt…”"]
 	for i in L.size():
 		get_tree().create_timer(i * 4.5).timeout.connect(func() -> void: hud.duyur("Radyo", L[i], 4.3))
 	get_tree().create_timer(L.size() * 4.5).timeout.connect(func() -> void:
-		ipucu("Bu ses… Atlas?! Kardeşim… yaşıyor! Ana Merkez’e ulaşmalıyım.")
+		ipucu("Bu ses… Atlas?! Kardeşim… yaşıyor! İzini bulmalıyım.")
 		xp_ekle(30)
-		hud.duyur("Yeni hedef: Ana Merkez", "Atlas’ın yayınlarını takip et. Şehirdeki telsiz odasını ara.", 4.2)
+		hud.duyur("Yeni hedef: Atlas’ın izi", "Şehirdeki eski belediye telsiz odasını ara.", 4.2)
 		dg_goster())
 
 
@@ -3566,7 +3566,7 @@ func rec_cal(n: int, bitince := Callable()) -> void:
 	for k in _bayrak:
 		if str(k).begins_with("rec"):
 			kac += 1
-	hud.duyur("Atlas’ın kaydı · %d. parsel" % n, "Kayıtlar: %d/9" % kac, 3.5)
+	hud.duyur("Atlas’ın kaydı · %d" % n, "Kayıtlar: %d/9" % kac, 3.5)
 	var sat: Array = []
 	for t in r.t:
 		sat.append(["ATLAS · KAYIT", t])
@@ -3618,12 +3618,12 @@ func alarm_kare(dt: float) -> void:
 
 # ---------------- meslek seviyesi (web: JOBX / jLv / jAdd) ----------------
 const JOBX := {
-	"itf": {"q": "İtfaiye Dolabı", "say": "Eski istasyonumun dolabı… Yangın baltam hâlâ orada olmalı.", "cont": {"__tool": "yanginBalta", "su": 2, "bandaj": 1}, "un": "Yangın Baltası", "xp": "ağaç kes", "perk": ["Soğuğa dayanıklı: üşüme %40 yavaş", "Hızlı oduncu: ağaçlar 2 kat hızlı kesilir"]},
-	"dok": {"q": "Doktor Çantası", "say": "Kliniğe uğramalıyım. Çantamda ilaçlar vardı.", "cont": {"ilkYardim": 2, "bandaj": 3, "su": 1}, "un": "İlk Yardım Çantası tarifi", "xp": "yara sar", "perk": ["Usta sargı: bandaj daha çok iyileştirir", "Mucize eller: ilk yardım çantası canı tam doldurur"]},
-	"ins": {"q": "Ustanın Alet Kutusu", "say": "Şantiyede alet kutumu bırakmıştım. Onu bulmalıyım.", "cont": {"civi": 15, "kalas": 6, "demir": 2}, "un": "Güçlendirilmiş Barikat", "xp": "inşa et, tamir et", "perk": ["Sağlam yapı: barikat ve çit %50 daha dayanıklı", "Pratik usta: tamir malzeme istemez"]},
+	"itf": {"q": "İtfaiye Dolabı", "say": "Burada bir itfaiye dolabı olmalı. İçinde yangın baltası kalmış olabilir.", "cont": {"__tool": "yanginBalta", "su": 2, "bandaj": 1}, "un": "Yangın Baltası", "xp": "ağaç kes", "perk": ["Soğuğa dayanıklı: üşüme %40 yavaş", "Hızlı oduncu: ağaçlar 2 kat hızlı kesilir"]},
+	"dok": {"q": "Doktor Çantası", "say": "Buralarda bir doktor çantası bırakılmış. İşime yarar.", "cont": {"ilkYardim": 2, "bandaj": 3, "su": 1}, "un": "İlk Yardım Çantası tarifi", "xp": "yara sar", "perk": ["Usta sargı: bandaj daha çok iyileştirir", "Mucize eller: ilk yardım çantası canı tam doldurur"]},
+	"ins": {"q": "Ustanın Alet Kutusu", "say": "Bir ustanın alet kutusu buralarda kalmış. Onu bulmalıyım.", "cont": {"civi": 15, "kalas": 6, "demir": 2}, "un": "Güçlendirilmiş Barikat", "xp": "inşa et, tamir et", "perk": ["Sağlam yapı: barikat ve çit %50 daha dayanıklı", "Pratik usta: tamir malzeme istemez"]},
 	"ask": {"q": "Askerî Sandık", "say": "Birliğin ikmal sandığı bu civarda olmalı.", "cont": {"__tool": "tabanca", "mermi": 8, "bandaj": 1}, "un": "Asker mesleği", "xp": "zombi öldür", "perk": ["Cephane avcısı: sandıklardan 2 kat mermi", "Keskin nişancı: +%15 hasar"]},
-	"cif": {"q": "Çiftçinin Sandığı", "say": "Tarladaki sandığımda tohumlarım vardı.", "cont": {"tohum": 8, "tavuk": 1, "sebze": 2}, "un": "Tohum Ayıklama tarifi", "xp": "ek, hasat et", "perk": ["Tavuk dostu: tavuklar kolay yakalanır", "Bereket: hasatta +1 sebze"]},
-	"isz": {"q": "Eski Dolap", "say": "Eskiden sakladığım bir dolap vardı… İçinde işe yarar şeyler olmalı.", "cont": {"sesBomba": 3, "konserve": 2, "su": 1}, "un": "Dikkat Dağıtıcı tarifi", "xp": "sandık ara", "perk": ["Sessiz el: sandık açmak ses çıkarmaz", "Gölge: koşarken çok daha az gürültü"]},
+	"cif": {"q": "Çiftçinin Sandığı", "say": "Eski bir çiftçi sandığı olmalı. İçinde tohum kalmıştır.", "cont": {"tohum": 8, "tavuk": 1, "sebze": 2}, "un": "Tohum Ayıklama tarifi", "xp": "ek, hasat et", "perk": ["Tavuk dostu: tavuklar kolay yakalanır", "Bereket: hasatta +1 sebze"]},
+	"isz": {"q": "Eski Dolap", "say": "Şurada kimsenin bakmadığı eski bir dolap var. İçinde işe yarar şeyler olmalı.", "cont": {"sesBomba": 3, "konserve": 2, "su": 1}, "un": "Dikkat Dağıtıcı tarifi", "xp": "sandık ara", "perk": ["Sessiz el: sandık açmak ses çıkarmaz", "Gölge: koşarken çok daha az gürültü"]},
 }
 var _jsandik = null
 

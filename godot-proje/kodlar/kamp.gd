@@ -221,7 +221,7 @@ func konus(n: Dictionary) -> void:
 	var id: String = n.id
 	var cmp := _b("cmp")
 	if id == "elif":
-		var L: Array = ["Abim beni buldu… Sen de beni buldun.", "Artık ağaca saklanmıyorum. Ama hâlâ korkuyorum.", "Sen iyi birisin."] if _b("elf") == 3 else ["Hmm.", "Abim nerede?", "Yürüyelim."]
+		var L: Array = ["Büyük bir adam vardı. Uçaktan düşen.", "Abim aradı, sen buldun.", "Artık enkaza gitmiyorum. Ama hâlâ bakıyorum."] if _b("elf") == 3 else ["Hmm.", "Abim nerede?", "Yürüyelim."]
 		o._bayrak["eti"] = (_b("eti") + 1) % L.size()
 		dlg.soyle("ELİF", L[_b("eti")], [], _bitir)
 		return
@@ -236,7 +236,7 @@ func konus(n: Dictionary) -> void:
 				_bitir())
 			return
 		if e == 1:
-			dlg.soyle(ad, "Önce Elif’i bul evladım. Kampın batısı… yerde izlerine bak.", [], _bitir)
+			dlg.soyle(ad, "Önce Elif’i bul evladım. Küçük izleri uçak enkazına doğru gidiyor.", [], _bitir)
 			return
 		if e == 2:
 			o._bayrak["elf"] = 3
@@ -256,37 +256,37 @@ func konus(n: Dictionary) -> void:
 			return
 		if cmp == 0:
 			var pre := "" if e == 3 else "Sen… onlardan değilsin, değil mi? "
-			dlg.dizi([[ad, pre + "Kara Bayrak dün gece geldi. Elimizde ne varsa aldılar."], [ad, "Telsizi dinliyor musun? Bir genç her iki günde bir yayın yapıyor. Atlas diyor kendine. Devlet göndermiş, öyle diyor."]], func() -> void:
-				dlg.soyle(ad, "Onu tanıyor musun?", [
-					["O benim kardeşim!", func() -> void:
+			dlg.dizi([[ad, pre + "Kara Bayrak dün gece geldi. Elimizde ne varsa aldılar."], [ad, "Telsizi dinliyor musun? Bir genç her iki günde bir yayın yapıyor. Adı Atlas. Devlet göndermiş, öyle diyor."]], func() -> void:
+				dlg.soyle(ad, "Murat’a kardeşin demişsin. Doğru mu?", [
+					["Doğru, o benim kardeşim.", func() -> void:
 						o._bayrak["cmp"] = 1
 						o.xp_ekle(20)
 						o.ver("bandaj", 2)
 						o.ver("konserve", 1)
 						o.hud.duyur("Harita parçası alındı", "Atlas’ın izi şehirden geçiyor.", 3.2)
 						dlg.dizi([[ad, "Allah kavuştursun evladım… Al, bu harita parçası sende dursun."], [ad, "Yayını sen de dinlemek istersen şehirdeki binalarda bir radyo bul. Dolap ve raflara bak."], [ad, "Atlas’ın yayını şehirden geliyormuş derler. Bandajla biraz yiyecek de al, yolun uzun. Ali’yle takas yapabilir, Zeynep’e de yardım edebilirsin."]], _bitir)],
-					["Bilmiyorum…", func() -> void:
+					["Bunu konuşmayalım.", func() -> void:
 						o._bayrak["cmp"] = 2
 						o.xp_ekle(20)
-						dlg.dizi([[ad, "Anlıyorum… Kimse kimseyi tanımıyor artık."], [ad, "(fısıldar) Kara Bayrak da o yayını dinliyor. Eski fabrikayı üs yapmışlar. Ana Merkez’e ulaşmadan onlara yakalanma."], [ad, "Yayını duymak istersen şehirdeki binalarda bir radyo bul. Dolap ve raflara bak."]], _bitir)],
+						dlg.dizi([[ad, "Anlıyorum… Kimse kimseye güvenmiyor artık."], [ad, "(fısıldar) Kara Bayrak da o yayını dinliyor. Eski fabrikayı üs yapmışlar. Atlas’a ulaşmadan onlara yakalanma."], [ad, "Yayını duymak istersen şehirdeki binalarda bir radyo bul. Dolap ve raflara bak."]], _bitir)],
 				], _bitir))
 		else:
 			dlg.soyle(ad, "Dikkat et evladım. Şehre geçmeden önce hazırlığını yap. Ali’yle takas yapabilirsin, Zeynep’in de işleri var." if cmp == 1 else "Fikrini değiştirirsen buradayım. Ali’yle takas yapabilir, Zeynep’e yardım edebilirsin.", [], _bitir)
 		return
 	if cmp == 0:
-		dlg.soyle(ad, "Önce Hatice Hanım’la konuş evlat. O bizim sözcümüz.", [], _bitir)
+		dlg.soyle(ad, "Önce Hatice Hanım’la konuş. O bizim sözcümüz.", [], _bitir)
 		return
 	if id == "cemal":
 		if _b("cem") == 0:
 			o._bayrak["cem"] = 1
 			o.xp_ekle(30)
-			dlg.dizi([[ad, "Hatice’yle konuştun mu? İyi kadındır. Ama çok umut besler…"], [ad, "Dinle evlat. Atlas vadiden çıktı. Yol nehrin karşısındaki şehirden geçiyor. Köprüyü onar, şehirde telsiz odasına bak."], [ad, "Atlas gibi bir genç buradan geçmişti, ardında iz bırakıyor. Umut iyidir, ama gerçeklerden kaçma."]], func() -> void:
+			dlg.dizi([[ad, "Hatice anlattı mı? İyi kadındır. Ama çok umut besler…"], [ad, "Dinle. Atlas vadiden çıktı. Yol nehrin karşısındaki şehirden geçiyor, oradan da Korkuteli’ye."], [ad, "Önce köprüyü onar, şehirde telsiz odasına bak. Umut iyidir, ama gerçeklerden kaçma."]], func() -> void:
 				o.hud.duyur("Önemli ipucu", "Köprüyü onar, şehirdeki telsiz odasına git.", 3.2)
 				_bitir())
 		else:
 			var cs := "Ayağım kırık olmasa seninle gelirdim. Önce köprü, sonra şehir. Dikkat et."
 			if o._bayrak.has("rec1"):
-				cs = "Demek sesini buldun. Yaşıyor olması bile yeter evlat. Korkuteli yürüyerek gidilmez; şehrin güney yolunda mavi bir kamyonet kalmıştı, tamir olursa seni götürür."
+				cs = "Demek sesini buldun. Yaşıyor olması bile yeter. Korkuteli yürüyerek gidilmez; şehrin güney yolunda mavi bir kamyonet kalmıştı, tamir olursa seni götürür."
 			elif o._bayrak.has("brg"):
 				cs = "Köprü tamammış, duydum. Telsiz odası şehrin kuzeyinde, belediyede. Yolda bir radyo da ara."
 			dlg.soyle(ad, cs, [], _bitir)
@@ -314,7 +314,7 @@ func konus(n: Dictionary) -> void:
 				o._bayrak["mh"] = (_b("mh") + 1) % 3
 				_bitir())
 			return
-		var ml: Array = ["Elif’i sen buldun. Sana borcum var.", "Kampı bundan sonra gözümü kırpmadan koruyacağım.", "Zıpkınımı unutma: ihtiyacın olursa söyle."] if e == 3 else MLN
+		var ml: Array = ["Elif’i sen buldun. Bunu unutmam.", "Kampı bundan sonra gözümü kırpmadan koruyacağım.", "Zıpkın atıcı sende. Babamdan kaldı, iyi bak."] if e == 3 else MLN
 		o._bayrak["ml_i"] = (_b("ml_i") + 1) % ml.size()
 		dlg.soyle(ad, ml[_b("ml_i")], [], _bitir)
 		return
