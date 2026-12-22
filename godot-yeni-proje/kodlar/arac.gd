@@ -102,7 +102,11 @@ func _aranir() -> bool:
 	return b("arcG") == 1 or o._bayrak.has("rec1")
 
 
+var _acildi := false
+
+
 func _parca_ac() -> void:
+	_acildi = true
 	for q in o.ix_liste:
 		if PARCA.has(q.id):
 			q["r"] = 1.9
@@ -615,6 +619,8 @@ func _sur(u: float) -> void:
 
 
 func _process(_dt: float) -> void:
+	if var_mi and not _acildi and _aranir():
+		_parca_ac()
 	if mesgul and perde != null and perde.color.a > 0.95 and Oturum.indirme != null:
 		var t: int = Oturum.indirme.get_body_size()
 		var y: int = Oturum.indirme.get_downloaded_bytes()

@@ -205,6 +205,10 @@ func _ready() -> void:
 	inis_yon = preload("res://kodlar/inis.gd").new()
 	add_child(inis_yon)
 	inis_yon.kur(self)
+	if "--gezgin" in OS.get_cmdline_user_args():
+		var yb: Node = load("res://kodlar/bot_yuru.gd").new()
+		add_child(yb)
+		yb.kur(self)
 	if "--bot" in OS.get_cmdline_user_args():
 		var bot: Node = load("res://kodlar/bot.gd").new()
 		add_child(bot)
@@ -250,6 +254,7 @@ func _ready() -> void:
 	arac_yon = ARAC.new()
 	add_child(arac_yon)
 	arac_yon.kur(self)
+	_konum_duzelt()
 	_dg_kur()
 	if bolge == "hapishane" or bolge.begins_with("hapis_"):
 		HAPIS.sonra(self)
@@ -2114,6 +2119,44 @@ func ana_gorev() -> Dictionary:
 				return {"t": "Belediye telsiz odası", "h": "Şehirde (nehrin karşısı, kuzeybatı) eski belediye telsiz odasını ara."}
 			return arac_yon.gorev()
 	return {}
+## Duvarın / çadırın içinde kalan kişileri yanına al, çevresi kapalı kasaların erişimini uzat
+func _konum_duzelt() -> void:
+	if bolge.begins_with("hapis"):
+		return
+	for n in npc_yon.liste:
+		if bos_mu(n.x, n.z, 0.2):
+			continue
+		var bul := false
+		for h in range(1, 13):
+			for a in 16:
+				var xx: float = n.x + cos(a * TAU / 16.0) * h * 0.25
+				var zz: float = n.z + sin(a * TAU / 16.0) * h * 0.25
+				if bos_mu(xx, zz, 0.3) and _acik_alan(xx, zz):
+					n["x"] = xx
+					n["z"] = zz
+					n.node.position = Vector3(xx, n.node.position.y, zz)
+					n.golge.position = Vector3(xx, n.golge.position.y, zz)
+					bul = true
+					break
+			if bul:
+				break
+	for l in yagma_yon.liste:
+		if l.get("dyn", false):
+			continue
+		var h2 := 0.0
+		while h2 < 2.8:
+			var var_ := false
+			for a in 16:
+				if bos_mu(l.x + cos(a * TAU / 16.0) * h2, l.z + sin(a * TAU / 16.0) * h2, YARICAP):
+					var_ = true
+					break
+			if var_:
+				break
+			h2 += 0.1
+		if h2 + 0.25 > float(l.r) and h2 < 2.8:
+			l["r"] = h2 + 0.35
+
+
 ## Etkileşim düğmesinin yazısı
 func _el_adi(y) -> String:
 	if y == null:
@@ -3987,6 +4030,8 @@ func _process(delta: float) -> void:
 		if hareket(fx * sp, fz * sp):
 			walk += dt * (13.0 if kosuyor else (6.0 if egiliyor else 9.0)) * m
 			mv = m
+		elif not ic and not bos_mu(px, pz, YARICAP * 0.95):   # bir şeyin içinde kalmış: en yakın boşluğa çıkar
+			_serbest_yer()
 		if kosuyor:
 			_toz_t -= dt
 			if _toz_t <= 0.0 and not yuzuyor and not ic:

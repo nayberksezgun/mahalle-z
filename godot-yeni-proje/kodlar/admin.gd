@@ -146,6 +146,9 @@ const TESTLER := [
 	["g69", "Şehrin güney yolunda mavi bozuk kamyonet var; akü, lastik ve benzin yerleri haritada sarı işaretli, toplanınca tamir oluyor"],
 	["g70", "Kamyonete binince yol haritası açılıyor; Korkuteli’ye gidiliyor, kamyonet orada da yanında, vadiye dönüş benzinsiz"],
 	["g71", "Düğme yazısı doğru: bina GİR, kasa ARA, kamyonet BİN, hurda SÖK"],
+	["g72", "Baraka kurulunca oyuncu duvarın içinde kalmıyor; durduğun yerin üstüne kurulamıyor"],
+	["g73", "Usta Remzi, Nuray, Salih ve Gülay duvarın içinde değil, yanlarına gidip konuşuluyor"],
+	["g74", "Atlas’ın kaydını bulur bulmaz akü, lastik ve benzin sökülebiliyor (kamyonete bakmadan da)"],
 	["g11", "Baraka, yatak, tezgâh, çit, kamp ateşi yeni voxel modelleriyle görünüyor"],
 	]],
 	["Kayıt", [

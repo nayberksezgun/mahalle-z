@@ -234,6 +234,9 @@ func _uygun(k: String, x: float, z: float, r: float) -> bool:
 			return false
 		if o.denizde((h.x + 0.5) / 2.0, (h.y + 0.5) / 2.0):
 			return false
+		# oyuncunun durduğu yere sert yapı kurulmasın: duvarın içinde kalıyordu
+		if YAPILAR[k][7] and absf((h.x + 0.5) / 2.0 - o.px) < 0.6 and absf((h.y + 0.5) / 2.0 - o.pz) < 0.6:
+			return false
 	for y in yapilar:
 		if y.k == k and Vector2(y.x - x, y.z - z).length() < 0.4 and absf(angle_difference(y.r, r)) < 0.1:
 			return false
@@ -248,7 +251,7 @@ func _guncelle() -> void:
 		return
 	var Y: Array = YAPILAR[aktif]
 	var st: float = Y[9]
-	var ileri := 1.2 if o.ic else 1.7
+	var ileri := 1.2 if o.ic else (maxf(1.7, Vector2(Y[5], Y[6]).length() + 0.45) if Y[7] else 1.7)
 	if o.ic:
 		st = 0.25
 	if manuel and Vector2(o.joy_dx, o.joy_dy).length() > 0.15:
@@ -296,6 +299,8 @@ func _onayla() -> void:
 func _insaat_bitir(b: Dictionary) -> void:
 	var k: String = b.k
 	yerlestir(k, b.x, b.z, b.r, 0 if (k == "home" or k == "kumes") else 5, b.ic)
+	if not o.ic and not o.bos_mu(o.px, o.pz, 0.28):
+		o._serbest_yer()   # inşaat sürerken içine yürüdüyse dışarı al
 	if k == "bed":
 		for hy in yapilar:
 			if hy.k == "home":

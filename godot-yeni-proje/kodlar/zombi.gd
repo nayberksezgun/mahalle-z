@@ -6,7 +6,7 @@ const EFEKT := preload("res://kodlar/efekt.gd")
 const KARAKTER := preload("res://kodlar/karakter.gd")
 const MESLEK := ["itf", "dok", "ins", "ask", "cif", "isz"]
 # web: LOOT.zombie (ağırlıklı tablo)
-const YAGMA := [["tohum", 2], ["bosKonserve", 1], ["kumas", 3], ["konserve", 1], ["civi", 2], ["bandaj", 1], ["su", 1]]
+const YAGMA := [["tohum", 2], ["bosKonserve", 1], ["kumas", 3], ["konserve", 1], ["civi", 2], ["bandaj", 1], ["su", 1], ["pil", 0.45], ["telefon", 0.35]]
 
 var o: Node3D               # oyun.gd
 var liste: Array = []       # canlılar
@@ -298,7 +298,7 @@ func _oldur(q: Dictionary) -> void:
 		return
 	# yağma: 1-2 eşya, %25 deri
 	var n := 1 + (1 if randf() < 0.4 else 0)
-	var top := 0
+	var top := 0.0
 	for a in YAGMA:
 		top += a[1]
 	var dusen := {}

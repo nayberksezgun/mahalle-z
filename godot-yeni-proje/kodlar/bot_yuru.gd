@@ -1,0 +1,702 @@
+extends Node
+## Yürüyen test botu: oyuncu gibi joystickle yürür, eşyayı yerden/ağaçtan/kasadan gerçekten toplar, üretir, kurar.
+## Yalnız "-- --gezgin" ile açılır. Hile: canı bitmez, yaklaşan zombiyi hemen öldürür. Takıldığı yeri ve bulamadığını yazar.
+
+var o: Node3D
+var ag: AStarGrid2D
+var sorun := 0
+var sure := 0.0
+var gun0 := 1
+var _t0 := 0
+var kopru_dahil := true
+
+
+func kur(oyun: Node3D) -> void:
+	o = oyun
+	process_mode = Node.PROCESS_MODE_ALWAYS
+	kopru_dahil = not "--kisa" in OS.get_cmdline_user_args()
+	_oyna.call_deferred()
+
+
+func _yaz(s: String) -> void:
+	print("YURU %5.1fdk g%d (%.1f,%.1f) %s" % [sure / 60.0, o.gun, o.px, o.pz, s])
+
+
+func _sorun(s: String) -> void:
+	sorun += 1
+	_yaz("SORUN " + s)
+
+
+func _kare(n := 1) -> void:
+	for i in n:
+		await get_tree().process_frame
+		sure += 1.0 / 30.0
+		if not is_instance_valid(o):
+			return
+		o.can = o.can_max()
+		o.aclik = maxf(o.aclik, 60.0)
+		o.su = maxf(o.su, 60.0)
+		o.enerji = maxf(o.enerji, 50.0)
+		if o.npc_yon != null and o.npc_yon.dlg.kutu.visible:
+			_dugme_bas()
+		if get_tree().paused:
+			continue
+		for q in o.zombi_yon.liste.duplicate():
+			if Vector2(q.x - o.px, q.z - o.pz).length() < (7.0 if q.has("insan") else 3.0):
+				o.zombi_yon.hasar_ver(q, 999.0)
+
+
+func _dugme_bas() -> void:
+	var dlg = o.npc_yon.dlg
+	var dg: Array = dlg.dugmeler.get_children().filter(func(c): return not c.is_queued_for_deletion())
+	var sec: Button = null
+	for ist in ["Kabul et", "Başla", "Dinle", "O benim", "Devam"]:
+		for b in dg:
+			if sec == null and b.text.begins_with(ist):
+				sec = b
+	if sec == null and not dg.is_empty():
+		sec = dg[dg.size() - 1]
+	if sec != null:
+		sec.pressed.emit()
+
+
+# ------------------------------------------------------------ yürüme
+## Çeyrek metrelik ağ: iki kare genişliğindeki kapıların ortasından geçebilsin
+var _engel0 := PackedByteArray()
+var _asama0 := -1
+
+
+func _p(c: Vector2i) -> Vector2:
+	return Vector2(c.x, c.y) * 0.25
+
+
+func _ag_kur() -> void:
+	if ag != null and _engel0 == o.engel and _asama0 == o.nehir_yon.asama():
+		return
+	_engel0 = o.engel.duplicate()
+	_asama0 = o.nehir_yon.asama()
+	ag = AStarGrid2D.new()
+	ag.region = Rect2i(0, 0, o.R2 * 2, o.R2 * 2)
+	ag.diagonal_mode = AStarGrid2D.DIAGONAL_MODE_ONLY_IF_NO_OBSTACLES
+	ag.update()
+	_ag_tara(0, 0, o.R2 * 2, o.R2 * 2)
+
+
+## Kesilen ağacın çevresini yenile (bütün ağı baştan kurmadan)
+func _ag_yama(x: float, z: float) -> void:
+	if ag == null:
+		return
+	var c := _h(x, z)
+	for i in range(maxi(0, c.x - 8), mini(o.R2 * 2, c.x + 9)):
+		for j in range(maxi(0, c.y - 8), mini(o.R2 * 2, c.y + 9)):
+			ag.set_point_solid(Vector2i(i, j), false)
+	_ag_tara(maxi(0, c.x - 8), maxi(0, c.y - 8), mini(o.R2 * 2, c.x + 9), mini(o.R2 * 2, c.y + 9))
+	_engel0 = o.engel.duplicate()
+
+
+func _su(x: float, z: float) -> bool:
+	var n = o.nehir_yon
+	return n.var_mi and (n.su_icinde(x, z) or n.su_icinde(x + 0.35, z) or n.su_icinde(x - 0.35, z) or n.su_icinde(x, z + 0.35) or n.su_icinde(x, z - 0.35))
+
+
+func _ag_tara(i0: int, j0: int, i1: int, j1: int) -> void:
+	for j in range(j0, j1):
+		for i in range(i0, i1):
+			if o.engel[(j >> 1) * o.R2 + (i >> 1)] != 0 or not o.bos_mu(i * 0.25, j * 0.25, o.YARICAP + 0.005) or o.denizde(i * 0.25, j * 0.25) or _su(i * 0.25, j * 0.25):
+				ag.set_point_solid(Vector2i(i, j), true)
+
+
+func _h(x: float, z: float) -> Vector2i:
+	return Vector2i(clampi(roundi(x * 4.0), 0, o.R2 * 2 - 1), clampi(roundi(z * 4.0), 0, o.R2 * 2 - 1))
+
+
+## (x,z) noktasına r mesafeye kadar yürü
+func _git(x: float, z: float, r: float, ad: String, sessiz := false) -> bool:
+	_ag_kur()
+	var a := _h(o.px, o.pz)
+	if ag.is_point_solid(a):   # duvar dibindeyiz: en yakın açık düğümden başla
+		for k0 in range(1, 5):
+			var bulundu := false
+			for i0 in range(-k0, k0 + 1):
+				for j0 in range(-k0, k0 + 1):
+					var c0 := a + Vector2i(i0, j0)
+					if not bulundu and ag.is_in_boundsv(c0) and not ag.is_point_solid(c0):
+						a = c0
+						bulundu = true
+			if bulundu:
+				break
+	var yol: PackedVector2Array = []
+	var en := INF
+	var k := ceili(r * 4.0)
+	var h := _h(x, z)
+	var adaylar: Array = []
+	for i in range(-k, k + 1):
+		for j in range(-k, k + 1):
+			var c := h + Vector2i(i, j)
+			var p := _p(c)
+			if ag.is_in_boundsv(c) and not ag.is_point_solid(c) and p.distance_to(Vector2(x, z)) < r:
+				adaylar.append([p.distance_to(Vector2(o.px, o.pz)) + p.distance_to(Vector2(x, z)) * 3.0, c])
+	adaylar.sort_custom(func(u, v): return u[0] < v[0])
+	for c in adaylar.slice(0, 16):
+		var y := ag.get_point_path(a, c[1])
+		if y.size() > 0 and y.size() < en:
+			en = y.size()
+			yol = y
+			break
+	if yol.is_empty():
+		if Vector2(o.px - x, o.pz - z).length() < r:
+			return true
+		if not sessiz:
+			_sorun("yol yok: %s (%.1f,%.1f)" % [ad, x, z])
+		return false
+	var i := 0
+	var dur := 0.0
+	var son := Vector2(o.px, o.pz)
+	var sinir := yol.size() * 0.35 / 2.0 + 25.0
+	var gecen := 0.0
+	while i < yol.size():
+		var p := yol[i] * 0.25
+		var d := p - Vector2(o.px, o.pz)
+		if d.length() < 0.17:
+			i += 1
+			continue
+		if not get_tree().paused:
+			o.joy_dx = d.normalized().x
+			o.joy_dy = d.normalized().y
+			o.kosuyor = o.enerji > 40.0
+		await _kare()
+		gecen += 1.0 / 30.0
+		dur += 1.0 / 30.0
+		if dur > 1.5:
+			dur = 0.0
+			if son.distance_to(Vector2(o.px, o.pz)) < 0.25 and not get_tree().paused:
+				_dur()
+				_sorun("takıldı: %s yolunda (engel içinde: %s)" % [ad, not o.bos_mu(o.px, o.pz, 0.26)])
+				return false
+			son = Vector2(o.px, o.pz)
+		if gecen > sinir:
+			break
+	_dur()
+	return true
+
+
+func _dur() -> void:
+	o.joy_dx = 0.0
+	o.joy_dy = 0.0
+	o.kosuyor = false
+
+
+## Düğmeye basmadan önce doğru hedef mi bak
+func _bas(kosul: Callable, ad: String) -> bool:
+	for i in 40:
+		var y = o.en_yakin_etkilesim()
+		if y != null and kosul.call(y):
+			o.etkilesim()
+			await _kare(3)
+			return true
+		await _kare()
+	var y2 = o.en_yakin_etkilesim()
+	_sorun("düğme %s yerine başka şeye bakıyor: %s" % [ad, "hiç" if y2 == null else str(y2.get("ad", y2.get("name", y2.get("kind", "?"))))])
+	return false
+
+
+func _konus(id: String) -> bool:
+	var n: Dictionary = {}
+	for q in o.npc_yon.liste:
+		if q.id == id:
+			n = q
+	if n.is_empty():
+		_sorun("kişi yok: " + id)
+		return false
+	if not await _git(n.x, n.z, 1.3, n.ad):
+		return false
+	if not await _bas(func(y): return y.get("id") == id, n.ad):
+		return false
+	await _kare(30)
+	return true
+
+
+# ------------------------------------------------------------ toplama
+func _var(k: String) -> int:
+	return int(o.envanter.get(k, 0))
+
+
+func _yerden(k: String) -> bool:
+	var best = null
+	var bd := 1.0e9
+	for p in o.toplananlar:
+		if p.alive and p.kind == k and not p.has("_yok"):
+			var d := Vector2(p.x - o.px, p.z - o.pz).length()
+			if d < bd and (o._bayrak.has("brg") or o.bolge != "sessiz_vadi" or p.z > 100.0):
+				bd = d
+				best = p
+	if best == null:
+		return false
+	if not await _git(best.x, best.z, 1.0, ESYA(k), true):
+		best["_yok"] = 1
+		return true
+	for i in 6:
+		if not best.alive:
+			break
+		if o.en_yakin_etkilesim() == null:
+			break
+		o.etkilesim()
+		await _kare(4)
+	if best.alive:
+		best["_yok"] = 1
+	return true
+
+
+func ESYA(k: String) -> String:
+	return str(o.ESYALAR.get(k, [k])[0])
+
+
+func _kaynak(tur: Array) -> bool:
+	var best = null
+	var bd := 1.0e9
+	for n in o.dugumler:
+		if n.alive and n.type in tur and not n.has("_yok") and (o._bayrak.has("brg") or o.bolge != "sessiz_vadi" or n.z > 100.0):
+			var d := Vector2(n.x - o.px, n.z - o.pz).length()
+			if d < bd:
+				bd = d
+				best = n
+	if best == null:
+		return false
+	if not await _git(best.x, best.z, 1.45, str(best.type), true):
+		best["_yok"] = 1
+		return true
+	for i in 60:
+		if not best.alive:
+			break
+		var dd := Vector2(best.x - o.px, best.z - o.pz)
+		o.fx = dd.normalized().x
+		o.fz = dd.normalized().y
+		o.vur()
+		await _kare(16)
+	if best.alive:
+		best["_yok"] = 1
+	else:
+		_ag_yama(best.x, best.z)
+	return true
+
+
+func _kasa(k := "") -> bool:
+	var best = null
+	var bd := 1.0e9
+	for l in o.yagma_yon.liste:
+		if l.full and not l.has("_yok") and (o._bayrak.has("brg") or o.bolge != "sessiz_vadi" or l.z > 100.0):
+			if k != "" and not (l.cont is Dictionary and l.cont.has(k)):
+				continue
+			var d := Vector2(l.x - o.px, l.z - o.pz).length()
+			if d < bd:
+				bd = d
+				best = l
+	if best == null:
+		return false
+	best["_yok"] = 1
+	if not await _git(best.x, best.z, float(best.r) - 0.1, str(best.name)):
+		return true
+	if await _bas(func(y): return y == best, str(best.name)):
+		if not best.full:
+			return true
+		o.yagma_yon.hepsini_al()
+		await _kare(2)
+		o.yagma_yon.kapat()
+		await _kare(2)
+	return true
+
+
+func _alet(ids: Array) -> bool:
+	for id in ids:
+		for i in o.aletler.size():
+			if o.aletler[i].id == id:
+				o.alet_i = i
+				return true
+	return false
+
+
+func _uret(sonuc: String) -> bool:
+	for r in o.ESYAVERI.TARIF:
+		if r.sonuc == sonuc:
+			if o.lvl < int(r.lvl):
+				return false
+			for k in r.req:
+				if _var(k) < int(r.req[k]) and not await _topla(k, int(r.req[k])):
+					return false
+			o.canta_ui.adet = 1
+			o.canta_ui._yap(r)
+			await _kare(3)
+			return true
+	return false
+
+
+func _balta() -> bool:
+	return _alet(["demirBalta", "yanginBalta", "tasBalta"]) or (await _uret("tasBalta") and _alet(["tasBalta"]))
+
+
+func _kazma() -> bool:
+	return _alet(["demirKazma", "tasKazma"]) or (await _uret("tasKazma") and _alet(["tasKazma"]))
+
+
+## En fazla `gunluk` oyun günü uğraşıp eşyayı topla
+func _topla(k: String, n: int, gunluk := 6) -> bool:
+	var g0: int = o.gun
+	var once := _var(k)
+	while _var(k) < n:
+		if o.canta_yer(k) <= 0:
+			_sorun("çanta dolu, %s %d/%d" % [ESYA(k), _var(k), n])
+			return false
+		if o.gun - g0 > gunluk:
+			_sorun("%s %d günde bulunamadı: %d/%d" % [ESYA(k), gunluk, _var(k), n])
+			return false
+		var oldu := false
+		if o.toplananlar.any(func(p): return p.alive and p.kind == k and not p.has("_yok") and Vector2(p.x - o.px, p.z - o.pz).length() < 40.0):
+			oldu = await _yerden(k)
+		if not oldu:
+			match k:
+				"odun":
+					oldu = await _balta() and await _kaynak(["tree", "dead"])
+				"tas":
+					oldu = await _yerden("tas") or (await _kazma() and await _kaynak(["rock"]))
+				"demir", "disli", "boru":
+					oldu = await _kazma() and await _kaynak(["scrap"])
+				"dal":
+					oldu = await _yerden("dal") or (await _balta() and await _kaynak(["tree", "dead"]))
+				_:
+					oldu = await _kasa(k)
+					if not oldu:
+						oldu = await _zombi_avi()
+		if not oldu:
+			# bugün kalmadı: ertesi günü bekle
+			for p in o.toplananlar:
+				p.erase("_yok")
+			for d in o.dugumler:
+				d.erase("_yok")
+			o.tod = 0.995
+			await _kare(30)
+	if n - once > 0:
+		_yaz("topladı: %s %d (%d gün)" % [ESYA(k), n, o.gun - g0])
+	return true
+
+
+func _zombi_avi() -> bool:
+	var best = null
+	var bd := 45.0
+	for q in o.zombi_yon.liste:
+		if q.has("insan") or (o.bolge == "sessiz_vadi" and not o._bayrak.has("brg") and q.z < 100.0) or q.has("_yok"):
+			continue
+		var d := Vector2(q.x - o.px, q.z - o.pz).length()
+		if d < bd:
+			bd = d
+			best = q
+	if best == null:
+		return false
+	best["_yok"] = 1
+	var oz: int = o.oldurulen
+	if not await _git(best.x, best.z, 2.4, "zombi", true):
+		return true
+	await _kare(4)
+	if o.oldurulen > oz:
+		oldur += o.oldurulen - oz
+		for i in 4:
+			var y = o.en_yakin_etkilesim()
+			if y == null or not y.has("alive"):
+				break
+			o.etkilesim()
+			await _kare(3)
+	return true
+
+
+var oldur := 0
+
+
+# ------------------------------------------------------------ senaryo
+func _oyna() -> void:
+	gun0 = o.gun
+	await _kare(20)
+	match o.bolge:
+		"inis":
+			await _inis()
+		"sessiz_vadi":
+			await _vadi()
+		_:
+			await _bolge()
+	if is_instance_valid(o) and o.is_inside_tree():
+		_yaz("OZET [%s] sorun=%d ana=%s" % [o.bolge, sorun, o.ana_gorev().get("t", "-")])
+		get_tree().quit()
+
+
+func _inis() -> void:
+	await _kare(30 * 22)
+	if not o._bayrak.has("inisDalga"):
+		_sorun("iniş dalgası bitmedi")
+	if not await _balta():
+		_sorun("iniş haritasında balta yapılamıyor: dal %d taş %d" % [_var("dal"), _var("tas")])
+	_yaz("iniş: balta tamam")
+	await _git(10.0, 1.9, 0.9, "kuzey çıkışı")
+	Oturum.devam = true
+	for i in 200:
+		o.joy_dy = -1.0
+		await get_tree().process_frame
+		if not is_instance_valid(o) or not o.is_inside_tree() or o.bolge != "inis" or o._gecis:
+			print("YURU iniş çıkışı tamam")
+			return
+	_sorun("vadiye geçilemedi")
+
+
+func _bekle_bayrak(k: String, v: int, sn: float, takip := false) -> bool:
+	var t := 0.0
+	while int(o._bayrak.get(k, 0)) < v and t < sn:
+		if takip and o.pusu_yon.mk != null and Vector2(o.pusu_yon.mx - o.px, o.pusu_yon.mz - o.pz).length() > 3.5:
+			var ok := await _git(o.pusu_yon.mx, o.pusu_yon.mz, 2.6, "Murat'ı takip", true)
+			if not ok:
+				await _kare(30)
+				t += 1.0
+		await _kare(6)
+		t += 0.2
+	return int(o._bayrak.get(k, 0)) >= v
+
+
+func _vadi() -> void:
+	if not o._bayrak.has("murF"):
+		o._bayrak["inisBit"] = 1
+		if not await _bekle_bayrak("murF", 1, 90.0):
+			_sorun("Murat gelip konuşmadı")
+	_yaz("Murat ile konuşuldu, görev: " + str(o.ana_gorev().t))
+	if not await _bekle_bayrak("ms", 2, 240.0, true):
+		_sorun("Murat kampa varamadı: murat (%.1f,%.1f)" % [o.pusu_yon.mx, o.pusu_yon.mz])
+	_yaz("Murat kampa vardı")
+	await _konus("hatice")
+	if int(o._bayrak.get("elfH", 0)) != 1:
+		_sorun("Hatice Elif görevini vermedi")
+	if not await _bekle_bayrak("ms", 4, 240.0, true):
+		_sorun("Murat Elif'in izine götürmedi: murat (%.1f,%.1f)" % [o.pusu_yon.mx, o.pusu_yon.mz])
+	_yaz("Murat yaralandı, görev: " + str(o.ana_gorev().t))
+	for e in [["odun", 10], ["dal", 4], ["tas", 3], ["kumas", 4]]:
+		await _topla(e[0], e[1])
+	for e in [["dal", 4], ["odun", 10]]:
+		await _topla(e[0], e[1])
+	await _kur("home")
+	if not await _bekle_bayrak("ms", 5, 60.0):
+		_sorun("baraka kuruldu ama Murat yatmadı")
+	_yaz("baraka tamam, görev: " + str(o.ana_gorev().t))
+	await _git(o.kamp_yon.elif_x, o.kamp_yon.elif_z, 2.6, "Elif")
+	if not await _bekle_bayrak("elf", 2, 20.0):
+		_sorun("Elif bulunamadı")
+	await _konus("hatice")
+	await _kare(60)
+	if int(o._bayrak.get("elf", 0)) != 3:
+		_sorun("Elif teslim edilemedi")
+	if int(o._bayrak.get("cmp", 0)) == 0:
+		await _konus("hatice")
+	await _konus("cemal")
+	await _konus("murat")
+	_yaz("kamp bitti, görev: " + str(o.ana_gorev().t))
+	await _konus("u3")
+	for id in ["u4", "u1", "u0", "u2"]:
+		await _yan(id)
+	if kopru_dahil:
+		await _kopru()
+	else:
+		o._bayrak["brg"] = 1
+		o.nehir_yon._kopru_guncelle()
+	await _sehir()
+
+
+func _yan(id: String) -> void:
+	for n in o.npc_yon.liste:
+		if n.id != id:
+			continue
+		for q in n.gorlar:
+			await _konus(id)
+			if int(o.gorev.get(q.qid, 0)) != 1:
+				_sorun("%s · %s alınamadı" % [n.ad, q.n])
+				return
+			if q.t == "bring":
+				for k in q.it:
+					await _topla(k, int(q.it[k]))
+				for k in q.it:
+					if _var(k) < int(q.it[k]):
+						await _topla(k, int(q.it[k]))
+			elif q.t == "clear":
+				for kmp in o.zombi_yon.KAMPLAR:
+					if str(kmp.bayrak).ends_with("%d_temiz" % int(q.get("cid", 0))):
+						for y in kmp.yer:
+							await _git(float(y[0]), float(y[1]), 3.0, str(kmp.ad))
+							await _kare(10)
+			await _konus(id)
+			await _kare(10)
+			if int(o.gorev.get(q.qid, 0)) == 2:
+				_yaz("görev tamam: %s · %s" % [n.ad, q.n])
+			else:
+				_sorun("bitmedi: %s · %s" % [n.ad, q.n])
+
+
+func _kur(k: String) -> bool:
+	var y: Dictionary = o.insa_yon.YAPILAR[k][2]
+	for id in y:
+		if _var(id) < int(y[id]):
+			await _topla(id, int(y[id]))
+	o.insa_yon.basla(k)
+	for i in 16:
+		o.fx = cos(i * TAU / 16.0)
+		o.fz = sin(i * TAU / 16.0)
+		o.insa_yon._guncelle()
+		if o.insa_yon.gecerli:
+			break
+	for d in 8:
+		if o.insa_yon.gecerli:
+			break
+		await _git(o.px + randf_range(-6, 6), o.pz + randf_range(-6, 6), 1.5, "kurulum yeri", true)
+		for i in 16:
+			o.fx = cos(i * TAU / 16.0)
+			o.fz = sin(i * TAU / 16.0)
+			o.insa_yon._guncelle()
+			if o.insa_yon.gecerli:
+				break
+	if not o.insa_yon.gecerli:
+		_sorun("%s kurulacak yer bulunamadı" % o.insa_yon.YAPILAR[k][0])
+		o.insa_yon.iptal()
+		return false
+	var once: int = o.insa_yon.say(k)
+	o.insa_yon._onayla()
+	for i in 30 * 45:
+		await _kare()
+		if o.insa_yon.say(k) > once:
+			return true
+	_sorun("%s inşaatı bitmedi" % o.insa_yon.YAPILAR[k][0])
+	return false
+
+
+func _kopru() -> void:
+	var nh = o.nehir_yon
+	var g0: int = o.gun
+	var m0 := sure
+	while not o._bayrak.has("brg") and o.gun - g0 < 60:
+		if nh.yapiliyor():
+			o.tod = 0.995
+			await _kare(40)
+			continue
+		if o.lvl < 5 or not o.insa_yon.masa_yakin():
+			if o.insa_yon.say("bench") == 0:
+				await _kur("bench")
+		var eksik := {}
+		for k in nh.GBLOK:
+			var d: int = nh.ihtiyac(k) - int(nh.bd().get(k, 0))
+			if d > 0:
+				eksik[k] = d
+		var asama0: int = nh.asama()
+		for k in eksik:
+			var kalan: int = eksik[k]
+			while kalan > 0:
+				var al := mini(kalan, {"kalas": 10, "kontrplak": 5, "tas": 15, "civi": 10, "celik": 4}[k])
+				if not await _malzeme(k, al):
+					_sorun("köprü malzemesi bulunamıyor: %s" % ESYA(k))
+					return
+				await _git(39.0, 101.0, 2.6, "köprü başı")
+				var bir: int = mini(_var(k), kalan)
+				nh._birak(k, bir)
+				kalan -= bir
+				await _kare(100)
+				get_tree().paused = false
+				if nh.yapiliyor():
+					break
+		_yaz("köprü bölümü %d malzemesi bitti (zombi %d)" % [asama0 + 1, oldur])
+	if o._bayrak.has("brg"):
+		_yaz("KÖPRÜ BİTTİ: %d gün, %.0f dakika oyun, %d zombi" % [o.gun - g0, (sure - m0) / 60.0, oldur])
+	else:
+		_sorun("köprü 60 günde bitmedi")
+
+
+## Hammaddeyi topla, tezgâhta işle
+func _malzeme(k: String, n: int) -> bool:
+	if _var(k) >= n:
+		return true
+	var tarif := {"kalas": {"odun": 2}, "kontrplak": {"kalas": 2, "kumas": 1}, "celik": {"demir": 3}}
+	if not tarif.has(k):
+		return await _topla(k, n, 12)
+	var lz := {"kalas": 3, "kontrplak": 4, "celik": 5}
+	if o.lvl < lz[k]:
+		_yaz("%s için seviye %d lazım (şu an %d), zombi avlıyor" % [ESYA(k), lz[k], o.lvl])
+		while o.lvl < lz[k]:
+			if not await _zombi_avi():
+				o.tod = 0.995
+				await _kare(60)
+	var ek := n - _var(k)
+	for h in tarif[k]:
+		if not await _malzeme(h, ek * int(tarif[k][h])):
+			return false
+	for y in o.insa_yon.yapilar:
+		if y.k == "bench":
+			await _git(y.x, y.z, 1.8, "tezgâh")
+			break
+	for r in o.ESYAVERI.TARIF:
+		if r.sonuc == k:
+			o.canta_ui.adet = ek
+			o.canta_ui._yap(r)
+			await _kare(3)
+	return _var(k) >= n
+
+
+func _sehir() -> void:
+	if not await _git(30.0, 60.0, 2.0, "köprüden karşıya"):
+		return
+	_yaz("karşıya geçti, görev: " + str(o.ana_gorev().t))
+	await _kare(200)
+	var rb: Dictionary = o._bayrak.get("rqB", {})
+	if rb.is_empty():
+		_sorun("radyo görevi başlamadı")
+	else:
+		await _git(float(rb.x), float(rb.z), 1.2, "radyo binası")
+		if await _bas(func(y): return y.has("bina"), "bina kapısı"):
+			await _kare(20)
+			for l in o.yagma_yon.liste.duplicate():
+				if l.get("ic", false) and l.full and _var("radyo") == 0:
+					o.px = l.x   # bina içinde yol ağı yok: rafın önüne geç
+					o.pz = l.z + 0.9
+					o.yagma_yon.ac(l)
+					await _kare(2)
+					o.yagma_yon.hepsini_al()
+					o.yagma_yon.kapat()
+					await _kare(2)
+			if _var("radyo") == 0:
+				_sorun("radyo binada çıkmadı")
+			o.bina_yon.cik() if o.bina_yon.has_method("cik") else null
+			await _kare(30)
+			if o.ic:
+				_sorun("binadan çıkılamadı")
+	o.radyo_cal(true)
+	await _kare(30 * 16)
+	_yaz("radyo dinlendi, görev: " + str(o.ana_gorev().t))
+	await _git(30.5, 13.5, 1.2, "telsiz odası")
+	await _bas(func(y): return y.get("name") == "Belediye Telsiz Odası", "telsiz odası")
+	o.yagma_yon.hepsini_al()
+	o.yagma_yon.kapat()
+	await _kare(200)
+	if not o._bayrak.has("rec1"):
+		_sorun("Atlas kaydı alınamadı")
+	_yaz("kayıt tamam, görev: " + str(o.ana_gorev().t))
+	var a = o.arac_yon
+	for k in ["arcB", "arcL", "arcA"]:
+		var p: Array = a.PARCA[k]
+		await _git(p[2], p[3], 1.7, str(p[0]))
+		await _bas(func(y): return y.has("ix") and y.ix.id == k, str(p[0]))
+	for k in a.GEREK:
+		await _topla(k, int(a.GEREK[k]))
+	for k in a.GEREK:
+		await _topla(k, int(a.GEREK[k]))
+	await _git(a.x, a.z, 2.6, "kamyonet")
+	if await _bas(func(y): return y.has("ix") and y.ix.id == "arac", "kamyonet"):
+		if not a.hazir():
+			_sorun("kamyonet malzemesi tamam değil: " + str(o.envanter))
+		await a._tamir()
+	_yaz("kamyonet: %s, görev: %s" % [str(a.calisiyor()), o.ana_gorev().get("t", "-")])
+
+
+## Diğer bölgeler: kişilerin hepsine yürü, getir görevlerini gerçekten topla
+func _bolge() -> void:
+	for n in o.npc_yon.liste:
+		await _git(n.x, n.z, 1.7, n.ad)
+	for l in o.yagma_yon.liste.duplicate():
+		if not l.get("dyn", false):
+			await _git(l.x, l.z, float(l.r) - 0.1, str(l.name))
