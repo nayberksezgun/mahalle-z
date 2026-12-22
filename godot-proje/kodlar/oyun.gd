@@ -1184,7 +1184,7 @@ func _inis_zemin() -> void:
 
 
 func _dunya_kur() -> void:
-	if bolge == "inis":
+	if bolge == "inis" and not ResourceLoader.exists("res://varliklar/inis_1.glb"):
 		_inis_zemin()
 		return
 	if bolge == "ogretici":
@@ -1272,7 +1272,7 @@ func _diger_objeler() -> void:
 		_tek("pond", _tr(pd.x, 0, pd.z), Color(0.92, 0.95, 1))
 	# ateş varilleri
 	for f in veri.fires:
-		var mi := _tek("flame", _tr(f[0], 0.6, f[1], 0, 0.9), Color(1, 1, 1), 1.0)
+		var mi := _tek("flame", _tr(f[0], f[2] if f.size() > 2 else 0.6, f[1], 0, 0.9), Color(1, 1, 1), 1.0)
 		if mi:
 			mi.add_to_group("alev")
 			mi.set_meta("x", f[0])
@@ -3293,6 +3293,10 @@ func _isik() -> void:
 		sun = _karis(sun, Vector3(1, 0.55, 0.3), dk * 0.6)
 		amb = _karis(amb, Vector3(0.45, 0.36, 0.4), dk * 0.35)
 		fog = _karis(fog, Vector3(0.35, 0.25, 0.22), dk * 0.45)
+	if bolge == "inis":   # ay ışığı: gece ama seçilebilir
+		sun = Vector3(0.34, 0.42, 0.62)
+		amb = Vector3(0.17, 0.2, 0.3)
+		fog = Vector3(0.045, 0.06, 0.1)
 	RenderingServer.global_shader_parameter_set("mz_sun", sun)
 	RenderingServer.global_shader_parameter_set("mz_amb", amb)
 	RenderingServer.global_shader_parameter_set("mz_fog_color", fog)

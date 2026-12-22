@@ -131,6 +131,8 @@ const TESTLER := [
 		["g54", "Sessiz Vadi: köprünün bizim yakasında en fazla 1 zombi doğuyor"],
 		["g55", "Nehrin ağzında iskele, tekne ve kıyı çizgisi yok"],
 	["g56", "Sessiz Vadi: nehir aşağı alındı, karşı taraf geniş ve boş, kamplar dar şeritte (köprü, kamplar, görevler)"],
+	["g57", "İlk harita gece: yıkık binalar, kulübeler, enkaz; dalga oyuncuya ulaşıyor, vadide gün ağarıyor"],
+		["g58", "Kuzeydeki orman geçidinde silik ayak izleri: her yeni oyunda başka yerden ve başka şekilde çıkıyor"],
 	["g11", "Baraka, yatak, tezgâh, çit, kamp ateşi yeni voxel modelleriyle görünüyor"],
 	]],
 	["Kayıt", [

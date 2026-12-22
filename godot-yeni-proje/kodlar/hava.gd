@@ -112,7 +112,7 @@ func kare(dt: float) -> void:
 	yag.emitting = yagmur and not ic
 	yag.global_position = Vector3(o.px, 9.0, o.pz + 2.0)
 	var gece: float = o._gece()
-	var oran: float = 0.0 if ic else ((0.7 if gece > 0.5 else 0.0) + (1.2 if yagmur else 0.0))
+	var oran: float = 0.0 if (ic or o.bolge == "inis") else ((0.7 if gece > 0.5 else 0.0) + (1.2 if yagmur else 0.0))
 	var sicak := _sicak_mi()
 	islak = clampf(islak + (5.0 if (yagmur and not ic) else (-6.0 if sicak else (-3.0 if ic else -1.2))) * dt, 0.0, 100.0)
 	uyku = minf(100.0, uyku + dt / 15.0)

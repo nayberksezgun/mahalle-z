@@ -473,6 +473,12 @@ func kare(dt: float, tt: float) -> void:
 			vx = dx / d
 			vz = dz / d
 			sp = q.spd * lerpf(1.0, 1.4, nt)
+			if o.bolge == "inis" and d > 1.0:   # enkazın etrafından dolaş
+				var yl: Vector2 = o.inis_yon.yol(q.x, q.z)
+				if yl != Vector2.ZERO:
+					vx = yl.x
+					vz = yl.y
+					q.side_t = 0.0
 		elif q.snd != null and q.snd.t > 0.0:
 			q.snd.t -= dt
 			var sx: float = q.snd.x - q.x

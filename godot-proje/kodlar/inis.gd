@@ -1,6 +1,8 @@
 extends Node
 ## Küçük iniş alanı (20x20): zombi dalgası, ilk balta, Sessiz Vadi'ye dönüşü olmayan patika.
 
+const GECE := 0.9      # iniş alanında hep gece
+const SAFAK := 0.04    # vadiye varınca gün ağarıyor
 const BALTALAR := ["tasBalta", "demirBalta", "yanginBalta"]
 var o: Node3D
 var _t := 0.0
@@ -11,6 +13,9 @@ var _durum := -1
 
 func kur(oyun: Node3D) -> void:
 	o = oyun
+	if o.bolge == "inis":
+		o.tod = GECE
+		_iz_kur.call_deferred()
 
 
 func _balta() -> bool:
@@ -27,8 +32,8 @@ func gorev() -> Dictionary:
 
 func _dalga() -> void:
 	_cikti = true
-	for p in [Vector2(2, 2.5), Vector2(18, 2.5), Vector2(1.8, 9), Vector2(18.2, 8), Vector2(2, 18), Vector2(18, 18), Vector2(6, 2)]:
-		var q: Dictionary = o.zombi_yon.yarat(p.x, p.y, 5.0)
+	for p in o.veri.get("dalga", []):
+		var q: Dictionary = o.zombi_yon.yarat(float(p[0]), float(p[1]), 5.0)
 		q["ch"] = true
 	o.ipucu("Rotor sesi onları uyandırdı. Geliyorlar!")
 
@@ -36,6 +41,7 @@ func _dalga() -> void:
 func kare(dt: float) -> void:
 	if o.bolge != "inis" or o.olu or o.get_tree().paused:
 		return
+	o.tod = GECE
 	if not o._bayrak.has("inisDalga"):
 		if o.can < o.can_max() * 0.28:
 			o.can = o.can_max() * 0.28
@@ -54,9 +60,201 @@ func kare(dt: float) -> void:
 	if o.pz < 1.7 and absf(o.px - 10.0) < 1.8:
 		if o._bayrak.has("inisDalga") and _balta():
 			o._bayrak["inisBit"] = 1
+			o.tod = SAFAK
 			o.call_deferred("_bolgeye_git", "sessiz_vadi", 0.0, 0.0, 0.0, -1.0, true)
 		else:
 			o.pz = 1.7
 			if _uyari <= 0.0:
 				_uyari = 2.5
 				o.ipucu("Önce zombileri temizle." if not o._bayrak.has("inisDalga") else "Önce Taş Balta yap.")
+
+
+## Zombiler için yol alanı: her hücrenin oyuncuya adım uzaklığı
+var _alan := PackedInt32Array()
+var _alan_h := -1
+
+
+func _alan_kur(h: int) -> void:
+	_alan_h = h
+	var R: int = o.R2
+	_alan.resize(R * R)
+	_alan.fill(-1)
+	_alan[h] = 0
+	var sira := PackedInt32Array([h])
+	var i := 0
+	while i < sira.size():
+		var c := sira[i]
+		i += 1
+		var x := c % R
+		var z := c / R
+		for k in [[1, 0], [-1, 0], [0, 1], [0, -1]]:
+			var nx: int = x + k[0]
+			var nz: int = z + k[1]
+			if nx < 0 or nz < 0 or nx >= R or nz >= R or _alan[nz * R + nx] >= 0:
+				continue
+			if not o.zombi_yon._bos((nx + 0.5) / 2.0, (nz + 0.5) / 2.0):
+				continue
+			_alan[nz * R + nx] = _alan[c] + 1
+			sira.append(nz * R + nx)
+
+
+func yol(x: float, z: float) -> Vector2:
+	var R: int = o.R2
+	var h := clampi(int(o.pz * 2.0), 0, R - 1) * R + clampi(int(o.px * 2.0), 0, R - 1)
+	if h != _alan_h:
+		_alan_kur(h)
+	var cx := clampi(int(x * 2.0), 0, R - 1)
+	var cz := clampi(int(z * 2.0), 0, R - 1)
+	var en := _alan[cz * R + cx]
+	if en < 0:
+		en = 99999
+	var hx := cx
+	var hz := cz
+	for k in [[1, 0], [-1, 0], [0, 1], [0, -1]]:
+		var nx: int = cx + k[0]
+		var nz: int = cz + k[1]
+		if nx < 0 or nz < 0 or nx >= R or nz >= R:
+			continue
+		var v := _alan[nz * R + nx]
+		if v >= 0 and v < en:
+			en = v
+			hx = nx
+			hz = nz
+	if hx == cx and hz == cz:
+		return Vector2.ZERO
+	var y := Vector2((hx + 0.5) / 2.0 - x, (hz + 0.5) / 2.0 - z)
+	# dar geçitte önce hizalan, sonra ilerle
+	if hz == cz and absf(y.y) > 0.02 and not o.zombi_yon._bos(x + signf(y.x) * 0.12, z):
+		y.x = 0.0
+	elif hx == cx and absf(y.x) > 0.02 and not o.zombi_yon._bos(x, z + signf(y.y) * 0.12):
+		y.y = 0.0
+	return y.normalized()
+
+
+# ------------------------------------------------ ayak izleri
+## Tek kişinin izi: binaların ötesindeki orman geçidinde ağaçların arasından çıkar, kuzeye gider.
+## Yer ve çıkış şekli her yeni oyunda değişir (tohum kayıtta). Arada bir adımın teki eksiktir.
+const IZ_GOLGE := "shader_type spatial;
+render_mode unshaded, blend_mul, depth_draw_never, cull_disabled, shadows_disabled;
+uniform sampler2D iz : filter_nearest_mipmap, repeat_disable;
+void fragment() {
+	float a = texture(iz, UV).r * COLOR.a;
+	ALBEDO = mix(vec3(1.0), COLOR.rgb, a);
+}"
+var iz_tur := 0   # 0: kaybolmaya yüz tutmuş, 1: zemine karışmış
+
+
+## Bot tabanı: 4 farklı aşınmış hali yan yana (her biri 10x22 piksel)
+func _iz_doku(rng: RandomNumberGenerator) -> ImageTexture:
+	const TABAN := ["...####...", "..######..", ".########.", ".########.", "##.####.##", "##########", "###.##.###", "##########", "##.####.##", "##########", ".###..###.", ".########.", ".########.", "..######..", "..######..", "..........", "..######..", ".########.", ".##.##.##.", ".########.", ".########.", "..######.."]
+	var im := Image.create(48, 24, false, Image.FORMAT_RGB8)
+	im.fill(Color.BLACK)
+	for v in 4:
+		var yon := rng.randf() * TAU   # aşınma bir kenardan başlar
+		for y in 22:
+			for x in 10:
+				if TABAN[y][x] != "#":
+					continue
+				var kenar := (cos(yon) * (x - 4.5) / 5.0 + sin(yon) * (y - 10.5) / 11.0) * 0.5 + 0.5
+				var g := 1.0
+				if iz_tur == 0:
+					g = 0.0 if rng.randf() < 0.12 + 0.62 * kenar * kenar else rng.randf_range(0.65, 1.0)
+				else:
+					g = rng.randf_range(0.35, 1.0) * (1.0 - 0.35 * kenar)
+				im.set_pixel(v * 12 + 1 + x, 1 + y, Color(g, g, g))
+	im.generate_mipmaps()
+	return ImageTexture.create_from_image(im)
+
+
+## Ormandan çıkış şekilleri. y: hangi yandan (1 doğu, -1 batı)
+func _iz_yol(rng: RandomNumberGenerator, y: float) -> Array[Vector2]:
+	var z0 := rng.randf_range(5.0, 8.3)   # binalar z 9.5'te bitiyor
+	var n: Array = []
+	match rng.randi() % 5:
+		0:   # yandan dik çıkıp kuzeye döner
+			n = [[6.0, 0.6], [4.4, 0.4], [2.8, 0.2], [1.5, -0.3], [0.7, -1.3], [0.2, -2.6]]
+		1:   # uzun çapraz
+			n = [[5.6, 1.2], [4.2, 0.0], [2.9, -1.3], [1.7, -2.6], [0.8, -4.0], [0.2, -5.4]]
+		2:   # geçidi çapraz keser, karşı kenardan kuzeye gider
+			n = [[5.6, 1.4], [3.8, 0.3], [2.0, -0.8], [0.3, -2.0], [-0.9, -3.3], [-1.4, -4.8]]
+		3:   # önce güneye sokulur, sonra kıvrılıp kuzeye döner
+			n = [[5.6, -1.6], [4.0, -1.0], [2.5, -0.3], [1.2, -0.2], [0.2, -1.1], [-0.3, -2.6]]
+		4:   # kenar boyunca, ağaçlara yakın dik çapraz
+			n = [[4.6, 1.6], [3.4, 0.2], [2.4, -1.2], [1.8, -2.7], [1.5, -4.2], [1.3, -5.6]]
+	var l: Array[Vector2] = []
+	for q in n:
+		l.append(Vector2(10.0 + y * q[0], z0 + q[1]) + Vector2(rng.randf_range(-0.18, 0.18), rng.randf_range(-0.18, 0.18)))
+	var x := l[-1].x
+	var z := l[-1].y - 1.3
+	while z > -9.0:
+		x = clampf(x + rng.randf_range(-0.4, 0.4), 8.5, 11.5)
+		l.append(Vector2(x, z))
+		z -= 1.3
+	for _k in 2:   # köşeleri yumuşat
+		for q in range(1, l.size() - 1):
+			l[q] = l[q] * 0.5 + (l[q - 1] + l[q + 1]) * 0.25
+	return l
+
+
+func _iz_kur() -> void:
+	if not o._bayrak.has("inisIz"):
+		o._bayrak["inisIz"] = randi() % 100000
+	for a in OS.get_cmdline_user_args():
+		if a.begins_with("--iz="):
+			iz_tur = int(a.get_slice("=", 1).get_slice(",", 0))
+			if "," in a:
+				o._bayrak["inisIz"] = int(a.get_slice(",", 1))
+	var rng := RandomNumberGenerator.new()
+	rng.seed = int(o._bayrak["inisIz"]) * 7919 + 1
+	var yol_n := _iz_yol(rng, 1.0 if rng.randf() < 0.5 else -1.0)
+	var st := SurfaceTool.new()
+	st.begin(Mesh.PRIMITIVE_TRIANGLES)
+	var kalan := 0.0
+	var sag := 1.0
+	var eksik := 2
+	var faz := rng.randf() * TAU
+	var top := 0.0
+	for q in range(1, yol_n.size()):
+		var a: Vector2 = yol_n[q - 1]
+		var b: Vector2 = yol_n[q]
+		var boy := a.distance_to(b)
+		if boy < 0.001:
+			continue
+		var ileri := (b - a) / boy
+		while kalan < boy:
+			if eksik <= 0 and rng.randf() < 0.24:
+				eksik = 2   # bu teki yok
+			else:
+				var guc := rng.randf_range(0.7, 1.0) * (0.78 + 0.22 * sin(top * 0.9 + faz))   # yer yer daha silik
+				_iz_bas(st, a + ileri * kalan + Vector2(-ileri.y, ileri.x) * 0.14 * sag, ileri.rotated(rng.randf_range(-0.12, 0.12) + 0.08 * sag), guc, rng.randi() % 4, sag)
+				eksik -= 1
+			sag = -sag
+			kalan += 0.54
+			top += 0.54
+		kalan -= boy
+	var m := ShaderMaterial.new()
+	m.shader = Shader.new()
+	m.shader.code = IZ_GOLGE
+	m.set_shader_parameter("iz", _iz_doku(rng))
+	var mi := MeshInstance3D.new()
+	mi.name = "AyakIzi"
+	mi.mesh = st.commit()
+	mi.material_override = m
+	o.add_child(mi)
+
+
+func _iz_bas(st: SurfaceTool, p: Vector2, ileri: Vector2, guc: float, v: int, sag: float) -> void:
+	var yan := Vector2(-ileri.y, ileri.x) * sag
+	var c: Color = IZ_RENK[iz_tur]
+	st.set_color(Color(c.r, c.g, c.b, guc))
+	st.set_normal(Vector3.UP)
+	var k: Array = []
+	for q in [[0.2, -1.0, 0.0, 0.0], [-0.2, -1.0, 0.0, 1.0], [-0.2, 1.0, 1.0, 1.0], [0.2, 1.0, 1.0, 0.0]]:
+		var w: Vector2 = p + ileri * q[0] + yan * q[1] * 0.1
+		k.append([Vector3(w.x, 0.014, w.y), Vector2((v + q[2]) / 4.0, q[3])])
+	for n in [0, 1, 2, 0, 2, 3]:
+		st.set_uv(k[n][1])
+		st.add_vertex(k[n][0])
+
+
+const IZ_RENK := [Color(0.42, 0.38, 0.36), Color(0.62, 0.58, 0.54)]
