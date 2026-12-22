@@ -119,6 +119,8 @@ const TESTLER := [
 		["g42", "İpucu yazısı joystick ve vuruş düğmesine binmiyor"],
 		["g43", "Yeni oyunda tabanca dolu geliyor (8 / 8)"],
 		["g44", "Yükleme ekranında sadece yanan Z var (arka plan yok); yükleme bitince yakınlaşarak menüye geçiyor"],
+		["g45", "Fabrika / Korkuteli / Panematikos: görev bitince sağ üstteki ana görev yazısı ilerliyor"],
+		["g46", "Korkuteli ve Panematikos kamp kapılarından rahatça girilip çıkılıyor"],
 		["g11", "Baraka, yatak, tezgâh, çit, kamp ateşi yeni voxel modelleriyle görünüyor"],
 	]],
 	["Kayıt", [

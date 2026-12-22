@@ -369,10 +369,10 @@ func _ready() -> void:
 				if n.id == "u2":
 					hn = n
 			print("DTEST npc=", hn.ad, " gorlar=", hn.gorlar.size(), " ids=", hn.gorlar.map(func(g): return g.qid))
-			gorev = {"u2": 2, "u2.1": 2, "u2.2": 2}
+			gorev = {on_ek() + "u2": 2, on_ek() + "u2.1": 2, on_ek() + "u2.2": 2}
 			var gq = npc_yon._gecerli(hn)
 			print("DTEST gecerli=", gq.n, " durum=", npc_yon._durum(hn))
-			gorev["u2.3"] = 1
+			gorev[on_ek() + "u2.3"] = 1
 			npc_yon.dalga = {"n": hn, "q": gq, "no": 0, "bekle": 0.2}
 			var t := Timer.new()
 			t.wait_time = 0.3
@@ -1959,7 +1959,7 @@ func _dg_kur() -> void:
 
 ## Ana görev çipi (web: mainQ). Yalnız Godot'a taşınmış hikâye parçaları.
 func ana_gorev() -> Dictionary:
-	var kk := func(x: String) -> bool: return int(gorev.get(x, 0)) >= 2
+	var kk := func(x: String) -> bool: return int(gorev.get(on_ek() + x, 0)) >= 2
 	match bolge:
 		"fabrika":
 			if not kk.call("u1"):
