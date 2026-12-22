@@ -150,6 +150,7 @@ static func ac_kapa(acik: bool, degisti: Callable) -> Button:
 	b.custom_minimum_size = Vector2(78, 34)
 	b.add_theme_font_size_override("font_size", 12)
 	b.set_pressed_no_signal(acik)
+	b.add_theme_font_override("font", HUD.yazi_tipi(800))
 	var ah := ahsap
 	var guncel := func(v: bool) -> void:
 		b.text = "Açık" if v else "Kapalı"
@@ -204,6 +205,14 @@ static func kaydirici(deger: float, degisti: Callable) -> HSlider:
 	return s
 
 
+## "YAŞLI HALİL" -> "Yaşlı Halil" (Türkçe küçük harf: I -> ı, İ -> i)
+static func ad_duz(t: String) -> String:
+	var r: PackedStringArray = []
+	for k in t.split(" "):
+		r.append(k.left(1) + k.substr(1).replace("I", "ı").replace("İ", "i").to_lower())
+	return " ".join(r)
+
+
 static func satir(ad: String, kontrol: Control) -> HBoxContainer:
 	var h := HBoxContainer.new()
 	h.add_theme_constant_override("separation", 10)
@@ -241,7 +250,19 @@ static func ayar_kutusu(kapat: Callable) -> PanelContainer:
 	var p := panel()
 	var v := VBoxContainer.new()
 	v.add_theme_constant_override("separation", 6 if ahsap else 8)
-	p.add_child(v)
+	# kısa ekranlarda (eski iPhone) taşmasın: içerik kaydırılabilir
+	var sc := ScrollContainer.new()
+	sc.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	sc.vertical_scroll_mode = ScrollContainer.SCROLL_MODE_SHOW_NEVER
+	p.add_child(sc)
+	v.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	sc.add_child(v)
+	p.set_meta("v", v)
+	var boyla := func() -> void:
+		if sc.is_inside_tree():
+			sc.custom_minimum_size = Vector2(v.get_combined_minimum_size().x, minf(v.get_combined_minimum_size().y, sc.get_viewport_rect().size.y - 76.0))
+	v.minimum_size_changed.connect(boyla)
+	sc.tree_entered.connect(boyla.call_deferred)
 	var bs := etiket("Ayarlar", 24, AH_YAZI if ahsap else KREM, 900)
 	bs.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	v.add_child(bs)
@@ -257,6 +278,7 @@ static func ayar_kutusu(kapat: Callable) -> PanelContainer:
 	v.add_child(satir("Ses seviyesi", kaydirici(a.ses, ses.call("ses"))))
 	v.add_child(satir("Otomatik vuruş", ac_kapa(a.auto, ses.call("auto"))))
 	v.add_child(satir("Sol el modu", ac_kapa(a.sol, ses.call("sol"))))
+	v.add_child(satir("Düşük grafik (akıcı)", ac_kapa(a.dg, ses.call("dg"))))
 	var em := dugme("Emeği Geçenler")
 	em.pressed.connect(func() -> void: emegi_gecenler(p))
 	v.add_child(em)

@@ -1,0 +1,54 @@
+[
+ {
+  "id": "sukru",
+  "x": 2.4,
+  "z": 13.6,
+  "yaw": 0.6,
+  "ad": "AŞÇI ŞÜKRÜ",
+  "gorunum": "cem",
+  "model": "cif",
+  "ln": [
+   "Şşt! Kapıyı ört. Uyuyorlar.",
+   "Ben mahkûm değilim, aşçıyım. O gün mercimek pişiriyordum, sonra herkes bağırmaya başladı."
+  ],
+  "gor": [
+   {
+    "n": "Son tencere",
+    "h": "2 makarna, 3 konserve ve 2 su getir, Şükrü'ye ver. Mutfaktaki dolaplara bak.",
+    "a": "Kilerden çıkamıyorum. Dolaplarda iki makarna olacaktı. Üç konserve ve iki su da bulursan bir tencere kaynatırım, ikimiz de yeriz.",
+    "r": "İki makarna, üç konserve, iki su. Tencere hazır.",
+    "ok": "Bak işte buna yemek denir. Bir gece Atlas diye bir genç de geldi. İki konserve aldı, yerine kâğıt bıraktı: 'Borcum olsun.' Hiç kimse bana borçlanmamıştı.",
+    "done": "Tencerenin dibi tuttu ama olsun.",
+    "t": "bring",
+    "it": {
+     "makarna": 2,
+     "konserve": 3,
+     "su": 2
+    },
+    "rw": {
+     "pMakarna": 3,
+     "etPis": 2,
+     "bandaj": 1
+    },
+    "xp": 110
+   },
+   {
+    "n": "Mutfak temizliği",
+    "h": "Mutfak ve revirdeki bütün zombileri temizle, Şükrü'ye haber ver.",
+    "a": "Mutfak benim, onların değil. Hepsini temizlersen kapıyı içeriden sürgülerim, kimse giremez. Uyurken yakalarsan daha kolay olur.",
+    "r": "Hâlâ hırıltı duyuyorum.",
+    "ok": "Ellerine sağlık. Burası yeniden mutfak oldu. Bıçakları saklamıştım, bunu da sana vereyim.",
+    "done": "Sürgüyü çektim. Çorba ister misin?",
+    "t": "temiz",
+    "req": "sukru",
+    "lock": "Aç karnına konuşamam.",
+    "rw": {
+     "ilkYardim": 1,
+     "mermi": 12,
+     "etKuru": 3
+    },
+    "xp": 150
+   }
+  ]
+ }
+]

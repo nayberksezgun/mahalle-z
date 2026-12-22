@@ -33,7 +33,7 @@ const GOLGE := preload("res://shaderlar/golge.gdshader")
 const YARICAP := 0.28
 const HIZ_YURU := 2.9
 const HIZ_KOS := 4.6
-const HIZ_EGIL := 1.6
+const HIZ_EGIL := 1.95
 const HIZ_YUZ := 1.7
 const CANTA_TABAN := 50
 
@@ -63,6 +63,8 @@ var mv := 0.0
 var kosuyor := false
 var _toz_t := 0.0
 var egiliyor := false
+var gizli := false        # çalının içinde çömelmiş
+var _gizli_t := 0.0
 
 var cam: Camera3D
 var cam_x := 0.0
@@ -170,7 +172,7 @@ func _ready() -> void:
 	if Oturum.bolge_ad != "":
 		bolge = Oturum.bolge_ad
 	for a in a0:
-		if a.begins_with("--bolge="):
+		if a.begins_with("--bolge=") and Oturum.bolge_ad == "":
 			bolge = a.substr(8)
 	if bolge == "sessiz_vadi" and (Oturum.giris or "--giris" in a0):
 		bolge = "inis"   # yeni oyun küçük iniş alanında başlar
@@ -255,6 +257,7 @@ func _ready() -> void:
 	add_child(arac_yon)
 	arac_yon.kur(self)
 	_konum_duzelt()
+	yagma_yon.gorev_esyasi()
 	_dg_kur()
 	if bolge == "hapishane" or bolge.begins_with("hapis_"):
 		HAPIS.sonra(self)
@@ -2063,6 +2066,8 @@ func ana_gorev() -> Dictionary:
 	match bolge:
 		"inis":
 			return inis_yon.gorev()
+		"hapishane", "hapis_k", "hapis_b", "hapis_m", "hapis_z":
+			return hapis_gorev()
 		"fabrika":
 			if not kk.call("u1"):
 				return {"t": "Fabrika: işe yarar mısın?", "h": "Reis Bora’yla konuş. Sınavı geç: yakıt, depo, gece savunması."}
@@ -2070,7 +2075,7 @@ func ana_gorev() -> Dictionary:
 				return {"t": "Fabrika: Bora’nın sınavı", "h": "Depoyu temizle, geceyi savun."}
 			if not kk.call("u0.2"):
 				return {"t": "Fabrika: Deniz’in telsizi", "h": "Deniz’le antenı onar, yayın kayıtlarını dinle."}
-			return {"t": "Fabrika tamam", "h": "Atlas’ın son yayını Kurt Deresi’nden geliyor. Oranın yolu şimdilik kapalı."}
+			return _yol_gorevi({"t": "Fabrika tamam", "h": "Kurt Deresi’nin yolu çökmüş. Deniz, Atlas’ın hapishaneden de geçtiğini söylüyor."})
 		"panematikos":
 			if not kk.call("u0.3"):
 				return {"t": "Panematikos: köyün güvenini kazan", "h": "Yusuf çocuklarla saklanıyor. Ona yardım et, kuyuyu aç, bahçe kapısının anahtarını bul."}
@@ -2182,6 +2187,26 @@ func _el_adi(y) -> String:
 	if y.has("cont0"):
 		return "ARA"
 	return "AL"
+
+
+## Hapishane: kapı zincirinin neresindeyiz
+func hapis_gorev() -> Dictionary:
+	var d: bool = bolge == "hapishane"
+	if not _bayrak.has("kemal"):
+		return {"t": "Kemal’i kurtar", "h": "A Blok’taki gardiyan amirini indir, hücre anahtarını Kemal’e ver.", "p": [66.5, 66.6]}
+	if not _bayrak.has("pwr"):
+		if int(envanter.get("yakit", 0)) == 0:
+			return {"t": "Yakıt bul", "h": "Gri kartla Mutfak/Revir binasına gir. Yakıt bidonu revirde." if d else "Yakıt bidonu revirde, sağ tarafta.", "p": [113.0, 79.0]}
+		return {"t": "Jeneratörü çalıştır", "h": "Yakıtı avludaki jeneratöre dök.", "p": [104.0, 77.1]}
+	if not _bayrak.has("mavi"):
+		return {"t": "7. hücreyi aç", "h": "B Blok’taki üç gardiyandan birer Hücre Anahtarı al (%d/3)." % mini(3, int(envanter.get("hKey", 0))), "p": [100.0, 76.0]}
+	if not _bayrak.has("bossK"):
+		return {"t": "Müdürü indir", "h": "Mavi kartla Müdür Katı’na çık. Kırmızı kart onda." if int(envanter.get("kartMavi", 0)) > 0 else "Mavi kart B Blok’ta, 7. hücrenin zimmet kasasında.", "p": [108.0, 92.0] if int(envanter.get("kartMavi", 0)) > 0 else [100.0, 76.0]}
+	if int(envanter.get("dnot", 0)) == 0 and not _bayrak.has("dnotV"):
+		return {"t": "Bodruma in", "h": "A Blok’un kuzey ucundaki dolabı it. Aşağısı karanlık, fener al.", "p": [62.0, 65.4]}
+	if int(gorev.get("hapishane:kemal.7", 0)) < 2:
+		return {"t": "Kemal’le konuş", "h": "Kemal kapıları açmak istiyor.", "p": [66.5, 66.6]}
+	return _yol_gorevi({"t": "Hapishane tamam", "h": "Kapılar açık."}) if d else {"t": "Hapishane tamam", "h": "Kapılar açık."}
 
 
 ## Bölgenin işi bittiyse kamyonetle sıradaki bölge
@@ -2842,6 +2867,39 @@ func olum_bitti() -> void:
 	_olum_cant = {}
 
 
+var _au := 99.0
+var _au_t := 0.0
+
+
+## En yakın ateşin uzaklığı (çıtırtı sesi için)
+func _ates_uzak(dt: float) -> float:
+	_au_t -= dt
+	if _au_t <= 0.0:
+		_au_t = 0.35
+		_au = 99.0
+		if not ic:
+			for a in get_tree().get_nodes_in_group("alev"):
+				_au = minf(_au, Vector2(a.global_position.x - px, a.global_position.z - pz).length())
+			for y in insa_yon.atesler():
+				_au = minf(_au, Vector2(y[0] - px, y[1] - pz).length())
+	return _au
+
+
+## Bastığı yere göre adım sesi
+func _zemin_sesi(yuzuyor: bool) -> String:
+	if yuzuyor or (nehir_yon.var_mi and nehir_yon.su_icinde(px, pz)):
+		return "adimSu"
+	if ic or (nehir_yon.var_mi and nehir_yon._guverte(px, pz, nehir_yon.asama())):
+		return "adimTahta"
+	if bolge.begins_with("hapis_"):
+		return "adimTas"
+	if bolge == "hapishane" and px > 53.0 and px < 119.0 and pz > 60.0 and pz < 112.0:
+		return "adimTas"
+	if bolge == "sessiz_vadi" and pz < 32.5 and px < 44.0 and ((px > 11.5 and px < 15.5) or (px > 28.5 and px < 32.5) or (pz > 11.5 and pz < 15.5) or pz > 28.5):
+		return "adimTas"
+	return "adimCim"
+
+
 func _ates(dmg: float) -> void:
 	if ic:
 		ipucu("İçeride ateş edilmez.")
@@ -2854,6 +2912,7 @@ func _ates(dmg: float) -> void:
 				envanter.erase("sarjor")
 			mag = 8
 			ipucu("Şarjör değişti.")
+			Ses.cal("reload", 1.0)
 			bekleme = 0.8
 			return
 		var m := int(envanter.get("mermi", 0))
@@ -2864,14 +2923,17 @@ func _ates(dmg: float) -> void:
 				envanter.erase("mermi")
 			mag = q
 			ipucu("Mermi dolduruldu.")
+			Ses.cal("reload", 1.0)
 			bekleme = 0.8
 			return
 		ipucu("Mermi bitti.")
+		Ses.cal("bos", 1.0)
 		bekleme = 0.4
 		return
 	mag -= 1
 	tut_say("shot")
 	Ses.cal("shot", 0.8)
+	get_tree().create_timer(0.42).timeout.connect(func() -> void: Ses.cal("kovan", 0.8))
 	bekleme = 0.45
 	vurus_t = 0.2
 	gurultu_t = 4.5
@@ -2880,7 +2942,9 @@ func _ates(dmg: float) -> void:
 	var bd := 9.0
 	if hz != null:
 		bd = Vector2(hz.x - px, hz.z - pz).length()
-	zombi_yon.iz(px + fx * 0.85, pz + fz * 0.85, px + fx * bd, pz + fz * bd)
+	_vurus_pozu()
+	oyuncu.yaw = atan2(fx, fz)
+	zombi_yon.ates_izi(oyuncu, px + fx * bd, pz + fz * bd)
 	if hz != null:
 		zombi_yon.hasar_ver(hz, dmg)
 
@@ -2914,8 +2978,10 @@ func _menzilli(T: Dictionary, tid: String) -> void:
 		var bd := 14.0
 		if hz != null:
 			bd = Vector2(hz.x - px, hz.z - pz).length()
-		zombi_yon.iz(px + fx * 0.7, pz + fz * 0.7, px + fx * bd, pz + fz * bd, Color(0.8, 0.8, 0.85))
-		Ses.cal("swing", 0.9, 0.7)
+		_vurus_pozu()
+		oyuncu.yaw = atan2(fx, fz)
+		zombi_yon.ates_izi(oyuncu, px + fx * bd, pz + fz * bd, "zipkin")
+		Ses.cal("yay", 1.0)
 		if hz != null:
 			zombi_yon.hasar_ver(hz, dmg)
 		_asinma()
@@ -2941,7 +3007,9 @@ func _menzilli(T: Dictionary, tid: String) -> void:
 		var bd2 := 7.0
 		if hz2 != null:
 			bd2 = Vector2(hz2.x - px, hz2.z - pz).length()
-		zombi_yon.iz(px + fx * 0.6, pz + fz * 0.6, px + fx * bd2, pz + fz * bd2)
+		_vurus_pozu()
+		oyuncu.yaw = atan2(fx, fz)
+		zombi_yon.ates_izi(oyuncu, px + fx * bd2, pz + fz * bd2, "civi")
 		Ses.cal("shotS", 0.8)
 		if hz2 != null:
 			zombi_yon.hasar_ver(hz2, dmg)
@@ -3121,6 +3189,7 @@ func vur() -> void:
 	_asinma()
 	if best.hp <= 0:
 		best.alive = false
+		Ses.cal("agacDus" if odun_mu else "kayaKir", 0.8)
 		for j in range(floori((best.z - 0.35) * 2), ceili((best.z + 0.35) * 2)):
 			for i in range(floori((best.x - 0.35) * 2), ceili((best.x + 0.35) * 2)):
 				engel[j * R2 + i] = 0
@@ -3138,53 +3207,58 @@ func _asinma() -> void:
 		alet_i = 0
 
 
+## En yakındaki etkileşim kazanır (eskiden kişi, kapı ve su her şeyin önüne geçiyordu, yanındaki kasa açılamıyordu)
 func en_yakin_etkilesim():
-	var best = null
-	var bd := 9.0
-	var nn = npc_yon.en_yakin(1.9) if npc_yon != null else null
-	if nn != null and not olu:
-		return nn
-	var kd = kopek_yon.yakin() if kopek_yon != null else null
-	if kd != null and not olu and not ic:
-		return {"kopek": kd, "x": kd.x, "z": kd.z}
-	var ys = insa_yon.en_yakin() if insa_yon != null else null
-	if ys != null and not olu:
-		return {"yapi": ys, "x": ys.x, "z": ys.z}
-	if not olu and not ic and _ham_say() > 0:
-		var ap = _pisirme_yeri()
-		if ap != null:
-			return {"pisir": ap, "x": ap[0], "z": ap[1], "kind": "pisir"}
-	if not olu and not ic and int(envanter.get("kirliSu", 0)) > 0:
-		var kp = _pisirme_yeri()
-		if kp != null:
-			return {"kaynat": kp, "x": kp[0], "z": kp[1], "kind": "kaynat"}
-	if not olu and not ic and not balik_yon.on and not bolge.begins_with("hapis_"):
-		var rod_var: bool = int(ALETLER[alet().id].get("rod", 0)) > 0
-		if not rod_var or int(envanter.get("bosKonserve", 0)) > 0:
-			var sw: Dictionary = balik_yon.su_yakin()
-			if not sw.is_empty():
-				return {"su": sw, "x": float(sw.x), "z": float(sw.z), "kind": "su"}
+	var ad: Array = []   # [uzaklık - öncelik payı, hedef]
+	var uz := func(x, z) -> float: return Vector2(float(x) - px, float(z) - pz).length()
 	if not olu:
+		var nn = npc_yon.en_yakin(1.9) if npc_yon != null else null
+		if nn != null:
+			ad.append([uz.call(nn.x, nn.z) - 0.6, nn])
+		var kd = kopek_yon.yakin() if kopek_yon != null else null
+		if kd != null and not ic:
+			ad.append([uz.call(kd.x, kd.z) - 0.2, {"kopek": kd, "x": kd.x, "z": kd.z}])
+		var ys = insa_yon.en_yakin() if insa_yon != null else null
+		if ys != null:
+			ad.append([uz.call(ys.x, ys.z) - 0.8, {"yapi": ys, "x": ys.x, "z": ys.z}])
+		if not ic and _ham_say() > 0:
+			var ap = _pisirme_yeri()
+			if ap != null:
+				ad.append([uz.call(ap[0], ap[1]) - 0.8, {"pisir": ap, "x": ap[0], "z": ap[1], "kind": "pisir"}])
+		if not ic and int(envanter.get("kirliSu", 0)) > 0:
+			var kp = _pisirme_yeri()
+			if kp != null:
+				ad.append([uz.call(kp[0], kp[1]) - 0.7, {"kaynat": kp, "x": kp[0], "z": kp[1], "kind": "kaynat"}])
+		if not ic and not balik_yon.on and not bolge.begins_with("hapis_"):
+			var rod_var: bool = int(ALETLER[alet().id].get("rod", 0)) > 0
+			if not rod_var or int(envanter.get("bosKonserve", 0)) > 0:
+				var sw: Dictionary = balik_yon.su_yakin()
+				if not sw.is_empty():
+					ad.append([minf(1.0, uz.call(sw.x, sw.z)), {"su": sw, "x": float(sw.x), "z": float(sw.z), "kind": "su"}])
 		for q in ix_liste:
-			if Vector2(q.x - px, q.z - pz).length() < q.r:
-				return {"ix": q, "x": q.x, "z": q.z, "kind": "ix"}
+			var dq: float = uz.call(q.x, q.z)
+			if dq < q.r:
+				ad.append([dq * minf(1.0, 1.5 / maxf(0.1, q.r)) - 0.4, {"ix": q, "x": q.x, "z": q.z, "kind": "ix"}])
 		for tb in veri.boats:
-			if (tb.dock or tb.start) and not (tb.start and bolge == "sessiz_vadi") and Vector2(float(tb.x) - px, float(tb.z) - pz).length() < 3.2:
-				return {"tekne": tb, "x": float(tb.x), "z": float(tb.z), "kind": "tekne"}
-	var bn = bina_yon.en_yakin() if bina_yon != null else null
-	if bn != null and not olu:
-		return {"bina": bn, "x": float(bn.dx), "z": float(bn.dz), "kind": "bina"}
+			if (tb.dock or tb.start) and not (tb.start and bolge == "sessiz_vadi") and uz.call(tb.x, tb.z) < 3.2:
+				ad.append([uz.call(tb.x, tb.z) - 1.5, {"tekne": tb, "x": float(tb.x), "z": float(tb.z), "kind": "tekne"}])
+		var bn = bina_yon.en_yakin() if bina_yon != null else null
+		if bn != null:
+			ad.append([uz.call(bn.dx, bn.dz) + 1.2, {"bina": bn, "x": float(bn.dx), "z": float(bn.dz), "kind": "bina"}])
 	var yl = yagma_yon.en_yakin() if yagma_yon != null else null
 	if yl != null:
-		bd = Vector2(yl.x - px, yl.z - pz).length()
-		best = yl
+		ad.append([uz.call(yl.x, yl.z), yl])
 	for p in toplananlar:
-		if not p.alive:
-			continue
-		var d := Vector2(p.x - px, p.z - pz).length()
-		if d < 0.95 and d < bd:
-			bd = d
-			best = p
+		if p.alive:
+			var d: float = uz.call(p.x, p.z)
+			if d < 0.95:
+				ad.append([d, p])
+	var best = null
+	var bd := INF
+	for a in ad:
+		if a[0] < bd:
+			bd = a[0]
+			best = a[1]
 	return best
 
 
@@ -3364,6 +3438,7 @@ func _vurus_pozu() -> void:
 	if nisanli and vurus_t > 0:
 		_nisan_bit = simdi + 900.0
 	oyuncu.gun_a = 0.75 if nisanli else 0.0
+	oyuncu.iki_el = nisanli and _nisan_bit > simdi
 	if nisanli and _nisan_bit > simdi:
 		var rc := maxf(0.0, 1.0 - (simdi - _ates_son) / 140.0)
 		oyuncu.atk_var = true
@@ -3460,8 +3535,12 @@ func _isik() -> void:
 func olay(ad: String) -> void:
 	if ad == "kemal":
 		_bayrak["kemal"] = 1
-	if ad == "korkuFin" or ad == "panFin":
-		hud.duyur("Bölüm tamamlandı", "Hikâye devam edecek…", 4.0)
+	if ad == "korkuFin":
+		hud.duyur("Korkuteli’ne ışık geldi", "Hasan Usta’yla bir daha konuş.", 4.0)
+	elif ad == "panFin":
+		hud.duyur("Yanık koğuş açıldı", "Dr. Nevin’in anlatacakları var.", 4.0)
+	elif ad == "hapisFin":
+		hud.duyur("Hapishane tamamlandı", "Kapılar açık. Kemal serbest.", 4.6)
 	HAPIS.olay(self, ad)
 
 
@@ -3681,6 +3760,8 @@ func _baslangic_duzelt() -> void:
 func ana_hedef() -> Vector2:
 	if bolge != "sessiz_vadi":
 		var yg := ana_gorev()
+		if yg.has("p") and bolge == "hapishane":
+			return Vector2(yg.p[0], yg.p[1])
 		return arac_yon.hedef() if arac_yon != null and arac_yon.var_mi and str(yg.get("t", "")).ends_with("bölgesine git") else Vector2.INF
 	if int(_bayrak.get("murF", 0)) == 0:
 		return Vector2.INF
@@ -3958,12 +4039,46 @@ func _vur_ikon() -> void:
 	vur_dur.queue_redraw()
 
 
+## Düşük grafik: 3B çözünürlük düşer, uzak süsler gizlenir. Kare hızı uzun süre düşükse kendiliğinden açılır.
+var _dg := -1
+var _fps_t := 0.0
+var _fps_dus := 0.0
+
+
+func _grafik(dt: float) -> void:
+	var ist := 1 if bool(Oturum.ayar.get("dg", false)) else 0
+	if ist != _dg:
+		_dg = ist
+		get_viewport().scaling_3d_scale = 0.68 if ist == 1 else 1.0
+	if ist == 1 or get_tree().paused or DisplayServer.get_name() == "headless":
+		_fps_dus = 0.0
+		return
+	_fps_t += dt
+	if _fps_t < 12.0:   # yüklenme anını sayma
+		return
+	_fps_dus = _fps_dus + dt if Engine.get_frames_per_second() < 22.0 else maxf(0.0, _fps_dus - dt * 2.0)
+	if _fps_dus > 9.0 and not Oturum.ayar.get("dg_oto", false):
+		Oturum.ayar["dg"] = true
+		Oturum.ayar["dg_oto"] = true
+		Oturum.kaydet()
+		ipucu("Oyun ağır çalışıyordu, düşük grafiğe geçildi. Ayarlardan kapatabilirsin.")
+
+
 func _process(delta: float) -> void:
 	_vur_ikon()
+	_grafik(delta)
 	var dt := minf(delta, 0.05)
 	alarm_kare(dt)
 	_jq_kare()
 	_olum_kare()
+	if int(envanter.get("dnot", 0)) > 0 and not _bayrak.has("dnotV") and not get_tree().paused and npc_yon != null and not olu:
+		_bayrak["dnotV"] = 1
+		get_tree().paused = true
+		npc_yon.dlg.dizi([["ATLAS’IN NOTU", "“Burada bekleyemedim, kardeşim. Telsizi açık tut.”"], ["ATLAS’IN NOTU", "“Geceleri birkaç mahkûmu tekneye bindirip adaya götürüyorlar. Dönen yok. Peşlerinden gidiyorum.”"], ["ATLAS’IN NOTU", "“Çantamı sana bıraktım, işine yarar. Uyuyanı uyandırma. — Atlas”"]], func() -> void:
+			get_tree().paused = false
+			xp_ekle(40)
+			hud.duyur("Atlas yaşıyor!", "İzi adaya gidiyor. Kemal’e haber ver.", 4.0)
+			dg_goster())
 	if int(envanter.get("atlasKayit", 0)) > 0 and not get_tree().paused and zombi_yon != null and not olu:
 		envanter.erase("atlasKayit")
 		rec_cal(1)
@@ -4053,6 +4168,14 @@ func _process(delta: float) -> void:
 	if _kayit_t > 20.0:
 		kaydet()
 	hasar_t = maxf(0.0, hasar_t - dt)
+	_gizli_t -= dt
+	if _gizli_t <= 0.0:
+		_gizli_t = 0.2
+		var g0 := gizli
+		gizli = egiliyor and not ic and _calida(px, pz)
+		if gizli and not g0:
+			hud.yukselen(px, pz, "Gizlendin", Color("#9ad07a"), 1.9)
+			Ses.cal("cali", 0.9)
 	basinc = minf(100.0, basinc + dt * 6.0)
 	zombi_yon.kare(dt, 0.0)
 	npc_yon.kare(dt)
@@ -4067,7 +4190,8 @@ func _process(delta: float) -> void:
 	bina_yon.kare(dt)
 	_mizrak_kare(dt)
 	insa_yon.kare(dt)
-	Ses.kare({"dt": dt, "tod": tod, "zd": zombi_yon.en_yakin_mesafe(), "mv": mv, "kos": kosuyor, "egil": egiliyor, "sea": 1.0 if yuzuyor else 0.0, "ic": false, "rv": nehir_yon.ses_v() if nehir_yon != null and not ic else 0.0})
+	Ses.kare({"dt": dt, "tod": tod, "zd": zombi_yon.en_yakin_mesafe(), "mv": mv, "kos": kosuyor, "egil": egiliyor, "sea": 1.0 if yuzuyor else 0.0, "ic": false, "rv": nehir_yon.ses_v() if nehir_yon != null and not ic else 0.0,
+		"bolge": bolge, "yagmur": hava_yon.yagmur, "can": can / can_max(), "dalga": not npc_yon.dalga.is_empty(), "ates": _ates_uzak(dt), "zemin": _zemin_sesi(yuzuyor)})
 	if can <= 0.0 and not olu:
 		_ol()
 	if vur_basili or Input.is_physical_key_pressed(KEY_SPACE):

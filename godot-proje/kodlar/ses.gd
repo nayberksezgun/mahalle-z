@@ -8,7 +8,13 @@ const SFX_V := {
 	"deathM": 1.0, "deathF": 1.0, "notice": 0.8, "door": 1.0, "step": 0.7, "swing": 0.6, "level": 0.9,
 	"lose": 0.9, "pick": 0.8, "craft": 0.8, "paper": 0.9, "birds": 0.7, "bush": 0.7, "unlock": 0.9,
 	"sting": 0.7, "creak": 0.7, "bark": 1.0, "dogAtt": 0.8, "cluck": 0.8, "can": 0.9, "wood": 0.9, "burp": 0.7, "bwood": 0.8, "bmetal": 0.7, "bham": 0.8,
+	# CC0 (atıf gerekmez): plinkfx, Red Eclipse ambience
+	"shot": 0.95, "reload": 0.8, "bos": 0.7, "kovan": 0.45, "sek": 0.5, "yay": 0.9, "adimCim": 0.42, "adimTas": 0.5, "adimTahta": 0.5, "adimSu": 0.55,
+	"agacDus": 0.8, "kayaKir": 0.8, "yemek": 0.8, "icme": 0.8, "sandik": 0.8, "agirKapi": 0.9, "kilitli": 0.8, "kilitAc": 0.9, "gorevYeni": 0.7,
+	"gorevTamam": 0.8, "kalp": 0.9, "tik": 0.35, "sapla": 0.9, "gok": 0.8, "urperti": 0.6, "yaniyor": 0.8, "cali": 0.6, "dusme": 0.6, "alarmZ": 0.8,
 }
+## kodda geçen eski ad -> yeni ses dosyası
+const ES := {"eat": "yemek", "drink": "icme", "knock": "kilitli", "alarm": "alarmZ"}
 const MUZIK_SEVIYE := {"menu": 0.9, "gunduz": 0.8, "gece": 0.85, "dalga": 0.9}
 
 var sfx := {}      # ad -> [stream]
@@ -24,6 +30,8 @@ var kus_t := 5.0
 var _ayar_t := 0.0
 var _son_fark := -10.0
 var _sen_t := 0.0
+var gok_t := 8.0
+var kalp_t := 0.0
 
 
 func _ready() -> void:
@@ -50,11 +58,12 @@ func _ready() -> void:
 	for ad in MUZIK_SEVIYE:
 		muzik[ad] = _dongu(YOL + "mus_%s.mp3" % ad, "Müzik")
 		m_hedef[ad] = 0.0
-	for ad in ["forest", "night", "city", "sea", "rain", "flow"]:
+	for ad in ["forest", "night", "city", "sea", "rain", "flow", "ruzgar", "ates", "hapis", "damla", "savas", "urkunc"]:
 		ortam[ad] = _dongu(YOL + "amb_%s.mp3" % ad, "Ortam")
 		o_hedef[ad] = 0.0
 	_sentez_kur()
 	ayar_uygula()
+	get_tree().node_added.connect(_dugme_sesi)
 
 
 func _dongu(yol: String, bus: String) -> AudioStreamPlayer:
@@ -83,8 +92,16 @@ func ayar_uygula() -> void:
 	lin.call("Ortam", 0.7 if a.get("amb", true) else 0.0)
 
 
+## Menü ve panel düğmelerine hafif tık
+func _dugme_sesi(n: Node) -> void:
+	if n is Button and not n.has_meta("sessiz"):
+		n.pressed.connect(cal.bind("tik"))
+
+
 # ---------------- efekt ----------------
 func cal(ad: String, vol := 1.0, hiz := 1.0) -> void:
+	if ES.has(ad) and not (sfx.get(ES[ad], []) as Array).is_empty():
+		ad = ES[ad]
 	var l: Array = sfx.get(ad, [])
 	if l.is_empty():
 		if sentez.has(ad):
@@ -137,13 +154,38 @@ func kare(o: Dictionary) -> void:
 	var cur := "gece" if (h >= 20.5 or h < 4.6) else "gunduz"
 	if zd >= 0.0 and zd < 9.0 and not o.get("ic", false):
 		cur = "gerilim"   # web: gerilimde müzik susar
+	if o.get("dalga", false):
+		cur = "dalga"
 	for ad in MUZIK_SEVIYE:
 		m_hedef[ad] = MUZIK_SEVIYE[ad] * (0.6 if o.get("ic", false) else 1.0) if ad == cur else 0.0
 	o_hedef["forest"] = 0.7 * gun * ic
 	o_hedef["night"] = 0.75 * gece * ic
 	o_hedef["sea"] = float(o.sea) * 0.8 * ic
 	o_hedef["city"] = 0.0
-	o_hedef["rain"] = 0.0
+	var bl: String = str(o.get("bolge", ""))
+	var hapis := bl.begins_with("hapis")
+	if hapis:
+		o_hedef["forest"] = 0.0
+		o_hedef["night"] *= 0.4
+	o_hedef["rain"] = (0.8 if o.get("yagmur", false) else 0.0) * ic
+	o_hedef["ates"] = clampf(1.0 - float(o.get("ates", 99.0)) / 9.0, 0.0, 1.0) * 0.8
+	o_hedef["hapis"] = (0.4 if bl == "hapis_z" else 0.55) if hapis else 0.0
+	o_hedef["damla"] = 0.8 if bl == "hapis_z" else (0.25 if hapis and bl != "hapishane" else 0.0)
+	o_hedef["savas"] = 0.4 * ic if bl == "fabrika" else 0.0
+	o_hedef["urkunc"] = 0.32 * gece * ic if not hapis else 0.0
+	o_hedef["ruzgar"] = (0.5 if bl == "inis" else 0.22 + 0.15 * gece) * ic if not hapis else 0.0
+	# yağmurda uzak gök gürültüsü
+	if o.get("yagmur", false):
+		gok_t -= dt
+		if gok_t <= 0.0:
+			gok_t = 16.0 + randf() * 26.0
+			cal("gok", 0.7)
+	# can azalınca kalp atışı
+	if float(o.get("can", 1.0)) < 0.28 and float(o.get("can", 1.0)) > 0.0:
+		kalp_t -= dt
+		if kalp_t <= 0.0:
+			kalp_t = 0.62 + float(o.can) * 1.6
+			cal("kalp", 0.8)
 	o_hedef["flow"] = float(o.get("rv", 0.0)) * 0.9 * ic
 	# adım sesi
 	if float(o.mv) > 0.15:
@@ -151,7 +193,10 @@ func kare(o: Dictionary) -> void:
 		if adim <= 0.0:
 			adim = 1.0
 			if not o.egil or randf() < 0.5:
-				cal("step")
+				var zt: String = str(o.get("zemin", "adimCim"))
+				cal(zt, 0.6 if o.egil else 1.0)
+				if zt == "adimCim":
+					cal("step", 0.35)
 	# kuşlar
 	kus_t -= dt
 	if kus_t <= 0.0:

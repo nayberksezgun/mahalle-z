@@ -32,7 +32,7 @@ func kur(oyun: Node3D) -> void:
 		p["fed"] = int(sv.get("fed", o.gun))
 		p["st"] = "pet"
 		pet = p
-	else:
+	elif not o.bolge.begins_with("hapis"):   # hapishane içinde başıboş köpek yok
 		var n := 1 + (1 if randf() < 0.4 else 0)
 		for i in n:
 			for deneme in 20:

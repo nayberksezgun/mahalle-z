@@ -9,6 +9,10 @@ static func kur(o: Node3D) -> void:
 		return
 	_dis_ix(o)
 	_dolap_kur(o)
+	# A Blok koridorundaki masanın iki yanı: oyuncu sığamıyordu, geçit açılsın
+	for j in range(166, 173):
+		for i in [122, 125]:
+			o.engel[j * o.R2 + i] = 0
 	var cx := float(o.veri.N) / 2.0
 	var cz := cx
 	var zy: Node = o.zombi_yon
@@ -198,7 +202,7 @@ static func ix_etiket(o: Node3D, q: Dictionary) -> String:
 			var n := int(e.get("hKey", 0))
 			return "HÜCRE 7’Yİ AÇ" if n >= 3 else "HÜCRE 7 (anahtar %d/3)" % n
 		"tunel":
-			return "TÜNEL KAPISI"
+			return "DEMİR KAPI"
 		"panel":
 			if b.has("noalarm_" + o.bolge):
 				return "ALARM KAPALI"
@@ -207,6 +211,7 @@ static func ix_etiket(o: Node3D, q: Dictionary) -> String:
 
 
 static func _gir(o: Node3D, hedef: String, q: Dictionary) -> void:
+	Ses.cal("agirKapi", 0.9)
 	var don: Array = q.get("don", [0.0, 0.0])
 	o._bayrak["hdon_x"] = float(don[0])
 	o._bayrak["hdon_z"] = float(don[1])
@@ -219,11 +224,13 @@ static func ix_kullan(o: Node3D, q: Dictionary) -> void:
 	match str(q.id):
 		"kapi_k":
 			if int(e.get("kartGri", 0)) <= 0:
+				Ses.cal("kilitli", 0.9)
 				o.ipucu("Kilitli. Gri kart gerekiyor. Kemal’de olmalı.")
 				return
 			_gir(o, "hapis_k", q)
 		"kapi_b":
 			if int(e.get("kartGri", 0)) <= 0:
+				Ses.cal("kilitli", 0.9)
 				o.ipucu("Kilitli. Gri kart gerekiyor.")
 				return
 			if not b.has("pwr"):
@@ -232,6 +239,7 @@ static func ix_kullan(o: Node3D, q: Dictionary) -> void:
 			_gir(o, "hapis_b", q)
 		"kapi_m":
 			if int(e.get("kartMavi", 0)) <= 0:
+				Ses.cal("kilitli", 0.9)
 				o.ipucu("Kilitli. Mavi kart gerekiyor: B Blok’un 7. hücresinde.")
 				return
 			_gir(o, "hapis_m", q)
@@ -272,11 +280,12 @@ static func ix_kullan(o: Node3D, q: Dictionary) -> void:
 			if e["hKey"] <= 0:
 				e.erase("hKey")
 			b["mavi"] = 1
+			Ses.cal("kilitAc", 1.0)
 			olay(o, "hucre7")
 			o.xp_ekle(50)
 			o.hud.duyur("7. hücre açıldı", "Zimmet kasasında Mavi Kart var.", 3.0)
 		"tunel":
-			o.ipucu("Zincirli kalın bir demir kapı. Arkası tünele açılıyor. Şimdilik açılmıyor.")
+			o.ipucu("Zincirli kalın bir demir kapı. Arkasından deniz sesi geliyor. Şimdilik açılmıyor.")
 		"panel":
 			if b.has("noalarm_" + o.bolge):
 				o.ipucu("Alarm zaten devre dışı.")

@@ -99,8 +99,10 @@ func _process(dt: float) -> void:
 		if bat > 0.0:
 			bat -= dt
 			isik = true
-	dk += ((1.0 if inn else 0.0) - dk) * minf(1.0, dt * 3.0)
-	if inn and not isik and not _ipucu_verildi and dk > 0.35:
+	# elektrik gelince hapishane bloklarında lambalar yanar (bodrum hariç)
+	var kr := 0.0 if not inn else (0.34 if o.bolge == "hapishane" and o._bayrak.has("pwr") else 0.93)
+	dk += (kr - dk) * minf(1.0, dt * 3.0)
+	if inn and not isik and not _ipucu_verildi and dk > 0.5:
 		_ipucu_verildi = true
 		o.ipucu("Burası zifiri karanlık. Bir el feneri ya da meşale lazım.")
 	if inn and isik and not _lit:
@@ -114,7 +116,7 @@ func _process(dt: float) -> void:
 	var olcek := vp.y / 844.0
 	mat.set_shader_parameter("boyut", vp)
 	mat.set_shader_parameter("merkez", ps)
-	mat.set_shader_parameter("yaricap", (260.0 if isik else 95.0) * olcek)
+	mat.set_shader_parameter("yaricap", (270.0 if isik else 125.0) * olcek)
 	mat.set_shader_parameter("koyuluk", dk)
 	mat.set_shader_parameter("isik", 1.0 if isik else 0.0)
 	var al := 0.0

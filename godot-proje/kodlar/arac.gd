@@ -252,6 +252,8 @@ func siradaki() -> String:
 		return "panematikos"
 	if int(g.get("fabrika:u0.2", 0)) < 2 or int(g.get("fabrika:u1.2", 0)) < 2:
 		return "fabrika"
+	if int(g.get("hapishane:kemal.7", 0)) < 2:
+		return "hapishane"
 	return ""
 
 
@@ -263,7 +265,9 @@ func engel(bolge: String) -> String:
 	match bolge:
 		"korkuteli":
 			return "" if o._bayrak.has("rec1") else "Önce şehirdeki telsiz odasında Atlas’ın kaydını bul."
-		"hapishane", "panematikos":
+		"hapishane":
+			return "" if int(g.get("fabrika:u0.2", 0)) >= 2 and int(g.get("fabrika:u1.2", 0)) >= 2 else "Hapishane yolunu Kara Bayrak tutuyor. Önce Fabrika’daki işini bitir."
+		"panematikos":
 			return "" if int(g.get("korkuteli:u2.4", 0)) >= 2 else "Önce Korkuteli’de trafoyu çalıştır, kaydı dinle."
 		"fabrika":
 			return "" if int(g.get("panematikos:u1.5", 0)) >= 2 else "Önce Panematikos’ta Dr. Nevin’in kaydını dinle."

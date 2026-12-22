@@ -36,8 +36,45 @@ func _bos(x: float, z: float) -> bool:
 	return o.bos_mu(x, z, 0.3) and not o.denizde(x, z)
 
 
-func yarat(x: float, zz: float, hp := 3.0, cins := "", meslek := "") -> Dictionary:
+## Bölge zorluğu: hikâyede ilerledikçe zombiler ve haydutlar sertleşir
+const ZORLUK := {"korkuteli": 2, "panematikos": 3, "fabrika": 4, "burgaz": 5, "kurt_deresi": 5}
+## tür: [can çarpanı, hız çarpanı, vuruş, tecrübe]
+const TUR := {"normal": [1.0, 1.0, 9.0, 10], "kosan": [0.7, 1.75, 7.0, 14], "zirhli": [2.4, 0.8, 13.0, 22], "zehir": [1.1, 0.95, 6.0, 16]}
+const TUR_AGIR := {
+	1: {"normal": 82, "kosan": 12, "zirhli": 0, "zehir": 6}, 2: {"normal": 62, "kosan": 20, "zirhli": 8, "zehir": 10},
+	3: {"normal": 52, "kosan": 22, "zirhli": 13, "zehir": 13}, 4: {"normal": 42, "kosan": 25, "zirhli": 18, "zehir": 15},
+	5: {"normal": 36, "kosan": 26, "zirhli": 21, "zehir": 17},
+}
+
+
+func zorluk() -> int:
+	if o.bolge.begins_with("hapis"):
+		return 5
+	return int(ZORLUK.get(o.bolge, 1 if o.bolge in ["sessiz_vadi", "inis", "ogretici"] else 3))
+
+
+func _tur_sec() -> String:
+	if o.bolge in ["inis", "ogretici"] or (o.bolge == "sessiz_vadi" and o.gun < 2):
+		return "normal"
+	var ag: Dictionary = TUR_AGIR[zorluk()]
+	var top := 0
+	for k in ag:
+		top += int(ag[k])
+	var r := randi() % top
+	for k in ag:
+		r -= int(ag[k])
+		if r < 0:
+			return k
+	return "normal"
+
+
+func yarat(x: float, zz: float, hp := 3.0, cins := "", meslek := "", tur := "") -> Dictionary:
 	var k := KARAKTER.new()
+	if tur == "":
+		tur = _tur_sec()
+	k.zombi_tur = tur
+	var tv: Array = TUR[tur]
+	hp = snappedf(hp * float(tv[0]) * (1.0 + 0.18 * (zorluk() - 1)), 0.1)
 	o.add_child(k)
 	k.kur(cins if cins != "" else ("m" if randf() < 0.5 else "f"), meslek if meslek != "" else MESLEK[randi() % MESLEK.size()], true, true)
 	var g := MeshInstance3D.new()
@@ -46,13 +83,20 @@ func yarat(x: float, zz: float, hp := 3.0, cins := "", meslek := "") -> Dictiona
 	o.add_child(g)
 	var q := {
 		"x": x, "z": zz, "fx": 0.0, "fz": 1.0, "hp": hp, "max": hp, "cd": 0.0, "hit": 0.0,
-		"walk": randf() * 6.0, "spd": 0.8 + randf() * 0.35, "wander": randf() * TAU, "wt": 0.0,
+		"walk": randf() * 6.0, "spd": (0.8 + randf() * 0.35) * float(tv[1]), "tur": tur, "wander": randf() * TAU, "wt": 0.0,
 		"turn": 1 if randf() < 0.5 else -1, "ch": false, "mv": 0.0, "side_t": 0.0, "side_a": 0.0,
 		"snd": null, "node": k, "golge": g,
 	}
 	k.position = Vector3(x, 0, zz)
 	liste.append(q)
 	return q
+
+
+## Yeni bir zombi türüyle ilk kez yakından karşılaşınca kısa ipucu
+func _tur_ipucu(tur: String) -> void:
+	if tur != "normal" and not o._bayrak.has("zt_" + tur):
+		o._bayrak["zt_" + tur] = 1
+		o.ipucu({"kosan": "Bu zombi koşuyor! Uzaktan vur ya da kaçarken kapı arkasına geç.", "zirhli": "Zırhlı zombi: yavaş ama çok dayanıklı. Sessiz vuruş ya da ağır silah dene.", "zehir": "Zehirli zombi: dokunursa canın bir süre azalır. Bandaj iyi gelir."}[tur])
 
 
 func kamp_kur() -> void:
@@ -66,7 +110,7 @@ func kamp_kur() -> void:
 			yi += 1
 			if (olu.get(kmp.id, []) as Array).has(yi):
 				continue
-			var q := yarat_insan(float(y[0]), float(y[1]), int(y[2]) == 1, kmp.id, int(kmp.lv))
+			var q := yarat_insan(float(y[0]), float(y[1]), int(y[2]) == 1, kmp.id, int(kmp.lv) + roundi((zorluk() - 1) * 0.5))
 			q["yi"] = yi
 			g.uyeler.append(q)
 
@@ -83,9 +127,11 @@ func yarat_insan(x: float, zz: float, silahli: bool, gid: String, lv: int) -> Di
 					zz = tz
 					bulundu = true
 	var k := KARAKTER.new()
-	k.tint = Color(0.62, 0.5, 0.5)
+	k.tint = [Color(0.66, 0.56, 0.54), Color(0.55, 0.55, 0.6), Color(0.7, 0.62, 0.5)][randi() % 3]
 	o.add_child(k)
-	k.kur("m", "isz")
+	k.kur("m", ["ask", "isz", "cif", "ins"][randi() % 4] if not silahli else ["ask", "isz"][randi() % 2], false, true)
+	k.tool_id = "tabanca" if silahli else ["levye", "beysbol", "bicak"][randi() % 3]
+	k.gun_a = 0.75 if silahli else 0.0
 	var gl := MeshInstance3D.new()
 	gl.mesh = Modeller._meshler_ham.get("shadow")
 	gl.material_override = o._golge_mat(0.35)
@@ -220,19 +266,27 @@ func alev(dmg: float) -> void:
 
 
 func iz(x0: float, z0: float, x1: float, z1: float, renk := Color(1, 0.9, 0.5)) -> void:
-	var mi := MeshInstance3D.new()
-	var bm := BoxMesh.new()
-	var u := Vector2(x1 - x0, z1 - z0).length()
-	bm.size = Vector3(0.05, 0.05, maxf(u, 0.1))
-	mi.mesh = bm
-	var m := StandardMaterial3D.new()
-	m.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-	m.albedo_color = renk
-	mi.material_override = m
-	mi.position = Vector3((x0 + x1) / 2.0, 1.0, (z0 + z1) / 2.0)
-	mi.rotation.y = atan2(x1 - x0, z1 - z0)
-	o.add_child(mi)
-	o.get_tree().create_timer(0.1).timeout.connect(mi.queue_free)
+	EFEKT.mermi(o, Vector3(x0, 1.0, z0), Vector3(x1, 1.0, z1), renk)
+
+
+## Karakterin elindeki silahın ucundan ateş: alev, kovan, uçan mermi
+func ates_izi(k: Node3D, x1: float, z1: float, tur := "mermi", y1 := 0.95) -> void:
+	k.poz()
+	var a: Vector3 = k.namlu()
+	var b := Vector3(x1, y1, z1)
+	var yon := Vector3(b.x - a.x, 0, b.z - a.z).normalized()
+	if yon == Vector3.ZERO:
+		return
+	match tur:
+		"zipkin":
+			EFEKT.mermi(o, a, b, Color("#c9b48a"), 0.05, 0.75, 38.0)
+		"civi":
+			EFEKT.mermi(o, a, b, Color("#d8dce2"), 0.028, 0.3, 55.0)
+			EFEKT.patla(o, a.x, a.z, Color(0.85, 0.86, 0.86, 0.5), 3, a.y, 0.7, 0.07, 0.35, -0.8)
+		_:
+			EFEKT.namlu(o, a, yon)
+			EFEKT.kovan(o, a, yon)
+			EFEKT.mermi(o, a, b)
 
 
 func vur(T: Dictionary, dmg: float, rch: float) -> bool:
@@ -246,6 +300,11 @@ func vur(T: Dictionary, dmg: float, rch: float) -> bool:
 		if d > 0.35 and (dx * o.fx + dz * o.fz) / d < (0.55 if T.has("reach") else 0.2):
 			continue
 		vuruldu = true
+		var sinsi: bool = o.egiliyor and not q.ch and not (q.has("insan") and q.ai == "hostile")
+		if sinsi:   # fark ettirmeden arkadan vuruş
+			dmg *= 3.0
+			o.hud.yukselen(q.x, q.z, "SESSİZ VURUŞ", Color("#9ad07a"), 2.4)
+			Ses.cal("sapla", 1.0)
 		q.hp -= dmg
 		q.hit = 0.2
 		q.ch = true
@@ -261,10 +320,13 @@ func vur(T: Dictionary, dmg: float, rch: float) -> bool:
 
 func _oldur(q: Dictionary) -> void:
 	EFEKT.olum(o, q.x, q.z, q.has("insan"))
+	Ses.cal("dusme", 0.6)
 	liste.erase(q)
 	oldurulen += 1
 	o.oldurulen = oldurulen
-	o.xp_ekle(int(q.xp) if q.has("insan") else (60 if q.has("old") else 10))
+	o.xp_ekle(int(q.xp) if q.has("insan") else (60 if q.has("old") else int(TUR[q.get("tur", "normal")][3])))
+	if not q.has("insan"):
+		o.npc_yon.oldurme()
 	o.jadd("ask", 1)
 	o.hava_yon.sk_kullan("dovus")
 	o.dg_ekle("kill", 1)
@@ -339,7 +401,7 @@ func _insan(q: Dictionary, dt: float, d: float, dx: float, dz: float) -> Array:
 	if q.ai == "guard":
 		if q.hp < q.max or q.hit > 0.0:
 			_alarm(g, q, true)
-		elif d < 11.0 and not Oturum.gorunmez:
+		elif d < (3.0 if o.gizli else (6.0 if o.egiliyor else 11.0)) and not Oturum.gorunmez:
 			_alarm(g, q, false)
 		if g.al and Time.get_ticks_msec() / 1000.0 >= g.t0:
 			for u in _uyeler(g):
@@ -359,7 +421,7 @@ func _insan(q: Dictionary, dt: float, d: float, dx: float, dz: float) -> Array:
 		q.gt -= dt
 		if q.gt <= 0.0 and o.bos_mu((q.x + o.px) / 2.0, (q.z + o.pz) / 2.0, 0.05):
 			q.gt = 1.5 + randf() * 0.7
-			iz(q.x, q.z, o.px, o.pz)
+			ates_izi(q.node, o.px, o.pz)
 			Ses.cal("shot", 0.35)
 			ses(q.x, q.z, 26.0)
 			if randf() < maxf(0.35, 0.78 - d * 0.04):
@@ -383,7 +445,76 @@ func _git(q: Dictionary, mx: float, mz: float) -> bool:
 	return m
 
 
+# ---------------- yol alanı: oyuncunun çevresinde adım uzaklığı (karelere bölünerek kurulur) ----------------
+const YOL_YARI := 44          # hücre (22 m)
+var _yol_iste := false
+var _yol := PackedInt32Array()
+var _yol_o := Vector2i(-9999, 0)
+var _yy := PackedInt32Array()
+var _yy_o := Vector2i.ZERO
+var _yy_s := PackedInt32Array()
+var _yy_i := -1
+var _yol_t := 0.0
+
+
+func _yol_kare(dt: float) -> void:
+	_yol_t -= dt
+	var G := YOL_YARI * 2 + 1
+	if _yy_i < 0:
+		if not _yol_iste or _yol_t > 0.0:
+			return
+		_yol_iste = false
+		_yy_o = Vector2i(floori(o.px * 2.0) - YOL_YARI, floori(o.pz * 2.0) - YOL_YARI)
+		_yy.resize(G * G)
+		_yy.fill(-1)
+		_yy[YOL_YARI * G + YOL_YARI] = 0
+		_yy_s = PackedInt32Array([YOL_YARI * G + YOL_YARI])
+		_yy_i = 0
+	var son := _yy_i + 260
+	while _yy_i < _yy_s.size() and _yy_i < son:
+		var c := _yy_s[_yy_i]
+		_yy_i += 1
+		var cx := c % G
+		var cz := c / G
+		for k in 4:
+			var nx := cx + (1 if k == 0 else (-1 if k == 1 else 0))
+			var nz := cz + (1 if k == 2 else (-1 if k == 3 else 0))
+			if nx < 0 or nz < 0 or nx >= G or nz >= G or _yy[nz * G + nx] >= 0:
+				continue
+			if not _bos((nx + _yy_o.x + 0.5) / 2.0, (nz + _yy_o.y + 0.5) / 2.0):
+				continue
+			_yy[nz * G + nx] = _yy[c] + 1
+			_yy_s.append(nz * G + nx)
+	if _yy_i >= _yy_s.size():
+		_yol = _yy.duplicate()
+		_yol_o = _yy_o
+		_yy_i = -1
+		_yol_t = 0.45
+
+
+## Bu noktadan oyuncuya doğru sonraki adımın yönü (bilinmiyorsa sıfır)
+func yol(x: float, z: float) -> Vector2:
+	var G := YOL_YARI * 2 + 1
+	var cx := floori(x * 2.0) - _yol_o.x
+	var cz := floori(z * 2.0) - _yol_o.y
+	if _yol.is_empty() or cx < 1 or cz < 1 or cx >= G - 1 or cz >= G - 1:
+		return Vector2.ZERO
+	var en := _yol[cz * G + cx]
+	if en < 0:
+		en = 99999
+	var h := Vector2i(cx, cz)
+	for k in [[1, 0], [-1, 0], [0, 1], [0, -1]]:
+		var v := _yol[(cz + k[1]) * G + cx + k[0]]
+		if v >= 0 and v < en:
+			en = v
+			h = Vector2i(cx + k[0], cz + k[1])
+	if h == Vector2i(cx, cz):
+		return Vector2.ZERO
+	return Vector2((h.x + _yol_o.x + 0.5) / 2.0 - x, (h.y + _yol_o.y + 0.5) / 2.0 - z).normalized()
+
+
 func kare(dt: float, tt: float) -> void:
+	_yol_kare(dt)
 	for q in liste.duplicate():
 		if q.get("burn", 0.0) > 0.0:
 			q["burn"] -= dt
@@ -418,7 +549,7 @@ func kare(dt: float, tt: float) -> void:
 				dogur(true)
 		kamp_kur()
 	var nt: float = o._gece()
-	var hedef := 3 + (1 if o.gun > 4 else 0) + (1 if nt > 0.5 else 0)
+	var hedef := 2 + mini(4, zorluk()) + (1 if o.gun > 4 else 0) + (1 if nt > 0.5 else 0)
 	son_dogma -= dt
 	var zsay := liste.filter(func(u): return not u.has("insan")).size()
 	if zsay < hedef and son_dogma <= 0.0 and not o.bolge.begins_with("hapis_") and o.bolge != "ogretici" and o.bolge != "inis":
@@ -432,6 +563,8 @@ func kare(dt: float, tt: float) -> void:
 	o.hud.gurultu(sense)
 	if Oturum.meslek_id() == "isz":
 		sense *= 0.85
+	if o.gizli:
+		sense = minf(sense, 1.3)   # çalıda çömelmiş: dibine gelmeden göremez
 	if Oturum.gorunmez:
 		sense = 0.0
 	for q in liste.duplicate():
@@ -458,7 +591,9 @@ func kare(dt: float, tt: float) -> void:
 				Ses.zombi_fark()
 			q.ch = true
 			q.snd = null
-		elif q.ch and d > sense * 1.8 + 3.0:
+			if d < 8.0:
+				_tur_ipucu(q.get("tur", "normal"))
+		elif q.ch and d > sense * 1.8 + 3.0 and not q.has("dalgaz"):
 			q.ch = false
 		var vx := 0.0
 		var vz := 0.0
@@ -473,8 +608,10 @@ func kare(dt: float, tt: float) -> void:
 			vx = dx / d
 			vz = dz / d
 			sp = q.spd * lerpf(1.0, 1.4, nt)
-			if o.bolge == "inis" and d > 1.0:   # enkazın etrafından dolaş
-				var yl: Vector2 = o.inis_yon.yol(q.x, q.z)
+			if d > 1.2 and (o.bolge == "inis" or q.has("dalgaz") or q.get("dolan", 0.0) > 0.0):   # engelin etrafından dolaş
+				q["dolan"] = float(q.get("dolan", 0.0)) - dt
+				_yol_iste = true
+				var yl: Vector2 = o.inis_yon.yol(q.x, q.z) if o.bolge == "inis" else yol(q.x, q.z)
 				if yl != Vector2.ZERO:
 					vx = yl.x
 					vz = yl.y
@@ -523,6 +660,8 @@ func kare(dt: float, tt: float) -> void:
 			if _git(q, vx * st, vz * st):
 				yurudu = true
 			else:
+				if q.ch:
+					q["dolan"] = 5.0
 				var b0 := atan2(vz, vx)
 				var bitti := false
 				for sg in [q.turn, -q.turn]:
@@ -553,7 +692,9 @@ func kare(dt: float, tt: float) -> void:
 				o.hasar_al(float(q.dmg))
 		elif d < 0.8 and q.cd <= 0.0 and q.hit <= 0.0 and not Oturum.gorunmez:
 			q.cd = 1.1
-			o.hasar_al(9.0)
+			o.hasar_al(float(TUR[q.get("tur", "normal")][2]) + (zorluk() - 1) * 1.5)
+			if q.get("tur", "") == "zehir" and not Oturum.god:
+				o.zehir = maxf(o.zehir, 6.0)
 			Ses.cal("hit", 0.5)
 		# görünüm
 		var k: Node3D = q.node
@@ -563,6 +704,26 @@ func kare(dt: float, tt: float) -> void:
 		k.move = q.mv
 		k.crouch = 0
 		k.swim = false
+		if q.has("insan"):   # silahlı nişan alır, silahsız sallar
+			var sv: bool = q.ai == "hostile"
+			k.atk_var = false
+			if q.gun:
+				var nisan_: bool = sv and d < 11.5
+				k.iki_el = nisan_
+				k.gun_a = 0.75
+				if nisan_:
+					var gr := maxf(0.0, float(q.gt) - 1.35) * 2.0   # ateşten hemen sonra geri tepme
+					k.atk_var = true
+					k.atk = -1.5 + minf(0.5, gr)
+					k.gun_a = 1.5 - minf(0.6, gr)
+					k.atk_y = 0.0
+					k.atk_z = 0.0
+			elif q.cd > 0.6 and sv and d < 1.6:
+				var uu := clampf((0.9 - float(q.cd)) / 0.3, 0.0, 1.0)
+				k.atk_var = true
+				k.atk = lerpf(-2.9, -0.5, uu)
+				k.atk_y = 0.0
+				k.atk_z = 0.0
 		k.flash_ayarla(0.7 if q.hit > 0.0 else 0.0)
 		k.lunge = clampf((q.cd - (0.85 if q.has("insan") else 0.85)) / 0.25, 0.0, 1.0) if q.cd > 0.85 else 0.0
 		if k.lunge > 0.0 and not q.has("insan"):

@@ -167,7 +167,10 @@ func kare(dt: float) -> void:
 			istek = atan2(hedef.x - b.x, hedef.z - b.z)
 			if b.cd <= 0.0:
 				b.cd = 1.3
-				o.zombi_yon.iz(b.x, b.z, hedef.x, hedef.z)
+				if b.k.has_method("namlu"):
+					o.zombi_yon.ates_izi(b.k, hedef.x, hedef.z)
+				else:
+					o.zombi_yon.iz(b.x, b.z, hedef.x, hedef.z)
 				Ses.cal("shot", 0.2)
 				o.zombi_yon.hasar_ver(hedef, 2.0)
 		b.bak = lerp_angle(b.bak, istek, minf(1.0, dt * 6.0))

@@ -18,6 +18,7 @@ var sac := Color(0, 0, 0, 0)
 const TEN0 := Color(0.851, 0.6431, 0.4784)
 const SAC0 := Color(0.102, 0.0784, 0.0627)
 var zombi := false
+var zombi_tur := ""      # normal / kosan / zirhli / zehir (boşsa rastgele görünüm)
 var leg_l: MeshInstance3D
 var leg_r: MeshInstance3D
 var torso: MeshInstance3D
@@ -68,6 +69,9 @@ const ZOMBI_MODELLER := [["zombi_normal", 50], ["zombi_kosan", 20], ["zombi_zirh
 
 
 func _zombi_model_tak() -> void:
+	if zombi_tur != "" and ResourceLoader.exists("res://varliklar/karakterler/zombi_%s.glb" % zombi_tur):
+		_yeni_yol_tak("res://varliklar/karakterler/zombi_%s.glb" % zombi_tur)
+		return
 	var top := 0
 	for z in ZOMBI_MODELLER:
 		if ResourceLoader.exists("res://varliklar/karakterler/%s.glb" % z[0]):
@@ -115,6 +119,11 @@ var _sk: Skeleton3D = null
 var _kidx := {}
 var _krest := {}   # kemik -> global dinlenme basis'i
 var _kol_isaret := 1.0
+var _bacak := Vector2.ZERO
+var _cw := 0.0            # çömelme 0..1 (yumuşak geçiş)
+var _cw_t := 0
+var iki_el := false       # tabanca iki elle tutulsun
+var _kol_b := Basis.IDENTITY
 var _kol_acik := 0.0   # A-poz kollarını gövdeye yaklaştırma (rad); modelden ölçülür
 
 
@@ -140,6 +149,19 @@ func _iskelet_hazirla() -> void:
 		var pr2 := _sk.get_bone_parent(i)
 		var rt: Transform3D = _sk.get_bone_rest(i)
 		gt[i] = (gt[pr2] * rt) if pr2 >= 0 else rt
+	# bacak boyları: çömelince kalça ne kadar inecek
+	var ul: int = _kidx.get("UpperLeg.L", _kidx.get("UpperLeg_L", -1))
+	var ll: int = _kidx.get("LowerLeg.L", _kidx.get("LowerLeg_L", -1))
+	var ft: int = _kidx.get("Foot.L", _kidx.get("Foot_L", -1))
+	_bacak = Vector2.ZERO
+	if ul >= 0 and ll >= 0 and ft >= 0:
+		var tr := Transform3D.IDENTITY
+		var nd: Node = _sk
+		while nd != null and nd != _yeni:
+			tr = (nd as Node3D).transform * tr
+			nd = nd.get_parent()
+		var ek := tr.basis.get_scale().y * _yeni.scale.y
+		_bacak = Vector2(((gt[ll] as Transform3D).origin - (gt[ul] as Transform3D).origin).length(), ((gt[ft] as Transform3D).origin - (gt[ll] as Transform3D).origin).length()) * ek
 	var ua: int = _kidx.get("UpperArm.L", _kidx.get("UpperArm_L", -1))
 	var hd: int = _kidx.get("Hand.L", _kidx.get("Hand_L", -1))
 	_kol_acik = 0.0
@@ -165,7 +187,15 @@ func _tool_el() -> void:
 	var pl := _sk.get_bone_global_pose(la_i).origin
 	var dir := (ph - pl).normalized()
 	var pos: Vector3 = inv * (ph + dir * 0.07)
-	_tool_mi.transform = Transform3D(arm_r.transform.basis * Basis(Vector3.RIGHT, gun_a) * Basis.from_scale(Vector3.ONE / SC), pos)
+	_tool_mi.transform = Transform3D((arm_r.transform.basis if swim else _kol_b) * Basis(Vector3.RIGHT, gun_a) * Basis.from_scale(Vector3.ONE / SC), pos)
+
+
+## Eldeki silahın namlu ucu (dünya konumu)
+func namlu() -> Vector3:
+	if _tool_mi == null or _tool_mi.mesh == null:
+		return global_position + Vector3(sin(yaw), 1.05, cos(yaw)) * Vector3(0.5, 1.0, 0.5)
+	var ab := _tool_mi.mesh.get_aabb()
+	return _tool_mi.global_transform * Vector3(ab.get_center().x, 0.01 if _tool_ad == "tabanca" else ab.get_center().y, ab.end.z)
 
 
 func _kemik_ad(ad: String) -> String:
@@ -184,6 +214,17 @@ func _iskelet_poz(sw: float, kol_p: float, kol_n: float, hx: float, lean: float)
 	d["UpperLeg.R"] = Basis(Vector3.RIGHT, -sw)
 	d["UpperArm.L"] = Basis(Vector3.RIGHT, kol_p) * Basis(Vector3.FORWARD, -_kol_acik * _kol_isaret)
 	d["UpperArm.R"] = Basis(Vector3.RIGHT, kol_n) * Basis(Vector3.FORWARD, _kol_acik * _kol_isaret)
+	if iki_el:   # öteki el silahın altına uzanır
+		d["UpperArm.R"] = Basis(Vector3.UP, 0.62) * Basis(Vector3.RIGHT, kol_p * 0.86)
+	if _cw > 0.0 and _bacak.x > 0.0:
+		# çömelme: bir diz önde, öteki geride; yürürken yer değiştirirler
+		var p := 0.5 + 0.5 * sin(walk) * move + 0.5 * (1.0 - move)
+		for e in [["L", p, sw], ["R", 1.0 - p, -sw]]:
+			var ust := lerpf(lerpf(-0.66, -1.34, e[1]), 0.0, 0.0)
+			var alt := lerpf(1.28, 0.55, e[1])
+			d["UpperLeg." + e[0]] = Basis(Vector3.RIGHT, lerpf(e[2], ust, _cw))
+			d["LowerLeg." + e[0]] = Basis(Vector3.RIGHT, lerpf(e[2], alt, _cw))
+			d["Foot." + e[0]] = Basis(Vector3.RIGHT, lerpf(e[2], 0.45 * (1.0 - e[1]), _cw))
 	d["Head"] = Basis(Vector3.RIGHT, hx)
 	d["Spine"] = Basis(Vector3.RIGHT, lean)
 	var gcur := {}
@@ -370,8 +411,20 @@ func poz() -> void:
 	var hx: float = (0.35 + 0.3 * lunge) if zombi else (-0.9 if sm else (-c.lean * 0.55 if cr else 0.0))
 	head.transform = bb * T(0, 1.5 + bob, 0) * RX(hx)
 	if _yeni != null:
-		_yeni.position.y = YENI_BOY * 0.5 + bob
-		var lean: float = c.lean if cr else 0.0
+		var su := Time.get_ticks_msec()
+		_cw = move_toward(_cw, 1.0 if cr == 2 and not sm else 0.0, minf(0.1, (su - _cw_t) / 1000.0) * 6.0)
+		_cw_t = su
+		var inis := 0.0
+		if _cw > 0.0:
+			var pp := 0.5 + 0.5 * sin(walk) * mv + 0.5 * (1.0 - mv)
+			var a1 := lerpf(-0.66, -1.34, pp) * _cw
+			var a2 := lerpf(1.28, 0.55, pp) * _cw
+			var b1 := lerpf(-0.66, -1.34, 1.0 - pp) * _cw
+			var b2 := lerpf(1.28, 0.55, 1.0 - pp) * _cw
+			inis = minf(_bacak.x * (1.0 - cos(a1)) + _bacak.y * (1.0 - cos(a2)), _bacak.x * (1.0 - cos(b1)) + _bacak.y * (1.0 - cos(b2)))
+		_yeni.position.y = YENI_BOY * 0.5 + bob - inis
+		var lean: float = c.lean * 0.75 if cr else 0.0
+		_kol_b = Basis(Vector3.UP, ay) * Basis(Vector3.RIGHT, ra) * Basis(Vector3.BACK, az)
 		_iskelet_poz(sx_leg(sw * zk), ra, la, hx * 0.5, lean * 0.6)
 		_tool_el()
 

@@ -21,6 +21,31 @@ func _init() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
 
 
+## Görevle konan özel eşya (npc görevindeki "koy": {b, ad, it})
+func gorev_esyasi() -> void:
+	for dosya in ["hapis_b", "hapis_k", "hapishane"]:
+		var y := "res://veri/yeni/%s_npc.json" % dosya
+		if not FileAccess.file_exists(y):
+			continue
+		for d in JSON.parse_string(FileAccess.get_file_as_string(y)):
+			var gl = d.get("gor")
+			for i in (gl.size() if gl is Array else 0):
+				var q: Dictionary = gl[i]
+				if not q.has("koy") or str(q.koy.b) != o.bolge:
+					continue
+				var qid := "%s:%s" % [dosya, str(d.id) if i == 0 else "%s.%d" % [d.id, i]]
+				if int(o.gorev.get(qid, 0)) != 1 or o._bayrak.has(qid + "_koy"):
+					continue
+				for l in liste:
+					if str(l.name) == str(q.koy.ad):
+						if not l.cont is Dictionary:
+							l["cont"] = {}
+						l.cont[str(q.koy.it)] = 1
+						l.full = true
+						o._bayrak[qid + "_koy"] = 1
+						break
+
+
 func kur(oyun: Node3D) -> void:
 	o = oyun
 	var f := FileAccess.open("res://veri/yagma.json" if o.bolge == "sessiz_vadi" else "res://veri/%s_yagma.json" % o.bolge, FileAccess.READ)
@@ -108,7 +133,7 @@ func ac(l: Dictionary) -> void:
 	if l.get("olum", false) and o.eski_sen_yakin():
 		o.ipucu("Eski sen eşyalarını taşıyor. Önce onu alt et!")
 		return
-	Ses.cal("door", 0.7)
+	Ses.cal("door" if str(l.kind) in ["car", "truck", "carwreck"] else "sandik", 0.7)
 	if l.get("trap", 0):
 		o.alarm_baslat()
 	if l.cont == null:
@@ -120,6 +145,7 @@ func ac(l: Dictionary) -> void:
 		for k in l.get("ek", {}):   # görev eşyası: ilk açılışta kesin çıkar
 			l.cont[k] = int(l.cont.get(k, 0)) + int(l.ek[k])
 	l.cont.erase("cakmak")
+	_gorev_yardimi(l)
 	var rb: Dictionary = o._bayrak.get("rqB", {})
 	if int(o._bayrak.get("rq", 0)) == 1 and not rb.is_empty() and str(rb.k) == o.bolge and o.ic and int(o.bina_yon.aktif.get("bi", -1)) == int(rb.bi) \
 			and not o._bayrak.has("atlas") and not (o._bayrak.has("rqPut") and int(o._bayrak.rqPut) == o.gun) and int(o.envanter.get("radyo", 0)) == 0 and not l.get("olum", false):
@@ -138,6 +164,23 @@ func ac(l: Dictionary) -> void:
 	o.get_tree().paused = true
 	panel.visible = true
 	_ciz()
+
+
+const YARDIM := ["bakir", "ip", "demir", "pil", "fener", "kumas", "konserve", "su", "bandaj", "telefon", "civi", "makarna", "ilkYardim", "disli", "boru", "jenParca"]
+
+
+## Getir görevinde eksik kalan sıradan malzeme, ilk kez açılan kutulardan daha sık çıksın (günlerce arama olmasın)
+func _gorev_yardimi(l: Dictionary) -> void:
+	if l.nz or l.get("olum", false) or l.get("trap", 0):
+		return
+	for n in o.npc_yon.liste:
+		for q in n.gorlar:
+			if str(q.get("t", "")) != "bring" or int(o.gorev.get(q.qid, 0)) != 1:
+				continue
+			for k in q.it:
+				if k in YARDIM and int(o.envanter.get(k, 0)) < int(q.it[k]) and randf() < 0.45:
+					l.cont[k] = int(l.cont.get(k, 0)) + 1
+					return
 
 
 func kapat() -> void:

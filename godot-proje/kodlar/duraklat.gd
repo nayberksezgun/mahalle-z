@@ -54,6 +54,9 @@ func kur(o: Node) -> void:
 			oyun._serbest_yer()
 		kapat())
 	v.add_child(sk)
+	var gv := UI.dugme("Görevler")
+	gv.pressed.connect(_gorevler)
+	v.add_child(gv)
 	var ak := UI.dugme("Atlas’ın kayıtları")
 	ak.pressed.connect(_kayitlar)
 	v.add_child(ak)
@@ -62,7 +65,8 @@ func kur(o: Node) -> void:
 		ana.visible = false
 		ayar_p.visible = true)
 	v.add_child(ay)
-	if not (OS.has_feature("android") or OS.has_feature("ios")):
+	# iPhone Safari tam ekranı desteklemiyor: orada düğme hiç çıkmasın
+	if not (OS.has_feature("android") or OS.has_feature("ios")) and (not OS.has_feature("web") or bool(JavaScriptBridge.eval("!!(document.fullscreenEnabled || document.webkitFullscreenEnabled)", true))):
 		var tam := UI.dugme("Tam ekran")
 		tam.pressed.connect(func() -> void:
 			Oturum.tam_ekran(DisplayServer.window_get_mode() != DisplayServer.WINDOW_MODE_FULLSCREEN))
@@ -86,7 +90,7 @@ func kur(o: Node) -> void:
 		if oyun.has_method("kaydet"):
 			oyun.kaydet()
 		kb.text = "Kaydedildi")
-	var vb: Node = p.get_child(p.get_child_count() - 1)
+	var vb: Node = p.get_meta("v")
 	vb.add_child(kb)
 	vb.move_child(kb, max(0, vb.get_child_count() - 5))
 	ayar_p = _ortala(p)
@@ -116,35 +120,103 @@ func kapat() -> void:
 	kutu.visible = false
 
 
-## Dinlenmiş Atlas kayıtlarını yeniden oynat
-func _kayitlar() -> void:
+## Ahşap zeminli liste paneli: başlık + kaydırılan içerik + Geri
+func _liste_paneli(baslik: String, doldur: Callable) -> void:
 	if kayit_p != null:
 		kayit_p.queue_free()
+	UI.ahsap = true
+	var p := UI.panel()
+	p.custom_minimum_size.x = 344
 	var v := VBoxContainer.new()
 	v.add_theme_constant_override("separation", 8)
-	v.custom_minimum_size.x = 280
-	var b := UI.etiket("Atlas kayıtları", 22, UI.KREM, 900)
+	p.add_child(v)
+	var b := UI.etiket(baslik, 22, UI.AH_YAZI, 900)
 	b.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	v.add_child(b)
-	var var_ := 0
-	for n in range(1, 10):
-		if oyun._bayrak.has("rec%d" % n):
-			var_ += 1
-			var d := UI.dugme("%d. parsel kaydı" % n)
-			d.pressed.connect(func() -> void:
-				kayit_p.visible = false
-				kutu.visible = false
-				get_tree().paused = false
-				oyun.rec_cal(n))
-			v.add_child(d)
-	if var_ == 0:
-		var e := UI.etiket("Henüz kayıt dinlemedin.", 14, Color("#c9bfa6"), 700)
-		e.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-		v.add_child(e)
+	var sc := ScrollContainer.new()
+	sc.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	v.add_child(sc)
+	var ic := VBoxContainer.new()
+	ic.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	ic.add_theme_constant_override("separation", 7)
+	sc.add_child(ic)
+	doldur.call(ic)
 	var geri := UI.dugme("Geri")
 	geri.pressed.connect(func() -> void:
 		kayit_p.visible = false
 		ana.visible = true)
 	v.add_child(geri)
-	kayit_p = _ortala(v)
+	UI.ahsap = false
+	kayit_p = _ortala(p)
 	ana.visible = false
+	sc.custom_minimum_size.y = 60
+	await get_tree().process_frame
+	if is_instance_valid(sc):
+		sc.custom_minimum_size.y = minf(470.0, ic.get_combined_minimum_size().y)
+
+
+func _yazi(ata: Control, t: String, punto := 13, renk := UI.KREM, kalin := 600) -> void:
+	var l := UI.etiket(t, punto, renk, kalin)
+	l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	l.custom_minimum_size.x = 280
+	ata.add_child(l)
+
+
+## Bütün bölgelerdeki açık görevler + bitenlerin sayısı
+func _gorevler() -> void:
+	_liste_paneli("Görevler", func(v: Control) -> void:
+		var ana_g: Dictionary = oyun.ana_gorev()
+		if not ana_g.is_empty():
+			_yazi(v, "ANA GÖREV", 11, Color("#ffd94d"), 900)
+			_yazi(v, str(ana_g.t), 15, UI.AH_YAZI, 800)
+			_yazi(v, str(ana_g.h), 12)
+		var biten := 0
+		var acik := false
+		for k in Oturum.BOLGELER:
+			var bl: String = Oturum.BOLGELER[k][0]
+			for dosya in ([bl, "hapis_k", "hapis_b"] if bl == "hapishane" else [bl]):
+				var y := "res://veri/yeni/%s_npc.json" % dosya
+				if dosya == "sessiz_vadi":
+					y = "res://veri/npc.json"
+				if not FileAccess.file_exists(y):
+					continue
+				for n in JSON.parse_string(FileAccess.get_file_as_string(y)):
+					var gl = n.get("gor")
+					if gl is Dictionary:
+						gl = [gl]
+					if not gl is Array:
+						continue
+					for i in gl.size():
+						if not gl[i].has("n"):
+							continue
+						var qid: String = ("" if dosya == "sessiz_vadi" else dosya + ":") + str(n.id) + ("" if i == 0 else ".%d" % i)
+						var d := int(oyun.gorev.get(qid, 0))
+						if d == 2:
+							biten += 1
+						elif d == 1:
+							if not acik:
+								acik = true
+								_yazi(v, "YAN GÖREVLER", 11, Color("#ffd94d"), 900)
+							_yazi(v, "%s · %s" % [UI.ad_duz(str(n.ad)), gl[i].n], 14, UI.AH_YAZI, 800)
+							_yazi(v, str(gl[i].h), 12)
+		if not acik:
+			_yazi(v, "Açık yan görev yok. Kamplardaki insanlarla konuş.", 12, Color("#c9bfa6"))
+		_yazi(v, "Biten yan görev: %d" % biten, 12, Color("#a8d070"), 800))
+
+
+## Dinlenmiş Atlas kayıtlarını yeniden oynat
+func _kayitlar() -> void:
+	_liste_paneli("Atlas’ın kayıtları", func(v: Control) -> void:
+		var var_ := 0
+		for n in range(1, 10):
+			if oyun._bayrak.has("rec%d" % n):
+				var_ += 1
+				var d := UI.dugme("%d. parsel kaydı" % n)
+				d.pressed.connect(func() -> void:
+					kayit_p.visible = false
+					kutu.visible = false
+					get_tree().paused = false
+					oyun.rec_cal(n))
+				v.add_child(d)
+		if var_ == 0:
+			_yazi(v, "Henüz kayıt dinlemedin.", 14, Color("#c9bfa6"), 700))

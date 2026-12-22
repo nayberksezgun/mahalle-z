@@ -573,6 +573,8 @@ func _tavuk_node() -> Node3D:
 
 
 func tavuk_doldur() -> void:
+	if o.bolge.begins_with("hapis"):
+		return
 	if o.bolge == "inis":
 		return
 	var hedef := 3 - yakalanan

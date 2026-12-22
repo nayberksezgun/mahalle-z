@@ -50,7 +50,7 @@ func basla() -> bool:
 		k += 1
 	if grp.is_empty():
 		return false
-	Ses.cal("door", 0.9)
+	Ses.cal("urperti", 0.9)
 	o.hud.duyur("Yabancılar yaklaşıyor" if grp.size() > 1 else "Bir yabancı yaklaşıyor", "", 1.6)
 	asama = 0
 	return true

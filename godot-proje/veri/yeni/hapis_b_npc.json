@@ -1,0 +1,60 @@
+[
+ {
+  "id": "halil",
+  "x": 6.5,
+  "z": 8.2,
+  "yaw": 0.2,
+  "ad": "YAŞLI HALİL",
+  "gorunum": "cem",
+  "model": "isz",
+  "ln": [
+   "Bağırma evlat. Yan hücredekiler hafif uyur.",
+   "Kırk yılım taş ocağında geçti, son altı yılım burada. İkisi de aynı ses: tak, tak, tak."
+  ],
+  "gor": [
+   {
+    "n": "Durmuş saat",
+    "h": "Müdür Katı'ndaki Müdür Kasası'ndan Halil'in cep saatini al, getir.",
+    "a": "Müdür içeri girerken saatimi aldı. Babamdan kalmaydı. Kasasında duruyordur. Mavi kartla onun katına çıkılır. Getirirsen saati değil, günleri geri vermiş olursun.",
+    "r": "Müdür Kasası, odanın sağ köşesinde.",
+    "ok": "Durmuş… Salgının ilk günü durmuş. Dört kırk iki. Kurayım bakalım. Tak… tak… tak. İşte.",
+    "done": "Saat çalışıyor. Ben de.",
+    "t": "bring",
+    "it": {
+     "saat": 1
+    },
+    "koy": {
+     "b": "hapis_m",
+     "ad": "Müdür Kasası",
+     "it": "saat"
+    },
+    "rw": {
+     "mermi": 14,
+     "disli": 2,
+     "bandaj": 2
+    },
+    "xp": 160
+   },
+   {
+    "n": "Oğluma mektup",
+    "h": "Halil'in mektubunu Korkuteli'de Sokak Bekçisi Salih'e götür.",
+    "a": "Bir de… oğlum Salih, Korkuteli'de sokak bekçisi. Ben bu merdivenleri çıkamam artık. İki satır yazdım. Ona verir misin?",
+    "r": "Mektup sende. Salih, Korkuteli'nin girişinde durur.",
+    "ok": "Okudu mu? Bana kızdı mı? 'Her gece okuyor' ha… Tamam. Tamam evlat, bu bana yeter.",
+    "done": "Saat kaç? Boş ver, önemi yok.",
+    "t": "gorev",
+    "g": "korkuteli:u0.3",
+    "ver": {
+     "mektup": 1
+    },
+    "req": "halil",
+    "lock": "Önce saatim.",
+    "rw": {
+     "ilkYardim": 1,
+     "sarjor": 1
+    },
+    "xp": 140
+   }
+  ]
+ }
+]

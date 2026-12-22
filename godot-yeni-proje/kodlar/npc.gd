@@ -5,6 +5,7 @@ extends Node
 const KARAKTER := preload("res://kodlar/karakter.gd")
 const DIYALOG := preload("res://kodlar/diyalog.gd")
 const HUD := preload("res://kodlar/hud.gd")
+const UIK := preload("res://kodlar/ui.gd")
 # görünüm: ad -> [cins, renk tonu]
 const MESLEK := {"u4": "ask", "u1": "itf", "u0": "isz", "u2": "dok", "u3": "cif"}
 const GORUNUM := {
@@ -35,14 +36,15 @@ func kur(oyun: Node3D) -> void:
 	dlg.process_mode = Node.PROCESS_MODE_ALWAYS
 	o.add_child(dlg)
 	var v = []
-	var f := FileAccess.open("res://veri/npc.json" if o.bolge == "sessiz_vadi" else "res://veri/%s_npc.json" % o.bolge, FileAccess.READ)
+	var yv := "res://veri/yeni/%s_npc.json" % o.bolge   # bölge paketindekinin yerine geçen güncel görevler
+	var f := FileAccess.open(yv if FileAccess.file_exists(yv) else "res://veri/npc.json" if o.bolge == "sessiz_vadi" else "res://veri/%s_npc.json" % o.bolge, FileAccess.READ)
 	if f != null:
 		v = JSON.parse_string(f.get_as_text())
 	for d in v:
 		var g: Array = GORUNUM.get(d.gorunum, GORUNUM["cem"])
 		var k := KARAKTER.new()
 		o.add_child(k)
-		var slug := _slug(str(d.get("ad", "")))
+		var slug: String = str(d.model) if d.has("model") else _slug(str(d.get("ad", "")))
 		var ck := "k" if g[0] == "f" else "e"
 		if str(d.get("gorunum", "")) == "mur":
 			k.kur("m", "murat", false, true)
@@ -50,6 +52,8 @@ func kur(oyun: Node3D) -> void:
 			k.gun_a = 0.75
 		elif ResourceLoader.exists("res://varliklar/karakterler/npc_%s_%s.glb" % [slug, ck]):
 			k.kur(g[0], "npc_" + slug, false, true)
+		elif d.has("model"):
+			k.kur(g[0], str(d.model), false, true)
 		else:
 			k.kur(g[0], MESLEK.get(d.id, "isz"), false, MESLEK.has(d.id))
 		var gl := MeshInstance3D.new()
@@ -92,7 +96,7 @@ func en_yakin(r: float):
 	for n in liste:
 		var d := Vector2(n.x - o.px, n.z - o.pz).length()
 		if n.id == "kemal":
-			d -= 1.2   # parmaklığın arkasında: dışarıdan konuşulabilsin
+			d -= 1.9   # parmaklığın arkasında: dışarıdan konuşulabilsin
 		if d < bd:
 			bd = d
 			best = n
@@ -100,7 +104,7 @@ func en_yakin(r: float):
 
 
 var dalga := {}
-const DALGA_BOY := [5, 7, 9]
+const DALGA_BOY := {1: [5, 7, 9], 2: [5, 7, 9], 3: [6, 9, 12], 4: [8, 11, 14], 5: [9, 12, 16]}
 
 
 func _dalga_kare(dt: float) -> void:
@@ -112,18 +116,32 @@ func _dalga_kare(dt: float) -> void:
 		if z.has("dalgaz"):
 			canli += 1
 	if canli > 0:
+		# uzakta takılıp kalan olursa yanına al: dalga hiç bitmiyordu
+		dalga["sure"] = float(dalga.get("sure", 0.0)) + dt
+		if float(dalga.sure) > 30.0:
+			dalga["sure"] = 12.0
+			var yr: Array = _dalga_yerleri(dalga.n)
+			for z in zy.liste:
+				if z.has("dalgaz") and not yr.is_empty() and Vector2(z.x - o.px, z.z - o.pz).length() > 7.0:
+					var p2: Vector2 = yr[randi() % yr.size()]
+					z.x = p2.x
+					z.z = p2.y
+					z.ch = true
 		return
+	dalga["sure"] = 0.0
 	dalga.bekle = float(dalga.bekle) - dt
 	if dalga.bekle > 0.0:
 		return
 	var no: int = int(dalga.no)
-	if no >= DALGA_BOY.size():
+	var boy: Array = DALGA_BOY[zy.zorluk()]
+	if no >= boy.size():
 		o._bayrak[str(dalga.q.qid) + "_dalga"] = 1
 		o.hud.duyur("Dayandın!", "Konuş.", 3.0)
 		dalga = {}
 		return
 	var n: Dictionary = dalga.n
-	var sayi: int = DALGA_BOY[no]
+	var sayi: int = boy[no]
+	var yer := _dalga_yerleri(n)
 	var y := 0
 	for t in 120:
 		if y >= sayi:
@@ -132,6 +150,10 @@ func _dalga_kare(dt: float) -> void:
 		var r := 12.0 + randf() * 6.0
 		var x: float = n.x + cos(a) * r
 		var zz: float = n.z + sin(a) * r
+		if not yer.is_empty():
+			var yp: Vector2 = yer[randi() % yer.size()]
+			x = yp.x
+			zz = yp.y
 		if not zy._bos(x, zz):
 			continue
 		var q: Dictionary = zy.yarat(x, zz)
@@ -142,6 +164,65 @@ func _dalga_kare(dt: float) -> void:
 	dalga.no = no + 1
 	dalga.bekle = 3.0
 	o.hud.duyur("%d. dalga" % (no + 1), "", 2.0)
+
+
+## Dalganın doğacağı yerler: oyuncuya yürüyerek ulaşabilen, 9-17 m yol uzaklığındaki noktalar
+func _dalga_yerleri(_n: Dictionary) -> Array:
+	var zy: Node = o.zombi_yon
+	var s := Vector2i(floori(o.px * 2.0), floori(o.pz * 2.0))
+	var uz := {s: 0}
+	var sira: Array = [s]
+	var r: Array = []
+	var i := 0
+	while i < sira.size() and sira.size() < 5000:
+		var c: Vector2i = sira[i]
+		i += 1
+		var u: int = uz[c]
+		if u >= 18:
+			r.append(Vector2((c.x + 0.5) / 2.0, (c.y + 0.5) / 2.0))
+		if u >= 34:
+			continue
+		for k in [Vector2i(1, 0), Vector2i(-1, 0), Vector2i(0, 1), Vector2i(0, -1)]:
+			var q: Vector2i = c + k
+			if not uz.has(q) and zy._bos((q.x + 0.5) / 2.0, (q.y + 0.5) / 2.0):
+				uz[q] = u + 1
+				sira.append(q)
+	return r
+
+
+## Zombi öldü: "şu kadar zombi öldür" görevlerini say
+func oldurme() -> void:
+	for n in liste:
+		for q in n.gorlar:
+			if str(q.get("t", "")) == "oldur" and int(o.gorev.get(q.qid, 0)) == 1:
+				var k: String = str(q.qid) + "_n"
+				o._bayrak[k] = int(o._bayrak.get(k, 0)) + 1
+				if int(o._bayrak[k]) == int(q.n2):
+					o.hud.duyur("%s tamam" % q.n, "%s seni bekliyor." % UIK.ad_duz(str(n.ad)), 3.2)
+
+
+## Şartı biten görev mi (bayrak / öldürme / temizlik / eşyayı bulma)
+func _sart(q: Dictionary) -> bool:
+	match str(q.get("t", "")):
+		"bayrak":
+			return o._bayrak.has(str(q.b))
+		"oldur":
+			return int(o._bayrak.get(str(q.qid) + "_n", 0)) >= int(q.n2)
+		"temiz":
+			return not o.zombi_yon.liste.any(func(z): return not z.has("insan"))
+		"gorev":
+			return int(o.gorev.get(str(q.g), 0)) == 2
+		"var":
+			return int(o.envanter.get(str(q.it2), 0)) > 0 or o._bayrak.has(str(q.get("b", "-")))
+	return false
+
+
+## Koşul: "u1" aynı bölgede, "korkuteli:u2.4" başka bölgede bitmiş görev
+func _kosul(q: Dictionary) -> bool:
+	if not q.has("req"):
+		return true
+	var r := str(q.req)
+	return int(o.gorev.get(r if ":" in r else o.on_ek() + r, 0)) == 2
 
 
 func kare(dt: float) -> void:
@@ -192,7 +273,12 @@ func _izle() -> void:
 		var gq = _gecerli(n)
 		if gq != null and _durum(n) == 1:
 			var q: Dictionary = gq
-			yazi = "GÖREV · %s\n%s" % [q.n, (_eksik(q) if q.get("t", "") == "bring" else q.h)]
+			var ek: String = _eksik(q) if q.get("t", "") == "bring" else str(q.h)
+			if q.get("t", "") == "oldur":
+				ek = "Zombi %d/%d" % [mini(int(q.n2), int(o._bayrak.get(str(q.qid) + "_n", 0))), int(q.n2)]
+			if _sart(q):
+				ek = "Tamam. %s ile konuş." % UIK.ad_duz(str(n.ad))
+			yazi = "GÖREV · %s\n%s" % [q.n, ek]
 			break
 	izleyici.visible = yazi != ""
 	izleyici.text = yazi
@@ -229,16 +315,22 @@ func konus(n: Dictionary) -> void:
 		return
 	# henüz alınmadı
 	var kilit := false
-	if q.has("req") and int(o.gorev.get(o.on_ek() + str(q.req), 0)) != 2:
+	if not _kosul(q):
 		kilit = true
 	dlg.dizi(satirlar, func() -> void:
 		if kilit:
 			dlg.soyle(ad, q.lock, [], _son)
+		elif q.get("t", "") == "rec":   # kayıt dinleme: ayrıca kabul etmeye gerek yok
+			o.gorev[q.qid] = 1
+			_aktif(n, q)
 		else:
 			dlg.soyle(ad, q.a, [
 				["Kabul et", func() -> void:
 					o.gorev[q.qid] = 1
+					for vk in q.get("ver", {}):
+						o.ver(vk, int(q.ver[vk]))
 					o.hud.duyur("Yeni görev", q.n)
+					Ses.cal("gorevYeni", 0.9)
 					_son()],
 				["Şimdi değil", _son],
 			], _son))
@@ -263,6 +355,13 @@ func _aktif(n: Dictionary, q: Dictionary) -> void:
 			o.rec_cal(int(q.get("rec", 0)), func() -> void:
 				_tamamla(n, q))
 			], ["Sonra", _son]], _son)
+	elif str(q.get("t", "")) in ["bayrak", "oldur", "temiz", "var", "gorev"]:
+		if _sart(q):
+			dlg.soyle(ad, q.ok, [], func() -> void:
+				_tamamla(n, q)
+				_son())
+		else:
+			dlg.soyle(ad, q.r, [], _son)
 	elif q.get("t", "") == "wave":
 		if o._bayrak.has(str(q.qid) + "_dalga"):
 			dlg.soyle(ad, q.ok, [], func() -> void:
@@ -302,3 +401,4 @@ func _tamamla(n: Dictionary, q: Dictionary) -> void:
 		o.olay(str(q.fin))
 	o.gorev[q.qid] = 2
 	o.hud.duyur("Görev tamamlandı", q.n)
+	Ses.cal("gorevTamam", 0.9)

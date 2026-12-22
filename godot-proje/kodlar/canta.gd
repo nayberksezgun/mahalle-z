@@ -870,7 +870,7 @@ func kullan(id: String) -> void:
 	if e[1] > 0 and e[0] == 0 and o.su > 97:
 		_msg("Susuz değilsin.")
 		return
-	if e[2] > 0 and o.can >= o.can_max():
+	if e[2] > 0 and o.can >= o.can_max() and o.zehir <= 0.0:
 		_msg("Canın tam.")
 		return
 	var can_ek: float = e[2]
@@ -883,6 +883,8 @@ func kullan(id: String) -> void:
 	o.can = minf(o.can_max(), o.can + can_ek)
 	if id == "cay":
 		o.enerji = minf(100.0, o.enerji + 40.0)
+	if e[2] > 0 and o.zehir > 0.0:   # bandaj ve ilk yardım zehri de keser
+		o.zehir = 0.0
 	if e[3] > 0:
 		o.zehir = maxf(o.zehir, float(e[3]))
 	Ses.cal("drink" if (e[1] > 0 and e[0] == 0) else "eat", 0.9)

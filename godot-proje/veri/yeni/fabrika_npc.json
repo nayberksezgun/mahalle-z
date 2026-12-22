@@ -1,0 +1,174 @@
+[
+ {
+  "id": "u0",
+  "x": 138,
+  "z": 46,
+  "yaw": 3.14,
+  "ad": "DENİZ",
+  "ln": [
+   "Yaklaşma! ...Ha, sensin. Atlas’ın kardeşi.",
+   "Bacadaki telsiz benim. Atlas’ın bütün yayınlarını kaydediyorum.",
+   "Bu adam ya deli ya da tek dürüst kişi."
+  ],
+  "gor": [
+   {
+    "n": "Kırık anten",
+    "h": "3 bakır tel ve 2 ip getir, Deniz'e ver.",
+    "a": "Anten çatıdan kopmuş. Üç bakır tel, iki ip. Onarırsam Atlas’ı yine duyarız.",
+    "r": "Üç bakır tel, iki ip.",
+    "ok": "Anten yerinde. Kanal açıldı.",
+    "done": "Anten çalışıyor.",
+    "t": "bring",
+    "it": {
+     "bakir": 3,
+     "ip": 2
+    },
+    "rw": {
+     "pil": 2,
+     "mermi": 8
+    },
+    "xp": 70
+   },
+   {
+    "n": "Yayın kayıtları",
+    "h": "3 pil getir, Deniz'e ver.",
+    "a": "Kayıt cihazı pil yiyor. Üç pil getirirsen eski bantları da dinleteceğim.",
+    "r": "Üç pil.",
+    "ok": "Bantlar hazır. Biraz sonra sana çalacağım.",
+    "done": "Bantlar sırada.",
+    "t": "bring",
+    "it": {
+     "pil": 3
+    },
+    "req": "u0",
+    "lock": "Önce anteni onaralım.",
+    "rw": {
+     "konserve": 2,
+     "bandaj": 2
+    },
+    "xp": 70
+   },
+   {
+    "n": "Bacadaki yayın",
+    "h": "Deniz'le konuş: Atlas'ın yayınlanmamış bandını dinle.",
+    "a": "Gece oldu. Çatıya çıkalım. Sana bir şey çalacağım.",
+    "req": "u0.1",
+    "t": "rec",
+    "rec": 4,
+    "xp": 120
+   },
+   {
+    "n": "Bacanın dibi",
+    "h": "Fabrikanın çevresinde 18 zombi öldür, Deniz'e haber ver.",
+    "a": "Yayın açıldığından beri cızırtıya geliyorlar. Bacanın dibinde dolaşıp duruyorlar, aşağı inemiyorum. On sekizini indirirsen yayını sürdürebilirim.",
+    "r": "Aşağısı hâlâ kalabalık. Çatıdan sayıyorum.",
+    "ok": "On sekiz. Saydım. Atlas da böyle sayardı… Bu şarjörler sende dursun.",
+    "done": "Yayın sürüyor. Cızırtı azaldı.",
+    "t": "oldur",
+    "n2": 18,
+    "req": "u0.2",
+    "lock": "Önce Atlas'ın bandını dinle.",
+    "rw": {
+     "sarjor": 3,
+     "ilkYardim": 1,
+     "pil": 2
+    },
+    "xp": 220
+   }
+  ],
+  "gorunum": "zey"
+ },
+ {
+  "id": "u1",
+  "x": 118,
+  "z": 60,
+  "yaw": 3.14,
+  "ad": "REİS BORA",
+  "ln": [
+   "Sen buraya nasıl girdin?",
+   "Ben kötü adam değilim. Sadece en son ölen olmak istiyorum.",
+   "Ana Merkez’i ben de arıyorum. Belgeler, ilaçlar. Bunu paylaşabiliriz. Önce işe yarar mısın, onu göreyim."
+  ],
+  "gor": [
+   {
+    "n": "Sınav: yakıt",
+    "h": "3 jeneratör yakıtı getir, Bora'ya ver. Yakıt bidonları tırlarda bulunur.",
+    "a": "Tanker kamyon boş. Üç yakıt getirirsen seni dinlerim.",
+    "r": "Üç yakıt.",
+    "ok": "Fena değil. Devam.",
+    "done": "Yakıt tamam.",
+    "t": "bring",
+    "it": {
+     "yakit": 3
+    },
+    "rw": {
+     "mermi": 10,
+     "konserve": 2
+    },
+    "xp": 80
+   },
+   {
+    "n": "Sınav: depo",
+    "h": "Fabrikanın güneyindeki depoyu tutan haydutları temizle, Bora'ya haber ver.",
+    "a": "Depoma başka bir çete çöktü. Bizim malımızı bize satıyorlar. Onları çıkarırsan sana güvenirim.",
+    "r": "Depo hâlâ onlarda.",
+    "ok": "Depoyu geri aldın. Adamlarım seni konuşuyor. Kapım sana açık.",
+    "done": "Depo bizim.",
+    "t": "clear",
+    "cid": 0,
+    "req": "u1",
+    "lock": "Önce yakıt sınavını geç.",
+    "rw": {
+     "mermi": 12,
+     "bandaj": 2,
+     "yakit": 1
+    },
+    "xp": 100
+   },
+   {
+    "n": "Gece saldırısı",
+    "h": "Sürü fabrikaya akıyor. Kara Bayrak'la birlikte savun.",
+    "a": "Gece sürü gelecek. Adamlarım kapıda, sen yanımda. Hazır mısın?",
+    "b": "Başlayınca geri dönüş yok.",
+    "r": "Dayan! Hepsini temizle.",
+    "ok": "Birlikte savunduk. Sana güvenebilirim. Ana Merkez’i birlikte arayalım. Düşün.",
+    "done": "Teklifim açık.",
+    "t": "wave",
+    "wid": "u1",
+    "req": "u1.1",
+    "lock": "Önce depoyu temizle.",
+    "rw": {
+     "mermi": 16,
+     "bandaj": 3,
+     "konserve": 3,
+     "yakit": 2
+    },
+    "xp": 160
+   },
+   {
+    "n": "Yol azığı",
+    "h": "8 konserve, 6 su ve 5 bandaj getir, Bora'ya ver.",
+    "a": "Ana Merkez'e giden yol uzun, arada kimse yok. Sekiz konserve, altı su, beş bandaj. Yarısı senin, yarısı adamlarımın.",
+    "r": "Sekiz konserve, altı su, beş bandaj. Eksikle yola çıkılmaz.",
+    "ok": "Tamam. Sözümü tutarım: yol açılınca ilk seni çağıracağım. Şu yeleğin parçaları da senin.",
+    "done": "Azık hazır. Yolun açılmasını bekliyoruz.",
+    "t": "bring",
+    "it": {
+     "konserve": 8,
+     "su": 6,
+     "bandaj": 5
+    },
+    "req": "u1.2",
+    "lock": "Önce geceyi savunalım.",
+    "rw": {
+     "deri": 6,
+     "demir": 8,
+     "mermi": 20,
+     "yakit": 1
+    },
+    "xp": 220
+   }
+  ],
+  "gorunum": "cem"
+ }
+]

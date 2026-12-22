@@ -137,7 +137,12 @@ func _git(x: float, z: float, r: float, ad: String, sessiz := false) -> bool:
 			if ag.is_in_boundsv(c) and not ag.is_point_solid(c) and p.distance_to(Vector2(x, z)) < r:
 				adaylar.append([p.distance_to(Vector2(o.px, o.pz)) + p.distance_to(Vector2(x, z)) * 3.0, c])
 	adaylar.sort_custom(func(u, v): return u[0] < v[0])
-	for c in adaylar.slice(0, 16):
+	if adaylar.size() > 20:   # hep aynı (belki kapalı) tarafa bakmasın: araya serpiştir
+		var az: Array = adaylar.slice(0, 6)
+		for i0 in 14:
+			az.append(adaylar[6 + int(i0 * (adaylar.size() - 7) / 13.0)])
+		adaylar = az
+	for c in adaylar:
 		var y := ag.get_point_path(a, c[1])
 		if y.size() > 0 and y.size() < en:
 			en = y.size()
@@ -188,12 +193,18 @@ func _dur() -> void:
 
 ## Düğmeye basmadan önce doğru hedef mi bak
 func _bas(kosul: Callable, ad: String) -> bool:
-	for i in 40:
+	for i in 60:
 		var y = o.en_yakin_etkilesim()
 		if y != null and kosul.call(y):
 			o.etkilesim()
 			await _kare(3)
 			return true
+		if y != null and (y.has("cont0") or y.has("alive")) and i % 6 == 0:   # önce yanındaki eşyayı / kutuyu al
+			o.etkilesim()
+			await _kare(2)
+			if y.has("cont0"):
+				o.yagma_yon.hepsini_al()
+				o.yagma_yon.kapat()
 		await _kare()
 	var y2 = o.en_yakin_etkilesim()
 	_sorun("düğme %s yerine başka şeye bakıyor: %s" % [ad, "hiç" if y2 == null else str(y2.get("ad", y2.get("name", y2.get("kind", "?"))))])
@@ -208,7 +219,7 @@ func _konus(id: String) -> bool:
 	if n.is_empty():
 		_sorun("kişi yok: " + id)
 		return false
-	if not await _git(n.x, n.z, 1.3, n.ad):
+	if not await _git(n.x, n.z, 3.7 if id == "kemal" else 1.3, n.ad):
 		return false
 	if not await _bas(func(y): return y.get("id") == id, n.ad):
 		return false
@@ -285,7 +296,7 @@ func _kasa(k := "") -> bool:
 	var bd := 1.0e9
 	for l in o.yagma_yon.liste:
 		if l.full and not l.has("_yok") and (o._bayrak.has("brg") or o.bolge != "sessiz_vadi" or l.z > 100.0):
-			if k != "" and not (l.cont is Dictionary and l.cont.has(k)):
+			if k != "" and not (l.cont is Dictionary and l.cont.has(k)) and not l.get("ek", {}).has(k):
 				continue
 			var d := Vector2(l.x - o.px, l.z - o.pz).length()
 			if d < bd:
@@ -304,6 +315,13 @@ func _kasa(k := "") -> bool:
 		o.yagma_yon.kapat()
 		await _kare(2)
 	return true
+
+
+## Çantada yer aç: görevde geçmeyen ıvır zıvırı at
+func _bosalt(k: String) -> void:
+	for e in ["tohum", "bosKonserve", "petSise", "mantar", "zmantar", "kirliSu", "deri", "makarna", "pirinc", "cay", "termos", "sebze", "boru", "disli", "tavuk", "yumurta", "civi", "dal", "tas", "odun"]:
+		if e != k and o.canta_yer(k) <= 2:
+			o.envanter.erase(e)
 
 
 func _alet(ids: Array) -> bool:
@@ -344,6 +362,8 @@ func _topla(k: String, n: int, gunluk := 6) -> bool:
 	var once := _var(k)
 	while _var(k) < n:
 		if o.canta_yer(k) <= 0:
+			_bosalt(k)
+		if o.canta_yer(k) <= 0:
 			_sorun("çanta dolu, %s %d/%d" % [ESYA(k), _var(k), n])
 			return false
 		if o.gun - g0 > gunluk:
@@ -354,6 +374,10 @@ func _topla(k: String, n: int, gunluk := 6) -> bool:
 			oldu = await _yerden(k)
 		if not oldu:
 			match k:
+				"kalas", "kontrplak", "celik":
+					if o.insa_yon.say("bench") == 0:
+						await _kur("bench")
+					oldu = await _malzeme(k, n)
 				"odun":
 					oldu = await _balta() and await _kaynak(["tree", "dead"])
 				"tas":
@@ -364,6 +388,10 @@ func _topla(k: String, n: int, gunluk := 6) -> bool:
 					oldu = await _yerden("dal") or (await _balta() and await _kaynak(["tree", "dead"]))
 				_:
 					oldu = await _kasa(k)
+					if not oldu and o.ESYAVERI.TARIF.any(func(r): return r.sonuc == k and not r.tezgah and o.lvl >= int(r.lvl)):
+						oldu = await _uret(k)
+					if not oldu:
+						oldu = await _kasa()
 					if not oldu:
 						oldu = await _zombi_avi()
 		if not oldu:
@@ -372,6 +400,8 @@ func _topla(k: String, n: int, gunluk := 6) -> bool:
 				p.erase("_yok")
 			for d in o.dugumler:
 				d.erase("_yok")
+			for l in o.yagma_yon.liste:
+				l.erase("_yok")
 			o.tod = 0.995
 			await _kare(30)
 	if n - once > 0:
@@ -419,6 +449,9 @@ func _oyna() -> void:
 			await _inis()
 		"sessiz_vadi":
 			await _vadi()
+		"hapishane", "hapis_k", "hapis_b", "hapis_m", "hapis_z":
+			await _hapis()
+			return
 		_:
 			await _bolge()
 	if is_instance_valid(o) and o.is_inside_tree():
@@ -505,31 +538,56 @@ func _vadi() -> void:
 
 func _yan(id: String) -> void:
 	for n in o.npc_yon.liste:
-		if n.id != id:
-			continue
-		for q in n.gorlar:
-			await _konus(id)
-			if int(o.gorev.get(q.qid, 0)) != 1:
-				_sorun("%s · %s alınamadı" % [n.ad, q.n])
-				return
-			if q.t == "bring":
-				for k in q.it:
+		if n.id == id:
+			for q in n.gorlar:
+				if not await _gorev(n, q):
+					return
+
+
+func _gorev(n: Dictionary, q: Dictionary) -> bool:
+	await _konus(n.id)
+	if str(q.t) != "rec" and int(o.gorev.get(q.qid, 0)) != 1:
+		_sorun("%s · %s alınamadı" % [n.ad, q.n])
+		return false
+	if q.t == "bring":
+		for i in 2:
+			for k in q.it:
+				if _var(k) < int(q.it[k]):
 					await _topla(k, int(q.it[k]))
-				for k in q.it:
-					if _var(k) < int(q.it[k]):
-						await _topla(k, int(q.it[k]))
-			elif q.t == "clear":
-				for kmp in o.zombi_yon.KAMPLAR:
-					if str(kmp.bayrak).ends_with("%d_temiz" % int(q.get("cid", 0))):
-						for y in kmp.yer:
-							await _git(float(y[0]), float(y[1]), 3.0, str(kmp.ad))
-							await _kare(10)
-			await _konus(id)
-			await _kare(10)
-			if int(o.gorev.get(q.qid, 0)) == 2:
-				_yaz("görev tamam: %s · %s" % [n.ad, q.n])
-			else:
-				_sorun("bitmedi: %s · %s" % [n.ad, q.n])
+	elif q.t == "oldur":
+		for i in 90:
+			if o.npc_yon._sart(q):
+				break
+			if not await _zombi_avi():
+				for z in o.zombi_yon.liste:
+					z.erase("_yok")
+				await _git(n.x + randf_range(-25, 25), n.z + randf_range(-25, 25), 3.0, "av", true)
+				await _kare(60)
+	elif q.t == "clear":
+		for kmp in o.zombi_yon.KAMPLAR:
+			if str(kmp.bayrak).ends_with("%d_temiz" % int(q.get("cid", 0))):
+				for y in kmp.yer:
+					await _git(float(y[0]), float(y[1]), 3.0, str(kmp.ad))
+					await _kare(10)
+	if q.t != "rec" or int(o.gorev.get(q.qid, 0)) != 2:
+		await _konus(n.id)
+	if q.t == "wave":
+		var t := 0.0
+		while not o.npc_yon.dalga.is_empty() and t < 400.0:
+			await _kare(15)
+			t += 0.5
+		if t >= 400.0:
+			_sorun("dalga bitmedi: %s, kalan zombi %d" % [q.n, o.zombi_yon.liste.filter(func(z): return z.has("dalgaz")).size()])
+			for z in o.zombi_yon.liste:
+				if z.has("dalgaz"):
+					_yaz("  kalan (%.1f,%.1f)" % [z.x, z.z])
+		await _konus(n.id)
+	await _kare(60)
+	if int(o.gorev.get(q.qid, 0)) == 2:
+		_yaz("görev tamam: %s · %s" % [n.ad, q.n])
+		return true
+	_sorun("bitmedi: %s · %s" % [n.ad, q.n])
+	return false
 
 
 func _kur(k: String) -> bool:
@@ -693,10 +751,183 @@ func _sehir() -> void:
 	_yaz("kamyonet: %s, görev: %s" % [str(a.calisiyor()), o.ana_gorev().get("t", "-")])
 
 
-## Diğer bölgeler: kişilerin hepsine yürü, getir görevlerini gerçekten topla
+# ------------------------------------------------------------ hapishane (binadan binaya geçer; sahne değişince bot yeniden başlar)
+func _g(i: int) -> int:
+	return int(o.gorev.get("hapishane:kemal" + ("" if i == 0 else ".%d" % i), 0))
+
+
+func _ix(id: String) -> bool:
+	for q in o.ix_liste:
+		if q.id == id:
+			if not await _git(q.x, q.z, q.r - 0.2, id):
+				return false
+			return await _bas(func(y): return y.has("ix") and y.ix.id == id, id)
+	_sorun("etkileşim yok: " + id)
+	return false
+
+
+func _dusen(k: String) -> void:   # o eşyayı taşıyan zombileri bul, öldür, düşeni al
+	for z in o.zombi_yon.liste.duplicate():
+		if z.has("drop") and z.drop.has(k):
+			await _git(z.x, z.z, 2.6, k + " taşıyan")
+			await _kare(10)
+			for i in 5:
+				var y = o.en_yakin_etkilesim()
+				if y != null and y.has("alive"):
+					o.etkilesim()
+					await _kare(4)
+	for i in 6:
+		if not o.toplananlar.any(func(p): return p.alive and p.kind == k):
+			break
+		await _yerden(k)
+
+
+func _kasalar() -> void:
+	for l in o.yagma_yon.liste:
+		l.erase("_yok")
+	for i in 30:
+		if not await _kasa():
+			break
+
+
+func _cik() -> void:
+	await _ix("cik")
+	await _kare(300)
+
+
+func _hapis() -> void:
+	Oturum.bolge_ad = o.bolge
+	o.envanter["mermi"] = maxi(20, _var("mermi"))
+	match o.bolge:
+		"hapis_k":
+			await _konus("sukru")
+			await _kasalar()
+			await _konus("sukru")
+			await _kare(20)
+			await _konus("sukru")
+			for i in 14:
+				if not await _zombi_avi():
+					break
+			for z in o.zombi_yon.liste.duplicate():
+				await _git(z.x, z.z, 2.0, "uyuyan zombi")
+				await _kare(6)
+			await _konus("sukru")
+			_yaz("mutfak: yakıt %d, Şükrü %s/%s" % [_var("yakit"), o.gorev.get("hapis_k:sukru", 0), o.gorev.get("hapis_k:sukru.1", 0)])
+			await _cik()
+		"hapis_b":
+			await _konus("halil")
+			await _kare(20)
+			await _konus("halil")
+			if not o._bayrak.has("mavi"):
+				await _dusen("hKey")
+				await _ix("hucre7")
+				await _kare(20)
+				await _kasa("kartMavi")
+			_yaz("B Blok: hKey %d mavi kart %d, Halil %s/%s" % [_var("hKey"), _var("kartMavi"), o.gorev.get("hapis_b:halil", 0), o.gorev.get("hapis_b:halil.1", 0)])
+			await _cik()
+		"hapis_m":
+			await _dusen("kartKirmizi")
+			await _kasalar()
+			_yaz("müdür: boss %s kırmızı %d saat %d" % [o._bayrak.has("bossK"), _var("kartKirmizi"), _var("saat")])
+			await _cik()
+		"hapis_z":
+			await _kasalar()
+			await _kare(100)
+			_yaz("bodrum: not %d %s" % [_var("dnot"), o._bayrak.has("dnotV")])
+			await _cik()
+		"hapishane":
+			for adim in 40:
+				_yaz("hapis görevi: " + str(o.ana_gorev().get("t")))
+				if _g(0) < 2:
+					await _konus("kemal")
+					await _dusen("anahtar")
+					await _konus("kemal")
+					await _konus("kemal")
+				elif _g(1) < 2:
+					await _konus("kemal")
+					if _g(1) < 2:
+						await _ix("kapi_k")
+						await _kare(300)
+						return
+					await _konus("kemal")
+				elif _g(2) < 2:
+					if _g(2) == 0:
+						await _konus("kemal")
+					if not o._bayrak.has("pwr"):
+						await _ix("jen")
+					await _konus("kemal")
+				elif _g(3) < 2:
+					if _g(3) == 0:
+						await _konus("kemal")
+					for i in 60:
+						if int(o._bayrak.get("hapishane:kemal.3_n", 0)) >= 14:
+							break
+						if not await _zombi_avi():
+							for z in o.zombi_yon.liste:
+								z.erase("_yok")
+							await _git(86.0 + randf_range(-12, 12), 90.0 + randf_range(-6, 10), 3.0, "avlu", true)
+							await _kare(60)
+					_yaz("avlu %s/14" % o._bayrak.get("hapishane:kemal.3_n", 0))
+					await _konus("kemal")
+				elif _g(4) < 2:
+					if _g(4) == 0:
+						await _konus("kemal")
+					if not o._bayrak.has("mavi"):
+						await _ix("kapi_b")
+						await _kare(300)
+						return
+					await _konus("kemal")
+				elif _g(5) < 2:
+					if _g(5) == 0:
+						await _konus("kemal")
+					if not o._bayrak.has("bossK"):
+						await _ix("kapi_m")
+						await _kare(300)
+						return
+					await _konus("kemal")
+				elif int(o.gorev.get("hapis_b:halil", 0)) == 1 and _var("saat") > 0:
+					await _ix("kapi_b")
+					await _kare(300)
+					return
+				elif _g(6) < 2:
+					if _g(6) == 0:
+						await _konus("kemal")
+					if not o._bayrak.has("dnotV"):
+						await _ix("bodrum")
+						await _kare(30)
+						await _ix("bodrum")
+						await _kare(300)
+						return
+					await _konus("kemal")
+				elif _g(7) < 2:
+					for n in o.npc_yon.liste:
+						await _gorev(n, n.gorlar[7])
+				else:
+					_yaz("OZET hapishane sorun=%d saat=%s mektup=%d" % [sorun, o.gorev.get("hapis_b:halil", 0), _var("mektup")])
+					get_tree().quit()
+					return
+			_sorun("hapishane adımları bitmedi")
+			get_tree().quit()
+
+
+## Diğer bölgeler: görevleri sırayla yürüyerek bitir
 func _bolge() -> void:
+	var takilan := {}
+	var ilerledi := true
+	while ilerledi:
+		ilerledi = false
+		for n in o.npc_yon.liste.duplicate():
+			for q in n.gorlar:
+				if int(o.gorev.get(q.qid, 0)) == 2:
+					continue
+				if takilan.has(q.qid) or not o.npc_yon._kosul(q):
+					break
+				if await _gorev(n, q):
+					ilerledi = true
+				else:
+					takilan[q.qid] = 1
+					break
 	for n in o.npc_yon.liste:
-		await _git(n.x, n.z, 1.7, n.ad)
-	for l in o.yagma_yon.liste.duplicate():
-		if not l.get("dyn", false):
-			await _git(l.x, l.z, float(l.r) - 0.1, str(l.name))
+		for q in n.gorlar:
+			if int(o.gorev.get(q.qid, 0)) != 2:
+				_sorun("bitmeyen: %s · %s" % [n.ad, q.n])
