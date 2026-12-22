@@ -124,6 +124,7 @@ const TESTLER := [
 		["g47", "Deniz / Hasan Usta / Dr. Nevin: Atlas kaydını dinleyince görev tamamlanıyor, sonraki yol açılıyor"],
 		["g48", "Jeneratör yakıtı (tırlarda), pil ve telefon görevlere yetecek kadar bulunuyor"],
 		["g49", "Hapishanede Mahkum Kemal’le parmaklığın dışından konuşulabiliyor"],
+		["g50", "Harita kenarına yürüyünce başka bölgeye geçilmiyor"],
 		["g11", "Baraka, yatak, tezgâh, çit, kamp ateşi yeni voxel modelleriyle görünüyor"],
 	]],
 	["Kayıt", [

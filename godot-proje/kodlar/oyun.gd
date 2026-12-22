@@ -2006,7 +2006,7 @@ func ana_gorev() -> Dictionary:
 				return {"t": "Köprüyü onar", "h": "Usta Remzi malzeme listesini söyler. Nehrin karşısındaki şehre geç."}
 			if not _bayrak.has("rec1"):
 				return {"t": "Belediye telsiz odası", "h": "Şehirde (nehrin karşısı, kuzeybatı) eski belediye telsiz odasını ara."}
-			return {"t": "Korkuteli’ye git", "h": "Vadinin doğu kenarındaki yol artık açık."}
+			return {"t": "Korkuteli’ye git", "h": "Oraya gidiş aracı henüz hazır değil."}
 	return {}
 ## Atlas radyosu (web: radioDay / radioPlay / atlasScene)
 func radyo_gunu() -> bool:
@@ -3657,8 +3657,7 @@ func _process(delta: float) -> void:
 	if int(envanter.get("atlasKayit", 0)) > 0 and not get_tree().paused and zombi_yon != null and not olu:
 		envanter.erase("atlasKayit")
 		rec_cal(1)
-	if not _gecis and not ic and not olu and not bolge.begins_with("hapis_") and (giris == null or not giris.aktif) and zombi_yon != null and (px < 0.6 or pz < 0.6 or px > float(veri.N) - 0.6 or pz > float(veri.N) - 0.6):
-		_kenar()
+	# Bölgeler arası yürüyerek geçiş yok: geçiş ileride araçla yapılacak (_kenar çağrılmıyor)
 	if giris != null and giris.aktif:
 		giris.kare(dt)
 		oyuncu.position = Vector3(px, py, pz)
