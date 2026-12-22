@@ -330,6 +330,8 @@ func poz() -> void:
 	if not zombi and not swim and cr == 0 and mv < 0.05:
 		br = sin(Time.get_ticks_msec() * 0.0019 + get_instance_id() % 7)
 		bob += br * 0.012
+	if tool_id != "" and not zombi:
+		bob *= 0.25   # elde alet varken gövde az sekir, alet sallanmaz
 	var sm := swim and not zombi
 	var bb := Transform3D.IDENTITY
 	if sm:
@@ -356,7 +358,7 @@ func poz() -> void:
 		ra = -1.35 - sin(walk * 0.7) * 0.12 - 0.55 * lunge
 	elif cr:
 		la = c.arm - sw * 0.4
-		ra = atk if atk_var else c.arm + sw * 0.4
+		ra = atk if atk_var else (c.arm if tool_id != "" else c.arm + sw * 0.4)
 	else:
 		la = -sw * 0.8 + br * 0.03
 		ra = atk if atk_var else (-0.45 if tool_id != "" else sw * 0.8 - br * 0.03)

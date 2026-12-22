@@ -1,0 +1,669 @@
+extends Control
+## Ana menü, "Yeni oyun" (gizli personel dosyası) ve ayarlar. Web'deki #mainMenu ve #create ekranlarının karşılığı.
+
+const UI := preload("res://kodlar/ui.gd")
+const KARAKTER := preload("res://kodlar/karakter.gd")
+const HUD := preload("res://kodlar/hud.gd")
+const MERKEZ := preload("res://kodlar/merkez.gd")
+const LOGO := preload("res://kodlar/menu_logo.gd")
+
+var ana: Control
+var ayar_p: Control
+var olustur: Control
+var _logo_t := 0.0
+var _logo_n := 0
+var _bilgi: Label
+var _hikaye: Label
+var _yetenek: Label
+var _eksi: Label
+var _onizleme: Node3D
+var _meslek_dugmeleri: Array = []
+var _cilt_dugmeleri: Array = []
+var _sac_dugmeleri: Array = []
+var _cins_dugmeleri: Array = []
+var _isim: LineEdit
+var _isim_son: int = -9999
+var _donus := 0.0
+
+
+func _ready() -> void:
+	Ses.menu_muzik()
+	set_anchors_preset(Control.PRESET_FULL_RECT)
+	_zemin()
+	_ana_kur()
+	_ayar_kur()
+	_olustur_kur()
+	_goster(ana)
+	var args := OS.get_cmdline_user_args()
+	if "--merkez" in args:
+		_merkez_ac()
+	for a in args:
+		if a.begins_with("--meslek="):
+			Oturum.meslek_i = int(a.substr(9))
+		if a.begins_with("--cins="):
+			Oturum.cins = a.substr(7)
+	if "--yeni" in args:
+		_goster(olustur)
+	if "--onayla" in args:
+		get_tree().create_timer(0.3).timeout.connect(_onayla)
+	if "--ayarlar" in args:
+		_goster(ayar_p)
+	if "--shot" in args:
+		var bk := 0.8
+		for a in args:
+			if a.begins_with("--bekle="):
+				bk = float(a.substr(8))
+		get_tree().create_timer(bk).timeout.connect(_ekran_kaydet)
+
+
+func _zemin() -> void:
+	var z := ColorRect.new()
+	z.color = Color("#0a0907")
+	z.set_anchors_preset(Control.PRESET_FULL_RECT)
+	add_child(z)
+	var v := 1 + randi() % 3
+	var bg := TextureRect.new()
+	bg.texture = load("res://varliklar/arayuz/menu_bg%d.jpg" % v)
+	bg.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	bg.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
+	bg.set_anchors_preset(Control.PRESET_FULL_RECT)
+	bg.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	add_child(bg)
+	# web: canlı sahne (zombiler yürür) -> webden alınan döngü video
+	var vp := VideoStreamPlayer.new()
+	vp.stream = load("res://varliklar/arayuz/menu_bg%d.ogv" % v)
+	vp.loop = true
+	vp.expand = true
+	vp.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	var vs := get_viewport_rect().size
+	var sc := maxf(vs.x / 390.0, vs.y / 844.0)
+	vp.size = Vector2(390.0, 844.0) * sc
+	vp.position = (vs - vp.size) * 0.5
+	add_child(vp)
+	vp.play()
+	# web: linear-gradient(.88 üst, .28 %24, 0 %46, .88 alt)
+	var g := Gradient.new()
+	g.offsets = PackedFloat32Array([0.0, 0.24, 0.46, 1.0])
+	g.colors = PackedColorArray([Color(0.024, 0.024, 0.02, 0.88), Color(0.024, 0.024, 0.02, 0.28), Color(0.04, 0.035, 0.03, 0.0), Color(0.04, 0.035, 0.03, 0.88)])
+	var gt := GradientTexture2D.new()
+	gt.gradient = g
+	gt.fill_from = Vector2(0, 0)
+	gt.fill_to = Vector2(0, 1)
+	gt.width = 4
+	gt.height = 256
+	var t := TextureRect.new()
+	t.texture = gt
+	t.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	t.set_anchors_preset(Control.PRESET_FULL_RECT)
+	t.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	add_child(t)
+
+
+func _goster(p: Control) -> void:
+	for c in [ana, ayar_p, olustur]:
+		c.visible = (c == p)
+
+
+func _merkez(icerik: Control, genislik := 300.0) -> CenterContainer:
+	var c := CenterContainer.new()
+	c.set_anchors_preset(Control.PRESET_FULL_RECT)
+	icerik.custom_minimum_size.x = genislik
+	c.add_child(icerik)
+	add_child(c)
+	return c
+
+
+# ---------------- ana menü ----------------
+func _golge(l: Label) -> void:
+	l.add_theme_color_override("font_shadow_color", Color(0, 0, 0, 0.95))
+	l.add_theme_constant_override("shadow_offset_x", 1)
+	l.add_theme_constant_override("shadow_offset_y", 2)
+	l.add_theme_constant_override("shadow_outline_size", 5)
+	l.add_theme_color_override("font_outline_color", Color(0, 0, 0, 0.75))
+	l.add_theme_constant_override("outline_size", 3)
+
+
+func _ana_kur() -> void:
+	UI.ahsap = true
+	_ana_kur2()
+	UI.ahsap = false
+
+
+func _ana_kur2() -> void:
+	var v := VBoxContainer.new()
+	v.add_theme_constant_override("separation", 10)
+	v.alignment = BoxContainer.ALIGNMENT_CENTER
+	var logo := _logo(64)
+	v.add_child(logo)
+	var bs := Control.new()
+	bs.custom_minimum_size = Vector2(0, 18)
+	v.add_child(bs)
+	var sp := TextureRect.new()
+	sp.texture = preload("res://varliklar/tabela_slogan.png")
+	sp.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	sp.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	sp.custom_minimum_size = Vector2(190, 86)
+	sp.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+	v.add_child(sp)
+	var bosluk := Control.new()
+	bosluk.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	v.add_child(bosluk)
+	if Oturum.kayit_var():
+		var dv := UI.dugme("Devam et", true)
+		dv.pressed.connect(func() -> void:
+			if Oturum.kayit_profil():
+				var b: String = str(Oturum.kayit_oku().get("bolge", "sessiz_vadi"))
+				dv.disabled = true
+				dv.text = "Bölge yükleniyor…"
+				if not await Oturum.bolge_hazirla(b):
+					dv.text = "Bölge indirilemedi"
+					dv.disabled = false
+					return
+				Oturum.bolge_ad = b
+				get_tree().change_scene_to_file("res://sahneler/oyun.tscn"))
+		v.add_child(dv)
+	var yeni := UI.dugme("Yeni oyun", not Oturum.kayit_var())
+	yeni.pressed.connect(_merkez_ac)
+	v.add_child(yeni)
+	var og := UI.dugme("Öğretici")
+	og.pressed.connect(func() -> void:
+		Oturum.ogretici = true
+		Oturum.devam = false
+		Oturum.giris = false
+		Oturum.bolge_ad = "ogretici"
+		get_tree().change_scene_to_file("res://sahneler/oyun.tscn"))
+	v.add_child(og)
+	var ay := UI.dugme("Ayarlar")
+	ay.pressed.connect(func() -> void: _goster(ayar_p))
+	v.add_child(ay)
+	if not (OS.has_feature("android") or OS.has_feature("ios") or OS.has_feature("web")):
+		var tam := UI.dugme("Tam ekran")
+		tam.pressed.connect(func() -> void:
+			Oturum.tam_ekran(DisplayServer.window_get_mode() != DisplayServer.WINDOW_MODE_FULLSCREEN))
+		v.add_child(tam)
+	_bilgi = UI.etiket("", 12, Color("#c9bfa6"))
+	_bilgi.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	v.add_child(_bilgi)
+	var surum := UI.etiket("YENİ v0.3.5 · 2026-12-20", 11, Color("#f1e8d6"), 600)
+	surum.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	surum.modulate = Color(1, 1, 1, 0.8)
+	_golge(surum)
+	Engine.set_meta("surum", surum.text)
+	surum.set_anchors_preset(Control.PRESET_BOTTOM_WIDE)
+	surum.offset_top = -26
+	surum.offset_bottom = -8
+	surum.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	add_child(surum)
+	var mc := MarginContainer.new()
+	mc.set_anchors_preset(Control.PRESET_FULL_RECT)
+	mc.add_theme_constant_override("margin_left", 48)
+	mc.add_theme_constant_override("margin_right", 48)
+	mc.add_theme_constant_override("margin_top", 105)
+	mc.add_theme_constant_override("margin_bottom", 34)
+	v.alignment = BoxContainer.ALIGNMENT_BEGIN
+	v.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	mc.add_child(v)
+	add_child(mc)
+	ana = mc
+
+
+func _logo(_punto: int) -> Control:
+	## Animasyonlu MAHALLE Z. Üstüne 5 kez hızlıca basınca geliştirici paneli açılır (web ile aynı).
+	var k: Control = LOGO.new()
+	k.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+	k.gui_input.connect(_logo_dokun)
+	return k
+
+
+func _logo_dokun(ev: InputEvent) -> void:
+	if ev is InputEventMouseButton and ev.pressed:
+		var t := Time.get_ticks_msec() / 1000.0
+		_logo_n = _logo_n + 1 if t - _logo_t < 3.0 else 1
+		_logo_t = t
+		if _logo_n >= 5:
+			_logo_n = 0
+			Oturum.admin_acik = true
+			Oturum.kaydet()
+			_bilgi.text = "Geliştirici paneli açıldı\n(oyunda sol üstteki ⚙)"
+
+
+func _merkez_ac() -> void:
+	var m := MERKEZ.new()
+	add_child(m)
+	m.bitti.connect(func() -> void: _goster(olustur))
+	_goster(ana)
+	ana.visible = false
+
+
+# ---------------- ayarlar ----------------
+func _ayar_kur() -> void:
+	UI.ahsap = true
+	_ayar_kur2()
+	UI.ahsap = false
+
+
+func _ayar_kur2() -> void:
+	var p := UI.ayar_kutusu(func() -> void: _goster(ana))
+	ayar_p = _merkez(p, 320)
+
+
+# ---------------- yeni oyun: gizli personel dosyası (tam ekran sicil formu) ----------------
+const KAGIT := Color("#d8ccb0")
+const MUREKKEP := Color("#2a221a")
+const KAGIT_KOYU := Color("#c4b794")
+var _sicil: RichTextLabel
+var _damga: Control
+var _basildi := false
+
+
+func _olustur_kur() -> void:
+	var kok := Control.new()
+	kok.set_anchors_preset(Control.PRESET_FULL_RECT)
+	add_child(kok)
+	olustur = kok
+	# kâğıt zemin + ince form çerçevesi
+	var z := ColorRect.new()
+	z.color = KAGIT
+	z.set_anchors_preset(Control.PRESET_FULL_RECT)
+	kok.add_child(z)
+	var cerceve := Panel.new()
+	cerceve.set_anchors_preset(Control.PRESET_FULL_RECT)
+	cerceve.offset_left = 8
+	cerceve.offset_top = 8
+	cerceve.offset_right = -8
+	cerceve.offset_bottom = -8
+	cerceve.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	cerceve.add_theme_stylebox_override("panel", UI.kutu(Color(0, 0, 0, 0), Color(0.165, 0.133, 0.1, 0.4), 2))
+	kok.add_child(cerceve)
+
+	var sc := ScrollContainer.new()
+	sc.set_anchors_preset(Control.PRESET_FULL_RECT)
+	sc.offset_top = 62
+	sc.offset_bottom = -84
+	sc.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	kok.add_child(sc)
+	var m := MarginContainer.new()
+	m.add_theme_constant_override("margin_left", 20)
+	m.add_theme_constant_override("margin_right", 20)
+	m.add_theme_constant_override("margin_bottom", 24)
+	m.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	sc.add_child(m)
+	var v := VBoxContainer.new()
+	v.add_theme_constant_override("separation", 10)
+	m.add_child(v)
+
+	var geri := UI.dugme("← Geri", false, 38, 13)
+	UI.stil(geri, KAGIT_KOYU, MUREKKEP)
+	geri.position = Vector2(14, 14)
+	geri.custom_minimum_size.x = 84
+	geri.size = Vector2(84, 38)
+	geri.pressed.connect(func() -> void: _goster(ana))
+	kok.add_child(geri)
+
+	# başlık
+	var bas := UI.etiket("PERSONEL SİCİL FORMU", 20, MUREKKEP, 900)
+	bas.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	bas.add_theme_color_override("font_shadow_color", Color(0, 0, 0, 0))
+	v.add_child(bas)
+	var cizgi := ColorRect.new()
+	cizgi.color = MUREKKEP
+	cizgi.custom_minimum_size = Vector2(0, 2)
+	v.add_child(cizgi)
+
+	# fotoğraf kutusu (canlı 3B karakter) + form satırları
+	var ust := HBoxContainer.new()
+	ust.add_theme_constant_override("separation", 12)
+	ust.add_child(_onizleme_kur())
+	_sicil = RichTextLabel.new()
+	_sicil.bbcode_enabled = true
+	_sicil.fit_content = true
+	_sicil.scroll_active = false
+	_sicil.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_sicil.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_sicil.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	_sicil.add_theme_color_override("default_color", MUREKKEP)
+	_sicil.add_theme_font_override("normal_font", HUD.yazi_tipi(700))
+	_sicil.add_theme_font_override("bold_font", HUD.yazi_tipi(900))
+	_sicil.add_theme_font_size_override("normal_font_size", 14)
+	_sicil.add_theme_font_size_override("bold_font_size", 14)
+	ust.add_child(_sicil)
+	v.add_child(ust)
+
+	# ad (form çizgisi)
+	_isim = LineEdit.new()
+	_isim.text = ""
+	_isim.placeholder_text = "Adını yaz"
+	_isim.max_length = 16
+	_isim.custom_minimum_size = Vector2(0, 44)
+	_isim.add_theme_font_override("font", HUD.yazi_tipi(800))
+	_isim.add_theme_font_size_override("font_size", 18)
+	_isim.add_theme_color_override("font_color", MUREKKEP)
+	_isim.add_theme_color_override("caret_color", MUREKKEP)
+	_isim.add_theme_color_override("font_placeholder_color", Color(0.16, 0.13, 0.1, 0.45))
+	var cs_n := StyleBoxFlat.new()
+	cs_n.bg_color = Color(0, 0, 0, 0)
+	cs_n.border_width_bottom = 2
+	cs_n.border_color = MUREKKEP
+	cs_n.content_margin_left = 2
+	cs_n.content_margin_right = 2
+	_isim.add_theme_stylebox_override("normal", cs_n)
+	_isim.add_theme_stylebox_override("focus", cs_n)
+	_isim.text_changed.connect(func(t: String) -> void:
+		Oturum.ad = t
+		_sicil_yaz())
+	_isim.gui_input.connect(_isim_dokun)
+	v.add_child(_isim)
+
+	var cs := HBoxContainer.new()
+	cs.add_theme_constant_override("separation", 6)
+	for c in [["m", "Erkek"], ["f", "Kadın"]]:
+		var b := UI.dugme(c[1], false, 40, 14)
+		b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		b.pressed.connect(func() -> void:
+			Oturum.cins = c[0]
+			_yenile())
+		cs.add_child(b)
+		_cins_dugmeleri.append([c[0], b])
+	v.add_child(cs)
+
+
+	var izgara := GridContainer.new()
+	izgara.columns = 3
+	izgara.add_theme_constant_override("h_separation", 6)
+	izgara.add_theme_constant_override("v_separation", 6)
+	for i in Oturum.MESLEKLER.size():
+		var j: Dictionary = Oturum.MESLEKLER[i]
+		var b := UI.dugme(j.n, false, 46, 12)
+		b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		b.pressed.connect(func() -> void:
+			Oturum.meslek_i = i
+			_yenile())
+		izgara.add_child(b)
+		_meslek_dugmeleri.append(b)
+	v.add_child(izgara)
+
+	# meslek açıklaması: artı (yeşil) ve eksi (kırmızı)
+	var hp := PanelContainer.new()
+	var hs := UI.kutu(Color(0.165, 0.133, 0.1, 0.08), Color(0.165, 0.133, 0.1, 0.25), 1)
+	hs.content_margin_left = 12
+	hs.content_margin_right = 12
+	hs.content_margin_top = 10
+	hs.content_margin_bottom = 10
+	hp.add_theme_stylebox_override("panel", hs)
+	var hv := VBoxContainer.new()
+	hv.add_theme_constant_override("separation", 8)
+	hp.add_child(hv)
+	_hikaye = UI.etiket("", 13, MUREKKEP, 600)
+	_hikaye.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	hv.add_child(_hikaye)
+	_yetenek = UI.etiket("", 13, Color("#3d5410"), 800)
+	_yetenek.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	hv.add_child(_yetenek)
+	_eksi = UI.etiket("", 13, Color("#8a1f12"), 800)
+	_eksi.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	hv.add_child(_eksi)
+	for e in [_hikaye, _yetenek, _eksi]:
+		e.add_theme_color_override("font_shadow_color", Color(0, 0, 0, 0))
+	v.add_child(hp)
+
+	var alt := ColorRect.new()
+	alt.color = KAGIT
+	alt.anchor_top = 1.0
+	alt.anchor_bottom = 1.0
+	alt.anchor_right = 1.0
+	alt.offset_top = -84
+	kok.add_child(alt)
+	var alt_cizgi := ColorRect.new()
+	alt_cizgi.color = Color(0.165, 0.133, 0.1, 0.4)
+	alt_cizgi.anchor_top = 1.0
+	alt_cizgi.anchor_bottom = 1.0
+	alt_cizgi.anchor_right = 1.0
+	alt_cizgi.offset_top = -84
+	alt_cizgi.offset_bottom = -82
+	kok.add_child(alt_cizgi)
+	var basla := UI.dugme("Dosyayı onayla", true, 56, 17)
+	UI.stil(basla, MUREKKEP, KAGIT)
+	basla.anchor_top = 1.0
+	basla.anchor_bottom = 1.0
+	basla.anchor_right = 1.0
+	basla.offset_left = 20
+	basla.offset_right = -20
+	basla.offset_top = -70
+	basla.offset_bottom = -14
+	basla.pressed.connect(_onayla)
+	kok.add_child(basla)
+
+	# ONAYLANDI mührü (çapraz, formun üstüne vurur)
+	_damga = PanelContainer.new()
+	_damga.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	var ds := StyleBoxFlat.new()
+	ds.bg_color = Color(0.91, 0.86, 0.75, 0.12)
+	ds.set_border_width_all(5)
+	ds.border_color = Color("#c23b2a")
+	ds.set_corner_radius_all(6)
+	ds.content_margin_left = 16
+	ds.content_margin_right = 16
+	ds.content_margin_top = 8
+	ds.content_margin_bottom = 8
+	_damga.add_theme_stylebox_override("panel", ds)
+	var dl := UI.etiket("ONAYLANDI", 42, Color("#c23b2a"), 900)
+	dl.add_theme_color_override("font_shadow_color", Color(0, 0, 0, 0))
+	_damga.add_child(dl)
+	_damga.visible = false
+	kok.add_child(_damga)
+	_yenile()
+
+
+func _onayla() -> void:
+	if _basildi:
+		return
+	_basildi = true
+	_damga.visible = true
+	_damga.modulate.a = 0.0
+	await get_tree().process_frame
+	_damga.pivot_offset = _damga.size * 0.5
+	_damga.rotation = deg_to_rad(-48.0)
+	_damga.position = (olustur.size - _damga.size) * 0.5 + Vector2(10, -30)
+	_damga.scale = Vector2(2.6, 2.6)
+	var tw := create_tween().set_parallel(true)
+	tw.tween_property(_damga, "scale", Vector2.ONE, 0.32).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+	tw.tween_property(_damga, "modulate:a", 0.95, 0.2)
+	if OS.has_feature("android") or OS.has_feature("ios"):
+		Input.vibrate_handheld(40)
+	await get_tree().create_timer(1.15).timeout
+	_basildi = false
+	_basla()
+
+
+func _kutu_yaz(n: int, s: int) -> String:
+	var t := ""
+	for i in n:
+		t += "[lb]X[rb]" if i == s else "[lb] [rb]"
+	return t
+
+
+func _sicil_yaz() -> void:
+	if _sicil == null:
+		return
+	var ad := _isim.text.strip_edges()
+	if ad == "":
+		ad = "........"
+	ad = ad.replace("[", "[lb]")
+	var cins := "[lb]X[rb] Erkek  [lb] [rb] Kadın" if Oturum.cins == "m" else "[lb] [rb] Erkek  [lb]X[rb] Kadın"
+	var mes: String = str(Oturum.meslek().n).replace("i", "İ").to_upper()
+	_sicil.text = "Adı: [u]%s[/u]\nCinsiyet: %s\nKılıf meslek: [b]%s[/b]" % [ad, cins, mes]
+
+
+func _renk_satiri(ad: String, renkler: Array, liste: Array, sec: Callable) -> Control:
+	var h := HBoxContainer.new()
+	h.add_theme_constant_override("separation", 8)
+	var l := UI.etiket(ad, 14, MUREKKEP, 800)
+	l.add_theme_color_override("font_shadow_color", Color(0, 0, 0, 0))
+	l.custom_minimum_size.x = 46
+	h.add_child(l)
+	for i in renkler.size():
+		var b := Button.new()
+		b.custom_minimum_size = Vector2(38, 34)
+		b.focus_mode = Control.FOCUS_NONE
+		b.pressed.connect(func() -> void: sec.call(i))
+		h.add_child(b)
+		liste.append([Color(renkler[i]), b])
+	return h
+
+
+## Telefonda (web) ekran klavyesi açılmıyor: dokununca tarayıcının kendi isim kutusunu aç
+func _isim_dokun(e: InputEvent) -> void:
+	if not OS.has_feature("web"):
+		return
+	var dokundu: bool = (e is InputEventScreenTouch and e.pressed) or (e is InputEventMouseButton and e.pressed and e.button_index == MOUSE_BUTTON_LEFT)
+	if not dokundu:
+		return
+	get_viewport().set_input_as_handled()
+	_isim.release_focus()
+	var simdi := Time.get_ticks_msec()
+	if simdi - _isim_son < 1500:
+		return   # dokunma + taklit fare olayı iki kez gelir
+	_isim_son = simdi
+	var js := "window.prompt('Adın nedir?', %s)" % JSON.stringify(_isim.text)
+	var r = JavaScriptBridge.eval(js)
+	_isim_son = Time.get_ticks_msec()
+	if r == null:
+		return
+	var t := str(r).strip_edges().substr(0, 16)
+	_isim.text = t
+	Oturum.ad = t
+	_sicil_yaz()
+
+
+func _onizleme_kur() -> Control:
+	var kap := SubViewportContainer.new()
+	kap.custom_minimum_size = Vector2(104, 142)
+	kap.stretch = true
+	kap.mouse_filter = Control.MOUSE_FILTER_STOP
+	kap.gui_input.connect(_don_giris)
+	var vp := SubViewport.new()
+	vp.own_world_3d = true
+	vp.transparent_bg = true
+	vp.msaa_3d = Viewport.MSAA_2X
+	kap.add_child(vp)
+	var cam := Camera3D.new()
+	cam.fov = 38
+	cam.position = Vector3(0, 1.0, 3.6)
+	vp.add_child(cam)
+	cam.look_at_from_position(Vector3(0, 0.84, 1.7), Vector3(0, 0.77, 0))
+	_onizleme = Node3D.new()
+	vp.add_child(_onizleme)
+	if "--kpng" in OS.get_cmdline_user_args():
+		kap.stretch = false
+		vp.size = Vector2i(600, 900)
+		cam.look_at_from_position(Vector3(0, 0.95, 4.0), Vector3(0, 0.9, 0))
+		get_tree().create_timer(2.0).timeout.connect(func() -> void:
+			vp.get_texture().get_image().save_png("/tmp/karakter.png")
+			get_tree().quit())
+	var cerc := PanelContainer.new()
+	cerc.add_theme_stylebox_override("panel", UI.kutu(Color("#6a5a3a"), MUREKKEP, 2))
+	cerc.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	var arka := TextureRect.new()
+	arka.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	arka.texture = load("res://varliklar/arayuz/sicil_orman.jpg")
+	arka.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
+	arka.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	arka.modulate = Color(1.0, 1.0, 1.0)
+	var sm := ShaderMaterial.new()
+	sm.shader = load("res://shaderlar/sicil_hareket.gdshader")
+	arka.material = sm
+	cerc.add_child(arka)
+	var golge := Control.new()
+	golge.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	golge.draw.connect(func() -> void:
+		var w := golge.size.x
+		var h := golge.size.y
+		var pts := PackedVector2Array()
+		for i in 32:
+			var a := TAU * i / 32.0
+			pts.append(Vector2(w * 0.5 + cos(a) * w * 0.26, h * 0.865 + sin(a) * h * 0.035))
+		golge.draw_colored_polygon(pts, Color(0, 0, 0, 0.55)))
+	golge.resized.connect(golge.queue_redraw)
+	cerc.add_child(golge)
+	var km := ShaderMaterial.new()
+	km.shader = load("res://shaderlar/sicil_karakter.gdshader")
+	kap.material = km
+	cerc.add_child(kap)
+	var sis := ColorRect.new()
+	sis.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	var sm2 := ShaderMaterial.new()
+	sm2.shader = load("res://shaderlar/sicil_sis.gdshader")
+	sis.material = sm2
+	cerc.add_child(sis)
+	return cerc
+
+
+func _onizleme_ciz() -> void:
+	for c in _onizleme.get_children():
+		c.queue_free()
+	var k := KARAKTER.new()
+	_onizleme.add_child(k)
+	k.ten = Color(Oturum.CILTLER[Oturum.cilt_i])
+	k.sac = Color(Oturum.SACLAR[Oturum.sac_i])
+	k.yaw = _donus
+	k.kur(Oturum.cins, Oturum.meslek_id(), false, true)
+	k.poz()
+	k.name = "k"
+
+
+func _yenile() -> void:
+	var j: Dictionary = Oturum.meslek()
+	for i in _meslek_dugmeleri.size():
+		var b: Button = _meslek_dugmeleri[i]
+		var sec := i == Oturum.meslek_i
+		UI.stil(b, Color(Oturum.MESLEKLER[i].ic) if sec else KAGIT_KOYU, Color.WHITE if sec else MUREKKEP)
+	for c in _cins_dugmeleri:
+		var sec: bool = c[0] == Oturum.cins
+		UI.stil(c[1], MUREKKEP if sec else KAGIT_KOYU, KAGIT if sec else MUREKKEP)
+	for pair in [[_cilt_dugmeleri, Oturum.cilt_i], [_sac_dugmeleri, Oturum.sac_i]]:
+		for i in pair[0].size():
+			var d: Array = pair[0][i]
+			var b: Button = d[1]
+			var sb := UI.kutu(d[0], MUREKKEP if i == pair[1] else Color(0.165, 0.133, 0.1, 0.35), 4 if i == pair[1] else 2)
+			for n in ["normal", "hover", "pressed", "focus"]:
+				b.add_theme_stylebox_override(n, sb)
+	_hikaye.text = j.story
+	_yetenek.text = "%s\n%s" % [j.ab, j.abd]
+	_eksi.text = "− %s\n%s" % [j.eksi, j.eksid]
+	_sicil_yaz()
+	_onizleme_ciz()
+
+
+func _basla() -> void:
+	Oturum.ad = _isim.text.strip_edges() if _isim.text.strip_edges() != "" else "Hayatta Kalan"
+	Oturum.giris = true
+	Oturum.devam = false
+	Oturum.ogretici = false
+	Oturum.bolge_ad = ""
+	Oturum.kayit_sil()
+	Oturum.kaydet()
+	get_tree().change_scene_to_file("res://sahneler/oyun.tscn")
+
+
+## Önizleme: sürükleme kapalı; karakter kendiliğinden hafifçe sağa sola döner (arkası görünmesin)
+func _don_giris(e: InputEvent) -> void:
+	if e is InputEventMouseMotion or e is InputEventScreenDrag:
+		get_viewport().set_input_as_handled()
+
+
+func _process(_dt: float) -> void:
+	if _onizleme and olustur.visible and _onizleme.has_node("k"):
+		var k: Node3D = _onizleme.get_node("k")
+		k.yaw = sin(Time.get_ticks_msec() * 0.0009) * 0.55
+		k.poz()  # nefes animasyonu + sağa sola dönüş
+
+
+func _ekran_kaydet() -> void:
+	var img := get_viewport().get_texture().get_image()
+	var yol := "/tmp/menu.png"
+	for a in OS.get_cmdline_user_args():
+		if a.begins_with("/") or a.contains(":"):
+			yol = a
+	img.save_png(yol)
+	print("ekran kaydedildi: ", yol)
+	get_tree().quit()

@@ -289,6 +289,7 @@ func _onayla() -> void:
 			o.envanter.erase(id)
 	insaat = {"k": k, "x": gx, "z": gz, "r": rot, "t": 0.0, "s": INSAAT_SURE.get(k, 8.0), "ic": o.ic, "px": o.px, "pz": o.pz}
 	iptal()
+	o.ipucu("Yanında dur: karakterin kendisi kuruyor.")
 	return
 
 
@@ -937,8 +938,52 @@ var insaat: Dictionary = {}
 const INSAAT_SURE := {"home": 20.0, "bed": 6.0, "chest": 5.0, "chest2": 7.0, "bench": 10.0, "fence": 15.0, "kumes": 12.0, "fire": 4.0, "garden": 10.0, "barikat": 15.0, "barikat3": 30.0}
 
 
+var _ic_kat: CanvasLayer
+var _ic_yazi: Label
+var _ic_cubuk: ProgressBar
+
+
+## Ekranın ortasında inşaat çubuğu: ne kuruluyor, kaç saniye kaldı, ne yapman gerekiyor
+func _insaat_paneli(yakin: bool) -> void:
+	if _ic_kat == null:
+		_ic_kat = CanvasLayer.new()
+		_ic_kat.layer = 12
+		o.add_child(_ic_kat)
+		var p := UI.panel(Color(0.1, 0.09, 0.07, 0.94))
+		p.anchor_left = 0.5
+		p.anchor_right = 0.5
+		p.offset_left = -140
+		p.offset_right = 140
+		p.offset_top = 262
+		p.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		_ic_kat.add_child(p)
+		var v := VBoxContainer.new()
+		v.add_theme_constant_override("separation", 6)
+		p.add_child(v)
+		_ic_yazi = UI.etiket("", 13, Color("#f0e6c8"), 800)
+		_ic_yazi.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		v.add_child(_ic_yazi)
+		_ic_cubuk = ProgressBar.new()
+		_ic_cubuk.custom_minimum_size = Vector2(250, 14)
+		_ic_cubuk.show_percentage = false
+		_ic_cubuk.max_value = 1.0
+		_ic_cubuk.step = 0.001
+		_ic_cubuk.add_theme_stylebox_override("background", UI.kutu(Color(0, 0, 0, 0.6), Color("#786c54"), 1))
+		_ic_cubuk.add_theme_stylebox_override("fill", UI.kutu(Color("#f0b04a"), Color("#f0b04a"), 0))
+		v.add_child(_ic_cubuk)
+	_ic_kat.visible = not insaat.is_empty()
+	if insaat.is_empty():
+		return
+	var kalan := ceili(maxf(0.0, float(insaat.s) - float(insaat.t)))
+	var ad := str(YAPILAR[insaat.k][0])
+	_ic_yazi.text = ("%s kuruluyor · %d sn\nYanında dur, kendisi yapılıyor" % [ad, kalan]) if yakin else ("%s yarım kaldı · %d sn\nDevam etmesi için yanına dön" % [ad, kalan])
+	_ic_cubuk.value = float(insaat.t) / float(insaat.s)
+
+
 func _insaat_kare(dt: float) -> void:
 	if insaat.is_empty():
+		if _ic_kat != null:
+			_ic_kat.visible = false
 		return
 	var yakin: bool = Vector2(o.px - float(insaat.x), o.pz - float(insaat.z)).length() < 5.0
 	if yakin:
@@ -947,10 +992,11 @@ func _insaat_kare(dt: float) -> void:
 		o.oyuncu.gun_a = 0.5 + 0.7 * absf(sin(insaat.t * 7.0))
 		if fmod(insaat.t, 0.45) < dt:
 			Ses.cal("place", 0.6)
-	o.ipucu("İnşa ediliyor %%%d" % int(100.0 * insaat.t / insaat.s) if yakin else "İnşaata yaklaş")
+	_insaat_paneli(yakin)
 	if insaat.t >= insaat.s:
 		var b := insaat
 		insaat = {}
+		_ic_kat.visible = false
 		o.oyuncu.tool_id = ""
 		_insaat_bitir(b)
 

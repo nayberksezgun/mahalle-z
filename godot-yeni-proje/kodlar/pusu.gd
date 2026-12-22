@@ -92,8 +92,9 @@ func _murat_kur() -> void:
 
 
 func _git(hx: float, hz: float, sp: float, dt: float) -> void:
-	var dx := hx - mx
-	var dz := hz - mz
+	var w: Vector2 = o.cit_yon.yol(mx, mz, hx, hz)
+	var dx := w.x - mx
+	var dz := w.y - mz
 	var d := maxf(0.001, sqrt(dx * dx + dz * dz))
 	var nx := mx + dx / d * sp * dt
 	var nz := mz + dz / d * sp * dt
@@ -175,7 +176,7 @@ func _konus() -> void:
 	var pn: String = str(Oturum.ad).to_upper()
 	var L := [
 		["MURAT", "Helikopter sesini duyunca bizi kurtarmaya geldiler sandım! Bu vadiye sıkışıp kaldık, kimse gelmiyordu."],
-		["MURAT", "Ama sen tek başınasınmış. Yaşıyorsun, o yeter. Rotor sesi kampa kadar geldi, bütün zombiler buraya aktı."],
+		["MURAT", "Ama sen tek başınaymışsın. Yaşıyorsun, o yeter. Rotor sesi kampa kadar geldi, bütün zombiler buraya aktı."],
 		[pn, "Tabancam vardı… ama mermim bitti. Hepsi üstüme geldi."],
 		["MURAT", "Kimsin sen? Nereden geldin?"],
 		[pn, "Kardeşim Atlas bu vadide kayboldu. Bir pilota yalvardım, beni helikopterle buraya bıraktı. Onu arıyorum."],
@@ -287,7 +288,8 @@ func _onden(hx: float, hz: float, dt: float) -> void:
 	if _takil > 2.0:
 		# ağaca / kayaya takıldıysa hedefe doğru boş bir noktaya atla
 		if _son_uzak - hd < 1.0 and _son_uzak > 0.0:
-			var yon := Vector2(hx - mx, hz - mz).normalized()
+			var w: Vector2 = o.cit_yon.yol(mx, mz, hx, hz)
+			var yon := Vector2(w.x - mx, w.y - mz).normalized()
 			for k in range(3, 14):
 				var p := Vector2(mx, mz) + yon * minf(k * 0.5, hd)
 				if o.bos_mu(p.x, p.y, 0.3):
@@ -372,7 +374,7 @@ func _yoldas(dt: float) -> void:
 		var hx: float = o.kamp_yon.elif_x
 		var hz: float = o.kamp_yon.elif_z
 		_onden(hx, hz, dt)
-		if Vector2(hx - mx, hz - mz).length() < 31.0 and Vector2(o.px - mx, o.pz - mz).length() < 7.0:
+		if Vector2(hx - mx, hz - mz).length() < 15.0 and Vector2(o.px - mx, o.pz - mz).length() < 7.0:
 			_ciz()
 			_yaralan()
 			return

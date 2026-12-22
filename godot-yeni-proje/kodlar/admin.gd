@@ -107,6 +107,13 @@ const TESTLER := [
 		["g30", "Hatice’yle konuşunca Murat Elif izine götürüyor, yolda gece olup yaralanıyor"],
 		["g31", "Baraka kurunca Murat yanında yatıyor, sabah oluyor"],
 		["g32", "Baraka kurmadan Elif bulunamıyor; sonrasında enkazda bulunuyor"],
+		["g33", "Ad yazmadan Yeni Oyun başlamıyor, ad soruyor"],
+		["g34", "Alttaki 1-2-3 kutuları üst üste binmiyor"],
+		["g35", "Üretim listesinde kıyafet ve çantaların kendi ikonu var (el yok)"],
+		["g36", "Elde balta ile yürürken sallanmıyor (eğilince de)"],
+		["g37", "Baraka kurarken süre çubuğu ve ne yapacağın yazıyor"],
+		["g38", "Kamplar çitli: kapıdan giriliyor, zombi giremiyor, nöbetçi vuruyor"],
+		["g39", "Murat yolun ileri kısmında yaralanıyor (kamptan çıkar çıkmaz değil), kapıdan geçiyor"],
 		["g11", "Baraka, yatak, tezgâh, çit, kamp ateşi yeni voxel modelleriyle görünüyor"],
 	]],
 	["Kayıt", [

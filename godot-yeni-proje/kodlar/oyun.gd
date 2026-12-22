@@ -22,6 +22,7 @@ const PUSU := preload("res://kodlar/pusu.gd")
 const KOPEK := preload("res://kodlar/kopek.gd")
 const VAHSI := preload("res://kodlar/vahsi.gd")
 const KAMP := preload("res://kodlar/kamp.gd")
+const CIT := preload("res://kodlar/cit.gd")
 const BALIK := preload("res://kodlar/balik.gd")
 const HAVA := preload("res://kodlar/hava.gd")
 const YAGMA := preload("res://kodlar/yagma.gd")
@@ -85,6 +86,7 @@ var kirli_t := 0.0
 var zombi_yon: Node
 var npc_yon: Node
 var kamp_yon: Node
+var cit_yon: Node
 var vahsi_yon: Node
 var kopek_yon: Node
 var baskin_yon: Node
@@ -205,6 +207,9 @@ func _ready() -> void:
 	insa_yon = INSA.new()
 	add_child(insa_yon)
 	insa_yon.kur(self)
+	cit_yon = CIT.new()
+	add_child(cit_yon)
+	cit_yon.kur(self)
 	if bolge == "hapishane" or bolge.begins_with("hapis_"):
 		HAPIS.kur(self)
 	hava_yon = HAVA.new()
@@ -3748,6 +3753,7 @@ func _process(delta: float) -> void:
 		kopek_yon.kare(dt)
 		baskin_yon.kare(dt)
 		pusu_yon.kare(dt)
+		cit_yon.kare(dt)
 	bina_yon.kare(dt)
 	_mizrak_kare(dt)
 	insa_yon.kare(dt)

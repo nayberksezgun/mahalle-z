@@ -1208,7 +1208,7 @@ func _tarif_satiri(r: Dictionary, ata: Control) -> Control:
 	var h := HBoxContainer.new()
 	h.add_theme_constant_override("separation", 8)
 	p.add_child(h)
-	h.add_child(_ikon_kutu(str(r.sonuc) if r.tur != "gear" else "el"))
+	h.add_child(_ikon_kutu(str(r.sonuc) if r.tur != "gear" else "g_%s%d" % [r.sonuc, int(r.adet)]))
 	var v := VBoxContainer.new()
 	v.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	v.add_theme_constant_override("separation", 3)
@@ -1298,8 +1298,8 @@ func _slotlar_kur() -> void:
 		b.anchor_right = 1.0
 		b.anchor_top = 1.0
 		b.anchor_bottom = 1.0
-		b.offset_left = -4 - (3 - i) * 40 - 0
-		b.offset_right = b.offset_left + 36
+		b.offset_left = -4 - (3 - i) * 44
+		b.offset_right = b.offset_left + 38
 		b.offset_top = -86
 		b.offset_bottom = -48
 		var sb := UI.kutu(Color(0.12, 0.1, 0.07, 0.88), Color("#786c54"), 2)
@@ -1309,6 +1309,7 @@ func _slotlar_kur() -> void:
 		b.icon_alignment = HORIZONTAL_ALIGNMENT_CENTER
 		b.vertical_icon_alignment = VERTICAL_ALIGNMENT_TOP
 		b.add_theme_constant_override("icon_max_width", 22)
+		b.clip_text = true   # uzun ad kutuyu büyütüp yandakinin üstüne binmesin
 		b.add_theme_font_override("font", HUD.yazi_tipi(800))
 		b.add_theme_font_size_override("font_size", 9)
 		b.add_theme_color_override("font_color", Color("#d8cfae"))
@@ -1424,7 +1425,7 @@ func _slot_guncelle(dt: float) -> void:
 		else:
 			b.icon = ESYA.ikon(str(t.id))
 			var d: Dictionary = ESYA.ALET[t.id]
-			b.text = "%d" % ceili(t.dur) if d.max > 0 else str(d.n).left(6)
+			b.text = "%d" % ceili(t.dur) if d.max > 0 else ""
 			b.modulate = Color(1, 1, 1, 1)
 			var sec_b: bool = o.aletler[o.alet_i] == t
 			b.add_theme_stylebox_override("normal", UI.kutu(Color(0.2, 0.16, 0.08, 0.9) if sec_b else Color(0.12, 0.1, 0.07, 0.88), Color("#f0b04a") if sec_b else Color("#786c54"), 2))

@@ -159,6 +159,10 @@ func kare(dt: float) -> void:
 			elif_z = o.pz - o.fz * 1.6
 		elif dd > 2.2:
 			var sp := minf(3.2, 1.6 + dd * 0.35) * dt
+			var w: Vector2 = o.cit_yon.yol(elif_x, elif_z, o.px, o.pz)
+			dx = w.x - elif_x
+			dz = w.y - elif_z
+			dd = maxf(0.001, sqrt(dx * dx + dz * dz))
 			var nx := elif_x + dx / dd * sp
 			var nz := elif_z + dz / dd * sp
 			if o.bos_mu(nx, nz, 0.25):

@@ -165,7 +165,7 @@ func _ana_kur2() -> void:
 	_bilgi = UI.etiket("", 12, Color("#c9bfa6"))
 	_bilgi.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	v.add_child(_bilgi)
-	var surum := UI.etiket("v0.2.181 · 2026-12-22", 11, Color("#f1e8d6"), 600)
+	var surum := UI.etiket("v0.2.182 · 2026-12-22", 11, Color("#f1e8d6"), 600)
 	surum.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	surum.modulate = Color(1, 1, 1, 0.8)
 	_golge(surum)
@@ -505,6 +505,10 @@ func _isim_dokun(e: InputEvent) -> void:
 	if simdi - _isim_son < 1500:
 		return   # dokunma + taklit fare olayı iki kez gelir
 	_isim_son = simdi
+	_isim_sor()
+
+
+func _isim_sor() -> void:
 	var js := "window.prompt('Adın nedir?', %s)" % JSON.stringify(_isim.text)
 	var r = JavaScriptBridge.eval(js)
 	_isim_son = Time.get_ticks_msec()
@@ -616,7 +620,21 @@ func _yenile() -> void:
 
 
 func _basla() -> void:
-	Oturum.ad = _isim.text.strip_edges() if _isim.text.strip_edges() != "" else "Hayatta Kalan"
+	if _isim.text.strip_edges() == "":
+		# adsız başlanmaz: kutuyu işaretle, adı sor
+		_isim.placeholder_text = "Önce adını yaz!"
+		_isim.add_theme_color_override("font_placeholder_color", Color("#b3261e"))
+		var tw := create_tween()
+		for i in 3:
+			tw.tween_property(_isim, "modulate", Color(1, 0.45, 0.4), 0.12)
+			tw.tween_property(_isim, "modulate", Color.WHITE, 0.12)
+		if OS.has_feature("web"):
+			_isim_sor()
+		else:
+			_isim.grab_focus()
+		if _isim.text.strip_edges() == "":
+			return
+	Oturum.ad = _isim.text.strip_edges()
 	Oturum.giris = true
 	Oturum.devam = false
 	Oturum.ogretici = false

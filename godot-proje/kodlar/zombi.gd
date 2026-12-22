@@ -350,12 +350,16 @@ func _insan(q: Dictionary, dt: float, d: float, dx: float, dz: float) -> Array:
 
 
 # ---------------- hareket ----------------
+func _kamp_dis(q: Dictionary, x: float, z: float) -> bool:
+	return o.cit_yon == null or q.has("insan") or q.has("dalgaz") or not o.cit_yon.icinde(x, z)
+
+
 func _git(q: Dictionary, mx: float, mz: float) -> bool:
 	var m := false
-	if mx != 0.0 and _bos(q.x + mx, q.z):
+	if mx != 0.0 and _bos(q.x + mx, q.z) and _kamp_dis(q, q.x + mx, q.z):
 		q.x += mx
 		m = true
-	if mz != 0.0 and _bos(q.x, q.z + mz):
+	if mz != 0.0 and _bos(q.x, q.z + mz) and _kamp_dis(q, q.x, q.z + mz):
 		q.z += mz
 		m = true
 	return m
