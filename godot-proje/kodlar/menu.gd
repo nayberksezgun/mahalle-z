@@ -123,7 +123,7 @@ func _ana_kur2() -> void:
 	sp.texture = preload("res://varliklar/tabela_slogan.png")
 	sp.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	sp.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
-	sp.custom_minimum_size = Vector2(260, 118)
+	sp.custom_minimum_size = Vector2(190, 86)
 	sp.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
 	v.add_child(sp)
 	var bosluk := Control.new()
@@ -165,7 +165,7 @@ func _ana_kur2() -> void:
 	_bilgi = UI.etiket("", 12, Color("#c9bfa6"))
 	_bilgi.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	v.add_child(_bilgi)
-	var surum := UI.etiket("v0.2.170 · 2026-12-21", 11, Color("#f1e8d6"), 600)
+	var surum := UI.etiket("v0.2.171 · 2026-12-21", 11, Color("#f1e8d6"), 600)
 	surum.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	surum.modulate = Color(1, 1, 1, 0.8)
 	_golge(surum)

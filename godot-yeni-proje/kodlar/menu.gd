@@ -142,7 +142,7 @@ func _ana_kur2() -> void:
 	sp.texture = preload("res://varliklar/tabela_slogan.png")
 	sp.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	sp.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
-	sp.custom_minimum_size = Vector2(260, 118)
+	sp.custom_minimum_size = Vector2(190, 86)
 	sp.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
 	v.add_child(sp)
 	var bosluk := Control.new()
