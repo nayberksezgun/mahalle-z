@@ -98,6 +98,11 @@ const TESTLER := [
 		["g21", "Link paylaşınca görselli önizleme; ana ekrana ekleyince yanan Z ikonu"],
 		["g22", "Ayarlar > Hata bildir: sürüm ve cihaz bilgisi kopyalanabilir pencerede çıkıyor"],
 		["g23", "Açılışta Godot logosu yerine yalnız yanan Z harfli yükleme ekranı (ateş, kıvılcım, duman, deniz, yıldız hareketli) ve yüzdeli çubuk görünüyor"],
+		["g24", "Ölüp yeniden doğunca suyun/nehrin içinde ya da dibinde doğmuyor"],
+		["g25", "Su kenarında düğme yazısı İÇ (boş konserve varsa DOLDUR)"],
+		["g26", "Yeni oyunda tabanca elde başlıyor"],
+		["g27", "Yeni oyunda öğretici görevleri yok; sağda GÖREVLER başlığıyla hikâye görevi"],
+		["g28", "iPhone: joystick takılı kalmıyor, parmağı kaldırınca karakter duruyor"],
 		["g11", "Baraka, yatak, tezgâh, çit, kamp ateşi yeni voxel modelleriyle görünüyor"],
 	]],
 	["Kayıt", [

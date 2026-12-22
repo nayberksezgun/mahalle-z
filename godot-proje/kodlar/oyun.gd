@@ -234,8 +234,10 @@ func _ready() -> void:
 		HAPIS.sonra(self)
 	if "--giris" in args:
 		Oturum.giris = true
-	if not _bayrak.has("tutI"):
-		_bayrak["tutI"] = 0 if (Oturum.giris or bolge == "ogretici") else 99
+	if bolge != "ogretici":
+		_bayrak["tutI"] = 99   # öğretici görevleri yalnız Öğretici alanında
+	elif not _bayrak.has("tutI"):
+		_bayrak["tutI"] = 0
 	if bolge == "ogretici":
 		_ogr_bx = px
 		_ogr_bz = pz
@@ -1263,6 +1265,7 @@ func _hizli_basla() -> void:
 	fz = 1.0
 	var j: Dictionary = Oturum.meslek()
 	aletler.append({"id": "tabanca", "dur": 0.0})
+	alet_i = aletler.size() - 1
 	pusu_yon.basla()
 	envanter["sarjor"] = 2
 	get_tree().create_timer(0.7).timeout.connect(func() -> void: ipucu("Vadi… Telsiz sustu. Önce hayatta kalmalıyım."))
@@ -1518,6 +1521,34 @@ func _joy_ciz(dx: float, dy: float) -> void:
 	knob.position = Vector2(joy_x0 - 25 + dx, joy_y0 - 25 + dy)
 
 
+var _joy_bos := 0.0
+
+
+## iPhone Safari bazen parmağın kalkışını bildirmiyor: tarayıcıdaki gerçek dokunuşlarla karşılaştır
+func _joy_denetle(dt: float) -> void:
+	if not OS.has_feature("web"):
+		return
+	# dinleyici ilk kareden kurulur ki ilk dokunuş da sayılsın
+	JavaScriptBridge.eval("""if (!window.__mzIzle) { window.__mzIzle = 1; window.__mzSol = -1; window.__mzSag = -1; var D = {};
+		var g = function (e) { var i, t, n = {}, a = 0, b = 0;
+			if (e.type === 'touchstart') { for (i = 0; i < e.changedTouches.length; i++) { t = e.changedTouches[i]; D[t.identifier] = t.clientX / window.innerWidth; } }
+			for (i = 0; i < e.touches.length; i++) { t = e.touches[i]; if (t.identifier in D) { n[t.identifier] = D[t.identifier]; if (D[t.identifier] < 0.45) a++; if (D[t.identifier] > 0.55) b++; } }
+			D = n; window.__mzSol = a; window.__mzSag = b; };
+		['touchstart', 'touchend', 'touchcancel', 'touchmove'].forEach(function (k) { window.addEventListener(k, g, { capture: true, passive: true }); });
+		window.addEventListener('blur', function () { D = {}; window.__mzSol = 0; window.__mzSag = 0; }); }""", true)
+	if not joy_on:
+		_joy_bos = 0.0
+		return
+	var n = JavaScriptBridge.eval("window.__mzSag" if Oturum.ayar.sol else "window.__mzSol", true)
+	_joy_bos = _joy_bos + dt if n != null and int(n) == 0 else 0.0
+	if _joy_bos > 0.2:
+		joy_on = false
+		joy_id = -1
+		joy_dx = 0
+		joy_dy = 0
+		_joy_eve()
+
+
 ## Konuşma kutusu gibi arayüz parmağın kalkışını yutarsa joystik basılı kalmasın
 func _input(ev: InputEvent) -> void:
 	if joy_on and ev is InputEventScreenTouch and not ev.pressed and ev.index == joy_id:
@@ -1548,7 +1579,7 @@ func _unhandled_input(ev: InputEvent) -> void:
 				return
 	if ev is InputEventScreenTouch:
 		var e := _ekran()
-		if ev.pressed and not joy_on:
+		if ev.pressed and (not joy_on or ev.index != joy_id):   # takılı kalan parmağın yerine yeni dokunuş geçer
 			if (ev.position.x > e.x * 0.58 if Oturum.ayar.sol else ev.position.x < e.x * 0.42) and ev.position.y > e.y * 0.3:
 				joy_on = true
 				joy_id = ev.index
@@ -1862,10 +1893,10 @@ func dg_goster() -> void:
 		mq = ana_gorev()
 	var gunluk := "Günlük hedef: %s %s" % [g.t, "✓" if int(d.ok) == 1 else "%d/%d" % [int(d.p), int(g.n)]]
 	if mq.is_empty():
-		dg_chip.text = gunluk
+		dg_chip.text = "GÖREVLER\n" + gunluk
 	else:
 		var ad := str(mq.t).replace("ÖĞRETİCİ ", "")
-		dg_chip.text = ad + (("\n" + str(mq.h) + "\n" + gunluk) if dg_acik else "")
+		dg_chip.text = "GÖREVLER\n" + ad + (("\n" + str(mq.h) + "\n" + gunluk) if dg_acik else "")
 	dg_chip.add_theme_color_override("font_color", Color("#9ad07a") if int(d.ok) == 1 and mq.is_empty() else KREM_Y)
 
 
@@ -2439,7 +2470,7 @@ func _yeniden_dog() -> void:
 			var mg := 26.0 if i < 300 else 8.0
 			var xx := mg + randf() * (nn - 2.0 * mg)
 			var zz := mg + randf() * (nn - 2.0 * mg)
-			if bos_mu(xx, zz, 0.4) and (not _bayrak.has("olum") or Vector2(xx - ox, zz - oz).length() > 14.0):
+			if bos_mu(xx, zz, 0.4) and not _su_yani(xx, zz) and (not _bayrak.has("olum") or Vector2(xx - ox, zz - oz).length() > 14.0):
 				px = xx
 				pz = zz
 				ok = true
@@ -3334,6 +3365,21 @@ func _jsandik_kur() -> void:
 	yagma_yon.liste.append(_jsandik)
 
 
+## Nokta ya da yakın çevresi su mu (deniz, nehir, gölet)
+func _su_yani(x: float, z: float) -> bool:
+	var p: Dictionary = veri.pond
+	if p and not p.is_empty() and Vector2((x - float(p.x)) / (float(p.rx) + 3.0), (z - float(p.z)) / (float(p.rz) + 3.0)).length() < 1.0:
+		return true
+	for d in [0.0, 1.5, 3.0]:
+		for i in 8:
+			var a := float(i) / 8.0 * TAU
+			var xx: float = x + cos(a) * d
+			var zz: float = z + sin(a) * d
+			if denizde(xx, zz) or (nehir_yon != null and nehir_yon.var_mi and nehir_yon.su_icinde(xx, zz)):
+				return true
+	return false
+
+
 func _serbest_yer() -> void:
 	var r := 0.5
 	while r < 6.0:
@@ -3624,6 +3670,7 @@ func _process(delta: float) -> void:
 		joy_dx = 0
 		joy_dy = 0
 		_joy_eve()
+	_joy_denetle(dt)
 	var mx := joy_dx
 	var mz := joy_dy
 	if Input.is_physical_key_pressed(KEY_A) or Input.is_physical_key_pressed(KEY_LEFT):
@@ -3718,6 +3765,7 @@ func _process(delta: float) -> void:
 	# arayüz
 	var yakin = en_yakin_etkilesim()
 	halka.visible = yakin != null
+	el_yazi.text = ("DOLDUR" if int(envanter.get("bosKonserve", 0)) > 0 else "İÇ") if yakin != null and yakin.has("su") else "AL"
 	if yakin:
 		halka.transform = Transform3D(Basis(Vector3.UP, tt).scaled(Vector3(0.6, 1, 0.6)), Vector3(yakin.x, 0, yakin.z))
 		halka_mat.albedo_color.a = 0.31 + sin(tt * 5) * 0.05
