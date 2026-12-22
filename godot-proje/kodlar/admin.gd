@@ -133,7 +133,12 @@ const TESTLER := [
 	["g56", "Sessiz Vadi: nehir aşağı alındı, karşı taraf geniş ve boş, kamplar dar şeritte (köprü, kamplar, görevler)"],
 	["g57", "İlk harita gece: yıkık binalar, kulübeler, enkaz; dalga oyuncuya ulaşıyor, vadide gün ağarıyor"],
 		["g58", "Kuzeydeki orman geçidinde silik ayak izleri: her yeni oyunda başka yerden ve başka şekilde çıkıyor"],
-	["g11", "Baraka, yatak, tezgâh, çit, kamp ateşi yeni voxel modelleriyle görünüyor"],
+	["g63", "Açılışta küplerden yamalı helikopter geliyor, pervanesi dönüyor, sesi var, oyuncu halatla iniyor"],
+		["g59", "Harita ekranı eski kâğıt harita gibi; mini harita keşfedilmemiş yeri soluk gösteriyor"],
+		["g60", "Çanta, üretim, inşa, ayarlar ve duraklatma ahşap; yazı ve düğmeler ekrana sığıyor"],
+		["g61", "Çalılar küp yapraklı, kamp ateşi titriyor, vadide gece ay ışığı var"],
+		["g62", "Vadide kulübe gölgeleri yerinde, nehrin karşısında görünmez engel yok, başlangıcın altı orman"],
+		["g11", "Baraka, yatak, tezgâh, çit, kamp ateşi yeni voxel modelleriyle görünüyor"],
 	]],
 	["Kayıt", [
 		["k1", "Çık, 'Devam et': konum, çanta, kesilen ağaçlar aynı"],

@@ -11,7 +11,7 @@ var _meshler_ham := {}   # ad -> içe aktarılmış ham Mesh
 
 
 func _ready() -> void:
-	for yol in ["res://varliklar/objeler.glb", "res://varliklar/karakter.glb", "res://varliklar/yeni_objeler.glb"]:
+	for yol in ["res://varliklar/objeler.glb", "res://varliklar/karakter.glb", "res://varliklar/yeni_objeler.glb", "res://varliklar/cali.glb"]:
 		var sahne: Node = (load(yol) as PackedScene).instantiate()
 		for c in sahne.get_children():
 			if c is MeshInstance3D and c.mesh:

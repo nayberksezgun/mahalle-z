@@ -6,6 +6,7 @@ const UI := preload("res://kodlar/ui.gd")
 const AD := ["Sisli Koru", "Kurt Deresi", "Fabrika", "Panematikos", "Karanlık Koru", "Burgaz Adası", "Sessiz Vadi", "Korkuteli",
 	"Çamlıbel", "Hapishane", "Belediye", "Yaban Tepe", "Yeşilköy", "Değirmendere", "Sarıkaya", "Sarnıç"]
 const MINI := 104.0
+const MUREKKEP := Color("#4a2f17")
 const YARI := 22.0   # mini haritanın gösterdiği yarıçap (birim)
 
 var o: Node3D
@@ -14,6 +15,7 @@ var gez: PackedByteArray          # keşfedilen hücreler (R2 x R2)
 var gezilen: Array = []           # ziyaret edilen bölge anahtarları
 var resim: Image
 var doku: ImageTexture
+var kroki: ImageTexture        # bölgenin tamamı, mürekkeple soluk çizim (keşfedilmese de görünür)
 var mini: Control
 var mini_ic: Control
 var tam: Control
@@ -34,16 +36,22 @@ func kur(oyun: Node3D) -> void:
 	gez = PackedByteArray()
 	gez.resize(n_hucre * n_hucre)
 	resim = Image.create(n_hucre, n_hucre, false, Image.FORMAT_RGBA8)
+	var kr := Image.create(n_hucre, n_hucre, false, Image.FORMAT_RGBA8)
 	for j in n_hucre:
 		for i in n_hucre:
 			var k := j * n_hucre + i
-			var c := Color(0.30, 0.37, 0.22)
+			var c := Color(0.42, 0.46, 0.25)
+			var m := Color(0.36, 0.25, 0.13, 0.0)
 			if o.deniz[k] != 0:
-				c = Color(0.2, 0.36, 0.52)
+				c = Color(0.25, 0.42, 0.47)
+				m = Color(0.27, 0.42, 0.46, 0.75)
 			elif o.engel[k] != 0:
-				c = Color(0.16, 0.14, 0.11)
+				c = Color(0.27, 0.19, 0.11)
+				m = Color(0.36, 0.25, 0.13, 0.6)
+			kr.set_pixel(i, j, m)
 			resim.set_pixel(i, j, Color(c.r, c.g, c.b, 0.0))
 	doku = ImageTexture.create_from_image(resim)
+	kroki = ImageTexture.create_from_image(kr)
 	var k0 := int(o.veri.key)
 	if not gezilen.has(k0):
 		gezilen.append(k0)
@@ -116,31 +124,72 @@ func kur(oyun: Node3D) -> void:
 	tam.set_anchors_preset(Control.PRESET_FULL_RECT)
 	tam.visible = false
 	add_child(tam)
-	var v := VBoxContainer.new()
-	v.set_anchors_preset(Control.PRESET_FULL_RECT)
-	v.offset_left = 14
-	v.offset_right = -14
-	v.offset_top = 40
-	v.offset_bottom = -20
-	v.add_theme_constant_override("separation", 8)
-	tam.add_child(v)
-	var b := UI.etiket("Öğretici Alanı" if o.bolge == "ogretici" else AD[k0], 22, UI.KREM, 900)
-	b.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	izgara_l = b
-	v.add_child(b)
+	(tam as ColorRect).color = Color(0.05, 0.035, 0.02, 0.9)
+	var kagit := TextureRect.new()
+	kagit.texture = load("res://varliklar/kagit.png")
+	kagit.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+	kagit.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	kagit.stretch_mode = TextureRect.STRETCH_SCALE
+	kagit.anchor_left = 0.5
+	kagit.anchor_right = 0.5
+	kagit.anchor_top = 0.5
+	kagit.anchor_bottom = 0.5
+	kagit.offset_left = -187
+	kagit.offset_right = 187
+	kagit.offset_top = -374
+	kagit.offset_bottom = 342
+	kagit.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	tam.add_child(kagit)
+	izgara_l = _murekkep("Öğretici Alanı" if o.bolge == "ogretici" else AD[k0], 25, 900)
+	izgara_l.position = Vector2(20, 22)
+	izgara_l.size = Vector2(334, 32)
+	izgara_l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	kagit.add_child(izgara_l)
 	harita_c = Control.new()
-	harita_c.custom_minimum_size = Vector2(360, 360)
-	harita_c.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+	harita_c.position = Vector2(24, 62)
+	harita_c.size = Vector2(326, 326)
+	harita_c.clip_contents = true
 	harita_c.draw.connect(_tam_ciz)
-	v.add_child(harita_c)
+	kagit.add_child(harita_c)
+	var cerceve := Control.new()
+	cerceve.position = harita_c.position
+	cerceve.size = harita_c.size
+	cerceve.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	cerceve.draw.connect(func() -> void: _cerceve_ciz(cerceve))
+	kagit.add_child(cerceve)
+	var lej := Control.new()
+	lej.position = Vector2(24, 396)
+	lej.size = Vector2(326, 22)
+	lej.draw.connect(func() -> void: _lejant_ciz(lej))
+	kagit.add_child(lej)
+	var bb := _murekkep("Bölgeler", 17, 900)
+	bb.position = Vector2(24, 426)
+	kagit.add_child(bb)
 	var iz := Control.new()
-	iz.custom_minimum_size = Vector2(360, 128)
-	iz.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+	iz.position = Vector2(24, 454)
+	iz.size = Vector2(326, 236)
 	iz.draw.connect(func() -> void: _izgara_ciz(iz))
-	v.add_child(iz)
-	var kp := UI.dugme("Kapat", true)
+	kagit.add_child(iz)
+	var eski := UI.ahsap
+	UI.ahsap = true
+	var kp := UI.dugme("Kapat", true, 48)
+	UI.ahsap = eski
+	kp.anchor_left = 0.5
+	kp.anchor_right = 0.5
+	kp.anchor_top = 0.5
+	kp.anchor_bottom = 0.5
+	kp.offset_left = -110
+	kp.offset_right = 110
+	kp.offset_top = 352
+	kp.offset_bottom = 402
 	kp.pressed.connect(kapat)
-	v.add_child(kp)
+	tam.add_child(kp)
+
+
+func _murekkep(yazi: String, punto: int, kalin: int) -> Label:
+	var l := UI.etiket(yazi, punto, MUREKKEP, kalin)
+	l.add_theme_color_override("font_shadow_color", Color(0, 0, 0, 0))
+	return l
 
 
 func ac() -> void:
@@ -226,13 +275,13 @@ func _noktalar(c: Control, org: Vector2, olcek: float, r: float) -> void:
 			c.draw_circle(bp, r * 1.2, Color("#c9a050") if nh.asama() >= 5 else Color("#d9402b"))
 	for l in o.yagma_yon.liste:
 		if l.full:
-			_nokta(c, l.x, l.z, org, olcek, Color("#d8c070"), r)
+			_nokta(c, l.x, l.z, org, olcek, Color("#c98a1c"), r)
 	for k in o.zombi_yon.KAMPLAR:
 		if not o._bayrak.get(k.bayrak, 0):
 			var y: Array = k.yer[0]
 			_nokta(c, float(y[0]), float(y[1]), org, olcek, Color("#d9402b"), r * 1.5)
 	for n in o.npc_yon.liste:
-		_nokta(c, n.x, n.z, org, olcek, Color("#4fc3f7"), r * 1.4)
+		_nokta(c, n.x, n.z, org, olcek, Color("#1f7fa8"), r * 1.4)
 	var od: Dictionary = o._bayrak.get("olum", {})
 	if not od.is_empty() and str(od.b) == o.bolge:
 		var op := org + Vector2(float(od.get("ax", od.x)), float(od.get("az", od.z))) * olcek
@@ -272,44 +321,106 @@ func _avatar(c: Control, pp: Vector2, fs: float, yon: Vector2) -> void:
 
 func _mini_ciz() -> void:
 	var c := mini_ic
-	c.draw_rect(Rect2(Vector2.ZERO, Vector2(MINI, MINI)), Color(0.06, 0.05, 0.04, 0.78))
+	c.draw_rect(Rect2(Vector2.ZERO, Vector2(MINI, MINI)), Color("#a08a5e"))
 	var olcek := MINI / (YARI * 2.0)
 	var org := Vector2(MINI, MINI) / 2.0 - Vector2(o.px, o.pz) * olcek
 	var kaynak := Rect2((o.px - YARI) * 2.0, (o.pz - YARI) * 2.0, YARI * 4.0, YARI * 4.0)
+	c.draw_texture_rect_region(kroki, Rect2(Vector2.ZERO, Vector2(MINI, MINI)), kaynak, Color(1, 1, 1, 0.6))
 	c.draw_texture_rect_region(doku, Rect2(Vector2.ZERO, Vector2(MINI, MINI)), kaynak)
 	_noktalar(c, org, olcek, 2.0)
-	c.draw_arc(Vector2(MINI, MINI) / 2.0, MINI / 2.0 - 2.0, 0, TAU, 48, Color("#14110d"), 4.0)
+	c.draw_arc(Vector2(MINI, MINI) / 2.0, MINI / 2.0 - 3.0, 0, TAU, 48, Color("#2a1b0d"), 7.0)
+	c.draw_arc(Vector2(MINI, MINI) / 2.0, MINI / 2.0 - 2.5, 0, TAU, 48, Color("#8a5e30"), 2.0)
 
 
 func _tam_ciz() -> void:
 	var c := harita_c
-	var n := float(o.veri.N)
-	var olcek := 360.0 / n
-	c.draw_rect(Rect2(Vector2.ZERO, Vector2(360, 360)), Color(0.06, 0.05, 0.04))
-	c.draw_texture_rect(doku, Rect2(Vector2.ZERO, Vector2(360, 360)), false)
-	_noktalar(c, Vector2.ZERO, olcek, 3.0)
-	c.draw_rect(Rect2(Vector2.ZERO, Vector2(360, 360)), Color("#14110d"), false, 3.0)
+	var en := c.size.x
+	var olcek := en / float(o.veri.N)
+	var r := Rect2(Vector2.ZERO, c.size)
+	c.draw_rect(r, Color(0.55, 0.45, 0.25, 0.16))
+	# ince kareleme
+	for k in range(1, 8):
+		var q := en * k / 8.0
+		c.draw_line(Vector2(q, 0), Vector2(q, en), Color(0.35, 0.23, 0.1, 0.13), 1.0)
+		c.draw_line(Vector2(0, q), Vector2(en, q), Color(0.35, 0.23, 0.1, 0.13), 1.0)
+	var nh = o.nehir_yon
+	if nh != null and nh.var_mi:
+		var pts := PackedVector2Array()
+		var q := 0
+		while q < nh.sam.size():
+			pts.append(Vector2(float(nh.sam[q][0]), float(nh.sam[q][1])) * olcek)
+			q += 2
+		if pts.size() > 1:
+			c.draw_polyline(pts, Color(0.27, 0.42, 0.46, 0.5), maxf(2.0, float(nh.sam[0][4]) * 2.0 * olcek), true)
+	c.draw_texture_rect(kroki, r, false, Color(1, 1, 1, 0.55))
+	c.draw_texture_rect(doku, r, false, Color(1.0, 0.95, 0.85, 0.72))
+	_noktalar(c, Vector2.ZERO, olcek, 3.2)
+	_pusula(c, Vector2(en - 32, 48), 19.0)
+
+
+func _cerceve_ciz(c: Control) -> void:
+	var r := Rect2(Vector2.ZERO, c.size)
+	c.draw_rect(r, MUREKKEP, false, 3.0)
+	c.draw_rect(r.grow(-5.0), Color(MUREKKEP, 0.55), false, 1.0)
+	for k in 16:   # kenarda siyah-beyaz ölçek çizgisi
+		if k % 2 == 0:
+			var g := c.size.x / 16.0
+			c.draw_rect(Rect2(k * g, 0, g, 5), Color(MUREKKEP, 0.75))
+			c.draw_rect(Rect2(k * g, c.size.y - 5, g, 5), Color(MUREKKEP, 0.75))
+
+
+func _pusula(c: Control, m: Vector2, r: float) -> void:
+	c.draw_circle(m, r + 3.0, Color(0.82, 0.72, 0.52, 0.85))
+	c.draw_arc(m, r + 2.0, 0.0, TAU, 28, MUREKKEP, 1.5)
+	for k in 4:
+		var d := Vector2.UP.rotated(k * PI / 2.0)
+		var n := Vector2(-d.y, d.x) * r * 0.24
+		c.draw_colored_polygon(PackedVector2Array([m + d * r, m + n, m]), Color("#a3341f") if k == 0 else MUREKKEP)
+		c.draw_colored_polygon(PackedVector2Array([m + d * r, m, m - n]), Color("#e8d5a6"))
+	c.draw_string(UI.HUD.yazi_tipi(900), m + Vector2(-4, -r - 5), "K", HORIZONTAL_ALIGNMENT_LEFT, -1, 11, MUREKKEP)
+
+
+func _lejant_ciz(c: Control) -> void:
+	var f := UI.HUD.yazi_tipi(700)
+	var x := 2.0
+	for l in [[Color("#1f7fa8"), "Kişi"], [Color("#c98a1c"), "Eşya"], [Color("#c23320"), "Haydut kampı"], [MUREKKEP, "Bina, ağaç"]]:
+		c.draw_circle(Vector2(x + 5, 11), 4.0, l[0])
+		c.draw_string(f, Vector2(x + 13, 15), l[1], HORIZONTAL_ALIGNMENT_LEFT, -1, 11, MUREKKEP)
+		x += 13 + f.get_string_size(l[1], HORIZONTAL_ALIGNMENT_LEFT, -1, 11).x + 14
 
 
 func _izgara_ciz(c: Control) -> void:
-	var kare := 90.0
-	var f := ThemeDB.fallback_font
+	var gx := c.size.x / 4.0
+	var gy := c.size.y / 4.0
+	var f := UI.HUD.yazi_tipi(800)
 	var k0 := int(o.veri.key)
 	for k in 16:
-		var x := (k % 4) * kare
-		var y := (k >> 2) * 32.0
-		var r := Rect2(x + 1, y + 1, kare - 2, 30)
+		var r := Rect2((k % 4) * gx + 2, (k >> 2) * gy + 2, gx - 4, gy - 4)
 		var mevcut := k == k0
-		var gor := gezilen.has(k)
-		var col := Color("#6e9a3a") if mevcut else (Color("#3a3328") if gor else Color(0.12, 0.1, 0.08))
-		c.draw_rect(r, col)
-		c.draw_rect(r, Color("#14110d"), false, 2.0)
-		var ad: String = AD[k] if (gor or mevcut) else "?"
+		var gor := gezilen.has(k) or mevcut
+		if gor:
+			c.draw_rect(r, Color(0.47, 0.52, 0.27, 0.75) if mevcut else Color(0.6, 0.48, 0.27, 0.55))
+		else:
+			c.draw_rect(r, Color(0.35, 0.23, 0.1, 0.1))
+			var q := 6.0   # keşfedilmemiş: çapraz tarama
+			while q < r.size.x + r.size.y:
+				var a := Vector2(minf(q, r.size.x), maxf(0.0, q - r.size.x))
+				var b := Vector2(maxf(0.0, q - r.size.y), minf(q, r.size.y))
+				c.draw_line(r.position + a, r.position + b, Color(0.35, 0.23, 0.1, 0.16), 1.0)
+				q += 7.0
+		c.draw_rect(r, Color(MUREKKEP, 0.9 if gor else 0.45), false, 2.0 if gor else 1.0)
+		var ad: String = AD[k] if gor else "?"
 		var od2: Dictionary = o._bayrak.get("olum", {})
 		if not od2.is_empty() and Oturum.BOLGELER.has(k) and Oturum.BOLGELER[k][0] == str(od2.b):
-			c.draw_rect(r, Color(0.88, 0.28, 0.23, 0.35))
+			c.draw_rect(r, Color(0.88, 0.28, 0.23, 0.3))
 			ad += " ✖"
-		c.draw_string(f, Vector2(x + 4, y + 20), ad, HORIZONTAL_ALIGNMENT_LEFT, kare - 8, 11, Color("#f1e8d6"))
+		var sat := ad.split(" ") if gor else PackedStringArray([ad])
+		var punto := 12 if gor else 20
+		var y0 := r.position.y + r.size.y / 2.0 - (sat.size() - 1) * 7.0 + punto * 0.36
+		for s in sat.size():
+			c.draw_string(f, Vector2(r.position.x, y0 + s * 14.0), sat[s], HORIZONTAL_ALIGNMENT_CENTER, r.size.x, punto, Color("#fff3d2") if mevcut else Color(MUREKKEP, 1.0 if gor else 0.5))
+		if mevcut:   # kırmızı kalemle işaretli
+			c.draw_arc(r.get_center(), r.size.x * 0.52, 0.2, TAU + 0.05, 30, Color("#b32c1b"), 2.5, true)
 
 
 func durum() -> Dictionary:

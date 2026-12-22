@@ -323,11 +323,9 @@ func yerlestir(k: String, x: float, z: float, r: float, kul := 5, ic := false) -
 	if k == "collector":
 		y.kul = 0.0
 	if k == "fire":
-		var fl := Modeller.mesh("flame", false, Color(1, 1, 1), 1.0)
-		var fm := MeshInstance3D.new()
-		fm.mesh = fl
-		fm.position = Vector3(0, 0.1, 0)
-		fm.scale = Vector3(0.9, 0.9, 0.9)
+		var fm := preload("res://kodlar/ates.gd").new()
+		fm.position = Vector3(0, 0.15, 0)
+		fm.add_to_group("alev")
 		mi.add_child(fm)
 	if Y[7] and not ic:
 		for h in _kapsam(k, x, z, r, bostan_sev if k == "garden" else sev):

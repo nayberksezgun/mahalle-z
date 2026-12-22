@@ -78,6 +78,7 @@ var alarm := {}
 var admin_n: CanvasLayer
 var arayuz_kok: Control
 var giris: Node
+var heli_sahne: Node3D   # açılıştaki helikopter
 var canta_ui: CanvasLayer
 var zehir := 0.0
 var zehir_vig: TextureRect
@@ -1190,7 +1191,7 @@ func _dunya_kur() -> void:
 	if bolge == "ogretici":
 		_ogretici_zemin()
 		return
-	for yol in ["res://varliklar/" + bolge + "_1.glb", "res://varliklar/" + bolge + "_2.glb"]:
+	for yol in ["res://varliklar/" + bolge + "_1.glb", "res://varliklar/" + bolge + "_2.glb", "res://varliklar/" + bolge + "_3.glb"]:
 		if not ResourceLoader.exists(yol):
 			continue
 		var d: Node3D = (load(yol) as PackedScene).instantiate()
@@ -1261,8 +1262,14 @@ func _gorunurluk(zorla := false) -> void:
 
 
 func _diger_objeler() -> void:
+	var gruplar := {}   # süs ağaçları/çalılar: 16 m'lik karelerde tek çizimle
 	for dd in veri.get("deco", []):
-		_tek(dd[0], _tr(dd[1], 0, dd[2], dd[3], dd[4]))
+		_gruba(gruplar, dd[0], _tr(dd[1], 0, dd[2], dd[3], dd[4]), Color.WHITE)
+	var cy := "res://veri/%s_cali.json" % bolge
+	if FileAccess.file_exists(cy) and Modeller.var_mi("cali_0"):
+		for c in JSON.parse_string(FileAccess.get_file_as_string(cy)):
+			_gruba(gruplar, "cali_%d" % int(c[5]), _tr(c[0], 0, c[1], c[2], c[3]), Color(c[4], c[4], c[4]))
+	_gruplari_kur(gruplar)
 	# tabelalar
 	for s in veri.signs:
 		_tek(s[0], _tr(s[1], 0, s[2], 0, s[3]))
@@ -1271,11 +1278,12 @@ func _diger_objeler() -> void:
 	if pd:
 		_tek("pond", _tr(pd.x, 0, pd.z), Color(0.92, 0.95, 1))
 	# ateş varilleri
-	for f in veri.fires:
-		var mi := _tek("flame", _tr(f[0], f[2] if f.size() > 2 else 0.6, f[1], 0, 0.9), Color(1, 1, 1), 1.0)
-		if mi:
-			mi.add_to_group("alev")
-			mi.set_meta("x", f[0])
+	for f in veri.fires + veri.get("kampAtes", []):
+		var al := preload("res://kodlar/ates.gd").new()
+		al.position = Vector3(f[0], f[2] if f.size() > 2 else 0.62, f[1])
+		al.olcek = 1.15 if al.position.y < 0.3 else 0.9
+		al.add_to_group("alev")
+		add_child(al)
 	# tekneler
 	for b in veri.boats:
 		if b.start and bolge == "sessiz_vadi":
@@ -1283,6 +1291,35 @@ func _diger_objeler() -> void:
 		var ad := "boatG" if b.dock else ("yachtB" if b.start else "boatB")
 		var y := -0.1 if (b.dock or b.sea) else 0.0
 		_tek(ad, _tr(b.x, y, b.z, 1.5708))
+
+
+func _gruba(g: Dictionary, ad: String, t: Transform3D, renk: Color) -> void:
+	var k := "%s|%d|%d" % [ad, floori(t.origin.x / 16.0), floori(t.origin.z / 16.0)]
+	if not g.has(k):
+		g[k] = []
+	g[k].append([t, renk])
+
+
+func _gruplari_kur(g: Dictionary) -> void:
+	for k in g:
+		var m := Modeller.mesh(str(k).get_slice("|", 0))
+		if m == null:
+			continue
+		var mm := MultiMesh.new()
+		mm.transform_format = MultiMesh.TRANSFORM_3D
+		mm.use_colors = true
+		mm.mesh = m
+		mm.instance_count = g[k].size()
+		var orta: Vector3 = g[k][0][0].origin
+		for i in g[k].size():
+			var t: Transform3D = g[k][i][0]
+			t.origin -= orta
+			mm.set_instance_transform(i, t)
+			mm.set_instance_color(i, g[k][i][1])
+		var mi := MultiMeshInstance3D.new()
+		mi.multimesh = mm
+		mi.position = orta
+		add_child(mi)
 
 
 func _tek(ad: String, t: Transform3D, tint := Color(1, 1, 1), emit := 0.0, occ := false) -> MeshInstance3D:
@@ -1306,7 +1343,9 @@ func _golge_mat(a: float) -> ShaderMaterial:
 ## Helikopter girişi yerine: aynı başlangıç ekipmanı ve ipuçlarıyla doğrudan oyuna başla
 func _hizli_basla() -> void:
 	Oturum.giris = false
-	add_child(preload("res://kodlar/heli_giris.gd").new())
+	if ResourceLoader.exists("res://varliklar/heli/heli_1.glb"):
+		heli_sahne = preload("res://kodlar/heli_giris.gd").new()
+		heli_sahne.kur(self)
 	fx = 0.0
 	fz = 1.0
 	var j: Dictionary = Oturum.meslek()
@@ -1317,7 +1356,7 @@ func _hizli_basla() -> void:
 	mag = 8   # tabanca dolu gelsin
 	get_tree().create_timer(0.7).timeout.connect(func() -> void: ipucu("Vadi… Telsiz sustu. Önce hayatta kalmalıyım."))
 	get_tree().create_timer(2.6).timeout.connect(func() -> void: ipucu("Tabanca: 2 şarjör. Zombilere ateş et!"))
-	get_tree().create_timer(4.5).timeout.connect(func() -> void: hud.duyur("%s · %s" % [j.n, j.ab], j.abd, 3.2))
+	get_tree().create_timer(9.3).timeout.connect(func() -> void: hud.duyur("%s · %s" % [j.n, j.ab], j.abd, 3.2))
 	get_tree().create_timer(8.0).timeout.connect(func() -> void: ipucu("Kuzeyde duman gördüm. Sağ kalanlar orada olabilir; önce onlara sor."))
 
 
@@ -1953,6 +1992,7 @@ const KREM_Y := Color("#f1e8d6")
 
 func _dg_kur() -> void:
 	dg_chip = hud.etiket(11, 800)
+	hud.engel_kutu = dg_chip
 	dg_chip.anchor_left = 1.0
 	dg_chip.anchor_right = 1.0
 	dg_chip.offset_left = -138
@@ -3254,7 +3294,7 @@ func _isiklar(t: float) -> void:
 	if ic:
 		L.append([Vector3(insa_yon.ODA_M.x, 2.2, insa_yon.ODA_M.y), 9.0, Vector3(1.1, 0.9, 0.6), true])
 	var vl: Array = []
-	for f in veri.fires:
+	for f in veri.fires + veri.get("kampAtes", []):
 		vl.append([Vector3(f[0], 0.9, f[1]), 6.0, Vector3(1, 0.5, 0.2), false])
 	vl.sort_custom(func(a, b): return Vector2(a[0].x - px, a[0].z - pz).length() < Vector2(b[0].x - px, b[0].z - pz).length())
 	for a in insa_yon.atesler():
@@ -3286,9 +3326,9 @@ func _isik() -> void:
 		dk = sin((t - 0.56) / 0.24 * PI)
 	elif t < 0.12:
 		dk = sin(t / 0.12 * PI) * 0.5
-	var sun := _karis(Vector3(1, 0.93, 0.82), Vector3(0.12, 0.15, 0.26), nt)
-	var amb := _karis(Vector3(0.5, 0.52, 0.56), Vector3(0.06, 0.07, 0.12), nt)
-	var fog := _karis(Vector3(0.33, 0.34, 0.31), Vector3(0.02, 0.025, 0.045), nt)
+	var sun := _karis(Vector3(1, 0.93, 0.82), Vector3(0.3, 0.37, 0.56), nt)   # gece: ay ışığı
+	var amb := _karis(Vector3(0.5, 0.52, 0.56), Vector3(0.15, 0.18, 0.27), nt)
+	var fog := _karis(Vector3(0.33, 0.34, 0.31), Vector3(0.04, 0.055, 0.095), nt)
 	if dk > 0:
 		sun = _karis(sun, Vector3(1, 0.55, 0.3), dk * 0.6)
 		amb = _karis(amb, Vector3(0.45, 0.36, 0.4), dk * 0.35)
@@ -3772,6 +3812,9 @@ func _process(delta: float) -> void:
 		mz -= 1
 	if Input.is_physical_key_pressed(KEY_S) or Input.is_physical_key_pressed(KEY_DOWN):
 		mz += 1
+	if heli_sahne != null and heli_sahne.kilitli():
+		mx = 0.0
+		mz = 0.0
 	var m := Vector2(mx, mz).length()
 	mv = 0.0
 	var yuzuyor := denizde(px, pz)
@@ -3839,7 +3882,7 @@ func _process(delta: float) -> void:
 		hedef_y = 0.29
 	py += (hedef_y - py) * minf(1.0, dt * 7)
 	# karakter
-	oyuncu.position = Vector3(px, py, pz)
+	oyuncu.position = Vector3(px, py + (heli_sahne.oyuncu_y() if heli_sahne != null else 0.0), pz)
 	oyuncu.yaw = atan2(fx, fz)
 	oyuncu.walk = walk
 	oyuncu.flash_ayarla(0.6 if hasar_t > 0.0 else 0.0)
@@ -3848,6 +3891,7 @@ func _process(delta: float) -> void:
 	oyuncu.swim = yuzuyor
 	oyuncu.poz()
 	golge.position = Vector3(px, 0, pz)
+	golge.visible = heli_sahne == null or not heli_sahne.kilitli()
 	_gorunurluk()
 	# vurulan ağaç/kaya sallanır
 	var tt := Time.get_ticks_msec() / 1000.0
@@ -3930,11 +3974,8 @@ func _kare_son(dt: float, tt: float) -> void:
 	RenderingServer.global_shader_parameter_set("mz_player", Vector3(px, 0, pz))
 	_isik()
 	# alevler
-	var t := tt
 	for a in get_tree().get_nodes_in_group("alev"):
-		var x: float = a.get_meta("x")
-		var fl := 0.8 + sin(t * 11 + x) * 0.12
-		a.basis = Basis(Vector3.UP, t * 2 + a.position.z).scaled(Vector3(0.9, fl, 0.9))
+		a.yakin(px, pz)
 
 
 func _test2() -> void:

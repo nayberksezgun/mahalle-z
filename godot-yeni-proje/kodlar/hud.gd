@@ -291,13 +291,18 @@ static func isim_tipi() -> FontVariation:
 
 
 ## yakındaki en fazla 4 eşyanın adını yerde gösterir: [[ad, Vector3], ...]
+var engel_kutu: Control
+
+
 func isimler(liste: Array) -> void:
 	while _isimler.size() < liste.size():
 		var l := Label.new()
 		l.add_theme_font_override("font", isim_tipi())
-		l.add_theme_font_size_override("font_size", 7)
-		l.add_theme_color_override("font_color", Color("#d8d2b4"))
-		l.modulate.a = 0.85
+		l.add_theme_font_override("font", yazi_tipi(700))
+		l.add_theme_font_size_override("font_size", 11)
+		l.add_theme_color_override("font_color", Color("#f4ead0"))
+		l.add_theme_color_override("font_outline_color", Color(0.08, 0.06, 0.04, 0.9))
+		l.add_theme_constant_override("outline_size", 4)
 		l.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		kok.add_child(l)
 		_isimler.append(l)
@@ -311,6 +316,12 @@ func isimler(liste: Array) -> void:
 		l.reset_size()
 		var sp := cam.unproject_position(liste[i][1])
 		l.position = sp - Vector2(l.size.x / 2, l.size.y)
+		for j in i:   # adlar üst üste binmesin
+			var e: Label = _isimler[j]
+			if e.visible and Rect2(e.position, e.size).intersects(Rect2(l.position, l.size)):
+				l.position.y = e.position.y - l.size.y + 2.0
+		if engel_kutu != null and engel_kutu.is_visible_in_tree() and engel_kutu.get_global_rect().grow(2.0).intersects(Rect2(l.position, l.size)):
+			l.visible = false   # görev kutusunun altına girmesin
 
 
 # ---------- dışarıdan çağrılanlar ----------

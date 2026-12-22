@@ -22,6 +22,17 @@ static func _nokta_ekle(b: Control) -> void:
 	b.add_child(c)
 
 
+## Çivili ahşap levha (çanta, üretim, ayarlar)
+static func levha() -> StyleBoxTexture:
+	var sb := StyleBoxTexture.new()
+	sb.texture = load("res://varliklar/tahta_panel.png")
+	sb.set_texture_margin_all(16)
+	sb.axis_stretch_horizontal = StyleBoxTexture.AXIS_STRETCH_MODE_TILE
+	sb.axis_stretch_vertical = StyleBoxTexture.AXIS_STRETCH_MODE_TILE
+	sb.set_content_margin_all(18)
+	return sb
+
+
 static func ahsap_kutu(zemin: Color, parlak: Color) -> StyleBoxFlat:
 	var s := StyleBoxFlat.new()
 	s.bg_color = zemin
@@ -169,12 +180,12 @@ static func kaydirici(deger: float, degisti: Callable) -> HSlider:
 	s.custom_minimum_size = Vector2(120, 26)
 	s.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	var ray := kutu(Color("#2a1a0a") if ahsap else KOYU, Color("#1c1006") if ahsap else Color("#2a251c"), 2)
-	ray.content_margin_top = 6
-	ray.content_margin_bottom = 6
+	ray.content_margin_top = 7
+	ray.content_margin_bottom = 7
 	s.add_theme_stylebox_override("slider", ray)
 	var dolu := kutu(TURUNCU.darkened(0.25), KOYU, 2)
-	dolu.content_margin_top = 6
-	dolu.content_margin_bottom = 6
+	dolu.content_margin_top = 7
+	dolu.content_margin_bottom = 7
 	s.add_theme_stylebox_override("grabber_area", dolu)
 	s.add_theme_stylebox_override("grabber_area_highlight", dolu)
 	var tut := GradientTexture2D.new()
@@ -186,7 +197,7 @@ static func kaydirici(deger: float, degisti: Callable) -> HSlider:
 		g.set_color(1, Color("#c8892c"))
 	tut.gradient = g
 	tut.width = 12
-	tut.height = 22
+	tut.height = 24
 	s.add_theme_icon_override("grabber", tut)
 	s.add_theme_icon_override("grabber_highlight", tut)
 	s.value_changed.connect(func(v: float) -> void: degisti.call(v / 100.0))
@@ -202,29 +213,17 @@ static func satir(ad: String, kontrol: Control) -> HBoxContainer:
 	l.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	h.add_child(l)
 	h.add_child(kontrol)
+	kontrol.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	l.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	return h
 
 
 static func panel(zemin := Color(0.125, 0.11, 0.085, 0.94)) -> PanelContainer:
 	var p := PanelContainer.new()
 	if ahsap:
-		var w := StyleBoxFlat.new()
-		w.bg_color = Color("#5a3a1c")
-		w.set_border_width_all(3)
-		w.border_color = Color("#8a5e30")
+		var w := levha()
 		w.set_content_margin_all(21)
-		w.shadow_color = Color("#1c1006")
-		w.shadow_size = 3
 		p.add_theme_stylebox_override("panel", w)
-		var pl := Control.new()
-		pl.set_anchors_preset(Control.PRESET_FULL_RECT)
-		pl.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		pl.draw.connect(func() -> void:
-			var y := 3.0 + 30.0
-			while y < pl.size.y - 3.0:
-				pl.draw_rect(Rect2(3, y, pl.size.x - 6, 2), Color(0, 0, 0, 0.25))
-				y += 32.0)
-		p.add_child(pl)
 		return p
 	var s := kutu(zemin, Color("#786c54"), 2)
 	s.content_margin_left = 14
