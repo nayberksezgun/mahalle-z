@@ -114,6 +114,7 @@ const TESTLER := [
 		["g37", "Baraka kurarken süre çubuğu ve ne yapacağın yazıyor"],
 		["g38", "Kamplar çitli: kapıdan giriliyor, zombi giremiyor, nöbetçi vuruyor"],
 		["g39", "Murat yolun ileri kısmında yaralanıyor (kamptan çıkar çıkmaz değil), kapıdan geçiyor"],
+		["g40", "Personel sicil formunda karakter net görünüyor, parmakla döndürülüyor"],
 		["g11", "Baraka, yatak, tezgâh, çit, kamp ateşi yeni voxel modelleriyle görünüyor"],
 	]],
 	["Kayıt", [

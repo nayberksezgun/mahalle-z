@@ -165,7 +165,7 @@ func _ana_kur2() -> void:
 	_bilgi = UI.etiket("", 12, Color("#c9bfa6"))
 	_bilgi.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	v.add_child(_bilgi)
-	var surum := UI.etiket("v0.2.182 · 2026-12-22", 11, Color("#f1e8d6"), 600)
+	var surum := UI.etiket("v0.2.183 · 2026-12-22", 11, Color("#f1e8d6"), 600)
 	surum.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	surum.modulate = Color(1, 1, 1, 0.8)
 	_golge(surum)
@@ -573,7 +573,18 @@ func _onizleme_kur() -> Control:
 	var km := ShaderMaterial.new()
 	km.shader = load("res://shaderlar/sicil_karakter.gdshader")
 	kap.material = km
-	cerc.add_child(kap)
+	# telefon ekranı yoğun: 3 kat çözünürlükte çizip küçült, yoksa karakter bulanık görünür
+	const KESKIN := 3.0
+	var tutucu := Control.new()
+	tutucu.custom_minimum_size = kap.custom_minimum_size
+	tutucu.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	if kap.stretch:
+		kap.custom_minimum_size = Vector2.ZERO
+		kap.scale = Vector2.ONE / KESKIN
+		tutucu.resized.connect(func() -> void:
+			kap.size = tutucu.size * KESKIN)
+	tutucu.add_child(kap)
+	cerc.add_child(tutucu)
 	var sis := ColorRect.new()
 	sis.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	var sm2 := ShaderMaterial.new()
