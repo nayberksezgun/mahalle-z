@@ -28,6 +28,9 @@ var _donus := 0.0
 
 func _ready() -> void:
 	Ses.menu_muzik()
+	if OS.has_feature("web"):
+		# menü çizildi: yükleme ekranı artık yakınlaşıp açılabilir
+		get_tree().create_timer(0.25).timeout.connect(func() -> void: JavaScriptBridge.eval("window.mzHazir && window.mzHazir()", true))
 	set_anchors_preset(Control.PRESET_FULL_RECT)
 	_zemin()
 	_ana_kur()
@@ -165,7 +168,7 @@ func _ana_kur2() -> void:
 	_bilgi = UI.etiket("", 12, Color("#c9bfa6"))
 	_bilgi.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	v.add_child(_bilgi)
-	var surum := UI.etiket("v0.2.184 · 2026-12-22", 11, Color("#f1e8d6"), 600)
+	var surum := UI.etiket("v0.2.185 · 2026-12-22", 11, Color("#f1e8d6"), 600)
 	surum.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	surum.modulate = Color(1, 1, 1, 0.8)
 	_golge(surum)

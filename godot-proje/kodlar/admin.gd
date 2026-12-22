@@ -118,6 +118,7 @@ const TESTLER := [
 		["g41", "Duraklat ve harita açıkken alttaki düğmeler üstte kalmıyor"],
 		["g42", "İpucu yazısı joystick ve vuruş düğmesine binmiyor"],
 		["g43", "Yeni oyunda tabanca dolu geliyor (8 / 8)"],
+		["g44", "Yükleme ekranında menüdeki yanan Z var; yükleme bitince yakınlaşarak menüye geçiyor"],
 		["g11", "Baraka, yatak, tezgâh, çit, kamp ateşi yeni voxel modelleriyle görünüyor"],
 	]],
 	["Kayıt", [

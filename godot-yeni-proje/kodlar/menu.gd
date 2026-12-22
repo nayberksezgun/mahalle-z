@@ -28,6 +28,9 @@ var _donus := 0.0
 
 func _ready() -> void:
 	Ses.menu_muzik()
+	if OS.has_feature("web"):
+		# menü çizildi: yükleme ekranı artık yakınlaşıp açılabilir
+		get_tree().create_timer(0.25).timeout.connect(func() -> void: JavaScriptBridge.eval("window.mzHazir && window.mzHazir()", true))
 	set_anchors_preset(Control.PRESET_FULL_RECT)
 	_zemin()
 	_ana_kur()

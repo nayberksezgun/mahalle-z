@@ -3,8 +3,8 @@
 	var c = document.getElementById('status-splash');
 	if (!c || !c.getContext) return;
 	var x = c.getContext('2d'), W = 756, H = 1344, t0 = performance.now(), son = t0;
-	var bg = new Image(), logo = new Image();
-	bg.src = 'mz-yk-arka.jpg'; logo.src = 'mz-yk-logo.png?v=2';
+	var bg = new Image(), zi = new Image();
+	bg.src = 'mz-yk-arka.jpg'; zi.src = 'mz-yk-z.png';
 	function R(a, b) { return a + Math.random() * (b - a); }
 	var isik = [[685, 925, 1.5, '255,140,38'], [487, 548, 0.7, '255,128,30'], [605, 585, 0.7, '255,128,30'], [695, 548, 0.8, '255,128,30'], [572, 725, 1.1, '255,204,102']]
 		.map(function (a) { return { x: a[0], y: a[1], s: a[2] * 1.3, r: a[3], h: R(7, 13), f: R(0, 6) }; });
@@ -22,6 +22,29 @@
 		var g = x.createRadialGradient(px, py, 0, px, py, r);
 		g.addColorStop(0, 'rgba(' + renk + ',' + a + ')'); g.addColorStop(1, 'rgba(' + renk + ',0)');
 		x.fillStyle = g; x.fillRect(px - r, py - r, r * 2, r * 2);
+	}
+	var ALEV = [[0.42, 0.17, 0.16, 1], [0.58, 0.21, 0.14, 2], [0.73, 0.55, 0.15, 3], [0.22, 0.74, 0.15, 4], [0.41, 0.80, 0.13, 5], [0.70, 0.77, 0.2, 6]];
+	// menudeki Z ile ayni yer ve boyut (godot: 390x844, genisleyen en-boy)
+	function zCiz(T) {
+		var cw = c.clientWidth || window.innerWidth, ch = c.clientHeight || window.innerHeight;
+		var S = Math.max(cw / W, ch / H), k = Math.min(cw / 390, ch / 844);
+		var zx = cw / 2 + 3 * k, zy = 290.7 * k;
+		window.mzZ = zx + 'px ' + zy + 'px';
+		var zw = 180 * k / S, zh = 199.4 * k / S;
+		var sx = (zx - (cw - W * S) / 2) / S - zw / 2, sy = (zy - (ch - H * S) / 2) / S - zh / 2;
+		x.globalCompositeOperation = 'source-over';
+		hale(sx + zw / 2, sy + zh * 0.45, zw * 0.75, '179,38,27', 0.22 + 0.2 * Math.max(0, Math.sin(T * 3.7)));
+		if (!zi.complete || !zi.naturalWidth) return;
+		x.imageSmoothingEnabled = false;
+		x.drawImage(zi, (Math.floor(T * 9) % 6) * 176, 0, 176, 195, sx, sy, zw, zh);
+		x.imageSmoothingEnabled = true;
+		x.globalCompositeOperation = 'lighter';
+		ALEV.forEach(function (a) {
+			var f = 0.5 + 0.5 * Math.sin(T * 9 + a[3] * 2.3) * Math.cos(T * 5.3 + a[3]);
+			var r = a[2] * zw * (0.85 + 0.3 * f);
+			hale(sx + a[0] * zw, sy + a[1] * zh - r * 0.4, r * 1.3, '255,130,30', 0.12 + 0.2 * f);
+		});
+		x.globalCompositeOperation = 'source-over';
 	}
 	function kare(simdi) {
 		if (!document.body.contains(c)) return;
@@ -53,10 +76,8 @@
 			hale(o.x, o.y, o.r, '31,31,36', 0.17 * Math.sin(Math.PI * Math.min(1, o.t / 6)));
 		});
 		x.setTransform(1, 0, 0, 1, 0, 0);
-		if (logo.complete && logo.naturalWidth) x.drawImage(logo, 0, 0);
 		var alt = x.createLinearGradient(0, 1000, 0, H); alt.addColorStop(0, 'rgba(12,10,16,0)'); alt.addColorStop(1, 'rgba(12,10,16,0.75)'); x.fillStyle = alt; x.fillRect(0, 1000, W, H - 1000);
-		x.globalCompositeOperation = 'lighter';
-		hale(378, 590, 210, '255,120,30', 0.10 + 0.05 * Math.sin(T * 9) + 0.03 * Math.sin(T * 23));
+		zCiz(T);
 		requestAnimationFrame(kare);
 	}
 	requestAnimationFrame(kare);

@@ -107,7 +107,7 @@ body {
 }
 		
 /* Mahalle Z yukleme ekrani */
-#status { background: #141118 url(mz-yukleme.jpg?v=2) center / cover no-repeat; }
+#status { background: #141118 url(mz-yk-arka.jpg) center / cover no-repeat; }
 #status-splash.fullsize--true { object-fit: cover; }
 #status-progress { position: absolute; bottom: 12%; box-sizing: border-box; width: 62%; left: 0; right: 0; margin: 0 auto; height: 14px; -webkit-appearance: none; appearance: none; border: 2px solid #2a1606; border-radius: 8px; overflow: hidden; background: #241a12; }
 #status-progress::-webkit-progress-bar { background: #241a12; }
@@ -146,10 +146,30 @@ body {
 	}, 200);
 })();
 		</script>
-		<script src="mz-yukleme.js?v=2"></script>
+		<script src="mz-yukleme.js?v=3"></script>
+		<script>
+		// yukleme bitince Z'ye dogru yakinlasarak menuye gec
+		window.mzHazir = function () { window.mzMenuVar = true; };
+		window.mzGecis = function (el) {
+			var oldu = false;
+			['status-progress', 'mz-yazi'].forEach(function (i) { var e = document.getElementById(i); if (e) e.style.display = 'none'; });
+			function git() {
+				if (oldu) return; oldu = true;
+				setTimeout(function () {
+					el.style.transformOrigin = window.mzZ || '50% 34%';
+					el.style.transition = 'transform .9s cubic-bezier(.55,0,.85,.55), opacity .9s cubic-bezier(.6,0,1,1)';
+					el.style.pointerEvents = 'none';
+					el.style.transform = 'scale(3.2)';
+					el.style.opacity = '0';
+					setTimeout(function () { el.remove(); }, 950);
+				}, Math.max(0, 1400 - performance.now()));
+			}
+			if (window.mzMenuVar) git(); else { window.mzHazir = git; setTimeout(git, 3000); }
+		};
+		</script>
 		<script src="index.js"></script>
 		<script>
-const GODOT_CONFIG = {"args":[],"canvasResizePolicy":2,"emscriptenPoolSize":8,"ensureCrossOriginIsolationHeaders":true,"executable":"index","experimentalVK":false,"fileSizes":{"index.pck":46992732,"index.wasm":32012415},"focusCanvas":true,"gdextensionLibs":[],"godotPoolSize":4};
+const GODOT_CONFIG = {"args":[],"canvasResizePolicy":2,"emscriptenPoolSize":8,"ensureCrossOriginIsolationHeaders":true,"executable":"index","experimentalVK":false,"fileSizes":{"index.pck":46992972,"index.wasm":32012415},"focusCanvas":true,"gdextensionLibs":[],"godotPoolSize":4};
 const GODOT_THREADS_ENABLED = false;
 const engine = new Engine(GODOT_CONFIG);
 try { if (navigator.storage && navigator.storage.persist) { navigator.storage.persist(); } } catch (e) {}
@@ -180,7 +200,7 @@ try {
 			return;
 		}
 		if (mode === 'hidden') {
-			statusOverlay.remove();
+			window.mzGecis(statusOverlay);
 			initializing = false;
 			return;
 		}
