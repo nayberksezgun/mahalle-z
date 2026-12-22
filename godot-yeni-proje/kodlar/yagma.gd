@@ -171,6 +171,9 @@ const YARDIM := ["bakir", "ip", "demir", "pil", "fener", "kumas", "konserve", "s
 
 ## Getir görevinde eksik kalan sıradan malzeme, ilk kez açılan kutulardan daha sık çıksın (günlerce arama olmasın)
 func _gorev_yardimi(l: Dictionary) -> void:
+	# köprü bitene kadar kumaş (kontrplak için) kutularda daha sık çıksın
+	if not l.get("olum", false) and o.bolge == "sessiz_vadi" and o._bayrak.has("brgInfo") and not o._bayrak.has("brg") and randf() < 0.4:
+		l.cont["kumas"] = int(l.cont.get("kumas", 0)) + 2
 	if l.nz or l.get("olum", false) or l.get("trap", 0):
 		return
 	for n in o.npc_yon.liste:
@@ -297,8 +300,14 @@ func _bitir(l: Dictionary) -> void:
 
 
 func yeni_gun() -> void:
+	# köprü bitene kadar nehrin güneyindeki tek seferlik kasalar da yeniden dolar (yoksa kumaş biter, köprü tıkanır)
+	var guney: bool = o.bolge == "sessiz_vadi" and not o._bayrak.has("brg")
 	for l in liste:
-		if not l.full and l.kind != "truck" and not l.start and not l.once and randf() < 0.3:
+		if guney and not l.full and float(l.z) > 97.0 and (l.get("once", false) or l.get("start", false)) and not l.get("olum", false) and randf() < 0.55:
+			l.full = true
+			l.cont = null
+			continue
+		if not l.full and l.kind != "truck" and not l.get("start", false) and not l.get("once", false) and not l.get("dyn", false) and randf() < 0.3:
 			l.full = true
 
 

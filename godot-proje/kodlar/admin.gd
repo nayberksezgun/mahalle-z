@@ -162,6 +162,12 @@ const TESTLER := [
 	["g85", "Kapının ya da kişinin yanındaki kasa da açılabiliyor (en yakındaki seçiliyor)"],
 	["g86", "Atlas’ın kaydını dinledikten sonra Hasan Usta, Dr. Nevin ve Deniz’le tekrar konuşunca oyun donmuyor"],
 	["g87", "Konuşmalar düzeltildi: radyo yayını, Hatice, Cemal, Elif, Hasan Usta, Dr. Nevin, Deniz, Bora"],
+	["g88", "Köprü malzemesi azaldı: bölüm başına 20 kalas, 12 kontrplak, 10 çivi, 20 taş, 4 çelik"],
+	["g89", "Köprü bitene kadar nehrin güneyindeki kasalar sabahları yeniden doluyor; Ali 4 oduna 2 kumaş veriyor"],
+	["g90", "Murat zıpkın atıcıyla birlikte 15 zıpkın veriyor"],
+	["g91", "Hareket ederken haydutların mermisi daha sık ıskalıyor"],
+	["g92", "Zırhlı zombi geri savrulmuyor; ileri bölgelerde bir savuruş en fazla 3 zombiye değiyor"],
+	["g93", "Hapishanede A Blok’un sonundaki dolap siyah değil, ahşap görünüyor"],
 	["g11", "Baraka, yatak, tezgâh, çit, kamp ateşi yeni voxel modelleriyle görünüyor"],
 	]],
 	["Kayıt", [

@@ -12,7 +12,7 @@ const TRADE := [
 	{"g": {"odun": 3}, "t": {"konserve": 1}}, {"g": {"tas": 4}, "t": {"su": 1}},
 	{"g": {"fish": 2}, "t": {"bandaj": 1}}, {"g": {"sebze": 3}, "t": {"konserve": 2}},
 	{"g": {"dal": 5}, "t": {"civi": 2}}, {"g": {"kumas": 3}, "t": {"bandaj": 1}},
-	{"g": {"yumurta": 3}, "t": {"su": 2}},
+	{"g": {"yumurta": 3}, "t": {"su": 2}}, {"g": {"odun": 4}, "t": {"kumas": 2}},
 ]
 const ZQ := [
 	{"n": "3 bandaj", "g": {"bandaj": 3}, "r": {"bakir": 1}, "r2": {"mermi": 4}, "x": 40, "say": "Yaralılarımız çok, bandajımız bitti. 3 bandaj getirebilir misin?"},
@@ -304,7 +304,8 @@ func konus(n: Dictionary) -> void:
 		if e == 3 and _b("mZip") == 0:
 			o._bayrak["mZip"] = 1
 			o.aletler.append({"id": "zipkinAtici", "dur": float(o.ALETLER["zipkinAtici"].max)})
-			dlg.soyle(ad, "Elif’i sen buldun, borcum büyük. Al şu zıpkın atıcıyı: sessiz ve sert vurur. Sana emanet.", [], func() -> void:
+			o.ver("zipkin", 15)
+			dlg.soyle(ad, "Elif’i sen buldun, borcum büyük. Al şu zıpkın atıcıyı, on beş de zıpkın: sessiz ve sert vurur. Sana emanet.", [], func() -> void:
 				o.hud.duyur("Zıpkın Atıcı aldın", "Murat borcunu ödedi.", 3.2)
 				Ses.cal("level", 0.9)
 				_bitir())
@@ -325,7 +326,7 @@ func konus(n: Dictionary) -> void:
 # ------------------------------------------------------------ takas
 func _stok() -> Dictionary:
 	var st: Dictionary = o._bayrak.get("tst", {})
-	if st.is_empty() or int(st.d) != o.gun:
+	if st.is_empty() or int(st.d) != o.gun or st.n.size() != TRADE.size():
 		var arr: Array = []
 		for i in TRADE.size():
 			arr.append(3)

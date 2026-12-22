@@ -8,6 +8,7 @@ const HUD := preload("res://kodlar/hud.gd")
 const DURAKLAT := preload("res://kodlar/duraklat.gd")
 const HARITA := preload("res://kodlar/harita.gd")
 const HAPIS := preload("res://kodlar/hapis.gd")
+const OGR_GOR := preload("res://kodlar/ogretici_gor.gd")
 const KARANLIK := preload("res://kodlar/karanlik.gd")
 const ADMIN := preload("res://kodlar/admin.gd")
 const GIRIS := preload("res://kodlar/giris.gd")
@@ -61,6 +62,7 @@ var fz := 1.0
 var walk := 0.0
 var mv := 0.0
 var kosuyor := false
+var kacis := 0.0   # 0 duruyor, 1 koşuyor: hareket eden hedefi haydut zor vurur
 var _toz_t := 0.0
 var egiliyor := false
 var gizli := false        # çalının içinde çömelmiş
@@ -1194,7 +1196,10 @@ func _dunya_kur() -> void:
 		_inis_zemin()
 		return
 	if bolge == "ogretici":
-		_ogretici_zemin()
+		if OGR_GOR.yeni_mi():
+			OGR_GOR.zemin(self)
+		else:
+			_ogretici_zemin()
 		return
 	for yol in ["res://varliklar/" + bolge + "_1.glb", "res://varliklar/" + bolge + "_2.glb", "res://varliklar/" + bolge + "_3.glb"]:
 		if not ResourceLoader.exists(yol):
@@ -1268,7 +1273,7 @@ func _gorunurluk(zorla := false) -> void:
 
 func _diger_objeler() -> void:
 	var gruplar := {}   # süs ağaçları/çalılar: 16 m'lik karelerde tek çizimle
-	for dd in veri.get("deco", []):
+	for dd in (OGR_GOR.susler(self) if bolge == "ogretici" and OGR_GOR.yeni_mi() else veri.get("deco", [])):
 		_gruba(gruplar, dd[0], _tr(dd[1], 0, dd[2], dd[3], dd[4]), Color.WHITE)
 	var cy := "res://veri/%s_cali.json" % bolge
 	var kap := 1.0
@@ -4190,6 +4195,7 @@ func _process(delta: float) -> void:
 	bina_yon.kare(dt)
 	_mizrak_kare(dt)
 	insa_yon.kare(dt)
+	kacis = lerpf(kacis, 0.0 if mv <= 0.01 else (1.0 if kosuyor else 0.6), minf(1.0, dt * 5.0))
 	Ses.kare({"dt": dt, "tod": tod, "zd": zombi_yon.en_yakin_mesafe(), "mv": mv, "kos": kosuyor, "egil": egiliyor, "sea": 1.0 if yuzuyor else 0.0, "ic": false, "rv": nehir_yon.ses_v() if nehir_yon != null and not ic else 0.0,
 		"bolge": bolge, "yagmur": hava_yon.yagmur, "can": can / can_max(), "dalga": not npc_yon.dalga.is_empty(), "ates": _ates_uzak(dt), "zemin": _zemin_sesi(yuzuyor)})
 	if can <= 0.0 and not olu:

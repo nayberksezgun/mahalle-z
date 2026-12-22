@@ -110,7 +110,7 @@ func kamp_kur() -> void:
 			yi += 1
 			if (olu.get(kmp.id, []) as Array).has(yi):
 				continue
-			var q := yarat_insan(float(y[0]), float(y[1]), int(y[2]) == 1, kmp.id, int(kmp.lv) + roundi((zorluk() - 1) * 0.5))
+			var q := yarat_insan(float(y[0]), float(y[1]), int(y[2]) == 1, kmp.id, int(kmp.lv) + floori((zorluk() - 1) * 0.4))
 			q["yi"] = yi
 			g.uyeler.append(q)
 
@@ -291,7 +291,14 @@ func ates_izi(k: Node3D, x1: float, z1: float, tur := "mermi", y1 := 0.95) -> vo
 
 func vur(T: Dictionary, dmg: float, rch: float) -> bool:
 	var vuruldu := false
-	for q in liste.duplicate():
+	var ana := dmg
+	var kac := 0
+	var enfazla: int = 99 if zorluk() < 2 else (3 if T.has("chop") or T.has("reach") else 2)   # ileri bölgelerde bir savuruş herkesi biçmez
+	var sira := liste.duplicate()
+	sira.sort_custom(func(a, b): return Vector2(a.x - o.px, a.z - o.pz).length_squared() < Vector2(b.x - o.px, b.z - o.pz).length_squared())
+	for q in sira:
+		if kac >= enfazla:
+			break
 		var dx: float = q.x - o.px
 		var dz: float = q.z - o.pz
 		var d := Vector2(dx, dz).length()
@@ -300,6 +307,8 @@ func vur(T: Dictionary, dmg: float, rch: float) -> bool:
 		if d > 0.35 and (dx * o.fx + dz * o.fz) / d < (0.55 if T.has("reach") else 0.2):
 			continue
 		vuruldu = true
+		kac += 1
+		dmg = ana
 		var sinsi: bool = o.egiliyor and not q.ch and not (q.has("insan") and q.ai == "hostile")
 		if sinsi:   # fark ettirmeden arkadan vuruş
 			dmg *= 3.0
@@ -312,6 +321,10 @@ func vur(T: Dictionary, dmg: float, rch: float) -> bool:
 		EFEKT.kan(o, q.x, q.z, q.has("insan"))
 		o.hud.yukselen(q.x, q.z, "-%s" % snappedf(dmg, 0.1), Color("#ffd24a"), 1.9)
 		var k: float = (0.7 if T.has("reach") else 0.5) / maxf(d, 0.01)
+		if q.get("tur", "") == "zirhli":   # zırhlı geri savrulmaz
+			k = 0.0
+		elif not q.has("insan"):
+			k *= [1.0, 1.0, 0.9, 0.75, 0.65, 0.55][zorluk()]
 		_git(q, dx * k, dz * k)
 		if q.hp <= 0:
 			_oldur(q)
@@ -420,12 +433,15 @@ func _insan(q: Dictionary, dt: float, d: float, dx: float, dz: float) -> Array:
 		q.fz = dz / d
 		q.gt -= dt
 		if q.gt <= 0.0 and o.bos_mu((q.x + o.px) / 2.0, (q.z + o.pz) / 2.0, 0.05):
-			q.gt = 1.5 + randf() * 0.7
+			q.gt = 1.5 + randf() * 0.7 + maxf(0.0, 3.0 - zorluk()) * 0.35   # ilk bölgelerde daha yavaş ateş eder
 			ates_izi(q.node, o.px, o.pz)
 			Ses.cal("shot", 0.35)
 			ses(q.x, q.z, 26.0)
-			if randf() < maxf(0.35, 0.78 - d * 0.04):
+			if randf() < maxf(0.35, 0.78 - d * 0.04) * (1.0 - 0.5 * o.kacis) * (0.75 if o.egiliyor else 1.0):
 				o.hasar_al(float(q.dmg))
+			elif o.kacis > 0.3 and not o._bayrak.has("isk"):
+				o._bayrak["isk"] = 1
+				o.ipucu("Iskaladı! Hareket ederken seni vurmaları zor. Durma, siper al.")
 	return [dx / d, dz / d, 0.0 if (q.gun and d < 6.5) else 2.0]
 
 
@@ -690,7 +706,7 @@ func kare(dt: float, tt: float) -> void:
 			if q.ai == "hostile" and not q.gun and d < 0.8 and q.cd <= 0.0 and q.hit <= 0.0 and not Oturum.gorunmez:
 				q.cd = 0.9
 				o.hasar_al(float(q.dmg))
-		elif d < 0.8 and q.cd <= 0.0 and q.hit <= 0.0 and not Oturum.gorunmez:
+		elif d < 0.8 and q.cd <= 0.0 and (q.hit <= 0.0 or q.get("tur", "") == "zirhli") and not Oturum.gorunmez:
 			q.cd = 1.1
 			o.hasar_al(float(TUR[q.get("tur", "normal")][2]) + (zorluk() - 1) * 1.5)
 			if q.get("tur", "") == "zehir" and not Oturum.god:

@@ -4,7 +4,7 @@ extends CanvasLayer
 
 const ESYA := preload("res://kodlar/esya.gd")
 const UI := preload("res://kodlar/ui.gd")
-const GBLOK := {"kalas": 100, "kontrplak": 100, "civi": 50, "tas": 150, "celik": 20}
+const GBLOK := {"kalas": 100, "kontrplak": 60, "civi": 50, "tas": 100, "celik": 20}
 const ASAMA := 5
 
 var o: Node3D
@@ -611,17 +611,17 @@ func remzi_konus(n: Dictionary, dlg: Node, son: Callable) -> void:
 	if not o._bayrak.has("brgInfo"):
 		var ln := [
 			"Köprüyü mü soruyorsun? Elbette yaparım, o köprüyü ben de yürüdüm eskiden.",
-			"Ama yarım iş olmaz. Toplam 100 kalas, 100 kontrplak, 50 çivi, 150 taş ve 20 çelik. Bunlardan az gelirse nehir ilk selde alır götürür.",
+			"Ama yarım iş olmaz. Toplam 100 kalas, 60 kontrplak, 50 çivi, 100 taş ve 20 çelik. Bunlardan az gelirse nehir ilk selde alır götürür.",
 			"Hepsini tek seferde yapmayız, beş bölüme böleriz. Her bölümün malzemesi köprünün başına gelince inşaat başlar, bir gün sürer. Kalasların oturması zaman ister.",
-			"Her bölüm için 20 kalas, 20 kontrplak, 10 çivi, 30 taş, 4 çelik. Ne bulursan köprünün başına bırak, çantanı boşalt.",
-			"Kalas odundan, kontrplak kalas ve kumaştan, çelik demirden çıkar; hepsini tezgâhta yaparsın. Taş ve çivi de senin işin.",
+			"Her bölüm için 20 kalas, 12 kontrplak, 10 çivi, 20 taş, 4 çelik. Ne bulursan köprünün başına bırak, çantanı boşalt.",
+			"Kalas odundan, kontrplak kalas ve kumaştan, çelik demirden çıkar; hepsini tezgâhta yaparsın. Kumaş biterse Hatice’nin kampındaki Ali odunla takas ediyor.",
 		]
 		var s: Array = []
 		for t in ln:
 			s.append([ad, t])
 		dlg.dizi(s, func() -> void:
 			o._bayrak["brgInfo"] = 1
-			o.hud.duyur("Köprü: 5 bölüm", "Her bölüm: 20 kalas · 20 kontrplak · 10 çivi · 30 taş · 4 çelik. Köprü başından bırak, 1 gün sürer.", 6.0)
+			o.hud.duyur("Köprü: 5 bölüm", "Her bölüm: 20 kalas · 12 kontrplak · 10 çivi · 20 taş · 4 çelik. Köprü başından bırak, 1 gün sürer.", 6.0)
 			son.call())
 		return
 	var st := asama()

@@ -307,6 +307,12 @@ func _kasa(k := "") -> bool:
 	best["_yok"] = 1
 	if not await _git(best.x, best.z, float(best.r) - 0.1, str(best.name)):
 		return true
+	var secildi: bool = o.en_yakin_etkilesim() == best
+	for d in [[1.2, 0], [-1.2, 0], [0, 1.2], [0, -1.2]]:   # yanında kişi varsa öbür tarafından yaklaş
+		if not secildi and await _git(best.x + d[0], best.z + d[1], 0.35, "", true):
+			secildi = o.en_yakin_etkilesim() == best
+	if not secildi:
+		return true
 	if await _bas(func(y): return y == best, str(best.name)):
 		if not best.full:
 			return true
@@ -387,7 +393,10 @@ func _topla(k: String, n: int, gunluk := 6) -> bool:
 				"dal":
 					oldu = await _yerden("dal") or (await _balta() and await _kaynak(["tree", "dead"]))
 				_:
-					oldu = await _kasa(k)
+					if k == "kumas" and o.bolge == "sessiz_vadi" and not o._bayrak.has("brg") and o._bayrak.has("cmp"):
+						oldu = await _ali_takas()
+					if not oldu:
+						oldu = await _kasa(k)
 					if not oldu and o.ESYAVERI.TARIF.any(func(r): return r.sonuc == k and not r.tezgah and o.lvl >= int(r.lvl)):
 						oldu = await _uret(k)
 					if not oldu:
@@ -402,10 +411,31 @@ func _topla(k: String, n: int, gunluk := 6) -> bool:
 				d.erase("_yok")
 			for l in o.yagma_yon.liste:
 				l.erase("_yok")
-			o.tod = 0.995
+			o.tod = 0.9999
 			await _kare(30)
 	if n - once > 0:
 		_yaz("topladı: %s %d (%d gün)" % [ESYA(k), n, o.gun - g0])
+	return true
+
+
+## Ali'den odunla kumaş al (günde 3 kez)
+func _ali_takas() -> bool:
+	var kt = o.kamp_yon
+	var idx := -1
+	for i in kt.TRADE.size():
+		if kt.TRADE[i].t.has("kumas"):
+			idx = i
+	var st: Dictionary = kt._stok()
+	if idx < 0 or int(st.n[idx]) <= 0:
+		return false
+	if _var("odun") < 4 and not await _topla("odun", 4):
+		return false
+	if not await _git(63.8, 117.8, 1.6, "Ali"):
+		return false
+	while int(st.n[idx]) > 0 and _var("odun") >= 4:
+		st.n[idx] = int(st.n[idx]) - 1
+		o.envanter["odun"] -= 4
+		o.ver("kumas", 2)
 	return true
 
 
@@ -632,7 +662,7 @@ func _kopru() -> void:
 	var m0 := sure
 	while not o._bayrak.has("brg") and o.gun - g0 < 60:
 		if nh.yapiliyor():
-			o.tod = 0.995
+			o.tod = 0.9999
 			await _kare(40)
 			continue
 		if o.lvl < 5 or not o.insa_yon.masa_yakin():
@@ -654,6 +684,7 @@ func _kopru() -> void:
 				await _git(39.0, 101.0, 2.6, "köprü başı")
 				var bir: int = mini(_var(k), kalan)
 				nh._birak(k, bir)
+				_yaz("köprüye bırakıldı: %s %d (gün %d, seviye %d)" % [ESYA(k), bir, o.gun, o.lvl])
 				kalan -= bir
 				await _kare(100)
 				get_tree().paused = false
@@ -678,7 +709,7 @@ func _malzeme(k: String, n: int) -> bool:
 		_yaz("%s için seviye %d lazım (şu an %d), zombi avlıyor" % [ESYA(k), lz[k], o.lvl])
 		while o.lvl < lz[k]:
 			if not await _zombi_avi():
-				o.tod = 0.995
+				o.tod = 0.9999
 				await _kare(60)
 	var ek := n - _var(k)
 	for h in tarif[k]:

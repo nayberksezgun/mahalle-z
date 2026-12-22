@@ -3,7 +3,52 @@ extends RefCounted
 ## Web: game.js spawnPrison. İç mekânlar (mutfak/revir, B Blok, müdür katı, bodrum) henüz yok.
 
 
+## Yeni hapishane görünümü (boyalı duvar, karo zemin, demir kapılar). Ekran görüntüsü onaylanmadan açılmaz.
+## Denemek için: -- --yenihapis
+const YENI_GORUNUM := false
+
+
+static func yeni_mi() -> bool:
+	return YENI_GORUNUM or "--yenihapis" in OS.get_cmdline_user_args()
+
+
+static func boya(c: MeshInstance3D, bolge: String) -> void:
+	if not yeni_mi():
+		return
+	for i in c.mesh.get_surface_count():
+		var m: ShaderMaterial = c.get_surface_override_material(i).duplicate()
+		m.set_shader_parameter("mz_hapis", {"hapishane": 1.0, "hapis_b": 3.0, "hapis_m": 4.0}.get(bolge, 2.0))
+		c.set_surface_override_material(i, m)
+
+
+## Kaydırılıp açılmış parmaklıklar, tuvaletler (yalnızca görüntü, yürümeyi engellemez)
+static func _yeni_esya(o: Node3D) -> void:
+	var dm := Color("#4a5058")
+	for ara in [[70.5, 72.5], [75.5, 77.5], [81.0, 82.5], [86.0, 88.0], [65.5, 67.0]]:
+		var g: float = ara[1] - ara[0]
+		for sol in [true, false]:
+			if not sol and ara[0] < 66.0:
+				continue
+			var x := 60.32 if sol else 63.68
+			var z0: float = ara[0] - g + 0.15
+			for y in [0.12, 1.1, 2.1]:
+				_kutu(o, "park", x, y, z0 + g / 2.0, 0.06, 0.08, g, dm)
+			var n := int(g / 0.22)
+			for i in n + 1:
+				_kutu(o, "park", x, 1.1, z0 + g * i / n, 0.045, 2.0, 0.045, Color("#6a7078"))
+			_kutu(o, "kilit", x + (0.05 if sol else -0.05), 1.05, z0 + 0.12, 0.08, 0.22, 0.16, Color("#8a7a3a"))
+			# tuvalet ve lavabo hücrenin dip köşesinde
+			var tx := 55.7 if sol else 68.4
+			var tz: float = ara[1] + 1.6
+			if tz < 89.4:
+				_kutu(o, "klozet", tx, 0.2, tz, 0.4, 0.4, 0.5, Color("#c8ccc6"))
+				_kutu(o, "klozetSu", tx, 0.405, tz, 0.24, 0.02, 0.3, Color("#5a6a70"))
+				_kutu(o, "rezervuar", tx - (0.26 if sol else -0.26), 0.5, tz, 0.16, 0.5, 0.46, Color("#b4b8b2"))
+
+
 static func kur(o: Node3D) -> void:
+	if yeni_mi() and o.bolge == "hapishane":
+		_yeni_esya(o)
 	if o.bolge.begins_with("hapis_"):
 		_ic_kur(o)
 		return
@@ -96,10 +141,7 @@ static func _kutu(o: Node3D, ad: String, x: float, y: float, z: float, bx: float
 	var bm := BoxMesh.new()
 	bm.size = Vector3(bx, by, bz)
 	m.mesh = bm
-	var mt := StandardMaterial3D.new()
-	mt.albedo_color = renk
-	mt.roughness = 0.9
-	m.material_override = mt
+	m.material_override = Modeller.mat(false, false, renk)
 	m.name = ad
 	m.position = Vector3(x, y, z)
 	o.add_child(m)
