@@ -140,7 +140,7 @@ var _pck_yuklu := {}
 
 ## Bölge paketi yüklü mü? (Sessiz Vadi ana pakette)
 func bolge_hazir(ad: String) -> bool:
-	return ad == "sessiz_vadi" or _pck_yuklu.has(ad) or (ResourceLoader.exists("res://varliklar/" + ad + "_1.glb") and OS.get_environment("MZ_PCKTEST") == "")
+	return ad == "sessiz_vadi" or ad == "inis" or _pck_yuklu.has(ad) or (ResourceLoader.exists("res://varliklar/" + ad + "_1.glb") and OS.get_environment("MZ_PCKTEST") == "")
 
 
 ## Bölge paketini indirip yükler. Başarılıysa true.

@@ -126,7 +126,11 @@ const TESTLER := [
 		["g49", "Hapishanede Mahkum Kemal’le parmaklığın dışından konuşulabiliyor"],
 		["g50", "Harita kenarına yürüyünce başka bölgeye geçilmiyor"],
 		["g51", "Ayarlar → Emeği Geçenler: atıf satırında CC BY 4.0 yazıyor"],
-		["g11", "Baraka, yatak, tezgâh, çit, kamp ateşi yeni voxel modelleriyle görünüyor"],
+		["g52", "Yeni oyun küçük iniş alanında başlıyor: dalga, Taş Balta, kuzey patikasından vadiye (dönüş ve dünya haritası yok)"],
+		["g53", "Dost kampların çevresinde zombi doğmuyor"],
+		["g54", "Sessiz Vadi: köprünün bizim yakasında en fazla 1 zombi doğuyor"],
+		["g55", "Nehrin ağzında iskele, tekne ve kıyı çizgisi yok"],
+	["g11", "Baraka, yatak, tezgâh, çit, kamp ateşi yeni voxel modelleriyle görünüyor"],
 	]],
 	["Kayıt", [
 		["k1", "Çık, 'Devam et': konum, çanta, kesilen ağaçlar aynı"],

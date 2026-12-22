@@ -150,8 +150,9 @@ func _su_kur() -> void:
 		var bhw := float(b[4])
 		_kuad(st, _p(a, 0, 0.035), _p(b, 0, 0.035), _p(b, bhw, 0.035), _p(a, ahw, 0.035), wc, wc, ec, ec)
 		_kuad(st, _p(a, 0, 0.035), _p(a, -ahw, 0.035), _p(b, -bhw, 0.035), _p(b, 0, 0.035), wc, ec, ec, wc)
-		_kuad(st, _p(a, ahw, 0.012), _p(b, bhw, 0.012), _p(b, bhw + 0.6, 0.012), _p(a, ahw + 0.6, 0.012), mud, mud, mud2, mud2)
-		_kuad(st, _p(a, -ahw, 0.012), _p(a, -ahw - 0.6, 0.012), _p(b, -bhw - 0.6, 0.012), _p(b, -bhw, 0.012), mud, mud2, mud2, mud)
+		if minf(float(a[0]), float(b[0])) > 10.0:  # deniz agzinda kiyi cizgisi yok
+			_kuad(st, _p(a, ahw, 0.012), _p(b, bhw, 0.012), _p(b, bhw + 0.6, 0.012), _p(a, ahw + 0.6, 0.012), mud, mud, mud2, mud2)
+			_kuad(st, _p(a, -ahw, 0.012), _p(a, -ahw - 0.6, 0.012), _p(b, -bhw - 0.6, 0.012), _p(b, -bhw, 0.012), mud, mud2, mud2, mud)
 	su_mi = MeshInstance3D.new()
 	su_mi.mesh = st.commit()
 	su_mi.material_override = Modeller.mat(false)

@@ -21,6 +21,8 @@ var pet: Dictionary = {}
 
 func kur(oyun: Node3D) -> void:
 	o = oyun
+	if o.bolge == "inis":
+		return
 	var sv: Dictionary = o._bayrak.get("kopek", {})
 	if not sv.is_empty():
 		var p := _yarat(float(o.px) - 1.5, float(o.pz) + 1.5, int(sv.tip), int(sv.ton))

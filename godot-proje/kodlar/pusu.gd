@@ -116,6 +116,9 @@ func _git(hx: float, hz: float, sp: float, dt: float) -> void:
 func kare(dt: float) -> void:
 	if o.bolge != "sessiz_vadi" or o.olu or o.get_tree().paused or o.ic:
 		return
+	if ph < 0 and o._bayrak.has("inisBit") and int(o._bayrak.get("murF", 0)) == 0:
+		_murat_kur()   # iniş alanından gelince Murat karşılar
+		return
 	if ph < 0:
 		_yoldas(dt)
 		return
@@ -177,7 +180,7 @@ func _konus() -> void:
 	var L := [
 		["MURAT", "Helikopter sesini duyunca bizi kurtarmaya geldiler sandım! Bu vadiye sıkışıp kaldık, kimse gelmiyordu."],
 		["MURAT", "Ama sen tek başınaymışsın. Yaşıyorsun, o yeter. Rotor sesi kampa kadar geldi, bütün zombiler buraya aktı."],
-		[pn, "Tabancam vardı… ama mermim bitti. Hepsi üstüme geldi."],
+		[pn, "İnişte etrafımı sardılar. Zor kurtuldum."],
 		["MURAT", "Kimsin sen? Nereden geldin?"],
 		[pn, "Kardeşim Atlas bu vadide kayboldu. Bir pilota yalvardım, beni helikopterle buraya bıraktı. Onu arıyorum."],
 		["MURAT", "Atlas mı… Bilmiyorum. Ama kız kardeşim Elif de kayıp. Annem kuzeydeki kampta."],

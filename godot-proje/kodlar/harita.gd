@@ -146,6 +146,9 @@ func kur(oyun: Node3D) -> void:
 func ac() -> void:
 	if get_tree().paused:
 		return
+	if o.bolge == "inis":
+		o.ipucu("Burada harita çekmiyor.")
+		return
 	get_tree().paused = true
 	o.tut_say("map")
 	tam.visible = true

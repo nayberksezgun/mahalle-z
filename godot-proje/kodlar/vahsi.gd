@@ -26,6 +26,8 @@ var liste: Array = []
 func kur(oyun: Node3D) -> void:
 	o = oyun
 	var h: Dictionary = HEDEF.get(o.bolge, {})
+	if o.bolge == "inis":
+		return
 	for sp in h:
 		for i in int(h[sp]):
 			for deneme in 12:

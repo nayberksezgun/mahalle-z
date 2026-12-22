@@ -91,6 +91,7 @@ var vahsi_yon: Node
 var kopek_yon: Node
 var baskin_yon: Node
 var pusu_yon: Node
+var inis_yon: Node
 var bina_yon: Node
 var yagma_yon: CanvasLayer
 var insa_yon: CanvasLayer
@@ -170,6 +171,8 @@ func _ready() -> void:
 	for a in a0:
 		if a.begins_with("--bolge="):
 			bolge = a.substr(8)
+	if bolge == "sessiz_vadi" and (Oturum.giris or "--giris" in a0):
+		bolge = "inis"   # yeni oyun küçük iniş alanında başlar
 	_veri_yukle()
 	_ortam_kur()
 	_dunya_kur()
@@ -198,6 +201,9 @@ func _ready() -> void:
 	pusu_yon = PUSU.new()
 	add_child(pusu_yon)
 	pusu_yon.kur(self)
+	inis_yon = preload("res://kodlar/inis.gd").new()
+	add_child(inis_yon)
+	inis_yon.kur(self)
 	bina_yon = BINA.new()
 	add_child(bina_yon)
 	bina_yon.kur(self)
@@ -1147,7 +1153,36 @@ func _ogretici_zemin() -> void:
 	add_child(mi)
 
 
+func _inis_zemin() -> void:
+	var st := SurfaceTool.new()
+	st.begin(Mesh.PRIMITIVE_TRIANGLES)
+	var rng := RandomNumberGenerator.new()
+	rng.seed = 911
+	for j in range(-14, 34):
+		for i in range(-14, 34):
+			var cx := i + 0.5
+			var cz := j + 0.5
+			var d := Vector2(cx - 10.0, cz - 12.0).length()
+			var yama := 0.5 + 0.5 * sin(cx * 0.55 + sin(cz * 0.37) * 2.0) * sin(cz * 0.61 + cx * 0.21)
+			var c := Color(0.37, 0.31, 0.23).lerp(Color(0.27, 0.34, 0.18), clampf((d - 3.0) / 7.0 * 0.7 + yama * 0.35, 0.0, 1.0))
+			var pd := absf(cx - 10.0 - sin(cz * 0.5) * 0.5)
+			if pd < 1.6 and cz < 12.0:
+				c = c.lerp(Color(0.50, 0.43, 0.31), 0.85 * (1.0 - pd / 1.6))
+			var v := rng.randf_range(0.97, 1.03)
+			st.set_normal(Vector3.UP)
+			st.set_color(Color(c.r * v, c.g * v, c.b * v))
+			for q in [Vector2(0, 0), Vector2(0, 1), Vector2(1, 0), Vector2(1, 0), Vector2(0, 1), Vector2(1, 1)]:
+				st.add_vertex(Vector3(i + q.x, 0, j + q.y))
+	var mi := MeshInstance3D.new()
+	mi.mesh = st.commit()
+	mi.material_override = Modeller.mat(false)
+	add_child(mi)
+
+
 func _dunya_kur() -> void:
+	if bolge == "inis":
+		_inis_zemin()
+		return
 	if bolge == "ogretici":
 		_ogretici_zemin()
 		return
@@ -1239,6 +1274,8 @@ func _diger_objeler() -> void:
 			mi.set_meta("x", f[0])
 	# tekneler
 	for b in veri.boats:
+		if b.start and bolge == "sessiz_vadi":
+			continue  # nehirdeki tekne kaldirildi; adaya gecis yolu degisecek
 		var ad := "boatG" if b.dock else ("yachtB" if b.start else "boatB")
 		var y := -0.1 if (b.dock or b.sea) else 0.0
 		_tek(ad, _tr(b.x, y, b.z, 1.5708))
@@ -1961,6 +1998,8 @@ func _dg_kur() -> void:
 func ana_gorev() -> Dictionary:
 	var kk := func(x: String) -> bool: return int(gorev.get(on_ek() + x, 0)) >= 2
 	match bolge:
+		"inis":
+			return inis_yon.gorev()
 		"fabrika":
 			if not kk.call("u1"):
 				return {"t": "Fabrika: işe yarar mısın?", "h": "Reis Bora’yla konuş. Sınavı geç: yakıt, depo, gece savunması."}
@@ -2414,13 +2453,18 @@ func _olum_karti() -> void:
 	t.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	t.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	v.add_child(t)
-	var d := UIK.dugme("Tekrar dene" if bolge == "ogretici" else "Yeniden doğ", true)
+	var d := UIK.dugme("Tekrar dene" if bolge == "ogretici" or bolge == "inis" else "Yeniden doğ", true)
 	d.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
 	d.custom_minimum_size = Vector2(110, 44)
 	d.pressed.connect(func() -> void:
 		cl.queue_free()
-		if bolge == "ogretici":
+		if bolge == "ogretici" or bolge == "inis":
 			get_tree().paused = false
+			if bolge == "inis":
+				Oturum.giris = true
+				Oturum.devam = false
+				Oturum.bolge_ad = ""
+				Oturum.kayit_sil()
 			get_tree().reload_current_scene()
 		else:
 			_yeniden_dog())
@@ -2954,7 +2998,7 @@ func en_yakin_etkilesim():
 			if Vector2(q.x - px, q.z - pz).length() < q.r:
 				return {"ix": q, "x": q.x, "z": q.z, "kind": "ix"}
 		for tb in veri.boats:
-			if (tb.dock or tb.start) and Vector2(float(tb.x) - px, float(tb.z) - pz).length() < 3.2:
+			if (tb.dock or tb.start) and not (tb.start and bolge == "sessiz_vadi") and Vector2(float(tb.x) - px, float(tb.z) - pz).length() < 3.2:
 				return {"tekne": tb, "x": float(tb.x), "z": float(tb.z), "kind": "tekne"}
 	var bn = bina_yon.en_yakin() if bina_yon != null else null
 	if bn != null and not olu:
@@ -3753,6 +3797,7 @@ func _process(delta: float) -> void:
 		kopek_yon.kare(dt)
 		baskin_yon.kare(dt)
 		pusu_yon.kare(dt)
+		inis_yon.kare(dt)
 		cit_yon.kare(dt)
 	bina_yon.kare(dt)
 	_mizrak_kare(dt)

@@ -109,11 +109,29 @@ func dogur(her_yerde: bool) -> bool:
 		var x := 2.0 + randf() * (s - 4.0)
 		var z := 2.0 + randf() * (s - 4.0)
 		var d := Vector2(x - o.px, z - o.pz).length()
-		if d < (16.0 if her_yerde else 13.0) or d > 30.0 or not _bos(x, z):
+		if d < (16.0 if her_yerde else 13.0) or d > 30.0 or not _bos(x, z) or _kamp_yani(x, z):
 			continue
+		if _bizim_yaka(z) and liste.any(func(u): return not u.has("insan") and _bizim_yaka(u.z)):
+			continue   # köprünün bizim yakası: en fazla bir zombi
 		yarat(x, z)
 		return true
 	return false
+
+
+## Dost kampların (çit ve NPC) çevresinde zombi doğmaz
+func _kamp_yani(x: float, z: float) -> bool:
+	for c in o.CIT.KAMPLAR.get(o.bolge, []):
+		if (c[0] as Rect2).grow(18.0).has_point(Vector2(x, z)):
+			return true
+	for n in o.npc_yon.liste:
+		if Vector2(float(n.x) - x, float(n.z) - z).length() < 16.0:
+			return true
+	return false
+
+
+## Sessiz Vadi'de nehrin güneyi (başlangıç tarafı)
+func _bizim_yaka(z: float) -> bool:
+	return o.bolge == "sessiz_vadi" and z > 57.0
 
 
 # ---------------- gürültü ----------------
@@ -395,7 +413,7 @@ func kare(dt: float, tt: float) -> void:
 		return
 	if not basladi:
 		basladi = true
-		if not o.bolge.begins_with("hapis_") and o.bolge != "ogretici":
+		if not o.bolge.begins_with("hapis_") and o.bolge != "ogretici" and o.bolge != "inis":
 			for i in 8:
 				dogur(true)
 		kamp_kur()
@@ -403,9 +421,11 @@ func kare(dt: float, tt: float) -> void:
 	var hedef := 3 + (1 if o.gun > 4 else 0) + (1 if nt > 0.5 else 0)
 	son_dogma -= dt
 	var zsay := liste.filter(func(u): return not u.has("insan")).size()
-	if zsay < hedef and son_dogma <= 0.0 and not o.bolge.begins_with("hapis_") and o.bolge != "ogretici":
+	if zsay < hedef and son_dogma <= 0.0 and not o.bolge.begins_with("hapis_") and o.bolge != "ogretici" and o.bolge != "inis":
 		dogur(false)
 		son_dogma = 1.5 if nt > 0.5 else 4.0
+		if _bizim_yaka(o.pz):
+			son_dogma = 25.0
 	# duyma menzili (web: sense)
 	var gur := (0.4 if o.mv > 0.0 else 0.28) if o.egiliyor else (1.0 if o.mv > 0.0 else 0.8)
 	var sense := (lerpf(6.5, 10.0, nt) * gur + (3.0 if o.kosuyor else 0.0) + (4.0 if o.gurultu_t > 0.0 else 0.0))
