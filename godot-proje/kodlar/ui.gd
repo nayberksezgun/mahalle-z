@@ -366,7 +366,7 @@ static func emegi_gecenler(kaynak: Node) -> void:
 		["TASARIM", 11, 2], ["Yiğit Derdiyok", 14, 1], ["", 6, 0], ["KOD / YAZILIM", 11, 2], ["Claude (Anthropic) ile geliştirilmiştir", 14, 1], ["", 6, 0],
 		["GAME TESTER", 11, 2], ["Tuba Sezgün\nSamet Duman\nMehmet Çam\nRüzgar Boyar\nYağız Alabaş", 14, 1], ["", 6, 0],
 		["TEŞEKKÜRLER", 11, 2], ["Umut Efkan\nBilal Mermer\nTunahan & Furkan Aktı", 14, 1], ["", 6, 0],
-		["ATIF", 11, 2], ["Oculus VR · Kenney.nl\nBurgaz adası haritası: © OpenStreetMap katkıcıları (ODbL)", 12, 1]]
+		["ATIF", 11, 2], ["Oculus Audio Pack (Oculus VR, CC BY 4.0)\nKenney.nl (CC0)\nBurgaz adası haritası: © OpenStreetMap katkıcıları (ODbL)", 12, 1]]
 	for r in satirlar:
 		var l := etiket(str(r[0]), int(r[1]), KREM if int(r[2]) != 2 else Color("#9a9078"), 800 if int(r[2]) == 1 else 600)
 		l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
