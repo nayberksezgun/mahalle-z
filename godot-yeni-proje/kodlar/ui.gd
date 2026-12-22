@@ -86,10 +86,12 @@ static func _ahsap_dugme(b: Button, birincil: bool) -> void:
 		# oyma yazı: koyu çukur renk + alt kenarda ince açık vurgu
 		for k in ["font_color", "font_hover_color", "font_pressed_color"]:
 			b.add_theme_color_override(k, Color("#2a1608"))
-		b.add_theme_color_override("font_shadow_color", Color(1.0, 0.86, 0.6, 0.6))
-		b.add_theme_constant_override("shadow_offset_x", 0)
-		b.add_theme_constant_override("shadow_offset_y", 2)
-		b.add_theme_constant_override("outline_size", 0)
+		b.add_theme_color_override("font_color", Color("#170a03"))
+		b.add_theme_color_override("font_hover_color", Color("#170a03"))
+		b.add_theme_color_override("font_pressed_color", Color("#170a03"))
+		b.add_theme_color_override("font_outline_color", Color(1.0, 0.88, 0.62, 0.75))
+		b.add_theme_constant_override("outline_size", 4)
+		b.add_theme_font_size_override("font_size", 20)
 		b.add_theme_font_override("font", HUD.yazi_tipi(900))
 		b.focus_mode = Control.FOCUS_NONE
 		return
