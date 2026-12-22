@@ -121,6 +121,7 @@ const TESTLER := [
 		["g44", "Yükleme ekranında sadece yanan Z var (arka plan yok); yükleme bitince yakınlaşarak menüye geçiyor"],
 		["g45", "Fabrika / Korkuteli / Panematikos: görev bitince sağ üstteki ana görev yazısı ilerliyor"],
 		["g46", "Korkuteli ve Panematikos kamp kapılarından rahatça girilip çıkılıyor"],
+		["g47", "Deniz / Hasan Usta / Dr. Nevin: Atlas kaydını dinleyince görev tamamlanıyor, sonraki yol açılıyor"],
 		["g11", "Baraka, yatak, tezgâh, çit, kamp ateşi yeni voxel modelleriyle görünüyor"],
 	]],
 	["Kayıt", [

@@ -290,12 +290,12 @@ func _tamamla(n: Dictionary, q: Dictionary) -> void:
 			o.envanter[k] = int(o.envanter.get(k, 0)) - int(q.it[k])
 			if o.envanter[k] <= 0:
 				o.envanter.erase(k)
-	for k in q.rw:
+	for k in q.get("rw", {}):
 		var s: int = int(q.rw[k])
 		var al: int = o.ver(k, s)
 		if al < s:
 			o.yere_birak(k, s - al)
-	o.xp_ekle(int(q.xp))
+	o.xp_ekle(int(q.get("xp", 0)))
 	if q.has("fin"):
 		o.olay(str(q.fin))
 	o.gorev[q.qid] = 2

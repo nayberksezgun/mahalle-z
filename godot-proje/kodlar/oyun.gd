@@ -198,6 +198,10 @@ func _ready() -> void:
 	pusu_yon = PUSU.new()
 	add_child(pusu_yon)
 	pusu_yon.kur(self)
+	if "--bot" in OS.get_cmdline_user_args():
+		var bot: Node = load("res://kodlar/bot.gd").new()
+		add_child(bot)
+		bot.kur(self)
 	bina_yon = BINA.new()
 	add_child(bina_yon)
 	bina_yon.kur(self)
