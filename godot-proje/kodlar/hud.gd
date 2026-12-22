@@ -85,8 +85,8 @@ func _ready() -> void:
 	ipucu.anchor_right = 0.9
 	ipucu.anchor_top = 1
 	ipucu.anchor_bottom = 1
-	ipucu.offset_top = -110 - 40
-	ipucu.offset_bottom = -110
+	ipucu.offset_top = -262 - 40   # joystick ve vuruş düğmesinin üstünde
+	ipucu.offset_bottom = -262
 	ipucu.vertical_alignment = VERTICAL_ALIGNMENT_BOTTOM
 	ipucu.add_theme_constant_override("shadow_outline_size", 6)
 	kok.add_child(ipucu)

@@ -336,6 +336,9 @@ func _goster() -> void:
 func _process(_dt: float) -> void:
 	var _dt2 := _dt
 	if o:
+		# duraklat / harita açıkken çanta düğmeleri onların altında kalsın
+		var ustte: bool = (o.duraklat != null and o.duraklat.kutu.visible) or (o.harita_yon != null and o.harita_yon.tam != null and o.harita_yon.tam.visible)
+		layer = 27 if ustte else 32
 		var n: int = o.canta_dolu_goz()
 		cap_l.text = "%d/%d" % [n, o.canta_boyu()]
 		var ys := _yapilabilir_say()

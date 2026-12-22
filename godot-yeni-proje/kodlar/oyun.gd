@@ -1272,7 +1272,8 @@ func _hizli_basla() -> void:
 	aletler.append({"id": "tabanca", "dur": 0.0})
 	alet_i = aletler.size() - 1
 	pusu_yon.basla()
-	envanter["sarjor"] = 2
+	envanter["sarjor"] = 1
+	mag = 8   # tabanca dolu gelsin
 	get_tree().create_timer(2.6).timeout.connect(func() -> void: ipucu("Tabanca: 2 şarjör. Zombilere ateş et!"))
 	get_tree().create_timer(0.7).timeout.connect(func() -> void: ipucu("Vadi… Telsiz sustu. Önce hayatta kalmalıyım."))
 	get_tree().create_timer(4.5).timeout.connect(func() -> void: hud.duyur("%s · %s" % [j.n, j.ab], j.abd, 3.2))

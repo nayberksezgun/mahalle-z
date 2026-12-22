@@ -149,6 +149,7 @@ func ac() -> void:
 	get_tree().paused = true
 	o.tut_say("map")
 	tam.visible = true
+	o.duraklat.visible = false
 	harita_c.queue_redraw()
 	for c in tam.get_child(0).get_children():
 		c.queue_redraw()
@@ -157,6 +158,7 @@ func ac() -> void:
 func kapat() -> void:
 	get_tree().paused = false
 	tam.visible = false
+	o.duraklat.visible = true
 
 
 func _process(dt: float) -> void:
