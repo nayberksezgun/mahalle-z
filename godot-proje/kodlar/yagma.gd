@@ -113,6 +113,10 @@ func ac(l: Dictionary) -> void:
 		o.alarm_baslat()
 	if l.cont == null:
 		l.cont = zar(l.kind)
+		if str(l.kind) in ["car", "truck", "carwreck"] and int(o._bayrak.get("arc", 0)) == 1:
+			var bos_depo: bool = int(o._bayrak.get("arcY", 0)) == 0 and int(o.envanter.get("benzin", 0)) == 0
+			if bos_depo or randf() < 0.35:
+				l.cont["benzin"] = 1
 		for k in l.get("ek", {}):   # görev eşyası: ilk açılışta kesin çıkar
 			l.cont[k] = int(l.cont.get(k, 0)) + int(l.ek[k])
 	l.cont.erase("cakmak")

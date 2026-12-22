@@ -247,6 +247,9 @@ func _ready() -> void:
 	balik_yon.kur(self)
 	_olum_kur()
 	nehir_yon.kur(self)
+	arac_yon = ARAC.new()
+	add_child(arac_yon)
+	arac_yon.kur(self)
 	_dg_kur()
 	if bolge == "hapishane" or bolge.begins_with("hapis_"):
 		HAPIS.sonra(self)
@@ -1727,6 +1730,8 @@ static func yigin(k: String) -> int:
 
 
 var nehir_yon
+var arac_yon
+const ARAC := preload("res://kodlar/arac.gd")
 const DGL := [
 	{"k": "odun", "n": 8, "t": "Odun topla", "h": "8 odun kes. Ağaç ve balta lazım."},
 	{"k": "kill", "n": 5, "t": "Zombi avla", "h": "5 zombiyi alt et."},
@@ -2060,7 +2065,7 @@ func ana_gorev() -> Dictionary:
 				return {"t": "Fabrika: Bora’nın sınavı", "h": "Depoyu temizle, geceyi savun."}
 			if not kk.call("u0.2"):
 				return {"t": "Fabrika: Deniz’in telsizi", "h": "Deniz’le antenı onar, yayın kayıtlarını dinle."}
-			return {"t": "Fabrika tamam", "h": "Atlas’ın son yayını Kurt Deresi’nden geliyor."}
+			return {"t": "Fabrika tamam", "h": "Atlas’ın son yayını Kurt Deresi’nden geliyor. Oranın yolu şimdilik kapalı."}
 		"panematikos":
 			if not kk.call("u0.3"):
 				return {"t": "Panematikos: köyün güvenini kazan", "h": "Yusuf çocuklarla saklanıyor. Ona yardım et, kuyuyu aç, bahçe kapısının anahtarını bul."}
@@ -2070,13 +2075,13 @@ func ana_gorev() -> Dictionary:
 				return {"t": "Panematikos: kaçış", "h": "Alarm çalacak. Sanatoryumdan çık, Dr. Nevin’i koru."}
 			if not kk.call("u1.5"):
 				return {"t": "Panematikos: Atlas’ın kaydı", "h": "Dr. Nevin’le konuş: arşiv odasında kayıt var."}
-			return {"t": "Panematikos tamam", "h": "Hastalar Burgaz’a götürülmüş. Yol Fabrika’dan geçiyor."}
+			return _yol_gorevi({"t": "Panematikos tamam", "h": "Hastalar Burgaz’a götürülmüş. Yol Fabrika’dan geçiyor."})
 		"korkuteli":
 			if not kk.call("u2.3"):
 				return {"t": "Korkuteli: trafoyu çalıştır", "h": "Hasan Usta trafoda bekliyor. Salih ve Gülay’a yardım et, malzemeleri topla; trafoyu savun."}
 			if not kk.call("u2.4"):
 				return {"t": "Korkuteli: Atlas’ın kaydı", "h": "Trafo çalıştı. Hasan Usta’yla konuş."}
-			return {"t": "Korkuteli tamam", "h": "Kablo haritası Panematikos’a gidiyor."}
+			return _yol_gorevi({"t": "Korkuteli tamam", "h": "Kablo haritası Panematikos’a gidiyor."})
 		"sessiz_vadi":
 			var ef := int(_bayrak.get("elf", 0))
 			var ms := int(_bayrak.get("ms", 0))
@@ -2107,8 +2112,41 @@ func ana_gorev() -> Dictionary:
 				return {"t": "Radyoyu aç" if int(envanter.get("radyo", 0)) > 0 else "Bir radyo bul", "h": ("Radyoyu çantadan aç: Atlas yayın yapıyor olabilir." if int(envanter.get("radyo", 0)) > 0 else ("%s: içindeki dolapları ara. Yeri haritada işaretli." % rq_ad() if int(_bayrak.get("rq", 0)) == 1 else "Binalardaki dolap ve raflara bak."))}
 			if not _bayrak.has("rec1"):
 				return {"t": "Belediye telsiz odası", "h": "Şehirde (nehrin karşısı, kuzeybatı) eski belediye telsiz odasını ara."}
-			return {"t": "Korkuteli’ye git", "h": "Oraya gidiş aracı henüz hazır değil."}
+			return arac_yon.gorev()
 	return {}
+## Etkileşim düğmesinin yazısı
+func _el_adi(y) -> String:
+	if y == null:
+		return "AL"
+	if y.has("su"):
+		return "DOLDUR" if int(envanter.get("bosKonserve", 0)) > 0 else "İÇ"
+	if y.has("bina"):
+		return "GİR"
+	if y.has("tekne"):
+		return "BİN"
+	if y.has("pisir"):
+		return "PİŞİR"
+	if y.has("kaynat"):
+		return "KAYNAT"
+	if y.has("ix"):
+		if y.ix.id == "arac":
+			return "BİN" if arac_yon.calisiyor() else "BAK"
+		return "SÖK" if arac_yon.PARCA.has(y.ix.id) else "BAK"
+	if y.has("yapi"):
+		return "GİR" if y.yapi.get("k", "") == "home" else "KULLAN"
+	if y.has("ln"):
+		return "KONUŞ"
+	if y.has("cont0"):
+		return "ARA"
+	return "AL"
+
+
+## Bölgenin işi bittiyse kamyonetle sıradaki bölge
+func _yol_gorevi(son: Dictionary) -> Dictionary:
+	var g: Dictionary = arac_yon.gorev() if arac_yon != null and arac_yon.var_mi else {}
+	return son if g.is_empty() else {"t": g.t, "h": str(son.h) + " " + str(g.h)}
+
+
 ## Atlas radyosu (web: radioDay / radioPlay / atlasScene)
 func radyo_gunu() -> bool:
 	return not _bayrak.has("atlas") or gun % 2 == 0
@@ -3598,7 +3636,10 @@ func _baslangic_duzelt() -> void:
 
 ## Ana görevin haritadaki yeri (yoksa INF)
 func ana_hedef() -> Vector2:
-	if bolge != "sessiz_vadi" or int(_bayrak.get("murF", 0)) == 0:
+	if bolge != "sessiz_vadi":
+		var yg := ana_gorev()
+		return arac_yon.hedef() if arac_yon != null and arac_yon.var_mi and str(yg.get("t", "")).ends_with("bölgesine git") else Vector2.INF
+	if int(_bayrak.get("murF", 0)) == 0:
 		return Vector2.INF
 	var npc := func(id: String) -> Vector2:
 		for n in npc_yon.liste:
@@ -3618,6 +3659,8 @@ func ana_hedef() -> Vector2:
 		return npc.call("u3") if not _bayrak.has("brgInfo") else Vector2(39.0, 101.0)
 	if _bayrak.has("atlas") and not _bayrak.has("rec1"):
 		return Vector2(30.5, 13.5)
+	if _bayrak.has("rec1") and arac_yon != null and not arac_yon.gorev().is_empty():
+		return arac_yon.hedef()
 	return Vector2.INF
 
 
@@ -4011,7 +4054,7 @@ func _process(delta: float) -> void:
 	# arayüz
 	var yakin = en_yakin_etkilesim()
 	halka.visible = yakin != null
-	el_yazi.text = ("DOLDUR" if int(envanter.get("bosKonserve", 0)) > 0 else "İÇ") if yakin != null and yakin.has("su") else "AL"
+	el_yazi.text = _el_adi(yakin)
 	if yakin:
 		halka.transform = Transform3D(Basis(Vector3.UP, tt).scaled(Vector3(0.6, 1, 0.6)), Vector3(yakin.x, 0, yakin.z))
 		halka_mat.albedo_color.a = 0.31 + sin(tt * 5) * 0.05

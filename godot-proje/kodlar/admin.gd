@@ -143,6 +143,9 @@ const TESTLER := [
 	["g66", "Köprü onarılmadan ölünce şehir yakasında doğmuyorsun; doğduğun yer kapalı değil"],
 	["g67", "Duyuru çıkınca görev kutusu kayboluyor, üst üste binmiyor; konuşma ve ölüm ekranı ahşap/kâğıt görünüyor"],
 	["g68", "Diğer 15 haritada da çalılar küp yapraklı; hiçbir haritada kayanın, ağacın ya da çalının içinde başlamıyorsun"],
+	["g69", "Şehrin güney yolunda mavi bozuk kamyonet var; akü, lastik ve benzin yerleri haritada sarı işaretli, toplanınca tamir oluyor"],
+	["g70", "Kamyonete binince yol haritası açılıyor; Korkuteli’ye gidiliyor, kamyonet orada da yanında, vadiye dönüş benzinsiz"],
+	["g71", "Düğme yazısı doğru: bina GİR, kasa ARA, kamyonet BİN, hurda SÖK"],
 	["g11", "Baraka, yatak, tezgâh, çit, kamp ateşi yeni voxel modelleriyle görünüyor"],
 	]],
 	["Kayıt", [
@@ -280,6 +283,13 @@ func _test_ciz() -> void:
 	_bolum("Hızlı geçiş ve eşya", "tgit", func(g: Control) -> void:
 		_dugme(g, "Başlangıç", func() -> void: o.isinla(o.veri.start.x, o.veri.start.z))
 		_dugme(g, "Uçak enkazı", func() -> void: o.isinla(46.0, 113.0))
+		_dugme(g, "Kamyonet", func() -> void: o.isinla(37.0, 33.2))
+		_dugme(g, "Kamyonet hazır", func() -> void:
+			for k in ["rec1", "arcG", "arcA", "arcL", "arcB", "arcT", "arc"]:
+				o._bayrak[k] = 1
+			o._bayrak["arcY"] = 5
+			o.arac_yon._gorunum()
+			o.isinla(37.0, 33.2))
 		_dugme(g, "Nöbetçi Kampı", func() -> void: o.isinla(29.0, 120.0))
 		_dugme(g, "Hurdacı Kampı", func() -> void: o.isinla(83.0, 116.0))
 		_dugme(g, "Haydut Pususu", func() -> void: o.isinla(106.0, 120.0))

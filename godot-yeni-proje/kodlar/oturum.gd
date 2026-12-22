@@ -136,6 +136,8 @@ const BOLGELER := {5: ["burgaz", 192], 9: ["hapishane", 172], 0: ["sisli_koru", 
 const PCK_SURUM := "11"
 var bolge_ad := ""          # devam ederken / geçişte açılacak bölge ("" = Sessiz Vadi)
 var _pck_yuklu := {}
+var arac_gelis := false      # kamyonetle yeni gelindi
+var indirme: HTTPRequest    # süren bölge indirmesi (yüzde göstermek için)
 
 
 ## Bölge paketi yüklü mü? (Sessiz Vadi ana pakette)
@@ -158,12 +160,16 @@ func bolge_hazirla(ad0: String) -> bool:
 		if taban == "":
 			return false
 		var h := HTTPRequest.new()
+		h.process_mode = Node.PROCESS_MODE_ALWAYS
 		add_child(h)
 		h.download_file = yerel
+		indirme = h
 		if h.request(taban + ad + ".pck?v=" + PCK_SURUM) != OK:
+			indirme = null
 			h.queue_free()
 			return false
 		var r: Array = await h.request_completed
+		indirme = null
 		h.queue_free()
 		if int(r[0]) != HTTPRequest.RESULT_SUCCESS or int(r[1]) != 200:
 			DirAccess.remove_absolute(ProjectSettings.globalize_path(yerel))

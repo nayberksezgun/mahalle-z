@@ -286,7 +286,7 @@ func konus(n: Dictionary) -> void:
 		else:
 			var cs := "Ayağım kırık olmasa seninle gelirdim. Önce köprü, sonra şehir. Dikkat et."
 			if o._bayrak.has("rec1"):
-				cs = "Demek sesini buldun. Yaşıyor olması bile yeter evlat. Umudunu kaybetme."
+				cs = "Demek sesini buldun. Yaşıyor olması bile yeter evlat. Korkuteli yürüyerek gidilmez; şehrin güney yolunda mavi bir kamyonet kalmıştı, tamir olursa seni götürür."
 			elif o._bayrak.has("brg"):
 				cs = "Köprü tamammış, duydum. Telsiz odası şehrin kuzeyinde, belediyede. Yolda bir radyo da ara."
 			dlg.soyle(ad, cs, [], _bitir)
