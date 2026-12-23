@@ -172,6 +172,8 @@ const TESTLER := [
 	["g95", "Müdürü ya da gardiyan amirini öldürünce kart/anahtar doğrudan çantaya giriyor"],
 	["g96", "Görevde eksik kalan malzeme kutulardan ve zombilerden de çıkabiliyor"],
 	["g97", "Haritada kırık köprü kırmızı nokta değil, çarpı"],
+	["g98", "Hapishane yeni görünüm: boyalı duvar, karo zemin, ranzalar, parmaklıklar, tuvaletler"],
+	["g99", "Öğretici alanı yeni görünüm: çimen, çiçek, patika, küçük kamp"],
 	["g11", "Baraka, yatak, tezgâh, çit, kamp ateşi yeni voxel modelleriyle görünüyor"],
 	]],
 	["Kayıt", [

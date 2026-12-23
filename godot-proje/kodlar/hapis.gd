@@ -3,9 +3,8 @@ extends RefCounted
 ## Web: game.js spawnPrison. İç mekânlar (mutfak/revir, B Blok, müdür katı, bodrum) henüz yok.
 
 
-## Yeni hapishane görünümü (boyalı duvar, karo zemin, demir kapılar). Ekran görüntüsü onaylanmadan açılmaz.
-## Denemek için: -- --yenihapis
-const YENI_GORUNUM := false
+## Yeni hapishane görünümü (boyalı duvar, karo zemin, demir kapılar). 2026-12-23 onaylandı.
+const YENI_GORUNUM := true
 
 
 static func yeni_mi() -> bool:

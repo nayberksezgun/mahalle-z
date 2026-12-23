@@ -3229,7 +3229,8 @@ func en_yakin_etkilesim():
 	if not olu:
 		var nn = npc_yon.en_yakin(1.9) if npc_yon != null else null
 		if nn != null:
-			ad.append([uz.call(nn.x, nn.z) - 0.6, nn])
+			# parmaklığın arkasındaki Kemal, koridordaki dolabın gerisinde kalmasın
+			ad.append([uz.call(nn.x, nn.z) - (1.8 if bolge == "hapishane" else 0.6), nn])
 		var kd = kopek_yon.yakin() if kopek_yon != null else null
 		if kd != null and not ic:
 			ad.append([uz.call(kd.x, kd.z) - 0.2, {"kopek": kd, "x": kd.x, "z": kd.z}])

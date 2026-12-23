@@ -1,7 +1,8 @@
 extends RefCounted
 ## Öğretici alanının yeni görünümü: piksel dokulu zemin, gerçek çimen, çalılar, küçük kamp.
-## Ekran görüntüsü onaylanmadan açılmaz. Denemek için: -- --yeniogretici
-const ACIK := false
+## 2026-12-23 onaylandı.
+const ACIK := true
+const ZEMIN := "res://varliklar/ogretici_zemin.res"   # hazır pişmiş zemin (telefonda baştan üretmek yavaş)
 const YOL := [Vector2(24, 48), Vector2(24, 30), Vector2(22, 22), Vector2(24, 14), Vector2(24, 0)]
 
 
@@ -19,9 +20,12 @@ static func _yol_uz(p: Vector2) -> float:
 	return pd
 
 
-static func zemin(o: Node3D) -> void:
-	var n := int(o.veri.N)
-	var K := 14   # kenarlardan taşan zemin
+const K := 14   # kenarlardan taşan zemin
+
+
+static func doku(n: int) -> Texture2D:
+	if ResourceLoader.exists(ZEMIN):
+		return load(ZEMIN)
 	var pk := 8
 	var W := (n + K * 2) * pk
 	var im := Image.create(W, W, false, Image.FORMAT_RGBA8)
@@ -44,9 +48,14 @@ static func zemin(o: Node3D) -> void:
 			var c: Color = L[0 if r < 0.6 else (1 if r < 0.85 else 2)]
 			c.a = 0.0
 			im.set_pixel(i, j, c)
+	return ImageTexture.create_from_image(im)
+
+
+static func zemin(o: Node3D) -> void:
+	var n := int(o.veri.N)
 	var mt := ShaderMaterial.new()
 	mt.shader = preload("res://shaderlar/mz.gdshader")
-	mt.set_shader_parameter("atlas", ImageTexture.create_from_image(im))
+	mt.set_shader_parameter("atlas", doku(n))
 	mt.set_shader_parameter("use_tex", true)
 	var pm := PlaneMesh.new()
 	pm.size = Vector2(n + K * 2, n + K * 2)
