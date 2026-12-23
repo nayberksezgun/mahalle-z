@@ -48,7 +48,76 @@ func _dalga() -> void:
 			o.ipucu("Tabanca dolu, bir de yedek şarjör var. Ateş et!"))
 
 
+# ------------------------------------------------------------ Atlas'ın eski izleri (Sessiz Vadi)
+## Elif bulunduktan sonra: enkazdan köprüye giden, kurumuş çamurda kalmış silik izler
+const ENKAZ := Vector2(42.4, 111.4)
+const KOPRU := Vector2(39.0, 101.6)
+var _atlas_t := 0.0
+var _atlas_var := false
+
+
+func _atlas_kare(dt: float) -> void:
+	_atlas_t -= dt
+	if _atlas_t > 0.0 or o.ic:
+		return
+	_atlas_t = 0.5
+	if int(o._bayrak.get("elf", 0)) < 3:
+		return
+	if not _atlas_var:
+		if absf(o.px - ENKAZ.x) + absf(o.pz - ENKAZ.y) > 60.0:
+			return
+		_atlas_var = true
+		var y := _yol_bul(ENKAZ, KOPRU)
+		if y.size() < 4:
+			return
+		iz_boy = 1.45   # iri bir adam
+		var rng := RandomNumberGenerator.new()
+		rng.seed = 4718
+		_izler = y
+		_iz_bastir(y, rng, 0.22, 1.3)
+	elif not o._bayrak.has("atlasIz") and _izler_yakin():
+		o._bayrak["atlasIz"] = 1
+		o.ipucu("Kurumuş çamurda eski bir iz. Enkazdan köprüye gidiyor. Atlas mı?")
+
+
+## İki nokta arası boş hücrelerden yol (0,5 m ızgara), köşeleri yumuşatılmış
+func _yol_bul(a: Vector2, b: Vector2) -> Array[Vector2]:
+	var r := Rect2(a, Vector2.ZERO).expand(b).grow(8.0)
+	var ag := AStarGrid2D.new()
+	ag.region = Rect2i(floori(r.position.x * 2.0), floori(r.position.y * 2.0), ceili(r.size.x * 2.0), ceili(r.size.y * 2.0))
+	ag.diagonal_mode = AStarGrid2D.DIAGONAL_MODE_ONLY_IF_NO_OBSTACLES
+	ag.update()
+	var en := {}
+	for p in [a, b]:
+		en[p] = Vector2i.ZERO
+	var ea := 99.0
+	var eb := 99.0
+	for x in range(ag.region.position.x, ag.region.end.x):
+		for z in range(ag.region.position.y, ag.region.end.y):
+			var m := Vector2(x * 0.5 + 0.25, z * 0.5 + 0.25)
+			if not o.bos_mu(m.x, m.y, 0.35) or o.denizde(m.x, m.y):
+				ag.set_point_solid(Vector2i(x, z))
+				continue
+			if m.distance_to(a) < ea:
+				ea = m.distance_to(a)
+				en[a] = Vector2i(x, z)
+			if m.distance_to(b) < eb:
+				eb = m.distance_to(b)
+				en[b] = Vector2i(x, z)
+	var l: Array[Vector2] = []
+	if ea > 4.0 or eb > 4.0:
+		return l
+	for c in ag.get_id_path(en[a], en[b]):
+		l.append(Vector2(c.x * 0.5 + 0.25, c.y * 0.5 + 0.25))
+	for _k in 6:
+		for q in range(1, l.size() - 1):
+			l[q] = l[q] * 0.5 + (l[q - 1] + l[q + 1]) * 0.25
+	return l
+
+
 func kare(dt: float) -> void:
+	if o.bolge == "sessiz_vadi" and not o.olu:
+		_atlas_kare(dt)
 	if o.bolge != "inis" or o.olu or o.get_tree().paused:
 		return
 	o.tod = GECE
@@ -169,6 +238,7 @@ void fragment() {
 	float a = texture(iz, UV).r * COLOR.a;
 	ALBEDO = mix(vec3(1.0), COLOR.rgb, a);
 }"
+var iz_boy := 1.0
 var iz_tur := 0   # 0: kaybolmaya yüz tutmuş, 1: zemine karışmış
 
 
@@ -236,6 +306,11 @@ func _iz_kur() -> void:
 	rng.seed = int(o._bayrak["inisIz"]) * 7919 + 1
 	var yol_n := _iz_yol(rng, 1.0 if rng.randf() < 0.5 else -1.0)
 	_izler = yol_n
+	_iz_bastir(yol_n, rng, 0.24, 1.0)
+
+
+## Yol boyunca bot izlerini tek ağ olarak döşer. bos: kaybolan teklerin payı, kuvvet: ne kadar belirgin
+func _iz_bastir(yol_n: Array[Vector2], rng: RandomNumberGenerator, bos: float, kuvvet: float) -> void:
 	var st := SurfaceTool.new()
 	st.begin(Mesh.PRIMITIVE_TRIANGLES)
 	var kalan := 0.0
@@ -251,10 +326,10 @@ func _iz_kur() -> void:
 			continue
 		var ileri := (b - a) / boy
 		while kalan < boy:
-			if eksik <= 0 and rng.randf() < 0.24:
+			if eksik <= 0 and rng.randf() < bos:
 				eksik = 2   # bu teki yok
 			else:
-				var guc := rng.randf_range(0.7, 1.0) * (0.78 + 0.22 * sin(top * 0.9 + faz))   # yer yer daha silik
+				var guc := kuvvet * rng.randf_range(0.7, 1.0) * (0.78 + 0.22 * sin(top * 0.9 + faz))   # yer yer daha silik
 				_iz_bas(st, a + ileri * kalan + Vector2(-ileri.y, ileri.x) * 0.14 * sag, ileri.rotated(rng.randf_range(-0.12, 0.12) + 0.08 * sag), guc, rng.randi() % 4, sag)
 				eksik -= 1
 			sag = -sag
@@ -279,7 +354,7 @@ func _iz_bas(st: SurfaceTool, p: Vector2, ileri: Vector2, guc: float, v: int, sa
 	st.set_normal(Vector3.UP)
 	var k: Array = []
 	for q in [[0.2, -1.0, 0.0, 0.0], [-0.2, -1.0, 0.0, 1.0], [-0.2, 1.0, 1.0, 1.0], [0.2, 1.0, 1.0, 0.0]]:
-		var w: Vector2 = p + ileri * q[0] + yan * q[1] * 0.1
+		var w: Vector2 = p + (ileri * q[0] + yan * q[1] * 0.1) * iz_boy
 		k.append([Vector3(w.x, 0.014, w.y), Vector2((v + q[2]) / 4.0, q[3])])
 	for n in [0, 1, 2, 0, 2, 3]:
 		st.set_uv(k[n][1])

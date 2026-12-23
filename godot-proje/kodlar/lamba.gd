@@ -33,6 +33,11 @@ func kur(oyun: Node3D) -> void:
 		o._gruba(gr, "lamba_%d" % int(l[3]), t, Color.WHITE)
 		o.engel[floori(l[1] * 2.0) * o.R2 + floori(l[0] * 2.0)] = 1
 		liste.append({"x": float(l[0]), "z": float(l[1]), "m": int(l[3]), "i": int(l[4]), "uc": t * (UC[int(l[3])] as Vector3), "t": t})
+	if o.bolge == "sessiz_vadi":   # köprünün iki ucundaki asılı fenerler
+		var B: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://veri/sessiz_vadi_nehir.json")).B
+		var kt := Transform3D(Basis(Vector3.UP, float(B.yaw)), Vector3(float(B.x), 0, float(B.z)))
+		for p in [Vector3(2.05, 1.45, -6.75), Vector3(-2.05, 1.45, 6.85)]:
+			liste.append({"x": (kt * p).x, "z": (kt * p).z, "m": 2, "i": 1, "uc": kt * p, "t": Transform3D(kt.basis, kt * p)})
 	o._gruplari_kur(gr)
 	_isik_haritasi()
 	_parilti()

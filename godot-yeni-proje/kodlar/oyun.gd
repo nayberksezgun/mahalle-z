@@ -13,7 +13,6 @@ const GORUNUM := preload("res://kodlar/gorunum.gd")
 const SUSLER := preload("res://kodlar/susler.gd")
 const KARANLIK := preload("res://kodlar/karanlik.gd")
 const ADMIN := preload("res://kodlar/admin.gd")
-const GIRIS := preload("res://kodlar/giris.gd")
 const ESYAVERI := preload("res://kodlar/esya.gd")
 const CANTA := preload("res://kodlar/canta.gd")
 const ZOMBI := preload("res://kodlar/zombi.gd")
@@ -76,6 +75,8 @@ var cam_x := 0.0
 var cam_z := 0.0
 var tod := 0.12
 var kamera_carpan := 1.0
+var kamera_yak := 1.0    # tezgâhta çalışırken yaklaşır (uretim.gd)
+var uretim_yon: Node
 var duraklat: CanvasLayer
 var harita_yon: CanvasLayer
 var karanlik_yon: CanvasLayer
@@ -236,6 +237,9 @@ func _ready() -> void:
 	insa_yon = INSA.new()
 	add_child(insa_yon)
 	insa_yon.kur(self)
+	uretim_yon = preload("res://kodlar/uretim.gd").new()
+	add_child(uretim_yon)
+	uretim_yon.kur(self)
 	canli_yon = preload("res://kodlar/canli.gd").new()
 	add_child(canli_yon)
 	canli_yon.kur(self)
@@ -316,7 +320,7 @@ func _ready() -> void:
 			canta_ui.kapat()
 			for r in ESYAVERI.TARIF:
 				if r.id == "tasBalta":
-					canta_ui._yap(r)
+					canta_ui._yap(r, true)
 			print("OGR1 i=", _bayrak.get("tutI"), " ", tut_gorev().get("t")))
 		get_tree().create_timer(4.0).timeout.connect(func() -> void:
 			envanter["odun"] = 12
@@ -362,7 +366,7 @@ func _ready() -> void:
 			canta_ui.kullan("bandaj") if envanter.has("bandaj") else null
 			for r in ESYAVERI.TARIF:
 				if r.id == "tasBalta":
-					canta_ui._yap(r)
+					canta_ui._yap(r, true)
 			canta_ui.sec = "mantar"
 			canta_ui._birak(3)
 			print("TEST aclik=", aclik, " envanter=", envanter, " aletler=", aletler.size(), " alet_i=", alet_i, " xp=", xp, " yerde=", toplananlar.back().kind, toplananlar.back().adet)
@@ -768,7 +772,7 @@ func _ready() -> void:
 			var ES := preload("res://kodlar/esya.gd")
 			for r in ES.TARIF:
 				if r.tur == "gear":
-					canta_ui._yap(r)
+					canta_ui._yap(r, true)
 			print("GTEST giyim=", _bayrak.get("g"), " armor=", hava_yon.armor(), " boy=", canta_boyu())
 			var c0 := can
 			hasar_al(10.0)
@@ -2246,31 +2250,86 @@ func _konum_duzelt() -> void:
 			l["r"] = h2 + 0.35
 
 
-## Etkileşim düğmesinin yazısı
+## Etkileşim düğmesinin yazısı ve simgesi (hud/el_<simge>.png, uretim-araclari/hud_el_simge.py); "" = el
 func _el_adi(y) -> String:
+	return _el_bilgi(y)[0]
+
+
+func _el_bilgi(y) -> Array:
 	if y == null:
-		return "AL"
+		return ["AL", ""]
 	if y.has("su"):
-		return "DOLDUR" if int(envanter.get("bosKonserve", 0)) > 0 else "İÇ"
+		return ["DOLDUR", "sise"] if int(envanter.get("bosKonserve", 0)) > 0 else ["İÇ", "su"]
 	if y.has("bina"):
-		return "GİR"
+		return ["GİR", "gir"]
 	if y.has("tekne"):
-		return "BİN"
+		return ["BİN", "bin"]
 	if y.has("pisir"):
-		return "PİŞİR"
+		return ["PİŞİR", "ates"]
 	if y.has("kaynat"):
-		return "KAYNAT"
+		return ["KAYNAT", "tencere"]
+	if y.has("kopek"):
+		var kt: String = kopek_yon.etiket(y.kopek)
+		return [kt, "kalp" if kt == "OKŞA" else "yem"]
 	if y.has("ix"):
-		if y.ix.id == "arac":
-			return "BİN" if arac_yon.calisiyor() else "BAK"
-		return "SÖK" if arac_yon.PARCA.has(y.ix.id) else "BAK"
+		return _ix_bilgi(y.ix)
 	if y.has("yapi"):
-		return "GİR" if y.yapi.get("k", "") == "home" else "KULLAN"
+		match str(y.yapi.get("k", "")):
+			"home":
+				return ["GİR", "gir"]
+			"kapi":
+				return ["ÇIK", "cik"]
+			"tavuk":
+				return ["YAKALA", ""]
+			"bed":
+				return ["UYU", "yatak"]
+			"chest", "chest2":
+				return ["AÇ", "sandik"]
+			"bench":
+				return ["ÜRET", "cekic"]
+			"garden":
+				return ["BOSTAN", "filiz"]
+			"collector":
+				return ["SU", "su"]
+			"fire":
+				return ["OCAK", "ates"]
+			"kumes":
+				return ["KÜMES", "yem"]
+		return ["TAMİR", "cekic"] if insa_yon.BHP.has(y.yapi.k) else ["KULLAN", ""]
 	if y.has("ln"):
-		return "KONUŞ"
+		return ["KONUŞ", "konus"]
 	if y.has("cont0"):
-		return "ARA"
-	return "AL"
+		return ["ARA", "ara"]
+	return ["AL", ""]
+
+
+func _ix_bilgi(q: Dictionary) -> Array:
+	var id := str(q.id)
+	if id == "arac":
+		return ["BİN", "bin"] if arac_yon.calisiyor() else ["BAK", "goz"]
+	if arac_yon.PARCA.has(id):
+		return ["SÖK", "sok"]
+	if id == "kopru":
+		return ["ONAR", "cekic"] if _bayrak.has("brgInfo") else ["BAK", "goz"]
+	if q.has("fn"):
+		return ["BAK", "goz"]
+	var e: String = HAPIS.ix_etiket(self, q)
+	match id:
+		"jen":
+			return ["DÖK", "bidon"] if e == "YAKIT DÖK" else ["BAK", "goz"]
+		"bodrum":
+			return ["İN", "in"] if e == "BODRUMA İN" else ["İT", "it"]
+		"cik":
+			return ["ÇIK", "cik"]
+		"panel":
+			return ["BAK", "goz"] if e == "ALARM KAPALI" else ["KAPAT", "alarm"]
+		"hucre7":
+			return ["AÇ", "gir"] if e.ends_with("AÇ") else ["BAK", "goz"] if _bayrak.has("mavi") else ["KİLİTLİ", "kilit"]
+		"kapi_k", "kapi_b", "kapi_m":
+			return ["GİR", "gir"] if e.ends_with("GİR") else ["KİLİTLİ", "kilit"]
+		"tunel":
+			return ["BAK", "kilit"]
+	return ["BAK", "goz"]
 
 
 ## Hapishane: kapı zincirinin neresindeyiz
@@ -3268,6 +3327,8 @@ func _harca(c: float) -> void:
 
 
 func vur() -> void:
+	if uretim_yon != null and uretim_yon.aktif():
+		uretim_yon.birak(true)
 	if balik_yon != null and balik_yon.on:
 		balik_yon.vur(1)
 		return
@@ -3437,7 +3498,7 @@ func en_yakin_etkilesim():
 					ad.append([minf(1.0, uz.call(sw.x, sw.z)), {"su": sw, "x": float(sw.x), "z": float(sw.z), "kind": "su"}])
 		for q in ix_liste:
 			var dq: float = uz.call(q.x, q.z)
-			if dq < q.r:
+			if dq < q.r and not (q.id == "kopru" and _bayrak.has("brg")):   # biten köprüde yapacak iş yok
 				ad.append([dq * minf(1.0, 1.5 / maxf(0.1, q.r)) - 0.4, {"ix": q, "x": q.x, "z": q.z, "kind": "ix"}])
 		for tb in veri.boats:
 			if (tb.dock or tb.start) and not (tb.start and bolge == "sessiz_vadi") and uz.call(tb.x, tb.z) < 3.2:
@@ -3629,6 +3690,8 @@ func _vurus_pozu() -> void:
 	# web: armA / armY / armZ
 	oyuncu.atk_var = vurus_t > 0
 	if insa_yon != null and not insa_yon.insaat.is_empty():
+		return
+	if uretim_yon != null and uretim_yon.poz():
 		return
 	oyuncu.tool_id = "" if alet().id == "el" else str(alet().id)
 	# web: tabanca / menzilli aletler vuruşta sallanmaz, kol öne kalkar ve nişan alır
@@ -4445,6 +4508,10 @@ func _process(delta: float) -> void:
 	if heli_sahne != null and heli_sahne.kilitli():
 		mx = 0.0
 		mz = 0.0
+	if uretim_yon.aktif():
+		var uy: Vector2 = uretim_yon.yuru(mx, mz)
+		mx = uy.x
+		mz = uy.y
 	var m := Vector2(mx, mz).length()
 	mv = 0.0
 	var yuzuyor := denizde(px, pz)
@@ -4505,6 +4572,7 @@ func _process(delta: float) -> void:
 	npc_yon.kare(dt)
 	kamp_yon.kare(dt)
 	ders_yon.kare(dt)
+	uretim_yon.kare(dt)
 	vahsi_yon.kare(dt)
 	if bolge != "ogretici":
 		kopek_yon.kare(dt)
@@ -4550,7 +4618,8 @@ func _process(delta: float) -> void:
 	# arayüz
 	var yakin = en_yakin_etkilesim()
 	halka.visible = yakin != null
-	el_yazi.text = _el_adi(yakin)
+	var elb := _el_bilgi(yakin)
+	el_yazi.text = elb[0]
 	if yakin:
 		halka.transform = Transform3D(Basis(Vector3.UP, tt).scaled(Vector3(0.6, 1, 0.6)), Vector3(yakin.x, 0, yakin.z))
 		halka_mat.albedo_color.a = 0.31 + sin(tt * 5) * 0.05
@@ -4600,7 +4669,9 @@ func _process(delta: float) -> void:
 			liste.append([yl2.name if yl2.name != null else "Kutu", Vector3(yl2.x, 0.9, yl2.z)])
 	_ammo_guncelle()
 	hud.isimler(liste)
-	btn_el.texture_normal = _doku("hud/el_on" if yakin else "hud/el")
+	var els: String = "hud/el" if yakin == null else ("hud/el_on" if elb[1] == "" else "hud/el_" + elb[1])
+	btn_el.texture_normal = _doku(els)
+	btn_el.texture_pressed = _doku("hud/el_on" if yakin == null else els)
 	el_yazi.visible = yakin != null
 	hud.statlar(can, can_max(), enerji, aclik, su)
 	hud.seviye(lvl, xp, gereken_xp(lvl))
@@ -4618,8 +4689,9 @@ func _kare_son(dt: float, tt: float) -> void:
 	var k := 1.0 - pow(0.002, dt)
 	cam_x = lerpf(cam_x, px, k)
 	cam_z = lerpf(cam_z, pz, k)
-	cam.position = Vector3(cam_x, 12.5 * kamera_carpan, cam_z + 10.5 * kamera_carpan)
-	cam.look_at(Vector3(cam_x, 0, cam_z), Vector3.UP)
+	var kc := kamera_carpan * kamera_yak
+	cam.position = Vector3(cam_x, 12.5 * kc, cam_z + 10.5 * kc)
+	cam.look_at(Vector3(cam_x, 0.9 * (1.0 - kamera_yak), cam_z), Vector3.UP)
 	if sarsinti > 0.0:
 		cam.position += Vector3(randf_range(-1, 1), 0, randf_range(-1, 1)) * sarsinti
 		sarsinti = maxf(0.0, sarsinti - dt * 0.55)

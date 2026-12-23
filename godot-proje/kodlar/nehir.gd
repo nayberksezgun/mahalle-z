@@ -15,7 +15,6 @@ var rvg: PackedByteArray
 var R2 := 0
 var su_mi: MeshInstance3D
 var kopru_mi: MeshInstance3D
-var kopruler: Array = [null, null, null, null, null, null]
 var goster_as := -1
 var _bar: Array = []
 var _kapsam_as := -1
@@ -95,6 +94,7 @@ func kur(oyun: Node3D) -> void:
 	rvg = FileAccess.get_file_as_bytes("res://veri/sessiz_vadi_nehir.bin")
 	R2 = int(o.R2)
 	var_mi = true
+	Modeller.glb_ekle("res://varliklar/kopru.glb")
 	_su_kur()
 	_kopru_guncelle()
 	_foam_kur()
@@ -159,92 +159,27 @@ func _su_kur() -> void:
 	o.add_child(su_mi)
 
 
-func _kutu(st: SurfaceTool, x0: float, y0: float, z0: float, x1: float, y1: float, z1: float, c: Color) -> void:
-	var yuz := [
-		[Vector3.UP, 1.0, [Vector3(x0, y1, z0), Vector3(x0, y1, z1), Vector3(x1, y1, z1), Vector3(x1, y1, z0)]],
-		[Vector3.DOWN, 0.45, [Vector3(x0, y0, z0), Vector3(x1, y0, z0), Vector3(x1, y0, z1), Vector3(x0, y0, z1)]],
-		[Vector3.RIGHT, 0.8, [Vector3(x1, y0, z0), Vector3(x1, y1, z0), Vector3(x1, y1, z1), Vector3(x1, y0, z1)]],
-		[Vector3.LEFT, 0.7, [Vector3(x0, y0, z0), Vector3(x0, y0, z1), Vector3(x0, y1, z1), Vector3(x0, y1, z0)]],
-		[Vector3.BACK, 0.85, [Vector3(x0, y0, z1), Vector3(x1, y0, z1), Vector3(x1, y1, z1), Vector3(x0, y1, z1)]],
-		[Vector3.FORWARD, 0.75, [Vector3(x0, y0, z0), Vector3(x0, y1, z0), Vector3(x1, y1, z0), Vector3(x1, y0, z0)]],
-	]
-	for f in yuz:
-		var k: float = f[1]
-		var col := Color(c.r * k, c.g * k, c.b * k)
-		var p: Array = f[2]
-		for i in [0, 1, 2, 0, 2, 3]:
-			st.set_color(col)
-			st.set_normal(f[0])
-			st.add_vertex(p[i])
-
-
-func _kopru_mesh(sv: int) -> Mesh:
-	var bw := float(B.bw)
-	var Lh := float(B.Lh)
-	var hw := float(B.hw)
-	var fixed := sv >= 5
-	var gap := float(B.gap) * (1.0 - sv / 5.0)
-	var wd := [Color("#8a6a42"), Color("#7a5c38"), Color("#6e5232")]
-	var post := Color("#5a4128")
-	var beam := Color("#6b4f30")
-	var dark := Color("#3b2c1c")
-	var st := SurfaceTool.new()
-	st.begin(Mesh.PRIMITIVE_TRIANGLES)
-	var z := -Lh + 0.25
-	var i := 0
-	while z < Lh - 0.1:
-		if fixed or absf(z) >= gap - 0.05:
-			_kutu(st, -bw, 0.2, z - 0.19, bw, 0.29, z + 0.19, wd[i % 3])
-		z += 0.46
-		i += 1
-	for sx in [-1.0, 1.0]:
-		var x: float = sx * (bw - 0.22)
-		if fixed:
-			_kutu(st, x - 0.11, 0.08, -Lh, x + 0.11, 0.22, Lh, beam)
-		else:
-			_kutu(st, x - 0.11, 0.08, gap + 0.5, x + 0.11, 0.22, Lh, beam)
-			_kutu(st, x - 0.11, 0.08, -Lh, x + 0.11, 0.22, -(gap + 0.5), beam)
-		var zz := -(hw + 1.5)
-		while zz <= hw + 1.5:
-			if fixed or absf(zz) >= gap + 0.3:
-				var px: float = sx * (bw + 0.12)
-				_kutu(st, px - 0.06, 0.0, zz - 0.06, px + 0.06, 1.05, zz + 0.06, post)
-			zz += 1.65
-		var seg: Array = [[-(hw + 1.5), hw + 1.5]] if fixed else [[-(hw + 1.5), -(gap + 0.3)], [gap + 0.3, hw + 1.5]]
-		for s in seg:
-			var rx: float = sx * (bw + 0.12)
-			_kutu(st, rx - 0.04, 0.92, s[0], rx + 0.04, 1.02, s[1], beam)
-			_kutu(st, rx - 0.03, 0.55, s[0], rx + 0.03, 0.62, s[1], beam)
-	for zp in [-(hw + 0.6), hw + 0.6]:
-		for sx in [-1.0, 1.0]:
-			var qx: float = sx * (bw - 0.25)
-			_kutu(st, qx - 0.1, -0.7, zp - 0.1, qx + 0.1, 0.2, zp + 0.1, dark)
-	if not fixed:
-		for sz in [-1.0, 1.0]:
-			var g: float = sz * gap
-			_kutu(st, -bw - 0.1, 0.78, g - 0.03, bw + 0.1, 0.9, g + 0.03, Color("#c0392b"))
-			_kutu(st, -bw * 0.5 - 0.05, 0.78, g - 0.035, -bw * 0.5 + 0.2, 0.9, g + 0.035, Color("#f2eee8"))
-			_kutu(st, bw * 0.4, 0.78, g - 0.035, bw * 0.4 + 0.25, 0.9, g + 0.035, Color("#f2eee8"))
-		for t in [[-0.8, -gap + 0.3, 0.6], [0.6, gap - 0.4, 0.5], [-0.2, gap - 0.2, 0.4]]:
-			_kutu(st, t[0] - 0.1, 0.04, t[1] - t[2] / 2.0, t[0] + 0.1, 0.1, t[1] + t[2] / 2.0, wd[1])
-	return st.commit()
-
-
 func _kopru_guncelle() -> void:
 	if B.is_empty():
 		return
 	var sv := mini(asama(), 5)
 	if sv != goster_as:
 		goster_as = sv
-		if kopruler[sv] == null:
-			kopruler[sv] = _kopru_mesh(sv)
 		if kopru_mi == null:
 			kopru_mi = MeshInstance3D.new()
-			kopru_mi.material_override = Modeller.mat(false)
 			kopru_mi.position = Vector3(float(B.x), 0, float(B.z))
 			kopru_mi.rotation.y = float(B.yaw)
 			o.add_child(kopru_mi)
-		kopru_mi.mesh = kopruler[sv]
+			var uc := MeshInstance3D.new()   # iki kıyıdaki değişmeyen bölüm
+			uc.mesh = Modeller.mesh("kopru_uc")
+			uc.transform = kopru_mi.transform
+			o.add_child(uc)
+			Modeller.golge_ek(uc, "kopru_uc")
+		kopru_mi.mesh = Modeller.mesh("kopru_%d" % sv)   # uretim-araclari/ek_objeler.py
+		var eg := kopru_mi.get_node_or_null("golge")
+		if eg != null:
+			eg.free()
+		Modeller.golge_ek(kopru_mi, "kopru_%d" % sv)
 	_bariyer()
 
 

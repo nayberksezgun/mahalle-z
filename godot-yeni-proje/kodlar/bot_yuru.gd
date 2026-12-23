@@ -355,7 +355,7 @@ func _uret(sonuc: String) -> bool:
 				if _var(k) < int(r.req[k]) and not await _topla(k, int(r.req[k])):
 					return false
 			o.canta_ui.adet = 1
-			o.canta_ui._yap(r)
+			o.canta_ui._yap(r, true)
 			await _kare(3)
 			return true
 	return false
@@ -729,7 +729,7 @@ func _malzeme(k: String, n: int) -> bool:
 	for r in o.ESYAVERI.TARIF:
 		if r.sonuc == k:
 			o.canta_ui.adet = ek
-			o.canta_ui._yap(r)
+			o.canta_ui._yap(r, true)
 			await _kare(3)
 	return _var(k) >= n
 

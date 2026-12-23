@@ -1286,7 +1286,8 @@ func _tarif_satiri(r: Dictionary, ata: Control) -> Control:
 	return p
 
 
-func _yap(r: Dictionary) -> void:
+## hemen: tezgâh animasyonu bitince (ya da testte) eşya doğrudan çıkar
+func _yap(r: Dictionary, hemen := false) -> void:
 	if not _var_mi(r.req) or not _ogrendi(r) or o.lvl < r.lvl or (r.tezgah and not o.insa_yon.masa_yakin()):
 		return
 	if r.tur == "gear":
@@ -1298,6 +1299,10 @@ func _yap(r: Dictionary) -> void:
 			return
 	if r.tur == "esya" and o.canta_yer(r.sonuc) < int(r.adet):
 		_msg("Çanta dolu! Yer aç.")
+		return
+	if not hemen and o.uretim_yon.buyuk(r):
+		kapat()
+		o.uretim_yon.basla(r, func() -> void: _yap(r, true))
 		return
 	var hedef := 1
 	if r.tur == "esya":
@@ -1322,6 +1327,9 @@ func _yap(r: Dictionary) -> void:
 		_msg("Çanta dolu! Yer aç.")
 		return
 	o.xp_ekle(6 * n)
+	if not _acik:   # tezgâhtan geldi: sessizce çantaya girer
+		o.ipucu("%s hazır." % r.ad)
+		return
 	Ses.cal("craft", 0.8)
 	_msg("Üretildi: " + r.ad + (" ×%d" % n if n > 1 else ""))
 	_ciz()

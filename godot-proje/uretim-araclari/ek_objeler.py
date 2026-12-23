@@ -174,6 +174,107 @@ def hedef():
     return a, b
 
 
+def kopru(sv):
+    """nehir köprüsü, sv 0-5 (kırık..tamam). Eski uçlar gri ve yosunlu, onarılan orta taze kalas. Uzun kenar z; güverte üstü y=.3"""
+    v = Voxel(.1); G = 2.3 * (1 - sv / 5); B0 = 2.3; Lh = 7.7
+    ESKI = ['#75644e', '#695843', '#80705a', '#5f503d', '#867760']; YENI = ['#b98a52', '#a87b47', '#c4975c', '#9c7040', '#b58350']
+    KUTUK = ['#5f4630', '#6b5036', '#543d29']; TAS = ['#7c7a74', '#6c6a65', '#8b8880', '#625f58']; IP = ('#b09468', '#8a7048')
+    yeni = lambda z: abs(z) < B0 and sv > 0
+    tas = lambda s: (lambda i, j, k: hexc(TAS[int(hs((i + (j // 2) * 2 + s) // 4, j // 2, k // 3) * 4)]) * (.8 + .3 * hs(i, j, k, 3)) * (.68 if (i + (j // 2) * 2 + s) % 4 == 0 else 1) if hs(i // 2, j, k // 2, 9) < .86 else hexc('#5c6b3a') * (.8 + .3 * hs(i, j, k)))
+    kut = lambda s, y=0: (lambda i, j, k: hexc((YENI if y else KUTUK)[int(hs(i + s, 1, k) * 3)]) * (.8 + .25 * hs(i + s, j // 4, k)))
+    # boyuna kirişler
+    for x in (-1.2, 1.0):
+        for a in range(-77, 77):
+            z = a * .1 + .05
+            if sv < 5 and abs(z) < G - (.35 if sv == 0 and hs(a > 0, int(x * 10), 5) > .3 else 0): continue
+            v.box(x, 0, z - .04, x + .2, .1, z + .04, lambda i, j, k: hexc('#4a3827' if not yeni(z) else '#7d5a34') * (.85 + .2 * hs(i, j, k // 4)))
+    # güverte kalasları: 4 hücre kalas, 1 hücre aralık
+    n = 0
+    for a in range(-77, 77, 5):
+        z0 = a * .1; zm = z0 + .2; n += 1
+        if sv < 5 and abs(zm) < G: continue
+        y = yeni(zm); R = YENI if y else ESKI; c0 = R[int(hs(n, 3, 8) * 5)]; e0 = -1.5 - .1 * (hs(n, 1, 2) > .6); e1 = 1.5 + .1 * (hs(n, 2, 2) > .6)
+        for i in range(round(e0 * 10), round(e1 * 10)):
+            for k in range(4):
+                x = i * .1 + .05; z = z0 + k * .1 + .05
+                if sv == 0 and abs(zm) < G + .5 and hs(i // 2, k + n * 7, 1) > (.62 if abs(z) < G + .25 else .85): continue             # kırık uç
+                if not y and hs(n, i // 9, 6) > .93 and k == 3: continue                                                               # yer yer çatlak
+                f = .86 + .2 * hs(i // 5, k, n) + (.05 if k == 0 else 0) - (.12 if hs(i // 3, k + n * 9, 4) > .9 else 0)
+                c = hexc(c0) * f
+                if not y and hs(i // 2, k // 2 + n * 3, 11) > .9: c = hexc('#5d6b3b') * f                                                # yosun
+                if i in (-12, 11) and k in (1, 2): c = hexc('#3a3632' if not y else '#4c4a48')                                         # çivi başı
+                for j in (1, 2): v.put(x, j * .1 + .05, z, c * (1 if j == 2 else .62), .03)
+        if not (sv < 5 and abs(z0 + .45) < G):
+            v.box(-1.4, .1, z0 + .4, 1.4, .2, z0 + .5, '#2c2118')
+    # kıyı ayakları: taş örme, güvertenin iki yanında ve ucunda basamak
+    for s in (-1, 1):
+        for x in (-2.1, 1.6): 
+            for q in range(6): 
+                z = s * (4.7 + q * .5); h = [.5, .4, .4, .3, .3, .2][q]
+                v.box(x, 0, z - .25, x + .5, h, z + .25, tas(q * 3 + (x > 0)))
+        v.box(-1.6, 0, min(s * 7.7, s * 8.1), 1.6, .1 + .1, max(s * 7.7, s * 8.1), tas(5)); v.box(-1.3, 0, min(s * 8.1, s * 8.5), 1.4, .1, max(s * 8.1, s * 8.5), tas(8))
+    # suyun içindeki ayaklar: kütük demeti, dibinde taş yığını, ip bağ
+    for z in (-3.9, -1.9, 0, 1.9, 3.9):
+        if sv < 5 and abs(z) < G + .1: continue
+        y = yeni(z)
+        for x in (-1.9, 1.6):
+            v.box(x, 0, z - .15, x + .3, 1.3, z + .15, kut(int(z * 10), y)); v.box(x + .1, 1.3, z - .05, x + .2, 1.4, z + .05, '#c79a62' if y else '#8d7a5e')
+            v.box(x - .05, .35, z - .2, x + .35, .55, z + .2, lambda i, j, k: hexc(IP[(i + j + k) % 2]))
+            for q in range(9):
+                an = q * .7; r = .38 + .12 * hs(q, int(z * 10), 3); xx = x + .15 + math.cos(an) * r; zz = z + math.sin(an) * r; w = .1 + .1 * (hs(q, 2, int(z * 10)) > .4)
+                if abs(xx) > 1.55: v.box(xx - w, 0, zz - w, xx + w, .1 + .1 * (hs(q, 5, int(x * 10)) > .55), zz + w, tas(q * 5))
+    # korkuluk: direkler, üst tahta, çapraz ip/tahta
+    D = [-6.8, -5.4, -3.9, -1.9, 0, 1.9, 3.9, 5.4, 6.8]
+    for s in (-1, 1):
+        x = 1.7 if s > 0 else -1.8
+        for z in (-6.8, -5.4, 5.4, 6.8):
+            h = 1.9 if abs(z) == 6.8 else 1.2
+            v.box(x - .05, 0, z - .1, x + .15, h, z + .1, kut(int(z * 7)))
+            v.box(x - .05, h, z - .1, x + .15, h + .05, z + .1, '#94825f')
+        for a, b in zip(D, D[1:]):
+            m = (a + b) / 2
+            if sv < 5 and (abs(a) < G + .1 or abs(b) < G + .1):
+                if sv == 0:                                                                                                    # kopmuş ip aşağı sarkar
+                    e = a if abs(a) > abs(b) else b; d = -1 if e > 0 else 1
+                    for q in range(8): v.put(x + .05, 1.0 - q * q * .016, e + d * (q * .1 + .15), IP[q % 2])
+                continue
+            y = yeni(m); L = round((b - a) * 10)
+            for q in range(L + 1):
+                z = a + q * .1; t = q / L
+                if y or sv == 5 and abs(m) < B0: 
+                    v.box(x, 1.0, z - .04, x + .1, 1.1, z + .04, lambda i, j, k: hexc(YENI[1]) * (.85 + .2 * hs(1, j, k // 5)))
+                    v.put(x + .05, .45 + .5 * t, z, '#8f6a3c'); v.put(x + .05, .95 - .5 * t, z, '#8f6a3c')
+                else:
+                    sg = 4 * t * (1 - t)
+                    v.put(x + .05, 1.05 - .15 * sg, z, IP[q % 2]); v.put(x + .05, .7 - .15 * sg, z, IP[(q + 1) % 2])
+    # uçlarda fener ve ip sargısı
+    for s, x in ((-1, 1.7), (1, -1.8)):
+        z = s * 6.8; dx = .3 if x > 0 else -.3
+        v.box(min(x, x + dx), 1.7, z - .05, max(x, x + dx) + .1, 1.8, z + .05, '#4a3827'); xx = x + dx
+        v.box(xx - .1, 1.2, z - .1, xx + .2, 1.3, z + .1, '#3f3e3a'); v.box(xx - .1, 1.3, z - .1, xx + .2, 1.6, z + .1, '#ffc65a', 0); v.box(xx, 1.6, z - .05, xx + .1, 1.7, z + .05, '#3a3a38')
+        for x2 in (-1.8, 1.7): v.box(x2 - .1, .6, z - .15, x2 + .2, .8, z + .15, lambda i, j, k: hexc(IP[(i + j + k) % 2]))
+    # engel: iki sehpa üstünde kırmızı beyaz tahta
+    if sv < 5:
+        for s in (-1, 1):
+            z = s * (G + .25)
+            for x in (-1.2, 1.0):
+                for q in (-.15, .15): v.line((x + .05, .3, z + q), (x + .05, .8, z + q * .3), '#6b5036')
+            v.box(-1.5, .8, z - .05, 1.5, 1.0, z + .05, lambda i, j, k: hexc('#b8382c' if ((i + j) // 3) % 2 else '#e6dfcf') * (.88 + .16 * hs(i, j, 3)))
+        if sv == 0:                                                                                                            # suya sarkan ve yüzen parçalar
+            v.line((-.9, .2, -G + .1), (-.7, 0, -G + .8), '#695843', 2); v.line((.6, .2, G - .1), (.4, 0, G - .7), '#75644e', 2)
+            for x, z, w, l in ((-.3, -.9, .5, .1), (.7, .2, .15, .5), (-1.1, .8, .3, .15)): v.box(x - w, 0, z - l, x + w, .1, z + l, lambda i, j, k: hexc('#6a5a45') * (.8 + .3 * hs(i, 1, k)))
+    for a, c in v.v.items(): v.v[a] = np.clip(np.round(np.asarray(c) * 22) / 22, 0, 1)          # tonları seyrelt: komşu kareler birleşsin, model hafiflesin
+    return v
+
+
+def kopru_parca():
+    """altı halin ortak yanı tek parça (kopru_uc), yalnız değişen orta bölüm hal başına ayrı"""
+    K = [kopru(q) for q in range(6)]; uc = Voxel(.1)
+    uc.v = {a: c for a, c in K[5].v.items() if all(a in k.v and np.allclose(k.v[a], c) for k in K)}
+    for k in K: k.v = {a: c for a, c in k.v.items() if a not in uc.v}
+    return {'kopru_uc': uc, **{'kopru_%d' % q: k for q, k in enumerate(K)}}
+
+
 def kamp_kapi():
     """dost kampların kapısı: kütük direkler, ip bağlar, çapraz destekler, üstte elle boyanmış KAMP tabelası (güneye bakar)"""
     v = Voxel(.1); T = ['#6a4a2e', '#7a5636', '#5c3f27', '#84603c']
@@ -226,3 +327,4 @@ if __name__ == '__main__':
     m['kampKapi'] = kamp_kapi(); m['hedefKutuk'], m['hedefTeneke'] = hedef()
     m['tabelaKasap'] = tabela('KASAP', '#8f2f28', '#f0e6cc', 1); m['tabelaBakkal'] = tabela('BAKKAL', '#2f5a3c', '#f0e6cc', 2); m['tabelaBerber'] = tabela('BERBER', '#31526e', '#f0e6cc', 3, berber_direk); m['tabelaCay'] = tabela('KAHVE', '#5a3620', '#ecd070', 4)
     yaz_glb(m, sys.argv[1])
+    if len(sys.argv) > 2: yaz_glb(kopru_parca(), sys.argv[2])   # yalnız Sessiz Vadi yükler (nehir.gd)
