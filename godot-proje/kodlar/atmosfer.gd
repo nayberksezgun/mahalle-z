@@ -19,6 +19,34 @@ const B := {
 	"sarnic": {"g": Vector3(0.82, 0.96, 0.96), "a": Vector3(0.92, 1.06, 1.08), "s": Vector3(0.33, 0.44, 0.45), "k": 0.7, "y": 0.60, "p": ["kagit", 4]},
 	"sessiz_vadi": {"g": Vector3(1, 1, 1), "a": Vector3(1, 1, 1), "s": Vector3(0.33, 0.34, 0.31), "k": 0.0, "y": 0.0, "p": ["yaprak", 7]},
 }
+## bölgenin ağaç tonları: her ağaç yerine göre birini alır (aynı model, başka renk)
+const AGAC := {
+	"sisli_koru": [Color(1.05, 1.05, 1.25), Color(1.10, 1.0, 1.10), Color(1.0, 0.92, 1.20)],
+	"karanlik_koru": [Color(1.0, 0.72, 1.15), Color(1.05, 0.80, 1.0), Color(1.0, 0.62, 1.10)],
+	"kurt_deresi": [Color(1.0, 1.05, 1.55), Color(1.05, 1.10, 1.35), Color(1.10, 1.05, 1.05)],
+	"fabrika": [Color(1.75, 0.82, 1.05), Color(1.50, 0.85, 1.05), Color(1.25, 0.88, 1.10)],
+	"panematikos": [Color(1.55, 1.05, 0.90), Color(1.25, 1.02, 0.92), Color(1.05, 1.0, 1.0)],
+	"korkuteli": [Color(1.70, 1.02, 0.92), Color(1.30, 1.05, 0.95), Color(1.08, 1.0, 1.0)],
+	"hapishane": [Color(1.15, 0.90, 1.20), Color(1.35, 0.90, 1.05), Color(1.02, 0.85, 1.15)],
+	"camlibel": [Color(1.0, 1.15, 1.10), Color(1.0, 1.0, 1.0), Color(1.05, 1.08, 1.0)],
+	"yaban_tepe": [Color(1.85, 1.15, 0.85), Color(1.60, 1.12, 0.90), Color(1.25, 1.10, 0.95)],
+	"yesilkoy": [Color(1.55, 1.25, 0.95), Color(1.25, 1.22, 1.0), Color(1.10, 1.10, 1.0)],
+	"degirmendere": [Color(1.20, 1.30, 1.0), Color(1.02, 1.15, 1.15), Color(1.45, 1.22, 0.95)],
+	"sarikaya": [Color(2.25, 1.25, 0.85), Color(2.45, 1.02, 0.85), Color(1.75, 1.15, 0.90)],
+	"burgaz": [Color(1.25, 1.12, 1.05), Color(1.0, 1.08, 1.20), Color(1.05, 1.0, 1.0)],
+	"belediye": [Color(1.45, 1.05, 0.95), Color(1.05, 1.0, 1.0), Color(1.20, 1.08, 1.0)],
+	"sarnic": [Color(1.0, 1.12, 1.40), Color(1.05, 1.08, 1.20), Color(1.0, 1.0, 1.30)],
+	"sessiz_vadi": [Color(1, 1, 1), Color(1.20, 1.06, 0.98), Color(1.0, 1.04, 1.10)],
+}
+
+
+static func agac_tonu(bolge: String, x: float, z: float) -> Color:
+	var L: Array = AGAC.get(bolge, [])
+	if L.is_empty():
+		return Color.WHITE
+	return L[absi(int(x * 3.7) * 13 + int(z * 4.3) * 29) % L.size()]
+
+
 ## uçuşan şeyler: [boy, renk, ömür, yön, saçılma, en az hız, en çok hız, yerçekimi, yükseklik, yayılma]
 const UCUS := {
 	"kagit": [Vector3(0.17, 0.006, 0.22), Color(0.80, 0.78, 0.70), 7.0, Vector3(1, 0.06, 0.25), 14.0, 0.7, 2.3, -0.05, 0.65, 0.5],

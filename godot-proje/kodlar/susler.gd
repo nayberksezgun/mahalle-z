@@ -6,6 +6,9 @@ const PK := 6      # maske: piksel/metre
 const FH := 1.5
 const DUVAR := 0.3
 
+## Şehir dışındaki araba sıralarının altındaki karayolu (eski haritada çizilmemişti)
+const YOL := {"belediye": [[0, 106.6, 131, 110.4], [0, 123.6, 131, 127.4]], "yesilkoy": [[0, 79.6, 113, 83.4], [0, 96.6, 113, 100.4]], "sisli_koru": [[0, 92.6, 76, 96.4]], "degirmendere": [[47.6, 33, 51.4, 97]], "korkuteli": [[45.6, 0, 49.4, 60]], "sarikaya": [[87.6, 4, 91.4, 63]]}
+
 var o: Node3D
 var yikik: Array = []
 var yanik: Array = []      # yanık araç yerleri (duman için)
@@ -34,6 +37,9 @@ func kur(oyun: Node3D) -> void:
 	for a in d.t:
 		_maske(im, a[0], a[1], a[2], -4.75, 4.05, 0.86)
 		_tir(a)
+	if o.bolge == "sessiz_vadi" and Modeller.var_mi("ucak"):   # Murat'ın düştüğü uçak: eski kutu enkazın yerine
+		im.fill_rect(Rect2i(int(40.2 * PK), int(105.9 * PK), int(12.0 * PK), int(6.0 * PK)), Color.WHITE)
+		_enkaz(Vector3(45.25, 0, 108.75))
 	var tx := ImageTexture.create_from_image(im)
 	for c in o.get_children():
 		for q in ([c] if c is MeshInstance3D else c.get_children()):
@@ -42,6 +48,12 @@ func kur(oyun: Node3D) -> void:
 					var m: ShaderMaterial = q.get_surface_override_material(i)
 					m.set_shader_parameter("mz_sil", tx)
 					m.set_shader_parameter("mz_silN", float(n))
+					if YOL.has(o.bolge):
+						var yl := [Vector4.ZERO, Vector4.ZERO]
+						for yi in YOL[o.bolge].size():
+							var r: Array = YOL[o.bolge][yi]
+							yl[yi] = Vector4(r[0], r[1], r[2], r[3])
+						m.set_shader_parameter("mz_yol", yl)
 	_flat = KUTU.malzeme({"mz_nokta": 0.2}, true)
 	for b in d.y:
 		b["x"] = int(b.x)
@@ -85,6 +97,20 @@ func _tir(a: Array) -> void:
 	var t := Transform3D(Basis(Vector3.UP, a[2]), Vector3(a[0], 0.0, a[1]))
 	Modeller.golge_ek(o._tek("tir_kabin", t, [Color("#a8452f"), Color("#4d6f86"), Color("#cfccc2")][sd % 3], 0.0, true), "tir_kabin")
 	Modeller.golge_ek(o._tek("tir_dorse", t, [Color("#9c4a3a"), Color("#56788a"), Color("#c9c3b0"), Color("#66784c")][(sd / 3) % 4], 0.0, true), "tir_dorse")
+
+
+func _enkaz(p: Vector3) -> void:
+	Modeller.golge_ek(o._tek("ucak", Transform3D(Basis.IDENTITY, p), Color.WHITE, 0.0, true), "ucak")
+	var q := PlaneMesh.new()   # yanık toprak
+	q.size = Vector2(13.0, 8.5)
+	var m := ShaderMaterial.new()
+	m.shader = preload("res://shaderlar/yanik.gdshader")
+	q.material = m
+	var mi := MeshInstance3D.new()
+	mi.mesh = q
+	mi.position = p + Vector3(0.8, 0.014, 0.2)
+	o.add_child(mi)
+	yanik.append(Vector2(p.x + 2.6, p.z))   # hafif duman
 
 
 # ---------------- yıkık binalar ----------------

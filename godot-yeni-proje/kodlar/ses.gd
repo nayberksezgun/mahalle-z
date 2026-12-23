@@ -110,10 +110,10 @@ func cal(ad: String, vol := 1.0, hiz := 1.0) -> void:
 	_oyna(l[randi() % l.size()], vol * float(SFX_V.get(ad, 1.0)), hiz * (0.92 + randf() * 0.16))
 
 
-func zombi_ses(k: String, vol := 0.6) -> void:
+func zombi_ses(k: String, vol := 0.6, hiz := 1.0) -> void:
 	var l: Array = zs.get(k, [])
 	if not l.is_empty():
-		_oyna(l[randi() % l.size()], vol, 0.9 + randf() * 0.2, "Ortam" if k == "g" else "SFX")
+		_oyna(l[randi() % l.size()], vol, hiz * (0.9 + randf() * 0.2), "Ortam" if k == "g" else "SFX")
 
 
 func _oyna(s: AudioStream, vol: float, hiz: float, bus := "SFX") -> void:

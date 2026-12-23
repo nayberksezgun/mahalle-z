@@ -93,8 +93,77 @@ def ahsap(hal):
     return v
 
 
+def ucak():
+    """Düşmüş küçük yolcu uçağı: gövde x ekseninde, kuyruk -x, kopuk uç +x. Yarısı toprağa gömülü."""
+    v = Voxel(0.1)
+    B, KIR, SER, CAM = '#aaa496', '#8a8478', '#8f3a30', '#20292e'
+    def yuz(i, j, k, a, x):
+        g = hs(i // 3, j // 2, k // 3 + 5)
+        c = hexc(B) if g > .22 else hexc(KIR)
+        if .02 < a < .30: c = hexc(SER) * (.92 + .16 * hs(i // 2, j, 3))                      # şerit
+        if hs(i, j // 2, k + 9) > .965: c = PAS[1]
+        yan = max(0.0, 1.0 - abs(x - 3.2) / 1.5) + max(0.0, 1.0 - abs(x - .4) / .7) * .8        # kopuk uç ve yırtık isli
+        if hs(i // 2, j // 2, k // 2) < yan * .85: c = c * .28
+        return c * (.93 + .1 * hs(i, j, k))
+    for i in range(-32, 33):
+        x = i * .1 + .05
+        r = 1.15 if x > -1.4 else 1.15 - (-1.4 - x) * .36
+        oy = .62 + max(0.0, -1.4 - x) * .20                                                     # kuyruk hafif yukarıda
+        kes = 3.25 - .35 * hs(i, 1, 4)
+        for j in range(0, 20):
+            for k in range(-13, 14):
+                y, z = j * .1 + .05 - oy, k * .1 + .05
+                d = math.hypot(y, z)
+                if d > r or x > kes: continue
+                a = math.atan2(y, abs(z))
+                if d > r - .13:
+                    if x > 2.3 and hs(i // 2, j // 2, k // 2 + 3) < (x - 2.3) * .75: continue   # parçalanmış uç
+                    if .15 < x < .75 and a > .9 and hs(i, j // 2, k) < .8: continue            # tavandaki yırtık
+                    c = yuz(i, j, k, a, x)
+                    if .34 < a < .62 and x > -1.5 and (i % 5) in (1, 2) and abs(z) > .6:         # pencereler
+                        c = hexc(CAM) * (1.5 if hs(i // 5, k > 0, 2) > .6 else 1.0)
+                    v.put(x - .05, j * .1, z - .05, c, .02)
+                elif d > r - .22 and x > 1.6 and i % 4 == 0:
+                    v.put(x - .05, j * .1, z - .05, '#5b5f5e')                                   # kaburgalar
+                elif y < -.30 and x > -1.0:
+                    v.put(x - .05, j * .1, z - .05, hexc('#4a4742') * (.8 + .3 * hs(i, 1, k)), .02)  # döşeme
+    for kx in (1.5, 2.1, 2.7):                                                                  # koltuklar
+        for z0 in (-.75, .35):
+            v.box(kx, .40, z0, kx + .3, .60, z0 + .4, '#35506e'); v.box(kx, .60, z0, kx + .1, 1.0, z0 + .4, '#2d455f')
+    # kuyruk
+    for i in range(-34, -17):
+        x = i * .1
+        ust = 3.05 if x < -2.5 else 3.05 - (x + 2.5) * 2.4
+        for j in range(12, int(ust * 10)):
+            if x < -3.3 + (j * .1 - 1.4) * -.12: continue
+            c = hexc(SER) if j > 22 else hexc(B)
+            if j == 22: c = hexc('#d8cfa8')
+            v.box(x, j * .1, -.1, x + .1, j * .1 + .1, .1, (lambda q: (lambda a, b, d: q * (.92 + .12 * hs(a, b // 2, d))))(c))
+    v.box(-3.3, 1.25, -1.15, -2.6, 1.35, -.1, B); v.box(-3.3, 1.25, .1, -2.7, 1.35, .75, KIR)       # yatay kuyruk (biri kırık)
+    # kanat kökü ve yere yatmış kanat
+    for a in range(0, 13):
+        yy = max(0.0, .55 - a * .09)
+        v.box(.2 + a * .035, yy, 1.0 + a * .1, 1.35 + a * .02, yy + .12, 1.1 + a * .1, lambda i, j, k: hexc(B) * (.80 + .2 * hs(i // 3, 2, k // 3)))
+    # motor
+    for i in range(43, 57):
+        for j in range(0, 10):
+            for k in range(-5, 6):
+                d = math.hypot(j * .1 - .38, k * .1)
+                if d < .46 and (d > .30 or 45 < i < 47 or i > 54):
+                    v.put(i * .1, j * .1, .55 + k * .1, hexc('#6c7072' if i % 7 else '#3c4042') * (.45 if hs(i, j, k) > .72 else .95) if d > .30 else hexc('#2a2d2e'), .03)
+    # bavullar, parçalar
+    for x, z, w, h, d, c in ((2.4, 1.9, .5, .3, .3, '#7a4a2c'), (3.1, 2.3, .4, .5, .2, '#3f5a48'), (-1.2, 1.7, .4, .3, .5, '#5a3340'), (4.0, -1.0, .5, .2, .3, '#31465e'), (-.3, -1.8, .3, .2, .4, '#8a7a4a')):
+        v.box(x, 0, z, x + w, h, z + d, c); v.box(x + w * .35, h, z + d * .35, x + w * .65, h + .1, z + d * .65, '#2b2622')
+    for q in range(34):
+        x = -3.6 + 9 * hs(q, 1, 1); z = -2.4 + 5.0 * hs(q, 2, 2)
+        if abs(z) < 1.3 and x < 3.4: continue
+        v.box(x, 0, z, x + .1 + .3 * hs(q, 3, 1), .1, z + .1 + .2 * hs(q, 4, 1), [B, '#5b5f5e', '#2b2622', SER][q % 4])
+    return v
+
+
 if __name__ == '__main__':
     m = {'yeniKaya_%d' % i: t for i, t in enumerate(kaya())}
     m['pickTas'] = tas()
     m['lamba_0'], m['lamba_1'], m['lamba_2'], m['lamba_3'] = sokak(0), sokak(1), ahsap(0), ahsap(1)
+    m['ucak'] = ucak()
     yaz_glb(m, sys.argv[1])

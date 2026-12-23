@@ -12,7 +12,7 @@ var _meshler_ham := {}   # ad -> içe aktarılmış ham Mesh
 
 
 func _ready() -> void:
-	for yol in ["res://varliklar/objeler.glb", "res://varliklar/karakter.glb", "res://varliklar/yeni_objeler.glb", "res://varliklar/cali.glb", "res://varliklar/ek_objeler.glb"]:
+	for yol in ["res://varliklar/objeler.glb", "res://varliklar/karakter.glb", "res://varliklar/yeni_objeler.glb", "res://varliklar/cali.glb", "res://varliklar/ek_objeler.glb", "res://varliklar/ot.glb"]:
 		glb_ekle(yol)
 	_meshler_ham["tool_tabanca"] = _tabanca_mesh()
 	_aletleri_kur()
@@ -182,7 +182,7 @@ static func salinim(ad: String) -> float:
 		return 0.0075
 	if ad.begins_with("cali_"):
 		return 0.05
-	if ad.begins_with("cimTutam"):
+	if ad.begins_with("cimTutam") or ad.begins_with("ot_"):
 		return 0.45
 	return 0.0
 

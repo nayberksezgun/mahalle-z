@@ -1255,7 +1255,7 @@ func _objeler_kur() -> void:
 		var ad: String = n[1]
 		if n[0] == "rock":   # dört ayrı kaya, yerine göre
 			ad = "rock_%d" % (absi(int(n[2] * 7.3) * 31 + int(n[3] * 5.1) * 17) % 4)
-		var mi := _tek(ad, t, Color(1, 1, 1), 0.0, agac)
+		var mi := _tek(ad, t, ATMOS.agac_tonu(bolge, n[2], n[3]) if agac else Color(1, 1, 1), 0.0, agac)
 		var g := MeshInstance3D.new()
 		g.mesh = Modeller.golge_mesh(ad)
 		g.transform = t
@@ -1296,6 +1296,9 @@ func _diger_objeler() -> void:
 	if GORUNUM.yeni_mi() and not bolge in ["ogretici", "inis"] and not bolge.begins_with("hapis"):
 		for dd in GORUNUM.tutamlar(self):
 			_gruba(gruplar, dd[0], _tr(dd[1], 0, dd[2], dd[3], dd[4]), Color.WHITE)
+	if GORUNUM.yeni_mi():
+		for dd in GORUNUM.otlar(self):
+			_gruba(gruplar, dd[0], _tr(dd[1], 0, dd[2], dd[3], dd[4]), dd[5])
 	var cy := "res://veri/%s_cali.json" % bolge
 	var kap := 1.0
 	if not FileAccess.file_exists(cy):   # diğer bölgeler: eski kutu çalıyı örten yeni çalı
@@ -1303,6 +1306,9 @@ func _diger_objeler() -> void:
 		kap = 1.12
 	if FileAccess.file_exists(cy) and Modeller.var_mi("cali_0"):
 		cali_yer = JSON.parse_string(FileAccess.get_file_as_string(cy))
+		var gp: Dictionary = veri.pond if veri.pond else {}
+		if not gp.is_empty():   # göletin içinde çalı bitmesin
+			cali_yer = cali_yer.filter(func(c): return pow((c[0] - gp.x) / (gp.rx + 0.45), 2) + pow((c[1] - gp.z) / (gp.rz + 0.45), 2) > 1.0)
 		for c in cali_yer:
 			_gruba(gruplar, "cali_%d" % int(c[5]), _tr(c[0], 0, c[1], c[2], c[3] * kap), Color(c[4], c[4], c[4]))
 	_gruplari_kur(gruplar)
@@ -1312,7 +1318,9 @@ func _diger_objeler() -> void:
 	# gölet
 	var pd: Dictionary = veri.pond
 	if pd:
-		_tek("pond", _tr(pd.x, 0, pd.z), Color(0.92, 0.95, 1))
+		var gl := _tek("pond", _tr(pd.x, 0, pd.z), Color(0.92, 0.95, 1))
+		for si in (gl.mesh.get_surface_count() if gl != null else 0):
+			(gl.mesh.surface_get_material(si) as ShaderMaterial).set_shader_parameter("mz_deniz", 2.0)
 	# ateş varilleri
 	for f in veri.fires + veri.get("kampAtes", []):
 		var al := preload("res://kodlar/ates.gd").new()
@@ -1357,7 +1365,7 @@ func _gruplari_kur(g: Dictionary) -> void:
 		mi.position = orta
 		add_child(mi)
 		var gad := str(k).get_slice("|", 0)
-		if not gad.begins_with("cimTutam") and gad != "sprout":
+		if not gad.begins_with("cimTutam") and not gad.begins_with("ot_") and gad != "sprout":
 			var gm := MultiMesh.new()
 			gm.transform_format = MultiMesh.TRANSFORM_3D
 			gm.mesh = Modeller.golge_mesh(gad)

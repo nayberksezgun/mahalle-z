@@ -36,6 +36,7 @@ uniform float mz_hapis = 0.0;   // 0 kapalı, 1 avlu, 2 mutfak/bodrum, 3 B Blok,
 uniform float mz_zemin = 0.0;    // 1: bölge zemini (piksel çimen, asfalt, kaldırım) ve düz yüzeylere piksel doku
 uniform sampler2D mz_sil : filter_nearest, hint_default_black;   // eski araç/yıkıntı modellerinin kesildiği yerler
 uniform float mz_silN = 0.0;
+uniform vec4 mz_yol[2];           // haritada çizilmemiş eski karayolu: x0, z0, x1, z1
 uniform float mz_deniz = 0.0;    // deniz yüzeyi: kıyıdaki beyaz basamaklar yerine sığ su
 uniform float mz_nokta = 0.0;    // eşyalara piksel doku miktarı
 uniform int mz_desen = 0;        // bina içi: 1 parke 2 fayans 3 halı 4 beton 5 muşamba | 11 kâğıt+lambri 12 çini+sıva 13 iki renk boya 14 tuğla 15 sıva
@@ -132,6 +133,29 @@ vec2 yuzey(vec3 w, vec3 n) {
 	return vec2(abs(n.x) > abs(n.z) ? w.z : w.x, w.y);
 }
 
+// Otların bastığı eski asfalt; kenarı düzensiz, çakıl banketli. a: yolun payı
+vec3 eski_yol(vec2 q, float g, out float a) {
+	a = 0.0;
+	for (int i = 0; i < 2; i++) {
+		vec4 r = mz_yol[i];
+		if (r.z - r.x < 0.5) continue;
+		vec2 u = min(q - r.xy, r.zw - q);
+		bool yatay = r.z - r.x > r.w - r.y;
+		float en = yatay ? u.y : u.x;
+		float uc = yatay ? u.x : u.y;
+		float k = min(en - 0.10, uc * 0.22 - 0.2) + (vno(q * 0.9 + 3.0) - 0.5) * 0.55 + (g - 0.5) * 0.18;
+		a = max(a, k);
+	}
+	vec3 c = mix(vec3(0.225, 0.230, 0.228), vec3(0.268, 0.266, 0.252), vno(q * 0.45));
+	if (vno(floor(q * 1.25) * 0.8 + 3.0) > 0.72) c *= 0.80;
+	c *= 0.93 + 0.13 * g;
+	float ct = abs(vno(q * 0.9 + 11.0) - 0.5);
+	if (ct < 0.016 && vno(q * 0.35 + 7.0) > 0.34) c = vec3(0.12, 0.12, 0.115);
+	if (vno(q * 0.8 + 31.0) > 0.70 && g > 0.42) c = mix(c, vec3(0.27, 0.31, 0.16), 0.85);
+	if (a < 0.16) c = mix(vec3(0.36, 0.34, 0.29), vec3(0.29, 0.27, 0.23), g);   // banket
+	return c;
+}
+
 // Bölge zemini: vc = köşe rengi (gölge ve patika ondan gelir), b = eski dokulu renk
 vec3 zemin_boya(vec3 b, vec3 vc, vec3 w) {
 	vec2 q = floor(w.xz * 10.0) / 10.0;      // 10 piksel/metre
@@ -141,7 +165,7 @@ vec3 zemin_boya(vec3 b, vec3 vc, vec3 w) {
 	float L = lum(vc);
 	if (gri < 0.055 && vc.r < vc.g * 1.09) {
 		if (L < 0.31) {   // asfalt: yama, taş kırığı, çatlak, toz
-			float isik = clamp(L / 0.235, 0.35, 1.25);
+			float isik = clamp(L / 0.235, 0.80, 1.20);
 			float ym = vno(floor(q * 1.25) * 0.8 + 3.0);
 			vec3 c = mix(vec3(0.225, 0.230, 0.228), vec3(0.262, 0.262, 0.252), vno(q * 0.45));
 			if (ym > 0.72) c *= 0.80;
@@ -169,8 +193,13 @@ vec3 zemin_boya(vec3 b, vec3 vc, vec3 w) {
 		if (g > 0.975) c *= 0.78;
 		return c;
 	}
+	if (mz_yol[0].z > 0.5) {
+		float ya;
+		vec3 yc = eski_yol(q, g, ya);
+		if (ya > 0.0) return yc * tint;
+	}
 	// çimen, toprak, patika: ışığı köşe renginden al, dokuyu yeniden boya
-	float isik = min(clamp(L / 0.262, 0.3, 1.35), 1.06);
+	float isik = clamp(L / 0.262, 0.84, 1.06);   // eski boyalı gölgeler silindi, gölgeyi artık modeller düşürüyor
 	float a = vno(q * 0.23) * 0.6 + vno(q * 0.71 + 9.0) * 0.4;
 	float k = a + (g - 0.5) * 0.16;
 	float pat = clamp((vc.r - vc.g) * 9.0 + 0.1, 0.0, 1.0);   // patika/toprak payı
@@ -286,11 +315,23 @@ void vertex() {
 }
 
 void fragment() {
-	if (mz_silN > 0.5 && wpos.y > 0.02 && texture(mz_sil, wpos.xz / mz_silN).r > 0.5) discard;
+	if (mz_silN > 0.5 && wpos.y > 0.0115 && texture(mz_sil, wpos.xz / mz_silN).r > 0.5) discard;
 	if (occ) {
 		vec2 dd = (wpos.xz - mz_player.xz) * vec2(1.0, 0.7);
 		if (wpos.z > mz_player.z + 0.5 && wpos.y > 1.1 && length(dd) < 3.4) {
 			if (mod(floor(FRAGCOORD.x) + floor(FRAGCOORD.y), 2.0) < 1.0) discard;
+		}
+	}
+	if (mz_zemin > 0.5 && wpos.y > 1.3) {   // oyuncu binanın arkasındaysa görüş penceresi
+		vec3 oy = mz_player + vec3(0.0, 0.85, 0.0);
+		vec3 kd = normalize(CAMERA_POSITION_WORLD - oy);
+		vec3 fv3 = wpos - oy;
+		float ileri = dot(fv3, kd);
+		if (ileri > 0.7) {
+			float r = length(fv3 - kd * ileri) / max(1.0 - ileri / distance(CAMERA_POSITION_WORLD, oy), 0.05);   // ekranda sabit boy
+			vec2 px2 = mod(floor(FRAGCOORD.xy), 2.0);
+			if (r < 1.35 && px2.x + px2.y > 0.5) discard;                    // ortada dörtte bir
+			if (r < 1.75 && mod(px2.x + px2.y, 2.0) < 1.0) discard;           // kenarda yarı yarıya
 		}
 	}
 	vec3 n = normalize(wnrm);
@@ -320,6 +361,7 @@ void fragment() {
 	}
 	vec3 vc = COLOR.rgb;
 	vec3 base = vc * tint;
+	if (sal > 0.0) base = vc.g > vc.r * 1.1 ? clamp(vec3(vc.r + vc.g * (tint.r - 1.0), vc.g * tint.g, vc.b + vc.g * (tint.b - 1.0) * 0.5), vec3(0.01), vec3(1.0)) : vc;   // bölgenin yaprak tonu, gövde değişmez
 	float su = 0.0;
 	if (use_tex) {
 		vec4 tx = texture(atlas, UV);
@@ -348,7 +390,14 @@ void fragment() {
 		}
 		else if (wpos.y > 0.03) base *= 0.92 + 0.15 * hsh(floor(yuzey(wpos, n) * 10.0) + 0.5);
 	}
-	if (mz_deniz > 0.5) {
+	if (mz_deniz > 1.5 && vc.b > vc.r * 1.2) {   // gölet: durgun, yosunlu su
+		vec2 q = floor(wpos.xz * 10.0) / 10.0;
+		float gv = hsh(q * 10.0);
+		float der = vno(q * 0.45 + TIME * 0.03);
+		base = mix(vec3(0.13, 0.29, 0.29), vec3(0.20, 0.40, 0.40), der) * (0.95 + 0.08 * gv);
+		if (vno(q * 0.8 + 40.0) > 0.70 && gv > 0.25) base = mix(vec3(0.24, 0.36, 0.17), vec3(0.32, 0.43, 0.20), gv);   // yosun, nilüfer
+		else if (vno(q * vec2(0.8, 2.4) + vec2(TIME * 0.22, 0.0)) > 0.85 && gv > 0.5) base *= 1.35;
+	} else if (mz_deniz > 0.5 && mz_deniz < 1.5) {
 		vec2 q = floor(wpos.xz * 10.0) / 10.0;
 		vec3 sig = mix(vec3(0.22, 0.50, 0.57), vec3(0.30, 0.60, 0.66), vno(q * 0.5 + TIME * 0.05));
 		base = mix(base, sig, smoothstep(0.24, 0.42, vc.r)) * (0.96 + 0.06 * hsh(q * 10.0));

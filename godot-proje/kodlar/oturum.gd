@@ -138,7 +138,7 @@ func tam_ekran(ac: bool) -> void:
 
 # ---- bölgeler (haritadaki 4x4 ızgara; her bölge ayrı pakette, gerektiğinde indirilir) ----
 const BOLGELER := {5: ["burgaz", 192], 9: ["hapishane", 172], 0: ["sisli_koru", 174], 1: ["kurt_deresi", 180], 2: ["fabrika", 148], 3: ["panematikos", 128], 10: ["belediye", 160], 12: ["yesilkoy", 136], 4: ["karanlik_koru", 182], 6: ["sessiz_vadi", 136], 7: ["korkuteli", 176], 8: ["camlibel", 144], 11: ["yaban_tepe", 156], 13: ["degirmendere", 172], 14: ["sarikaya", 146], 15: ["sarnic", 164]}
-const PCK_SURUM := "11"
+const PCK_SURUM := "12"
 var bolge_ad := ""          # devam ederken / geçişte açılacak bölge ("" = Sessiz Vadi)
 var _pck_yuklu := {}
 var arac_gelis := false      # kamyonetle yeni gelindi
@@ -182,11 +182,19 @@ func bolge_baslik(ad0: String) -> String:
 	return ad0.capitalize()
 
 
+## Önceki sürümlerden kalan bölge paketleri telefonda boş yere yer tutmasın
+func _eski_paketleri_sil() -> void:
+	for f in DirAccess.get_files_at("user://"):
+		if f.begins_with("bolge_") and f.ends_with(".pck") and not f.ends_with("_%s.pck" % PCK_SURUM):
+			DirAccess.remove_absolute(ProjectSettings.globalize_path("user://" + f))
+
+
 func bolge_hazirla(ad0: String) -> bool:
 	if bolge_hazir(ad0):
 		return true
 	var ad := "hapishane" if ad0.begins_with("hapis_") else ad0   # iç katlar hapishane paketinde
 	var yerel := "user://bolge_%s_%s.pck" % [ad, PCK_SURUM]
+	_eski_paketleri_sil()
 	if not FileAccess.file_exists(yerel):
 		var taban := ""
 		if OS.has_feature("web"):
@@ -210,7 +218,7 @@ func bolge_hazirla(ad0: String) -> bool:
 		if int(r[0]) != HTTPRequest.RESULT_SUCCESS or int(r[1]) != 200:
 			DirAccess.remove_absolute(ProjectSettings.globalize_path(yerel))
 			return false
-	if not ProjectSettings.load_resource_pack(yerel):
+	if not ProjectSettings.load_resource_pack(yerel, false):
 		return false
 	_pck_yuklu[ad] = true
 	return true

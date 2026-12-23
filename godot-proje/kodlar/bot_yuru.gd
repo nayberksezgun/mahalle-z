@@ -14,6 +14,9 @@ var kopru_dahil := true
 func kur(oyun: Node3D) -> void:
 	o = oyun
 	process_mode = Node.PROCESS_MODE_ALWAYS
+	hayat = "--hayat" in OS.get_cmdline_user_args()
+	if "--zor" in OS.get_cmdline_user_args():
+		Oturum.ayar.zor = true
 	kopru_dahil = not "--kisa" in OS.get_cmdline_user_args()
 	_oyna.call_deferred()
 
@@ -33,9 +36,13 @@ func _kare(n := 1) -> void:
 		sure += 1.0 / 30.0
 		if not is_instance_valid(o):
 			return
+		_olcum()
 		o.can = o.can_max()
-		o.aclik = maxf(o.aclik, 60.0)
-		o.su = maxf(o.su, 60.0)
+		if hayat:
+			_ye_ic()
+		else:
+			o.aclik = maxf(o.aclik, 60.0)
+			o.su = maxf(o.su, 60.0)
 		o.enerji = maxf(o.enerji, 50.0)
 		if o.npc_yon != null and o.npc_yon.dlg.kutu.visible:
 			_dugme_bas()
@@ -962,3 +969,54 @@ func _bolge() -> void:
 		for q in n.gorlar:
 			if int(o.gorev.get(q.qid, 0)) != 2:
 				_sorun("bitmeyen: %s · %s" % [n.ad, q.n])
+
+
+## --hayat: açlık ve su gerçekten düşer, bot çantasındakini yiyip içer (yiyecek aramaya ayrıca çıkmaz)
+var hayat := false
+var _ye_t := 0.0
+
+func _ye_ic() -> void:
+	_ye_t -= 1.0 / 30.0
+	if _ye_t > 0.0:
+		return
+	_ye_t = 2.0
+	var Y: Dictionary = o.canta_ui.YEMEK
+	for q in [["aclik", 0], ["su", 1]]:
+		if float(o.get(q[0])) > 45.0:
+			continue
+		var en := ""
+		for id in Y:
+			if int(o.envanter.get(id, 0)) > 0 and float(Y[id][q[1]]) > 0.0 and float(Y[id][3]) <= 0.0 and (en == "" or Y[id][q[1]] > Y[en][q[1]]):
+				en = id
+		if en != "":
+			o.canta_ui.kullan(en)
+			_ol["yenen"] = int(_ol.get("yenen", 0)) + 1
+	if q_bos("aclik") or q_bos("su"):
+		_ol["bitik"] = float(_ol.get("bitik", 0.0)) + 2.0
+
+func q_bos(k: String) -> bool:
+	return float(o.get(k)) <= 0.0
+
+
+# ------------------------------------------------------------ ölçüm: zombi dışındaki can kaybı ve en düşük açlık/su (--olcum)
+var _ol := {"aclik": 100.0, "su": 100.0, "isi": 100.0, "kayip": 0.0, "dovus": 0.0, "gun": 0}
+
+var _ned := {}
+
+func _olcum() -> void:
+	if not "--olcum" in OS.get_cmdline_user_args():
+		return
+	_ol.aclik = minf(_ol.aclik, o.aclik)
+	_ol.su = minf(_ol.su, o.su)
+	var fark: float = o.can_max() - o.can
+	if fark > 0.0 and fark <= 1.0:   # neden: kanama / zehir / üşüme / açlık
+		var nd := "kan" if o.kanama > 0.0 else ("zehir" if o.zehir > 0.0 else ("üşüme" if o.hava_yon.usume >= 100.0 else ("açlık" if q_bos("aclik") or q_bos("su") else "başka")))
+		_ned[nd] = float(_ned.get(nd, 0.0)) + fark
+	if fark > 0.0:
+		_ol["dovus" if fark > 1.0 else "kayip"] += fark
+	if o.gun != _ol.gun:
+		if not _ned.is_empty():
+			print("OLCUM neden ", _ned)
+		_ned = {}
+		print("OLCUM gun %d açlık_min %.0f su_min %.0f yavaş_kayıp %.1f vuruş %.1f konserve %d su %d yenen %d aç_susuz_sn %.0f" % [o.gun, _ol.aclik, _ol.su, _ol.kayip, _ol.dovus, _var("konserve"), _var("su"), int(_ol.get("yenen", 0)), float(_ol.get("bitik", 0.0))])
+		_ol = {"aclik": 100.0, "su": 100.0, "isi": 100.0, "kayip": 0.0, "dovus": 0.0, "gun": o.gun}

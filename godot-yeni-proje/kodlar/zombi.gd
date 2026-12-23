@@ -366,7 +366,8 @@ func _ciglik(q: Dictionary, dt: float, d: float) -> void:
 	q["cg"] = 13.0
 	q["dur"] = 1.2
 	Ses.cal("urperti", 0.9, 1.5)
-	Ses.zombi_ses("n", 1.0)
+	Ses.zombi_ses("n", 1.0, 1.55)   # tiz, iki katlı çığlık
+	Ses.zombi_ses("n", 0.7, 1.25)
 	o.hud.yukselen(q.x, q.z, "ÇIĞLIK!", Color("#ff8a7a"), 2.2)
 	o.sarsinti = maxf(o.sarsinti, 0.05)
 	var n := 0
@@ -396,6 +397,7 @@ func _kiran(q: Dictionary, dt: float, d: float) -> void:
 			q.cd = 1.5
 	elif q.ch and d < 1.25 and q.cd <= 0.0 and not Oturum.gorunmez:
 		q["kur"] = 0.62
+		Ses.zombi_ses("n", 0.95, 0.55)   # kalın homurtu: kaçma işareti
 	elif q.ch and q.mv > 0.0 and d < 9.0:   # ağır adım
 		q["ad"] = float(q.get("ad", 0.0)) - dt
 		if q.ad <= 0.0:
@@ -630,7 +632,10 @@ func kare(dt: float, tt: float) -> void:
 		_inilti_t = 4.0 + randf() * 6.0
 		for q in liste:
 			if not q.has("insan") and q.ch and Vector2(q.x - o.px, q.z - o.pz).length() < 14.0:
-				Ses.zombi_ses("g", 0.5)
+				var zt: String = q.get("tur", "")
+				Ses.zombi_ses("g", 0.42 if zt == "surunen" else 0.5, {"kiran": 0.62, "surunen": 1.35, "ciglik": 1.2}.get(zt, 1.0))
+				if zt == "surunen":
+					Ses.cal("cali", 0.3, 0.7)   # yerde sürtünme
 				break
 	# düşenler
 	for q in olenler.duplicate():
