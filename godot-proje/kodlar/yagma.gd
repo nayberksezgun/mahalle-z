@@ -315,7 +315,7 @@ func yeni_gun() -> void:
 			l.full = true
 			l.cont = null
 			continue
-		if not l.full and l.kind != "truck" and not l.get("start", false) and not l.get("once", false) and not l.get("dyn", false) and randf() < 0.3:
+		if not l.full and l.kind != "truck" and not l.get("start", false) and not l.get("once", false) and (not l.get("dyn", false) or l.has("yk")) and randf() < 0.3:
 			l.full = true
 
 
@@ -337,6 +337,10 @@ func durum() -> Array:
 	var r: Array = []
 	for i in liste.size():
 		var l: Dictionary = liste[i]
+		if l.has("yk"):   # yıkık bina ganimeti: sırayla değil adıyla kaydedilir
+			if not l.full or l.cont != null or l.cnt > 0:
+				r.append([l.yk, 1 if l.full else 0, l.cont, l.cnt])
+			continue
 		if l.get("dyn", false):
 			continue
 		if not l.full or l.cont != null or l.cnt > 0:
@@ -346,7 +350,15 @@ func durum() -> Array:
 
 func yukle(d: Array) -> void:
 	for e in d:
-		var l: Dictionary = liste[int(e[0])]
+		var l: Dictionary = {}
+		if e[0] is String:
+			for q in liste:
+				if q.get("yk", "") == e[0]:
+					l = q
+			if l.is_empty():
+				continue
+		else:
+			l = liste[int(e[0])]
 		l.full = int(e[1]) == 1
 		l.cont = _tam(e[2]) if e[2] is Dictionary else null
 		l.cnt = int(e[3])

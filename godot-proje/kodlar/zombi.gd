@@ -111,6 +111,8 @@ func kamp_kur() -> void:
 			if (olu.get(kmp.id, []) as Array).has(yi):
 				continue
 			var q := yarat_insan(float(y[0]), float(y[1]), int(y[2]) == 1, kmp.id, int(kmp.lv) + floori((zorluk() - 1) * 0.4))
+			q["evx"] = q.x
+			q["evz"] = q.z
 			q["yi"] = yi
 			g.uyeler.append(q)
 
@@ -434,6 +436,12 @@ func _insan(q: Dictionary, dt: float, d: float, dx: float, dz: float) -> Array:
 	if d > 34.0:
 		for u in _uyeler(g):
 			u.ai = "guard"
+			# kampı olan haydut peşini bırakınca kampına döner (yoksa haritanın bir köşesinde kalıp görevi kilitliyordu)
+			if u.has("evx") and Vector2(u.x - o.px, u.z - o.pz).length() > 24.0:
+				u.x = u.evx
+				u.z = u.evz
+				u.hp = u.max
+				u.hit = 0.0
 		g.al = false
 		return [0.0, 0.0, 0.0]
 	if q.gun and d < 11.0:

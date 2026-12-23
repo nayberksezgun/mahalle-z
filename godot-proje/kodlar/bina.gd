@@ -2,6 +2,8 @@ extends Node
 ## Bina içleri (web: interior.js makeInterior / enterB). İçler dışarıda dışa aktarılıp GLB'ye konur (veri/<bolge>_ic.json + varliklar/<bolge>_ic_N.glb);
 ## oyuncu haritanın dışında (IX, IZ) bir yere ışınlanır, çıkış kapısından geri döner.
 
+const IC := preload("res://kodlar/ic_yeni.gd")
+const GORUNUM := preload("res://kodlar/gorunum.gd")
 const IX := -400.0
 const IZ := -400.0
 
@@ -56,20 +58,29 @@ func _yukle() -> void:
 
 
 func gir(b: Dictionary) -> void:
-	_yukle()
-	var mi: MeshInstance3D = _glb.get("i%d" % int(b.bi))
-	if mi == null:
-		o.ipucu("Kapı kilitli.")
-		return
+	var yeni := GORUNUM.yeni_mi()
+	var mi: MeshInstance3D = null
+	if yeni:
+		if not b.has("yeni"):
+			IC.new().hazirla(b, o.bolge)
+	else:
+		_yukle()
+		mi = _glb.get("i%d" % int(b.bi))
+		if mi == null:
+			o.ipucu("Kapı kilitli.")
+			return
 	Ses.cal("door", 0.9)
 	kok = Node3D.new()
 	kok.position = Vector3(IX, 0.0, IZ)
 	o.add_child(kok)
-	var m1 := MeshInstance3D.new()
-	m1.mesh = mi.mesh
-	Modeller.boya(m1, true, Color(1, 1, 1) if int(b.st) != 2 else Color(0.6, 0.6, 0.6))
-	kok.add_child(m1)
-	var wi: MeshInstance3D = _glb.get("w%d" % int(b.bi))
+	if yeni:
+		b.yeni.ciz(kok)
+	else:
+		var m1 := MeshInstance3D.new()
+		m1.mesh = mi.mesh
+		Modeller.boya(m1, true, Color(1, 1, 1) if int(b.st) != 2 else Color(0.6, 0.6, 0.6))
+		kok.add_child(m1)
+	var wi: MeshInstance3D = _glb.get("w%d" % int(b.bi)) if not yeni else null
 	if wi != null:
 		var m2 := MeshInstance3D.new()
 		m2.mesh = wi.mesh

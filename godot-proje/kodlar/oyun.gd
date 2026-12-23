@@ -9,6 +9,8 @@ const DURAKLAT := preload("res://kodlar/duraklat.gd")
 const HARITA := preload("res://kodlar/harita.gd")
 const HAPIS := preload("res://kodlar/hapis.gd")
 const OGR_GOR := preload("res://kodlar/ogretici_gor.gd")
+const GORUNUM := preload("res://kodlar/gorunum.gd")
+const SUSLER := preload("res://kodlar/susler.gd")
 const KARANLIK := preload("res://kodlar/karanlik.gd")
 const ADMIN := preload("res://kodlar/admin.gd")
 const GIRIS := preload("res://kodlar/giris.gd")
@@ -98,6 +100,7 @@ var baskin_yon: Node
 var pusu_yon: Node
 var inis_yon: Node
 var bina_yon: Node
+var susler_yon: Node
 var yagma_yon: CanvasLayer
 var insa_yon: CanvasLayer
 var gorev := {}
@@ -217,12 +220,18 @@ func _ready() -> void:
 		var bot: Node = load("res://kodlar/bot.gd").new()
 		add_child(bot)
 		bot.kur(self)
+	if GORUNUM.yeni_mi():
+		susler_yon = SUSLER.new()
+		add_child(susler_yon)
+		susler_yon.kur(self)
 	bina_yon = BINA.new()
 	add_child(bina_yon)
 	bina_yon.kur(self)
 	yagma_yon = YAGMA.new()
 	add_child(yagma_yon)
 	yagma_yon.kur(self)
+	if susler_yon != null:
+		susler_yon.ganimet(yagma_yon)
 	insa_yon = INSA.new()
 	add_child(insa_yon)
 	insa_yon.kur(self)
@@ -1222,6 +1231,8 @@ func _dunya_kur() -> void:
 					Modeller.boya(c, false, Color(0.92, 0.97, 1.02))
 				else:
 					Modeller.boya(c, false, Color(1.07, 0.98, 0.86))
+					if GORUNUM.yeni_mi() and not bolge.begins_with("hapis_"):
+						GORUNUM.boya(c)
 					if bolge.begins_with("hapis"):
 						HAPIS.boya(c, bolge)
 
@@ -1285,6 +1296,9 @@ func _diger_objeler() -> void:
 	var gruplar := {}   # süs ağaçları/çalılar: 16 m'lik karelerde tek çizimle
 	for dd in (OGR_GOR.susler(self) if bolge == "ogretici" and OGR_GOR.yeni_mi() else veri.get("deco", [])):
 		_gruba(gruplar, dd[0], _tr(dd[1], 0, dd[2], dd[3], dd[4]), Color.WHITE)
+	if GORUNUM.yeni_mi() and not bolge in ["ogretici", "inis"] and not bolge.begins_with("hapis"):
+		for dd in GORUNUM.tutamlar(self):
+			_gruba(gruplar, dd[0], _tr(dd[1], 0, dd[2], dd[3], dd[4]), Color.WHITE)
 	var cy := "res://veri/%s_cali.json" % bolge
 	var kap := 1.0
 	if not FileAccess.file_exists(cy):   # diğer bölgeler: eski kutu çalıyı örten yeni çalı
@@ -3538,6 +3552,8 @@ func _isik() -> void:
 		sun = Vector3(0.34, 0.42, 0.62)
 		amb = Vector3(0.17, 0.2, 0.3)
 		fog = Vector3(0.045, 0.06, 0.1)
+	if ic and GORUNUM.yeni_mi():   # bina içi: duvarların dışı karanlık
+		fog = Vector3(0.05, 0.046, 0.044)
 	RenderingServer.global_shader_parameter_set("mz_sun", sun)
 	RenderingServer.global_shader_parameter_set("mz_amb", amb)
 	RenderingServer.global_shader_parameter_set("mz_fog_color", fog)

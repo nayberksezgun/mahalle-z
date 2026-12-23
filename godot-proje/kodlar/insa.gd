@@ -538,11 +538,76 @@ func _kutu(p: Vector3, b: Vector3, renk: Color) -> void:
 	oda.add_child(mi)
 
 
+## Oyuncunun evi, yeni görünüm: tahta duvar, parke, pencere, raf, kilim (süsler duvarda ya da yerde düz; yapıları engellemez)
+func _oda_yeni() -> void:
+	var KT := preload("res://kodlar/kutu.gd")
+	var w := ODA_B.x
+	var d := ODA_B.y
+	var kok := Vector3(ODA_M.x - w / 2.0, 0, ODA_M.y - d / 2.0)
+	var z = KT.new()
+	z.kutu(Vector3(0, -0.1, 0), Vector3(w, 0, d + 0.2), Color.WHITE)
+	z.ekle(oda, KT.malzeme({"mz_desen": 1, "mz_r1": Color("#94683f"), "mz_r2": Color("#7a5534"), "mz_yik": 0.2, "mz_kok": kok, "mz_oda": Vector2(w, d)}), kok)
+	var kr2 = KT.new()   # evin çevresi karanlık (harita dışı yeşil düzlük görünmesin)
+	kr2.kutu(Vector3(-22, -0.035, -22), Vector3(w + 22, -0.03, d + 22), Color(0.05, 0.046, 0.044))
+	kr2.ekle(oda, KT.malzeme({}, false, Color.WHITE, 1.0), kok)
+	var k = KT.new()
+	var rng := RandomNumberGenerator.new()
+	rng.seed = 12
+	var th := [Color("#8a6440"), Color("#7d5938"), Color("#956e48"), Color("#815f3d")]
+	var h := 2.2
+	for s in ["a", "s", "r"]:
+		k.cerceve(s, -0.2 if s != "r" else w, -0.2 if s == "a" else 0.0, w + 0.2 if s == "a" else (0.0 if s == "s" else w + 0.2), 0.0 if s == "a" else d)
+		var uz: float = k.en()
+		k.b(0, 0, 0, uz, h, 0.165, Color("#4a3322"))
+		var y := 0.0
+		var i := 0
+		while y < h:   # yatay kalaslar
+			var bol := uz * rng.randf_range(0.3, 0.7)
+			k.b(0, y, 0, bol - 0.01, y + 0.235, 0.2 - (i % 2) * 0.012, th[rng.randi() % 4])
+			k.b(bol, y, 0, uz, y + 0.235, 0.2 - (i % 2) * 0.012, th[rng.randi() % 4])
+			k.b(0, y + 0.235, 0, uz, y + 0.25, 0.186, Color("#4a3322"))
+			y += 0.25
+			i += 1
+		for u in [0.0, uz - 0.14]:
+			k.b(u, 0, 0.12, u + 0.14, h + 0.08, 0.24, Color("#6a4a2e"))
+	var kr := Color("#6a4a2e")
+	k.kutu(Vector3(-0.2, 0, d), Vector3(w / 2.0 - 0.6, 0.3, d + 0.2), kr)
+	k.kutu(Vector3(w / 2.0 + 0.6, 0, d), Vector3(w + 0.2, 0.3, d + 0.2), kr)
+	k.kutu(Vector3(w / 2.0 - 0.5, 0, d - 0.55), Vector3(w / 2.0 + 0.5, 0.015, d - 0.05), Color("#7a6a4a"))
+	k.cerceve("a", 0, 0, w, d)
+	var m := w * 0.5
+	for q in [[m - 0.57, 0.93, m + 0.57, 1.0], [m - 0.57, 1.8, m + 0.57, 1.87], [m - 0.57, 0.93, m - 0.5, 1.87], [m + 0.5, 0.93, m + 0.57, 1.87], [m - 0.03, 0.95, m + 0.03, 1.85], [m - 0.55, 1.38, m + 0.55, 1.42]]:
+		k.b(q[0], q[1], 0, q[2], q[3], 0.07, Color("#c0a07a"))
+	for q in [[m - 0.8, m - 0.5], [m + 0.5, m + 0.8]]:
+		for p in 3:
+			k.b(q[0] + p * 0.1, 0.85, 0.05 + (p % 2) * 0.02, q[0] + p * 0.1 + 0.1, 1.95, 0.09 + (p % 2) * 0.02, Color("#a8564a").darkened(0.08 * (p % 2)))
+	k.b(m - 0.85, 1.95, 0.04, m + 0.85, 2.0, 0.1, Color("#4a3322"))
+	# duvarda asılı fener ve balta
+	k.b(m - 1.35, 1.25, 0, m - 1.3, 1.7, 0.05, Color("#8a6440"))
+	k.b(m - 1.42, 1.58, 0, m - 1.23, 1.74, 0.06, Color("#9aa0a0"))
+	k.b(m + 1.15, 1.2, 0.02, m + 1.33, 1.5, 0.18, Color("#c9a94a"))
+	k.b(m + 1.18, 1.5, 0.05, m + 1.3, 1.62, 0.15, Color("#4a4644"))
+	# kilim
+	var a := Color("#7f3f36")
+	k.kutu(Vector3(m - 0.95, 0, d * 0.42), Vector3(m + 0.95, 0.012, d * 0.42 + 1.2), a.darkened(0.25))
+	k.kutu(Vector3(m - 0.85, 0.012, d * 0.42 + 0.1), Vector3(m + 0.85, 0.016, d * 0.42 + 1.1), a)
+	for q in 5:
+		k.kutu(Vector3(m - 0.7 + q * 0.3, 0.016, d * 0.42 + 0.45), Vector3(m - 0.5 + q * 0.3, 0.02, d * 0.42 + 0.75), Color("#c9b07a"))
+	k.ekle(oda, KT.malzeme({"mz_nokta": 0.16}), kok)
+	var p2 = KT.new()
+	p2.cerceve("a", 0, 0, w, d)
+	p2.b(m - 0.5, 1.0, 0, m + 0.5, 1.8, 0.02, Color("#b9cdd2"))
+	p2.ekle(oda, KT.malzeme({}, false, Color.WHITE, 0.4), kok)
+
+
 func _oda_kur() -> void:
 	if oda != null:
 		return
 	oda = Node3D.new()
 	o.add_child(oda)
+	if preload("res://kodlar/gorunum.gd").yeni_mi():
+		_oda_yeni()
+		return
 	var w := ODA_B.x
 	var d := ODA_B.y
 	var cx := ODA_M.x
