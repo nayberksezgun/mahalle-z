@@ -47,9 +47,9 @@ def kutu(T, hedef):
         F[i:e[0], j:e[1], k:e[2]] = False; B += [int(i), int(j), int(k)] + [int(q) for q in e]
     return [round(float(s), 4)] + [round(float(q), 3) for q in lo] + [B]
 R = {}
-for f in ('yeni_objeler', 'araclar', 'objeler', 'cali'):
+for f in ('ek_objeler', 'yeni_objeler', 'araclar', 'objeler', 'cali'):
     for ad, T in oku(K + '/varliklar/%s.glb' % f):
-        if (len(T) < 700 and not ad.startswith('cali')) or ad.startswith(('pick', 'sign')) or ad in R: continue
-        R[ad] = kutu(T, 7 if ad.startswith(('yeniKaya', 'cali')) else 13 if ad.startswith('yeniAgac') else 16 if ad.startswith(('oto', 'dead', 'scrap', 'fire', 'bench')) else 22)
+        if (len(T) < 700 and not ad.startswith(('cali', 'yeniKaya'))) or ad.startswith(('pick', 'sign', 'lamba')) or ad in R: continue
+        R[ad] = kutu(T, 9 if ad.startswith('yeniKaya') else 7 if ad.startswith('cali') else 13 if ad.startswith('yeniAgac') else 16 if ad.startswith(('oto', 'dead', 'scrap', 'fire', 'bench')) else 22)
         print(ad, len(T), '->', len(R[ad][4]) // 6 * 12)
 json.dump(R, open(K + '/veri/golge.json', 'w'), separators=(',', ':')); print(os.path.getsize(K + '/veri/golge.json'))

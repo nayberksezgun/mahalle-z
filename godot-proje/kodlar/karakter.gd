@@ -441,7 +441,8 @@ func poz() -> void:
 			var b1 := lerpf(-0.66, -1.34, 1.0 - pp) * _cw
 			var b2 := lerpf(1.28, 0.55, 1.0 - pp) * _cw
 			inis = minf(_bacak.x * (1.0 - cos(a1)) + _bacak.y * (1.0 - cos(a2)), _bacak.x * (1.0 - cos(b1)) + _bacak.y * (1.0 - cos(b2)))
-		_yeni.position.y = YENI_BOY * 0.5 + bob - inis
+		_yeni.position = Vector3(0, YENI_BOY * 0.5 + bob - inis, 0)
+		_yeni.rotation.x = 1.1 if sm else 0.0   # yüzerken yatar
 		var lean: float = c.lean * 0.75 if cr else 0.0
 		_kol_b = Basis(Vector3.UP, ay) * Basis(Vector3.RIGHT, ra) * Basis(Vector3.BACK, az)
 		_iskelet_poz(sx_leg(sw * zk), ra, la, hx * 0.5, lean * 0.6)
@@ -451,6 +452,73 @@ func poz() -> void:
 # --- giyim (kask, eldiven, pantolon, bot, gövde, çanta) ---
 var _giy_imza := ""
 var _giy_mi: Array = []
+
+
+# --- oyuncunun kıyafeti: baş, saç/şapka, gövde, el, pantolon, ayak ayrı parçalar (varliklar/kiyafet, uretim-araclari/kiyafet).
+# Yeni giysi eskisinin üstüne binmez, yerine geçer.
+const KIYAFET := "res://varliklar/kiyafet/%s.glb"
+const MESLEK_SAPKA := ["itfaiyeci", "insaat", "ciftci"]
+const MESLEK_UST := ["doktor", "asker", "issiz"]
+var _kat := ""            # meslek_cinsiyet; boşsa parça sistemi kapalı
+var _kat_p := {}          # bölge -> [ad, düğüm]
+
+
+func katman_kur(cinsiyet: String, meslek: String) -> void:
+	var ad := "%s_%s" % [meslek_dosya(meslek), "k" if cinsiyet == "f" else "e"]
+	if not ResourceLoader.exists(KIYAFET % ("bas_" + ad)):
+		return
+	if _yeni:
+		remove_child(_yeni)
+		_yeni.queue_free()
+		_yeni = null
+	_kat_p.clear()
+	_kat = ad
+	_yeni_yol_tak(KIYAFET % ("bas_" + ad))
+	_giy_imza = ""
+	giyim_ayarla({})
+
+
+## Bölgeye parça takar; aynısı takılıysa dokunmaz, ad boşsa çıkarır
+func _kat_tak(bolge: String, ad: String) -> void:
+	var e: Array = _kat_p.get(bolge, ["", null])
+	if e[0] == ad:
+		return
+	if e[1] != null and is_instance_valid(e[1]):
+		e[1].queue_free()
+	_kat_p[bolge] = [ad, null]
+	if ad == "" or _sk == null or not ResourceLoader.exists(KIYAFET % ad):
+		return
+	var s: Node = (load(KIYAFET % ad) as PackedScene).instantiate()
+	var l := s.find_children("*", "MeshInstance3D", true, false)
+	if not l.is_empty():
+		var mi: MeshInstance3D = l[0]
+		mi.owner = null
+		mi.get_parent().remove_child(mi)
+		_sk.add_child(mi)
+		mi.skeleton = NodePath("..")
+		_yeni_boya(mi)
+		_kat_p[bolge] = [ad, mi]
+	s.free()
+
+
+func _katman_giy(lv: Dictionary) -> void:
+	var m := _kat.get_slice("_", 0)
+	var k: int = int(lv.get("kask", 0))
+	var g: int = int(lv.get("govde", 0))
+	var p: int = int(lv.get("pantolon", 0))
+	var sap := "kask_%d" % k if k > 0 else ("sapka_" + _kat if m in MESLEK_SAPKA else "")
+	_kat_tak("sapka", sap)
+	_kat_tak("sac", "sac_" + _kat if sap == "" else "")
+	var ust := "ust_%d" % g if g > 0 else "ust_temel"
+	if g < 2 and m in MESLEK_UST:   # yırtık tişört mesleki üstün içine giyilir
+		ust = "ust_" + m
+	_kat_tak("ust", ust)
+	_kat_tak("pan_a", "" if ust == "ust_doktor" else "pan_%d_a" % p)   # önlük üst bacağı örter
+	_kat_tak("pan_b", "pan_%d_b" % p)
+	_kat_tak("el", "el_%d" % int(lv.get("eldiven", 0)))
+	_kat_tak("ayak", "ayak_%d" % int(lv.get("bot", 0)))
+	var c := int(lv.get("canta", 0))
+	_kat_tak("canta", "canta_%d" % c if c > 0 else "")
 
 
 ## lv: {kask, eldiven, pantolon, bot, govde, canta} -> seviye (0 = yok)
@@ -470,6 +538,9 @@ func giyim_ayarla(lv: Dictionary) -> void:
 		["pantolon", "gP_", [leg_l, leg_r]], ["bot", "gB_", [leg_l, leg_r]],
 		["govde", "gT_", [torso]], ["canta", "gC_", [torso]],
 	]
+	if _kat != "":   # oyuncu: her bölge kendi parçasıyla değişir
+		_katman_giy(lv)
+		return
 	for t in tablo:
 		var l: int = int(lv.get(t[0], 0))
 		if l <= 0:

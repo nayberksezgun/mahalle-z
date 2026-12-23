@@ -12,7 +12,7 @@ var _meshler_ham := {}   # ad -> içe aktarılmış ham Mesh
 
 
 func _ready() -> void:
-	for yol in ["res://varliklar/objeler.glb", "res://varliklar/karakter.glb", "res://varliklar/yeni_objeler.glb", "res://varliklar/cali.glb"]:
+	for yol in ["res://varliklar/objeler.glb", "res://varliklar/karakter.glb", "res://varliklar/yeni_objeler.glb", "res://varliklar/cali.glb", "res://varliklar/ek_objeler.glb"]:
 		glb_ekle(yol)
 	_meshler_ham["tool_tabanca"] = _tabanca_mesh()
 	_aletleri_kur()
@@ -300,7 +300,7 @@ func _yeni_dogayi_bagla() -> void:
 		var k := "yeniAgac_%d" % (i % 3)
 		if _meshler_ham.has(k):
 			_meshler_ham["tree_%d" % i] = _meshler_ham[k]
-	for i in 2:
+	for i in 4:
 		var k2 := "yeniKaya_%d" % i
 		if _meshler_ham.has(k2):
 			_meshler_ham["rock_%d" % i] = _meshler_ham[k2]

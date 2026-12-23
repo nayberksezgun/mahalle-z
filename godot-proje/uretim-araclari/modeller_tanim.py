@@ -2,6 +2,7 @@
 """Mahalle Z yeni voxel modeller: baraka, yatak, tezgâh, çit, kamp ateşi, tavuk, kümes, ağaç, kaya.
 Çalıştır: python3 modeller_tanim.py ../varliklar/yeni_objeler.glb"""
 import sys
+import math
 import numpy as np
 from voxel_modeller import Voxel, centre, yaz_glb, hexc, hs
 
@@ -280,23 +281,72 @@ def agac():
     return vs
 
 
+def _yontu(v, mx, mz, planlar, ton, seed, yosun=0.0, damar=0.0, yer=0.0):
+    """Düzlemlerle kesilmiş köşeli kaya. planlar: [(yön, uzaklık)], renk yüz yüz değişir (pütür değil)."""
+    r = v.r
+    D = [(np.array(n, float) / np.linalg.norm(n), d) for n, d in planlar]
+    # üst kenarları ve köşeleri kır: rastgele yönlerde, köşeyi biraz içeriden kesen düzlemler
+    U = [(math.cos(q), math.sin(q)) for q in np.linspace(0, 2 * math.pi, 9)[:-1]]
+    for a, (cx, cz) in enumerate(U):
+        n = np.array([cx, .30 + .75 * hs(a, 1, seed), cz]) + .35 * np.array([hs(a, 2, seed) - .5, 0, hs(a, 3, seed) - .5])
+        n /= np.linalg.norm(n)
+        # bu yönde kayanın en uç noktası
+        g = np.stack(np.meshgrid(*[np.linspace(-1.1, 1.1, 34), np.linspace(0, 1.1, 17), np.linspace(-1.1, 1.1, 34)], indexing='ij'), -1).reshape(-1, 3)
+        ic = g[np.all([g @ q <= w for q, w in D[:len(planlar)]], axis=0)]
+        if len(ic):
+            uc = (ic @ n).max()
+            D.append((n, uc - r * (.9 + 1.3 * hs(a, 4, seed)) * min(1, uc / .5)))
+    R = int(1.3 / r)
+    for i in range(-R, R + 1):
+        for k in range(-R, R + 1):
+            for j in range(0, R + 1):
+                p = np.array([(i + .5) * r, (j + .5) * r, (k + .5) * r])
+                u = [d - n @ p for n, d in D]
+                m = int(np.argmin(u))
+                if u[m] < 0:
+                    continue
+                n = D[m][0]
+                g = 0.66 + 0.24 * n[1] + 0.09 * n[0] + 0.05 * n[2] + 0.07 * (hs(m, 3, seed) - .5)   # yüzün tonu
+                g += 0.05 * (hs(i // 2, j // 2, seed + k // 2) - .5)
+                if u[m] < r * 1.05 and sorted(u)[1] < r * 1.2:
+                    g += 0.09        # kırık kenar parlar
+                if j == 0:
+                    g *= 0.72        # toprağa değen sıra
+                elif j == 1:
+                    g *= 0.88
+                c = np.array(ton) * g
+                if yosun and n[1] > .45:
+                    q = math.sin(i * r * 5.1 + seed) + math.sin(k * r * 6.3 + seed * 2.1) + .5 * hs(i, k, seed)
+                    if q > 1.35 - yosun:
+                        c = np.array([.27, .33, .15]) * (0.82 + .16 * hs(i, j + k, seed + 4))
+                if damar:            # demir damarı: eğik ince şerit
+                    q = p[1] * .9 + p[0] * .55 - p[2] * .2 - damar
+                    if abs(q) < r * .5 and hs(i // 2, k // 2, seed + 9) > .45:
+                        c = np.array([.44, .29, .18]) * (0.85 + .2 * hs(i, j, k))
+                ii, jj, kk = v.idx(mx + p[0], yer + p[1], mz + p[2])
+                v.v[(ii, jj, kk)] = np.clip(c, 0, 1)
+
+
 def kaya():
+    """Köşeli kayalar: 0-1 iri blok, 2 yatık tabaka, 3 dik sivri."""
+    T = (.47, .465, .43)
     out = []
-    for s in range(2):
-        v = Voxel(0.06)
-        w = 0.55 + 0.1 * s
-        for i in range(-12, 13):
-            for k in range(-12, 13):
-                x, z = i * 0.06, k * 0.06
-                d = (x * x + z * z) ** 0.5
-                top = (0.5 + 0.1 * s) * max(0.0, 1 - (d / w) ** 2) ** 0.7 + 0.1 * hs(i, k, s)
-                if top > 0.07:
-                    for y in np.arange(0, top, 0.06):
-                        g = 0.5 + 0.25 * hs(i, int(y * 20), k) + 0.15 * (y / 0.6)
-                        moss = hs(i + 5, k, 8) > 0.88 and y > top - 0.1
-                        col = np.array([0.38, 0.52, 0.28]) if moss else np.array([g, g * 1.02, g * 0.98])
-                        v.put(x, y, z, np.clip(col * 0.55, 0, 1), 0.02)
-        out.append(centre(v))
+    v = Voxel(0.08)
+    _yontu(v, -.06, -.02, [((.18, 1, .16), .60), ((1, .12, .1), .50), ((-1, .10, .2), .48), ((.1, .14, 1), .46), ((-.1, .06, -1), .44), ((1, .1, 1), .58), ((-1, .1, 1), .60), ((-1, .05, -1), .56), ((1, .9, .3), .70), ((-.5, 1, .9), .72)], T, 3, .5, .34)
+    _yontu(v, .50, .32, [((-.1, 1, .2), .24), ((1, .2, 0), .16), ((-1, .1, .2), .20), ((0, .2, 1), .18), ((.2, .1, -1), .18), ((1, .1, 1), .20)], T, 8)
+    out.append(centre(v))
+    v = Voxel(0.08)
+    _yontu(v, -.02, 0, [((-.28, 1, .10), .64), ((1, .08, .25), .52), ((-1, .16, -.1), .50), ((-.1, .15, 1), .48), ((.1, .06, -1), .46), ((1, .1, -1), .60), ((-1, .1, 1), .58), ((1, .2, 1), .64), ((-1, 1.1, .2), .74)], T, 5, .75, .46)
+    _yontu(v, -.48, .40, [((0, 1, .2), .20), ((1, .2, 0), .16), ((-1, .2, 0), .15), ((0, .2, 1), .14), ((0, .1, -1), .16), ((-1, .1, 1), .17)], T, 13)
+    out.append(centre(v))
+    v = Voxel(0.08)
+    _yontu(v, 0, .02, [((.05, 1, .08), .30), ((1, .08, .15), .62), ((-1, .1, 0), .60), ((.1, .12, 1), .48), ((0, .06, -1), .48), ((1, .1, 1), .68), ((-1, .1, -1), .66), ((-1, .1, 1), .70)], T, 21, .3)
+    _yontu(v, -.10, -.06, [((.10, 1, .16), .26), ((1, .10, .3), .42), ((-1, .1, .2), .40), ((.3, .14, 1), .34), ((0, .06, -1), .34), ((1, .1, -1), .44)], tuple(q * 1.05 for q in T), 24, .7, 0, .28)
+    out.append(centre(v))
+    v = Voxel(0.08)
+    _yontu(v, -.10, -.04, [((.55, 1, .15), .84), ((1, .10, .1), .34), ((-1, .10, .15), .36), ((.1, .12, 1), .36), ((0, .05, -1), .34), ((-1, .8, .6), .82), ((1, .1, 1), .42), ((-1, .1, -1), .42)], T, 31, .3, .58)
+    _yontu(v, .34, .18, [((.45, 1, .3), .42), ((1, .12, 0), .24), ((-1, .1, 0), .28), ((.1, .14, 1), .26), ((0, .1, -1), .24), ((1, .1, 1), .30)], T, 34, .6)
+    out.append(centre(v))
     return out
 
 
@@ -531,15 +581,12 @@ def mantarlar():
 
 
 def tas():
-    v = Voxel(0.04)
-    for i in range(-7, 8):
-        for k in range(-5, 6):
-            d = (i * i / 49.0 + k * k / 30.0)
-            if d < 1:
-                top = 0.16 * (1 - d) ** 0.5 + 0.03 * hs(i, k, 4)
-                for y in np.arange(0, max(top, 0.04), 0.04):
-                    g = 0.5 + 0.2 * hs(i, int(y * 25), k)
-                    v.put(i * 0.04, y, k * 0.04, np.array([g, g, g * 0.97]) * 0.6, 0.02)
+    """Yerden alınan taşlar: üç köşeli parça."""
+    v = Voxel(0.045)
+    T = (.60, .595, .55)
+    _yontu(v, 0, 0, [((.15, 1, .1), .17), ((1, .5, 0), .17), ((-1, .4, .2), .17), ((.1, .6, 1), .15), ((0, .4, -1), .14)], T, 41)
+    _yontu(v, .25, .13, [((-.1, 1, .1), .11), ((1, .5, 0), .10), ((-1, .4, 0), .10), ((0, .5, 1), .10), ((0, .4, -1), .09)], T, 44)
+    _yontu(v, -.20, .20, [((.2, 1, 0), .08), ((1, .4, 0), .08), ((-1, .4, 0), .08), ((0, .4, 1), .07), ((0, .4, -1), .07)], T, 47)
     return centre(v)
 
 

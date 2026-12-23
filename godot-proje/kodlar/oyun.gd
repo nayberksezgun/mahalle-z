@@ -102,6 +102,7 @@ var pusu_yon: Node
 var inis_yon: Node
 var bina_yon: Node
 var susler_yon: Node
+var lamba_yon: Node
 var canli_yon: Node
 var kanama := 0.0      # yalnız Gerçekçi zorlukta: bandaj sarana kadar can kaybı
 var sarsinti := 0.0
@@ -247,6 +248,9 @@ func _ready() -> void:
 	cit_yon.kur(self)
 	if bolge == "hapishane" or bolge.begins_with("hapis_"):
 		HAPIS.kur(self)
+	lamba_yon = preload("res://kodlar/lamba.gd").new()
+	add_child(lamba_yon)
+	lamba_yon.kur(self)
 	hava_yon = HAVA.new()
 	add_child(hava_yon)
 	balik_yon = BALIK.new()
@@ -1236,6 +1240,8 @@ func _dunya_kur() -> void:
 					kafes = c
 				if c.name == "sea":
 					Modeller.boya(c, false, Color(0.92, 0.97, 1.02))
+					for si in c.mesh.get_surface_count():
+						(c.get_surface_override_material(si) as ShaderMaterial).set_shader_parameter("mz_deniz", 1.0)
 				else:
 					Modeller.boya(c, false, Color(1.07, 0.98, 0.86))
 					if GORUNUM.yeni_mi() and not bolge.begins_with("hapis_"):
@@ -1254,9 +1260,12 @@ func _objeler_kur() -> void:
 	for n in veri.nodes:
 		var agac: bool = n[0] == "tree"
 		var t := _tr(n[2], 0, n[3], n[4], n[5])
-		var mi := _tek(n[1], t, Color(1, 1, 1), 0.0, agac)
+		var ad: String = n[1]
+		if n[0] == "rock":   # dört ayrı kaya, yerine göre
+			ad = "rock_%d" % (absi(int(n[2] * 7.3) * 31 + int(n[3] * 5.1) * 17) % 4)
+		var mi := _tek(ad, t, Color(1, 1, 1), 0.0, agac)
 		var g := MeshInstance3D.new()
-		g.mesh = Modeller.golge_mesh(n[1])
+		g.mesh = Modeller.golge_mesh(ad)
 		g.transform = t
 		add_child(g)
 		var kutuk: MeshInstance3D = null
@@ -1422,6 +1431,7 @@ func _oyuncu_kur() -> void:
 	oyuncu.ten = Color(Oturum.CILTLER[Oturum.cilt_i])
 	oyuncu.sac = Color(Oturum.SACLAR[Oturum.sac_i])
 	oyuncu.kur(Oturum.cins, Oturum.meslek_id(), false, true)
+	oyuncu.katman_kur(Oturum.cins, Oturum.meslek_id())
 	golge = MeshInstance3D.new()
 	golge.mesh = Modeller._meshler_ham.get("shadow")
 	golge.material_override = _golge_mat(0.35)

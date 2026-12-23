@@ -20,6 +20,9 @@ global uniform vec3 mz_c3;
 global uniform vec4 mz_hava;    // ıslaklık, yağış, rüzgâr, bulut
 global uniform vec4 mz_fen;     // el feneri: x, z, yön
 global uniform vec3 mz_fenc;
+global uniform vec4 mz_lamb;    // sokak lambaları: sabit, titreyen A, titreyen B
+global uniform float mz_lambN;  // bölge boyu
+global uniform sampler2D mz_lambT : filter_linear, repeat_disable;
 global uniform sampler2D mz_gur : filter_linear, repeat_enable;   // 256x256 rastgele değerler
 
 uniform sampler2D atlas : filter_nearest, repeat_disable;
@@ -33,6 +36,7 @@ uniform float mz_hapis = 0.0;   // 0 kapalı, 1 avlu, 2 mutfak/bodrum, 3 B Blok,
 uniform float mz_zemin = 0.0;    // 1: bölge zemini (piksel çimen, asfalt, kaldırım) ve düz yüzeylere piksel doku
 uniform sampler2D mz_sil : filter_nearest, hint_default_black;   // eski araç/yıkıntı modellerinin kesildiği yerler
 uniform float mz_silN = 0.0;
+uniform float mz_deniz = 0.0;    // deniz yüzeyi: kıyıdaki beyaz basamaklar yerine sığ su
 uniform float mz_nokta = 0.0;    // eşyalara piksel doku miktarı
 uniform int mz_desen = 0;        // bina içi: 1 parke 2 fayans 3 halı 4 beton 5 muşamba | 11 kâğıt+lambri 12 çini+sıva 13 iki renk boya 14 tuğla 15 sıva
 uniform vec3 mz_r1 = vec3(0.5);
@@ -154,6 +158,12 @@ vec3 zemin_boya(vec3 b, vec3 vc, vec3 w) {
 		if (vno(q * 0.7 + 5.0) > 0.68 && g > 0.45) c = mix(c, vec3(0.27, 0.32, 0.16) * L * 2.4, 0.65);
 		return c;
 	}
+	if (vc.g > vc.r * 1.09 && vc.b > vc.r * 0.90 && vc.b > 0.29) {   // koy: sığ deniz suyu
+		vec3 c = mix(vec3(0.22, 0.50, 0.57), vec3(0.30, 0.60, 0.66), vno(q * 0.5 + TIME * 0.05)) * (0.96 + 0.06 * g);
+		if (vno(q * vec2(0.9, 2.6) + vec2(TIME * 0.35, 0.0)) > 0.84 && g > 0.55) c *= 1.28;   // dalga ışıltısı
+		return c;
+	}
+	if (vc.b > vc.r * 0.73 && L > 0.42) return vec3(0.56, 0.49, 0.35) * (0.92 + 0.14 * g);   // ıslak kum
 	if (vc.r > vc.b * 1.32 && L > 0.46) {   // kum
 		vec3 c = b * (0.93 + 0.13 * g);
 		if (g > 0.975) c *= 0.78;
@@ -297,6 +307,11 @@ void fragment() {
 		a *= a;
 		lit += C[i] * a * (0.4 + 0.6 * max(dot(n, lp / max(d, 0.001)), 0.0));
 	}
+	if (mz_lamb.w > 0.01) {   // sokak lambaları
+		vec3 lt = textureLod(mz_lambT, (wpos.xz + 8.0) / (mz_lambN + 16.0), 0.0).rgb;
+		float ly = (0.60 + 0.40 * n.y) * clamp(1.0 - (wpos.y - 2.4) * 0.7, 0.12, 1.0);
+		lit += (vec3(1.28, 0.86, 0.46) * lt.r * mz_lamb.x + vec3(0.94, 1.08, 0.94) * (lt.g * mz_lamb.y + lt.b * mz_lamb.z)) * ly;
+	}
 	if (mz_fenc.x > 0.01) {   // el feneri konisi
 		vec2 fv = wpos.xz - mz_fen.xy;
 		float fd = max(length(fv), 0.05);
@@ -332,6 +347,12 @@ void fragment() {
 			}
 		}
 		else if (wpos.y > 0.03) base *= 0.92 + 0.15 * hsh(floor(yuzey(wpos, n) * 10.0) + 0.5);
+	}
+	if (mz_deniz > 0.5) {
+		vec2 q = floor(wpos.xz * 10.0) / 10.0;
+		vec3 sig = mix(vec3(0.22, 0.50, 0.57), vec3(0.30, 0.60, 0.66), vno(q * 0.5 + TIME * 0.05));
+		base = mix(base, sig, smoothstep(0.24, 0.42, vc.r)) * (0.96 + 0.06 * hsh(q * 10.0));
+		if (vno(q * vec2(0.9, 2.6) + vec2(TIME * 0.35, 0.0)) > 0.84 && hsh(q * 10.0) > 0.55) base *= 1.22;
 	}
 	if (mz_hapis > 0.5 && use_tex) base = hapis_boya(base, wpos, n);
 	if (mz_desen > 0) base = ic_desen(wpos + n * 0.002, n);

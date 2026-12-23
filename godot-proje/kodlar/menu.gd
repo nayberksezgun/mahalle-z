@@ -181,7 +181,7 @@ func _ana_kur2() -> void:
 	_bilgi = UI.etiket("", 12, Color("#c9bfa6"))
 	_bilgi.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	v.add_child(_bilgi)
-	var surum := UI.etiket("v0.2.208 · 2026-12-23", 11, Color("#f1e8d6"), 600)
+	var surum := UI.etiket("v0.2.209 · 2026-12-23", 11, Color("#f1e8d6"), 600)
 	surum.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	surum.modulate = Color(1, 1, 1, 0.8)
 	_golge(surum)
@@ -577,7 +577,7 @@ func _onizleme_kur() -> Control:
 	cam.fov = 38
 	cam.position = Vector3(0, 1.0, 3.6)
 	vp.add_child(cam)
-	cam.look_at_from_position(Vector3(0, 0.84, 1.7), Vector3(0, 0.77, 0))
+	cam.look_at_from_position(Vector3(0, 1.06, 1.16), Vector3(0, 0.99, 0))   # vesikalık: gövdeden yukarısı
 	_onizleme = Node3D.new()
 	vp.add_child(_onizleme)
 	if "--kpng" in OS.get_cmdline_user_args():
@@ -600,18 +600,6 @@ func _onizleme_kur() -> Control:
 	sm.shader = load("res://shaderlar/sicil_hareket.gdshader")
 	arka.material = sm
 	cerc.add_child(arka)
-	var golge := Control.new()
-	golge.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	golge.draw.connect(func() -> void:
-		var w := golge.size.x
-		var h := golge.size.y
-		var pts := PackedVector2Array()
-		for i in 32:
-			var a := TAU * i / 32.0
-			pts.append(Vector2(w * 0.5 + cos(a) * w * 0.26, h * 0.865 + sin(a) * h * 0.035))
-		golge.draw_colored_polygon(pts, Color(0, 0, 0, 0.55)))
-	golge.resized.connect(golge.queue_redraw)
-	cerc.add_child(golge)
 	var km := ShaderMaterial.new()
 	km.shader = load("res://shaderlar/sicil_karakter.gdshader")
 	kap.material = km
