@@ -300,6 +300,8 @@ func ates_izi(k: Node3D, x1: float, z1: float, tur := "mermi", y1 := 0.95) -> vo
 	match tur:
 		"zipkin":
 			EFEKT.mermi(o, a, b, Color("#c9b48a"), 0.05, 0.75, 38.0)
+		"tas":
+			EFEKT.mermi(o, a, b, Color("#a8a49a"), 0.09, 0.16, 26.0)
 		"civi":
 			EFEKT.mermi(o, a, b, Color("#d8dce2"), 0.028, 0.3, 55.0)
 			EFEKT.patla(o, a.x, a.z, Color(0.85, 0.86, 0.86, 0.5), 3, a.y, 0.7, 0.07, 0.35, -0.8)
@@ -313,7 +315,7 @@ func vur(T: Dictionary, dmg: float, rch: float) -> bool:
 	var vuruldu := false
 	var ana := dmg
 	var kac := 0
-	var enfazla: int = 99 if zorluk() < 2 else (3 if T.has("chop") or T.has("reach") else 2)   # ileri bölgelerde bir savuruş herkesi biçmez
+	var enfazla: int = int(T.genis) if T.has("genis") else 99 if zorluk() < 2 else (3 if T.has("chop") or T.has("reach") else 2)   # ileri bölgelerde bir savuruş herkesi biçmez
 	var sira := liste.duplicate()
 	sira.sort_custom(func(a, b): return Vector2(a.x - o.px, a.z - o.pz).length_squared() < Vector2(b.x - o.px, b.z - o.pz).length_squared())
 	for q in sira:
@@ -324,7 +326,7 @@ func vur(T: Dictionary, dmg: float, rch: float) -> bool:
 		var d := Vector2(dx, dz).length()
 		if d > rch:
 			continue
-		if d > 0.35 and (dx * o.fx + dz * o.fz) / d < (0.55 if T.has("reach") else 0.2):
+		if d > 0.35 and (dx * o.fx + dz * o.fz) / d < (0.0 if T.has("genis") else 0.55 if T.has("reach") else 0.2):
 			continue
 		vuruldu = true
 		kac += 1
@@ -346,9 +348,56 @@ func vur(T: Dictionary, dmg: float, rch: float) -> bool:
 		elif not q.has("insan"):
 			k *= [1.0, 1.0, 0.9, 0.75, 0.65, 0.55][zorluk()] * (0.75 if Oturum.gercekci() else 1.0)
 		_git(q, dx * k, dz * k)
+		if T.has("sers") and not _agir(q):   # sersemleme: kısa süre yürüyemez, ısıramaz
+			q["sers"] = maxf(float(q.get("sers", 0.0)), float(T.sers))
 		if q.hp <= 0:
 			_oldur(q)
 	return vuruldu
+
+
+## Serpme ağ: (x, z) çevresindeki herkesi yere bağlar. Kaç kişi tutuldu döner.
+func ag_at(x: float, z: float, r: float) -> int:
+	var n := 0
+	for q in liste:
+		if Vector2(q.x - x, q.z - z).length() < r:
+			q["sers"] = 1.8 if _agir(q) else (3.0 if q.has("insan") else 4.5)
+			q["ag"] = q.sers
+			q.ch = true
+			n += 1
+	var sp := Sprite3D.new()
+	sp.texture = load("res://varliklar/aletler/ag_yer.png")
+	sp.pixel_size = r * 2.0 / 64.0
+	sp.axis = Vector3.AXIS_Y
+	sp.texture_filter = BaseMaterial3D.TEXTURE_FILTER_NEAREST
+	sp.alpha_cut = SpriteBase3D.ALPHA_CUT_DISCARD
+	sp.position = Vector3(o.px, 1.2, o.pz)
+	sp.scale = Vector3.ONE * 0.2
+	sp.rotation.y = randf() * TAU
+	o.add_child(sp)
+	var tw := sp.create_tween()
+	tw.set_parallel(true)
+	tw.tween_property(sp, "position", Vector3(x, 0.55 if n > 0 else 0.05, z), 0.22)
+	tw.tween_property(sp, "scale", Vector3.ONE, 0.22)
+	tw.chain().tween_interval(4.2 if n > 0 else 1.5)
+	tw.chain().tween_callback(sp.queue_free)
+	return n
+
+
+## Tencere kapağı: öndeki saldırganı iter. Darbe önden geldiyse true.
+func kalkan() -> bool:
+	var q = null
+	var bd := 12.0
+	for u in liste:
+		var d := Vector2(u.x - o.px, u.z - o.pz).length()
+		if d < bd and (d < 1.9 or (u.has("insan") and u.gun)) and ((u.x - o.px) * o.fx + (u.z - o.pz) * o.fz) / maxf(d, 0.01) > 0.1:
+			bd = d
+			q = u
+	if q == null:
+		return false
+	if bd < 1.9 and not _agir(q):
+		_git(q, (q.x - o.px) / maxf(bd, 0.05) * 0.5, (q.z - o.pz) / maxf(bd, 0.05) * 0.5)
+		q["sers"] = 0.6
+	return true
 
 
 ## Sürünen zombi yüzükoyun yatar, gövdesi hafif kalkık
@@ -424,7 +473,8 @@ func _oldur(q: Dictionary) -> void:
 	if q.has("insan"):
 		var dh := {"konserve": 2, "su": 1, "bandaj": 1 + (1 if q.lv > 2 else 0), "kumas": 2}
 		if q.gun:
-			dh["mermi"] = 2 + int(q.lv)
+			dh["mermi"] = 1
+			dh["zipkin"] = 1 + int(q.lv)
 		var jj := 0
 		for id in dh:
 			var aa := jj * 1.9
@@ -761,6 +811,11 @@ func kare(dt: float, tt: float) -> void:
 		if q.get("kilit", 0.0) > 0.0:
 			q["kilit"] -= dt
 			sp = 0.0
+		var sersem: bool = q.get("sers", 0.0) > 0.0
+		if sersem:
+			q["sers"] -= dt
+			sp = 0.0
+			q.cd = maxf(q.cd, 0.25)
 		# birbirini itme
 		for p in liste:
 			if p == q:
@@ -775,9 +830,9 @@ func kare(dt: float, tt: float) -> void:
 			q.side_t -= dt
 			vx = cos(q.side_a)
 			vz = sin(q.side_a)
-		if q.ch and q.get("tur", "") == "ciglik":
+		if q.ch and not sersem and q.get("tur", "") == "ciglik":
 			_ciglik(q, dt, d)
-		if q.get("tur", "") == "kiran":
+		if q.get("tur", "") == "kiran" and not sersem:
 			_kiran(q, dt, d)
 		if (q.hit > 0.0 and q.get("tur", "") != "kiran") or d < 0.6 or q.get("dur", 0.0) > 0.0:
 			sp = 0.0

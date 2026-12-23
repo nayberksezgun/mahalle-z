@@ -80,7 +80,7 @@ static func _tabanca_mesh() -> ArrayMesh:
 
 const ALET_ES := {
 	"tabanca": "tabanca", "zipkinAtici": "zipkinAtici", "tasBalta": "tasBalta", "tasKazma": "tasKazma",
-	"civili": "sopa", "tahtaOlta": "tasOlta", "tasOlta": "tasOlta", "demirOlta": "tasOlta", "celikOlta": "tasOlta",
+	"civili": "civili", "sopa": "sopa", "yanginBalta": "yanginBalta", "balyoz": "balyoz", "cop": "cop", "civiAtar": "civiAtar", "alevAtar": "alevAtar", "arbalet2": "arbalet2", "arbalet3": "arbalet3", "sapan": "sapan", "ag": "ag", "corap": "corap", "topuz": "topuz", "kiymik": "kiymik", "tirpan": "tirpan", "kalkan": "kalkan", "satir": "satir", "tahtaOlta": "tasOlta", "tasOlta": "tasOlta", "demirOlta": "tasOlta", "celikOlta": "tasOlta",
 	"cekic": "cekic", "bicak": "bicak", "mizrak": "mizrak", "levye": "levye", "beysbol": "beysbol",
 	"demirBalta": "demirBalta", "demirKazma": "demirKazma",
 }
@@ -156,7 +156,22 @@ func _aletleri_kur() -> void:
 		if tx == null:
 			continue
 		var sp: Dictionary = spec[k]
-		_meshler_ham["tool_" + id] = _alet_mesh(tx.get_image(), float(sp.len), float(sp.z0), float(sp.gx))
+		var am := _alet_mesh(tx.get_image(), float(sp.len), float(sp.z0), float(sp.gx))
+		if sp.has("yay"):   # arbalet: yay ayrı resim, gövdeye çapraz (yatay) durur
+			var yb := _alet_mesh((load("res://varliklar/aletler/%s_yay.png" % k) as Texture2D).get_image(), float(sp.len), float(sp.z0), float(sp.yay))
+			var st := SurfaceTool.new()
+			st.append_from(am, 0, Transform3D.IDENTITY)
+			st.append_from(yb, 0, Transform3D(Basis(Vector3(0, 0, 1), PI / 2.0), Vector3.ZERO))
+			am = st.commit()
+		if sp.has("yat"):   # körük, sapan: yatay tutulur
+			var sy := SurfaceTool.new()
+			sy.append_from(am, 0, Transform3D(Basis(Vector3(0, 0, 1), PI / 2.0), Vector3.ZERO))
+			am = sy.commit()
+		if sp.has("don"):   # kalkan: resim öne bakar
+			var sk := SurfaceTool.new()
+			sk.append_from(am, 0, Transform3D(Basis(Vector3.UP, PI / 2.0), Vector3(0, 0, float(sp.don))))
+			am = sk.commit()
+		_meshler_ham["tool_" + id] = am
 
 
 ## Malzeme: dokulu mu, ağaç gibi oyuncunun önündeyse seyrelsin mi, renk tonu, parlama

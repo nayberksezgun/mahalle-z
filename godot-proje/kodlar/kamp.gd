@@ -15,12 +15,12 @@ const TRADE := [
 	{"g": {"yumurta": 3}, "t": {"su": 2}}, {"g": {"odun": 4}, "t": {"kumas": 2}},
 ]
 const ZQ := [
-	{"n": "3 bandaj", "g": {"bandaj": 3}, "r": {"bakir": 1}, "r2": {"mermi": 4}, "x": 40, "say": "Yaralılarımız çok, bandajımız bitti. 3 bandaj getirebilir misin?"},
-	{"n": "4 pişmiş balık", "g": {"pBalik": 4}, "r": {"sarjor": 1}, "r2": {"mermi": 6}, "x": 40, "say": "Çocuklar günlerdir aç. Pişmiş 4 balık getirebilir misin?"},
+	{"n": "3 bandaj", "g": {"bandaj": 3}, "r": {"bakir": 1}, "r2": {"zipkin": 5}, "x": 40, "say": "Yaralılarımız çok, bandajımız bitti. 3 bandaj getirebilir misin?"},
+	{"n": "4 pişmiş balık", "g": {"pBalik": 4}, "r": {"zipkin": 6}, "r2": {"zipkin": 6}, "x": 40, "say": "Çocuklar günlerdir aç. Pişmiş 4 balık getirebilir misin?"},
 	{"n": "6 demir", "g": {"demir": 6}, "r": {"disli": 1}, "r2": {"demir": 2, "civi": 4}, "x": 45, "say": "Kampın savunması zayıf, kapıyı sağlamlaştırmak istiyoruz. 6 demir lazım."},
 	{"n": "5 sebze", "g": {"sebze": 5}, "r": {"ilkYardim": 1}, "r2": {"bandaj": 3}, "x": 40, "say": "Taze bir şey yemeyeli günler oldu. 5 sebze bulabilir misin?"},
 	{"n": "6 kalas", "g": {"kalas": 6}, "r": {"celik": 1}, "r2": {"demir": 3}, "x": 45, "say": "Nöbet kulesi çürümüş, yenisini yapacağız. 6 kalas lazım."},
-	{"n": "4 deri", "g": {"deri": 4}, "r": {"bakir": 1, "mermi": 2}, "r2": {"mermi": 6}, "x": 50, "say": "Cemal Amca’nın ayakkabısı parçalandı. 4 deri bulabilir misin?"},
+	{"n": "4 deri", "g": {"deri": 4}, "r": {"bakir": 1, "zipkin": 3}, "r2": {"mermi": 2, "zipkin": 4}, "x": 50, "say": "Cemal Amca’nın ayakkabısı parçalandı. 4 deri bulabilir misin?"},
 ]
 
 var o: Node3D
@@ -305,8 +305,8 @@ func konus(n: Dictionary) -> void:
 			o._bayrak["mZip"] = 1
 			o.aletler.append({"id": "zipkinAtici", "dur": float(o.ALETLER["zipkinAtici"].max)})
 			o.ver("zipkin", 15)
-			dlg.soyle(ad, "Elif’i sen buldun, borcum büyük. Al şu zıpkın atıcıyı, on beş de zıpkın: sessiz ve sert vurur. Sana emanet.", [], func() -> void:
-				o.hud.duyur("Zıpkın Atıcı aldın", "Murat borcunu ödedi.", 3.2)
+			dlg.soyle(ad, "Elif’i sen buldun, borcum büyük. Al, bu benim arbaletin eşi: daldan yaptım ama iş görür. On beş de ok koydum. Sessizdir, sana emanet.", [], func() -> void:
+				o.hud.duyur("Dal Arbalet aldın", "Murat borcunu ödedi.", 3.2)
 				Ses.cal("level", 0.9)
 				_bitir())
 			return
@@ -315,7 +315,7 @@ func konus(n: Dictionary) -> void:
 				o._bayrak["mh"] = (_b("mh") + 1) % 3
 				_bitir())
 			return
-		var ml: Array = ["Elif’i sen buldun. Bunu unutmam.", "Kampı bundan sonra gözümü kırpmadan koruyacağım.", "Zıpkın atıcı sende. Babamdan kaldı, iyi bak."] if e == 3 else MLN
+		var ml: Array = ["Elif’i sen buldun. Bunu unutmam.", "Kampı bundan sonra gözümü kırpmadan koruyacağım.", "Arbalet sende. Babamdan kaldı, iyi bak."] if e == 3 else MLN
 		o._bayrak["ml_i"] = (_b("ml_i") + 1) % ml.size()
 		dlg.soyle(ad, ml[_b("ml_i")], [], _bitir)
 		return

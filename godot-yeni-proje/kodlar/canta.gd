@@ -401,7 +401,7 @@ func _yapilabilir_say() -> Array:
 	for r in ESYA.TARIF:
 		if r.job != "" and r.job != Oturum.meslek_id():
 			continue
-		if (not r.tezgah or INS.masa_yakin()) and o.lvl >= r.lvl and _var_mi(r.req):
+		if (not r.tezgah or INS.masa_yakin()) and o.lvl >= r.lvl and _ogrendi(r) and _var_mi(r.req):
 			n += 1
 	var m := 0
 	for k in INS.SIRA:
@@ -1035,7 +1035,7 @@ func _yapilabilir_ciz() -> void:
 	for r in ESYA.TARIF:
 		if r.job != "" and r.job != Oturum.meslek_id():
 			continue
-		if (not r.tezgah or INS.masa_yakin()) and o.lvl >= r.lvl and _var_mi(r.req):
+		if (not r.tezgah or INS.masa_yakin()) and o.lvl >= r.lvl and _ogrendi(r) and _var_mi(r.req):
 			_tarif_satiri(r, sv)
 			say_ += 1
 	var ins_say := 0
@@ -1232,10 +1232,16 @@ func _insa_ciz() -> void:
 	icerik.add_child(UI.etiket("Kur'a basınca önünde hayalet çıkar: Döndür, Kur, İptal.", 11, Color("#9a9078"), 500))
 
 
+## Bazı tarifler birinden öğrenilir (r.ogr = bayrak)
+func _ogrendi(r: Dictionary) -> bool:
+	return not r.has("ogr") or o._bayrak.has(str(r.ogr)) or int(o.gorev.get("u1", 0)) == 2
+
+
 func _tarif_satiri(r: Dictionary, ata: Control) -> Control:
 	var kilit: bool = o.lvl < r.lvl
 	var masasiz: bool = r.tezgah and not o.insa_yon.masa_yakin()
-	var yapilir: bool = (not kilit) and (not masasiz) and _var_mi(r.req)
+	var ogren: bool = not _ogrendi(r)
+	var yapilir: bool = (not kilit) and (not masasiz) and (not ogren) and _var_mi(r.req)
 	var p := UI.panel(Color(0.16, 0.13, 0.09, 1.0) if not kilit else Color(0.12, 0.11, 0.1, 1.0))
 	var h := HBoxContainer.new()
 	h.add_theme_constant_override("separation", 8)
@@ -1246,8 +1252,9 @@ func _tarif_satiri(r: Dictionary, ata: Control) -> Control:
 	v.add_theme_constant_override("separation", 3)
 	h.add_child(v)
 	var ad := UI.etiket(r.ad, 14, Color("#9ad05a") if yapilir else (Color("#807868") if kilit else UI.KREM), 800)
+	ad.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	v.add_child(ad)
-	var ds := UI.etiket(("Seviye %d gerekli" % r.lvl) if kilit else r.ds, 11, Color("#b8ae94"), 500)
+	var ds := UI.etiket(("Seviye %d gerekli" % r.lvl) if kilit else ("Hurdacı Sabri’nin işini bitir, yapmayı o öğretsin." if ogren else r.ds), 11, Color("#b8ae94"), 500)
 	ds.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	v.add_child(ds)
 	var rt := RichTextLabel.new()
@@ -1271,7 +1278,7 @@ func _tarif_satiri(r: Dictionary, ata: Control) -> Control:
 	elif kilit:
 		h.add_child(UI.etiket("Sv.%d" % r.lvl, 11, Color("#807868"), 800))
 	else:
-		var dot := UI.etiket("Masa\nlazım" if masasiz else "Eksik", 11, Color("#e0a468") if masasiz else Color("#c98a7a"), 700)
+		var dot := UI.etiket("Öğren" if ogren else "Masa\nlazım" if masasiz else "Eksik", 11, Color("#e0a468") if masasiz else Color("#c98a7a"), 700)
 		dot.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 		dot.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 		h.add_child(dot)
@@ -1280,7 +1287,7 @@ func _tarif_satiri(r: Dictionary, ata: Control) -> Control:
 
 
 func _yap(r: Dictionary) -> void:
-	if not _var_mi(r.req) or o.lvl < r.lvl or (r.tezgah and not o.insa_yon.masa_yakin()):
+	if not _var_mi(r.req) or not _ogrendi(r) or o.lvl < r.lvl or (r.tezgah and not o.insa_yon.masa_yakin()):
 		return
 	if r.tur == "gear":
 		var k0 := str(r.sonuc)

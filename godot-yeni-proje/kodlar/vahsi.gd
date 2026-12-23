@@ -239,7 +239,7 @@ func vur(T: Dictionary, dmg: float, rch: float) -> bool:
 		var d := sqrt(dx * dx + dz * dz)
 		if d > rch + 0.15:
 			continue
-		if d > 0.35 and (dx * o.fx + dz * o.fz) / d < (0.55 if T.has("reach") else 0.2):
+		if d > 0.35 and (dx * o.fx + dz * o.fz) / d < (0.0 if T.has("genis") else 0.55 if T.has("reach") else 0.2):
 			continue
 		any = true
 		Ses.cal("zhit", 0.8)

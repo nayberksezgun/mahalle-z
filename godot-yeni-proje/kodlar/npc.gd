@@ -405,5 +405,5 @@ func _tamamla(n: Dictionary, q: Dictionary) -> void:
 	if q.has("fin"):
 		o.olay(str(q.fin))
 	o.gorev[q.qid] = 2
-	o.hud.duyur("Görev tamamlandı", q.n)
+	o.hud.duyur("Görev tamamlandı", str(q.n) + (" · Yeni tarif: Dikiş Makinesi Çivi Atar" if str(q.qid) == "u1" else ""))
 	Ses.cal("gorevTamam", 0.9)

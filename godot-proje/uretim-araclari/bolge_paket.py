@@ -143,7 +143,27 @@ def ana_harita():
         if not os.path.exists(H+'/'+f): shutil.copy(KOK+'/varliklar/'+f,H+'/'+f)
         kirp(H+'/'+f,KOK+'/varliklar/'+f,m,ot)
     ot_yaz('sessiz_vadi',ot)
-if __name__=='__main__' and sys.argv[1:]==['--ana']: ana_harita()
+def veri_yenile():
+    """Modellere dokunmadan paketlerdeki veri/*.json dosyalarını projedekilerle değiştirir (görev, yağma değişince)"""
+    W='/tmp/vpaket'; shutil.rmtree(W,ignore_errors=True); os.makedirs(W); is_=[]
+    open(W+'/project.godot','w').write('config_version=5\n[application]\nconfig/name="v"\n')
+    for f in sorted(glob.glob(KOK+'/../godot/*.pck')):
+        b=os.path.basename(f)[:-4]
+        if b=='index': continue
+        D=pck_ac(f); n=0
+        for a in D:
+            if a.startswith('veri/') and a.endswith('.json') and os.path.exists(KOK+'/'+a):
+                v=open(KOK+'/'+a,'rb').read(); n+=v!=D[a]; D[a]=v
+        if not n: continue
+        print(b,n,'dosya yenilendi')
+        for a,v in D.items():
+            y='%s/pk/%s/%s'%(W,b,a); os.makedirs(os.path.dirname(y),exist_ok=True); open(y,'wb').write(v); is_.append([W+'/%s.pck'%b,'res://'+a,y])
+    json.dump(is_,open(W+'/is.json','w'))
+    open(W+'/p.gd','w').write('extends SceneTree\nfunc _initialize():\n\tvar L = JSON.parse_string(FileAccess.get_file_as_string("res://is.json"))\n\tvar p: PCKPacker = null\n\tvar son := ""\n\tfor q in L:\n\t\tif q[0] != son:\n\t\t\tif p: p.flush()\n\t\t\tp = PCKPacker.new(); p.pck_start(q[0]); son = q[0]\n\t\tif p.add_file(q[1], q[2]) != OK: print("HATA ", q)\n\tif p: p.flush()\n\tprint("PAKET TAMAM"); quit()\n')
+    print(subprocess.run([G,'--headless','--path',W,'-s','res://p.gd'],capture_output=True,text=True,env=dict(os.environ,HOME='/tmp/thome')).stdout[-60:])
+    for f in glob.glob(W+'/*.pck'): shutil.copy(f,KOK+'/../godot/'+os.path.basename(f))
+if __name__=='__main__' and sys.argv[1:]==['--veri']: veri_yenile()
+elif __name__=='__main__' and sys.argv[1:]==['--ana']: ana_harita()
 elif __name__=='__main__':
     CIK=os.path.abspath(sys.argv[1]); L=sys.argv[2:] or [os.path.basename(f)[:-4] for f in sorted(glob.glob(KOK+'/../godot/*.pck')) if 'index' not in f]; W='/tmp/bpaket'; shutil.rmtree(W,ignore_errors=True); os.makedirs(W+'/varliklar'); os.makedirs(CIK,exist_ok=True)
     open(W+'/project.godot','w').write('config_version=5\n[application]\nconfig/name="p"\n[rendering]\nrenderer/rendering_method="gl_compatibility"\n'); D={}

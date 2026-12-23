@@ -47,7 +47,7 @@ const TESTLER := [
 	["Yağma", [
 		["y1", "Kasa/konteyner/tır: ara penceresi açılıyor, Al ve Hepsini al"],
 		["y2", "Çanta doluyken 'Çanta dolu!' uyarısı"],
-		["y3", "Pusudaki Yağmacı Kasası'ndan alev atar çıkıyor"],
+		["y3", "Pusudaki Yağmacı Kasası'ndan Mangal Körüğü çıkıyor"],
 		["y4", "Sabaha atlayınca bazı kasalar yeniden doluyor"],
 	]],
 	["Ses ve müzik", [
@@ -58,8 +58,8 @@ const TESTLER := [
 	]],
 	["Silahlar (menzilli)", [
 		["a1", "Alev atar: basılı tut, zombi yanıyor; odunla yakıt doluyor"],
-		["a2", "Buharlı çivi atar: çivi harcar, basınç zamanla doluyor"],
-		["a3", "Zıpkın atıcı: zıpkın harcar, uzaktan sert vurur"],
+		["a2", "Dikiş Makinesi: çivi harcar, kol boşalınca kendiliğinden kuruluyor"],
+		["a3", "Arbalet: ok harcar, uzaktan sessiz vurur"],
 	]],
 	["Üs kurma", [
 		["u1", "Çantada İnşa sekmesi: Kur'a bas, hayalet çıkıyor; Döndür/Kur/İptal"],
@@ -164,7 +164,7 @@ const TESTLER := [
 	["g87", "Konuşmalar düzeltildi: radyo yayını, Hatice, Cemal, Elif, Hasan Usta, Dr. Nevin, Deniz, Bora"],
 	["g88", "Köprü malzemesi azaldı: bölüm başına 20 kalas, 12 kontrplak, 10 çivi, 20 taş, 4 çelik"],
 	["g89", "Köprü bitene kadar nehrin güneyindeki kasalar sabahları yeniden doluyor; Ali 4 oduna 2 kumaş veriyor"],
-	["g90", "Murat zıpkın atıcıyla birlikte 15 zıpkın veriyor"],
+	["g90", "Murat arbaletle birlikte 15 ok veriyor"],
 	["g91", "Hareket ederken haydutların mermisi daha sık ıskalıyor"],
 	["g92", "Zırhlı zombi geri savrulmuyor; ileri bölgelerde bir savuruş en fazla 3 zombiye değiyor"],
 	["g93", "Hapishanede A Blok’un sonundaki dolap siyah değil, ahşap görünüyor"],
@@ -223,6 +223,19 @@ const TESTLER := [
 		["g146", "Otlar ve çiçekler yerinde duruyor, rüzgârda sallanıyor; kapkara ot kümesi yok"],
 		["g147", "Yeni bölgeye geçerken yükleme eskisinden belirgin kısa sürüyor"],
 		["g148", "Yüksek bina arkasına geçince binada pencere açılıyor, karakterim görünüyor"],
+		["g149", "Çanta, üretim ve yapı ekranındaki ikonlar yeni; hepsi aynı elden çıkmış gibi, ne oldukları anlaşılıyor"],
+		["g150", "Yangın baltası, balyoz, cop, sopa, dikiş makinesi ve körük elde yeni haliyle görünüyor"],
+		["g151", "Yerdeki eşyanın üstünde Türkçe adı yazıyor (kartMavi değil Mavi Kart)"],
+		["g152", "Zıpkın Atıcı'nın adı artık Arbalet, cephanesi Arbalet Oku; elde yayı gövdeye çapraz duruyor (T şekli)"],
+		["g153", "Üç arbalet: Dal (Sv.2, masasız) → Makaslı (Sv.4) → Dişli (Sv.6); hasar ve hız artıyor. Murat Dal Arbalet veriyor"],
+		["g154", "Taşlı Çorap, Teneke Topuz, Sac Kıymığı masasız yapılıyor, 10-14 vuruşta kırılıyor"],
+		["g155", "Sapan taş atıyor; boşa atılan taş zombileri düştüğü yere çekiyor"],
+		["g156", "Serpme Ağ üstüne düşen zombileri birkaç saniye tutuyor"],
+		["g157", "Tencere Kapağı eldeyken önden gelen darbe azalıyor, zombi itiliyor"],
+		["g158", "Tırpan dört zombiye birden vuruyor; Kasap Satırı hapishane mutfağında (Aşçı Dolabı)"],
+		["g159", "Dikiş Makinesi Çivi Atar tarifi Hurdacı Sabri'nin işi bitince açılıyor; Mangal Körüğü pusudaki sandıkta"],
+		["g160", "Mermi artık az; görevler ok veriyor. Susturucu tabancanın sesini kısıyor, 10 atışta patlıyor"],
+		["g161", "Boşa sallanan alet artık tabanca kadar ses çıkarmıyor"],
 	["g11", "Baraka, yatak, tezgâh, çit, kamp ateşi yeni voxel modelleriyle görünüyor"],
 	]],
 	["Kayıt", [
@@ -370,7 +383,7 @@ func _test_ciz() -> void:
 		_dugme(g, "Nöbetçi Kampı", func() -> void: o.isinla(29.0, 120.0))
 		_dugme(g, "Hurdacı Kampı", func() -> void: o.isinla(83.0, 116.0))
 		_dugme(g, "Haydut Pususu", func() -> void: o.isinla(106.0, 120.0))
-		_dugme(g, "Alev atar kasası", func() -> void: o.isinla(115.7, 115.5))
+		_dugme(g, "Körük kasası", func() -> void: o.isinla(115.7, 115.5))
 		_dugme(g, "Nuray Kampı", func() -> void: o.isinla(102.0, 128.0))
 		_dugme(g, "Tabanca+mermi", func() -> void:
 			o.aletler.append({"id": "tabanca", "dur": 0.0})
@@ -380,10 +393,11 @@ func _test_ciz() -> void:
 			o.lvl = maxi(o.lvl, 6)
 			for k in ["odun", "tas", "demir", "dal", "kalas", "civi", "kumas", "bosKonserve", "tohum", "su"]:
 				o.ver(k, 10))
-		_dugme(g, "Steampunk silahlar", func() -> void:
-			for t in ["alevAtar", "civiAtar", "zipkinAtici"]:
-				o.aletler.append({"id": t, "dur": 100.0})
-			o.ver("zipkin", 5)
+		_dugme(g, "Mahalle silahları", func() -> void:
+			for t in ["alevAtar", "civiAtar", "zipkinAtici", "arbalet2", "arbalet3", "sapan", "ag", "corap", "topuz", "kiymik", "tirpan", "kalkan", "satir"]:
+				o.aletler.append({"id": t, "dur": float(o.ALETLER[t].max)})
+			o.ver("tas", 10)
+			o.ver("zipkin", 10)
 			o.ver("civi", 20)
 			o.ver("odun", 5))
 		_dugme(g, "Haydutları sil", func() -> void:

@@ -2444,6 +2444,15 @@ func yere_birak(id: String, n: int, x0 := INF, z0 := INF, omur := 0.0) -> void:
 	toplananlar.append(kayit)
 
 
+## Eşyanın ekranda yazan adı (kod adı asla görünmesin)
+func esya_isim(k: String) -> String:
+	if ESYA_ISIM.has(k):
+		return ESYA_ISIM[k]
+	if ESYALAR.has(k):
+		return str(ESYALAR[k][0])
+	return str(ESYAVERI.ALET[k].n) if ESYAVERI.ALET.has(k) else k
+
+
 func canta_boyu() -> int:
 	return CANTA_TABAN + (hava_yon.canta_bonus() if hava_yon != null and hava_yon.chip != null else 0)
 
@@ -2658,6 +2667,11 @@ func hasar_al(d: float) -> void:
 	hasar_say += 1
 	if Oturum.god:
 		return
+	if ALETLER[alet().id].has("kalkan") and zombi_yon.kalkan():   # önden gelen darbe kapağa çarpar
+		d *= 0.25
+		Ses.cal("bmetal", 1.0)
+		hud.yukselen(px, pz, "KALKAN", Color("#bcc2c6"), 2.4)
+		_asinma()
 	d = hava_yon.hasar_azalt(d)
 	can = maxf(0.0, can - d)
 	hasar_t = 0.3
@@ -3005,12 +3019,24 @@ func _ates(dmg: float) -> void:
 	mag -= 1
 	sarsinti = maxf(sarsinti, 0.045)
 	tut_say("shot")
-	Ses.cal("shot", 0.8)
+	# susturucu kendiliğinden takılır, 10 atışta patlar
+	var sus := int(_bayrak.get("susD", 0))
+	if sus <= 0 and int(envanter.get("susturucu", 0)) > 0:
+		envanter["susturucu"] -= 1
+		if envanter["susturucu"] <= 0:
+			envanter.erase("susturucu")
+		sus = 10
+		ipucu("Susturucu takıldı.")
+	if sus > 0:
+		_bayrak["susD"] = sus - 1
+		if sus == 1:
+			ipucu("Susturucu patladı.")
+	Ses.cal("shotS" if sus > 0 else "shot", 0.8)
 	get_tree().create_timer(0.42).timeout.connect(func() -> void: Ses.cal("kovan", 0.8))
 	bekleme = 0.45
 	vurus_t = 0.2
-	gurultu_t = 4.5
-	zombi_yon.ses(px, pz, 30.0)
+	gurultu_t = 1.0 if sus > 0 else 4.5
+	zombi_yon.ses(px, pz, 8.0 if sus > 0 else 30.0)
 	var hz = zombi_yon.nisan(10.0, 0.5)
 	var bd := 9.0
 	if hz != null:
@@ -3052,16 +3078,16 @@ func _menzilli(T: Dictionary, tid: String) -> void:
 	if T.has("zip"):
 		if int(envanter.get("zipkin", 0)) <= 0:
 			bekleme = 0.35
-			_yakina_gec("Zıpkın bitti.")
+			_yakina_gec("Ok bitti.")
 			return
 		envanter["zipkin"] -= 1
 		if envanter["zipkin"] <= 0:
 			envanter.erase("zipkin")
-		bekleme = 1.0
+		bekleme = float(T.get("cd", 1.0))
 		vurus_t = 0.3
 		_harca(6)
-		var hz = zombi_yon.nisan(16.0, 0.9)
-		var bd := 14.0
+		var hz = zombi_yon.nisan(float(T.get("uz", 16.0)), 0.9)
+		var bd := float(T.get("uz", 16.0)) - 2.0
 		if hz != null:
 			bd = Vector2(hz.x - px, hz.z - pz).length()
 		_vurus_pozu()
@@ -3071,13 +3097,58 @@ func _menzilli(T: Dictionary, tid: String) -> void:
 		if hz != null:
 			zombi_yon.hasar_ver(hz, dmg)
 		_asinma()
+	elif T.has("sap"):
+		if int(envanter.get("tas", 0)) <= 0:
+			bekleme = 0.35
+			_yakina_gec("Taş bitti.")
+			return
+		envanter["tas"] -= 1
+		if envanter["tas"] <= 0:
+			envanter.erase("tas")
+		bekleme = 0.75
+		vurus_t = 0.24
+		_harca(3)
+		zombi_yon.ses(px, pz, 3.0)
+		var hs = zombi_yon.nisan(9.5, 0.86)
+		var bs := 9.0
+		if hs != null:
+			bs = Vector2(hs.x - px, hs.z - pz).length()
+		_vurus_pozu()
+		oyuncu.yaw = atan2(fx, fz)
+		zombi_yon.ates_izi(oyuncu, px + fx * bs, pz + fz * bs, "tas", 0.95 if hs != null else 0.1)
+		Ses.cal("yay", 0.7, 1.5)
+		if hs != null:
+			zombi_yon.hasar_ver(hs, dmg)
+		else:   # boşa giden taş: zombiler düştüğü yere gider
+			var tx := px + fx * bs
+			var tz := pz + fz * bs
+			get_tree().create_timer(0.35).timeout.connect(func() -> void:
+				Ses.cal("sek", 0.6)
+				zombi_yon.ses(tx, tz, 9.0))
+		_asinma()
+	elif T.has("ag"):
+		bekleme = 1.3
+		vurus_t = 0.32
+		_harca(8)
+		zombi_yon.ses(px, pz, 4.0)
+		var ha = zombi_yon.nisan(6.0, 0.5)
+		var ba := 3.5
+		if ha != null:
+			ba = Vector2(ha.x - px, ha.z - pz).length()
+		_vurus_pozu()
+		oyuncu.yaw = atan2(fx, fz)
+		Ses.cal("swing", 0.9, 0.7)
+		var tut: int = zombi_yon.ag_at(px + fx * ba, pz + fz * ba, 1.9)
+		if tut > 0:
+			hud.yukselen(px + fx * ba, pz + fz * ba, "%d ZOMBİ AĞDA" % tut if tut > 1 else "AĞDA", Color("#d6b985"), 2.2)
+		_asinma()
 	elif T.has("nail"):
 		if int(envanter.get("civi", 0)) <= 0:
 			bekleme = 0.35
 			_yakina_gec("Çivi bitti.")
 			return
 		if basinc < 7.0:
-			ipucu("Basınç düşük. Ateşin yanında daha çabuk dolar.")
+			ipucu("Kol boşaldı. Biraz bekle, yeniden kuruluyor.")
 			bekleme = 0.5
 			return
 		envanter["civi"] -= 1
@@ -3108,17 +3179,17 @@ func _menzilli(T: Dictionary, tid: String) -> void:
 				if envanter["odun"] <= 0:
 					envanter.erase("odun")
 				yakit = 24
-				ipucu("Yakıt dolduruldu (1 odun).")
+				ipucu("Köz dolduruldu (1 odun).")
 			else:
-				_yakina_gec("Yakıt yok, odun lazım.")
+				_yakina_gec("Köz bitti, odun lazım.")
 			bekleme = 0.5
 			return
 		yakit -= 1
 		bekleme = 0.14
 		vurus_t = 0.2
 		_harca(0.5)
-		gurultu_t = maxf(gurultu_t, 1.5)
-		zombi_yon.ses(px, pz, 20.0)
+		gurultu_t = maxf(gurultu_t, 0.8)
+		zombi_yon.ses(px, pz, 9.0)
 		for k in 3:
 			var r := 0.7 + k * 0.9 + randf() * 0.4
 			var a := (randf() - 0.5) * 0.5
@@ -3139,6 +3210,10 @@ func _ammo_guncelle() -> void:
 		var T2: Dictionary = ALETLER[t.id]
 		if T2.has("zip"):
 			ammo_l.text = "×%d" % int(envanter.get("zipkin", 0))
+		elif T2.has("sap"):
+			ammo_l.text = "%d taş" % int(envanter.get("tas", 0))
+		elif T2.has("ag"):
+			ammo_l.text = "×%d" % ceili(float(t.dur))
 		elif T2.has("nail"):
 			ammo_l.text = "%d · %%%d" % [int(envanter.get("civi", 0)), roundi(basinc)]
 		else:
@@ -3178,13 +3253,14 @@ func vur() -> void:
 		_mizrak_at()
 		return
 	var guc_alet := T.has("chop") or T.has("mine")
-	bekleme = 0.6 if T.has("reach") else 0.5
+	bekleme = float(T.get("cd", 0.6 if T.has("reach") else 0.5))
 	vurus_t = 0.32
 	if not T.has("gun"):
 		Ses.cal("swing", 0.6)
 	vurus_stil = (randi() % 2) if guc_alet else (vurus_stil + 1 + randi() % 2) % 4
-	gurultu_t = 1.8
-	zombi_yon.ses(px, pz, 30.0)
+	if not T.has("gun"):   # boşa sallamak az ses çıkarır (eskiden tabanca kadar gürültülüydü)
+		gurultu_t = maxf(gurultu_t, 0.6)
+		zombi_yon.ses(px, pz, 5.0)
 	var mkat := 1.0
 	if Oturum.meslek_id() == "ask":
 		mkat = 1.25 * (1.15 if jlv() >= 3 else 1.0)
@@ -3535,6 +3611,14 @@ func _vurus_pozu() -> void:
 		oyuncu.atk = -1.5 + rc * 0.55
 		oyuncu.gun_a = 1.5 - rc * 0.85
 		oyuncu.atk_y = 0
+		oyuncu.atk_z = 0
+		return
+	if ad.has("kalkan") and not oyuncu.swim:   # kapak göğüs hizasında, öne dönük
+		var it := sin(clampf(vurus_t / 0.32, 0.0, 1.0) * PI)
+		oyuncu.atk_var = true
+		oyuncu.atk = -1.15 - 0.35 * it
+		oyuncu.gun_a = 1.0 + 0.35 * it
+		oyuncu.atk_y = -0.35
 		oyuncu.atk_z = 0
 		return
 	if vurus_t <= 0:
@@ -4132,7 +4216,7 @@ func _tekne_kullan(b: Dictionary) -> void:
 		var eksik: Array = []
 		for k in need:
 			if int(envanter.get(k, 0)) < int(need[k]):
-				eksik.append("%d %s" % [int(need[k]) - int(envanter.get(k, 0)), ESYA_ISIM.get(k, k)])
+				eksik.append("%d %s" % [int(need[k]) - int(envanter.get(k, 0)), esya_isim(str(k))])
 		if not eksik.is_empty():
 			ipucu("Tamir: 8 odun, 4 kumaş, 10 çivi. Eksik: " + ", ".join(eksik))
 			return
@@ -4434,7 +4518,7 @@ func _process(delta: float) -> void:
 	adlar.sort_custom(func(a, b): return a[0] < b[0])
 	var liste: Array = []
 	for q in adlar.slice(0, 4):
-		liste.append([(str(ESYAVERI.GEARN[q[1].gslot][int(q[1].glv) - 1]) if q[1].has("gslot") else ESYA_ISIM.get(q[1].kind, q[1].kind)), Vector3(q[1].x, 0.12, q[1].z)])
+		liste.append([(str(ESYAVERI.GEARN[q[1].gslot][int(q[1].glv) - 1]) if q[1].has("gslot") else esya_isim(str(q[1].kind))), Vector3(q[1].x, 0.12, q[1].z)])
 	for nn2 in npc_yon.liste:
 		if Vector2(nn2.x - px, nn2.z - pz).length() < 7.0:
 			liste.append([nn2.ad, Vector3(nn2.x, 2.0, nn2.z)])

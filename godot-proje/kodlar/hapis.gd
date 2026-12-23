@@ -82,7 +82,7 @@ static func kur(o: Node3D) -> void:
 		q["spd"] = 1.05
 		if drop.is_empty():
 			var r := randf()
-			drop = {"mermi": 2} if r < 0.35 else ({"pil": 1} if r < 0.55 else {"konserve": 1, "su": 1})
+			drop = {"mermi": 1} if r < 0.15 else {"zipkin": 2} if r < 0.35 else ({"pil": 1} if r < 0.55 else {"konserve": 1, "su": 1})
 		q["drop"] = drop
 		return q
 	# dış avlu (iki çit arası)
@@ -119,7 +119,7 @@ static func kur(o: Node3D) -> void:
 		gd.call(p[0], p[1])
 	for p in [[-24, -14], [-24, -6], [-24, 0], [-28.5, -3.8], [-19.5, -3.8], [-28.5, -15], [-19.5, -12]]:
 		pr.call(p[0], p[1])
-	gd.call(-24, -10, 14.0, {"anahtar": 1, "mermi": 3, "pil": 1})
+	gd.call(-24, -10, 14.0, {"anahtar": 1, "mermi": 1, "pil": 1})
 
 
 # ---------------- dış avlu etkileşim noktaları ----------------

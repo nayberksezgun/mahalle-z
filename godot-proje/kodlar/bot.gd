@@ -168,7 +168,7 @@ func _vadi() -> void:
 		_sorun("Cemal Amca ipucu vermiyor")
 	await _konus(_npc("murat"))
 	if int(o._bayrak.get("mZip", 0)) != 1:
-		_sorun("Murat zıpkın vermiyor")
+		_sorun("Murat arbalet vermiyor")
 	for id in ["ali", "elif"]:
 		await _konus(_npc(id))
 	for i in k.ZQ.size():

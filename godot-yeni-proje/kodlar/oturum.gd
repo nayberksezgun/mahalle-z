@@ -138,7 +138,7 @@ func tam_ekran(ac: bool) -> void:
 
 # ---- bölgeler (haritadaki 4x4 ızgara; her bölge ayrı pakette, gerektiğinde indirilir) ----
 const BOLGELER := {5: ["burgaz", 192], 9: ["hapishane", 172], 0: ["sisli_koru", 174], 1: ["kurt_deresi", 180], 2: ["fabrika", 148], 3: ["panematikos", 128], 10: ["belediye", 160], 12: ["yesilkoy", 136], 4: ["karanlik_koru", 182], 6: ["sessiz_vadi", 136], 7: ["korkuteli", 176], 8: ["camlibel", 144], 11: ["yaban_tepe", 156], 13: ["degirmendere", 172], 14: ["sarikaya", 146], 15: ["sarnic", 164]}
-const PCK_SURUM := "12"
+const PCK_SURUM := "13"
 var bolge_ad := ""          # devam ederken / geçişte açılacak bölge ("" = Sessiz Vadi)
 var _pck_yuklu := {}
 var arac_gelis := false      # kamyonetle yeni gelindi
