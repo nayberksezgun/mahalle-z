@@ -13,7 +13,7 @@ const SFX_V := {
 	"sapan": 0.8, "tasSek": 0.6, "ag": 0.75, "kapak": 0.85, "teneke": 0.8, "corap": 0.9, "satir": 0.85, "dikis": 0.75, "koruk": 0.7, "cizir": 0.55, "fokur": 0.6, "sargi": 0.7,
 	"shot": 0.95, "reload": 0.8, "bos": 0.7, "kovan": 0.45, "sek": 0.5, "yay": 0.9, "adimCim": 0.42, "adimTas": 0.5, "adimTahta": 0.5, "adimSu": 0.55,
 	"agacDus": 0.8, "kayaKir": 0.8, "yemek": 0.8, "icme": 0.8, "sandik": 0.8, "agirKapi": 0.9, "kilitli": 0.8, "kilitAc": 0.9, "gorevYeni": 0.7,
-	"gorevTamam": 0.8, "kalp": 0.9, "tik": 0.35, "sapla": 0.9, "gok": 0.8, "urperti": 0.6, "yaniyor": 0.8, "cali": 0.6, "dusme": 0.6, "alarmZ": 0.8,
+	"gorevTamam": 0.8, "kalp": 0.9, "tik": 0.35, "sapla": 0.9, "gok": 0.8, "urperti": 0.6, "yaniyor": 0.8, "cali": 0.6, "dusme": 0.6, "alarmZ": 0.8, "kuleCani": 0.9,
 }
 ## kodda geçen eski ad -> yeni ses dosyası
 const ES := {"eat": "yemek", "drink": "icme", "knock": "kilitli", "alarm": "alarmZ"}
@@ -96,7 +96,8 @@ func ayar_uygula() -> void:
 
 ## Menü ve panel düğmelerine hafif tık
 func _dugme_sesi(n: Node) -> void:
-	if n is Button and not n.has_meta("sessiz"):
+	if n is Button and not n.has_meta("sessiz") and not n.has_meta("tik"):
+		n.set_meta("tik", 1)      # yeniden eklenen düğme ikinci kez bağlanmasın
 		n.pressed.connect(cal.bind("tik"))
 
 

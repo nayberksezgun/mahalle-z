@@ -260,6 +260,8 @@ const TESTLER := [
 		["g210", "İlk harita: dalga sırasında Murat kuzeyden yetişiyor, tanışıyor, “bi balta yap, lazım olur” diyor (ilk görev); balta olunca mızrak verip vadiye götürüyor"],
 		["g211", "Yeni oyunda vadiye geçince Hatice Hanım Elif görevini veriyor (atlanmıyor); eski kayıtta atlandıysa geri geliyor"],
 		["g212", "Sayfayı yenileyince Elif kampta/yanında duruyor, Ali’nin tenekeleri yerinde"],
+		["g214", "Yenileyince yerdeki mızrak (dayanıklılığıyla), bıraktığın kıyafet, zombiden düşen eşya, zehir, kanama ve fener pili duruyor"],
+		["g215", "Yere bırakıp geri aldığın eşya ertesi gün yerde yeniden çıkmıyor"],
 		["g180", "Köprü bitince yanında artık boşuna BAK çıkmıyor; yatakta UYU, sandıkta AÇ, tezgâhta ÜRET yazıyor"],
 		["g181", "Tezgâhta silah, alet, zırh ve çanta yaparken karakter masaya geçip çekiçle dövüyor, bitince müziksiz, sessizce alıyor"],
 		["g182", "Üretim sırasında yürüyünce ya da hasar alınca iş yarım kalıyor, malzeme eksilmiyor"],
@@ -282,6 +284,12 @@ const TESTLER := [
 		["g199", "Murat yaralandığı gece barakanın yanında nöbet sahnesi, sonra sabah"],
 		["g200", "Yeni binalar: Korkuteli’de karakol ve eczane, Panematikos’ta ilkokul, Fabrika’da benzinlik (Test > Hızlı geçiş, o bölgedeyken Bina düğmesi)"],
 		["g201", "Karakolda silah dolabı ve nezarethane, okulda okul çantası çıkabilen dolaplar, benzinlikte aranabilen iki pompa"],
+		["g202", "Başarımlar: kazanınca üstten rozetli levha iniyor; Duraklat > Başarımlar listesinde 22 rozet, ilerleme çubukları"],
+		["g203", "Kamp büyüyor: Zeynep’in her işi bitince yeni yapı (revir çadırı, balık askısı, kapı siperi, bostan, nöbet kulesi, kundura tezgâhı) (Test > Kamp +1)"],
+		["g204", "Elif dönünce salıncak, altı iş bitince ateşin üstünde ışık dizisi"],
+		["g205", "Hemşire Selma günde bir kez canı dolduruyor, Bekçi Yunus kulenin yanında"],
+		["g213", "Kule kurulunca kampa zombi yaklaşırsa Yunus çanı çalıyor ve yönü söylüyor (45 sn’de bir)"],
+		["g206", "Kulübe ve Taş Ev iskeleyle, parça parça yükseliyor; yarım kalırsa yanına dönünce sürüyor"],
 	["g11", "Baraka, yatak, tezgâh, çit, kamp ateşi yeni voxel modelleriyle görünüyor"],
 	]],
 	["Kayıt", [
@@ -438,6 +446,13 @@ func _test_ciz() -> void:
 				get_tree().paused = du)
 		for yb2 in load("res://kodlar/yeni_bina.gd").liste(o.bolge):
 			_dugme(g, "Bina: " + str(yb2.nm), func() -> void: o.isinla(yb2.x, yb2.z + 1.6))
+		_dugme(g, "Kamp +1", func() -> void:   # Zeynep'in sıradaki işi bitmiş gibi
+			o.buyume_yon.bitenler()
+			for i in 6:
+				if not o._bayrak.zk.any(func(q): return int(q) == i):
+					o.buyume_yon.is_bitti(i)
+					break
+			o.isinla(60.0, 117.5))
 		_dugme(g, "Nöbetçi Kampı", func() -> void: o.isinla(29.0, 120.0))
 		_dugme(g, "Hurdacı Kampı", func() -> void: o.isinla(83.0, 116.0))
 		_dugme(g, "Haydut Pususu", func() -> void: o.isinla(106.0, 120.0))

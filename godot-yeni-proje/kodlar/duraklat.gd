@@ -59,6 +59,9 @@ func kur(o: Node) -> void:
 	var ak := UI.dugme("Atlas’ın kayıtları")
 	ak.pressed.connect(_kayitlar)
 	v.add_child(ak)
+	var br := UI.dugme("Başarımlar")
+	br.pressed.connect(func() -> void: _liste_paneli("Başarımlar", oyun.basarim_yon.liste_doldur))
+	v.add_child(br)
 	var ay := UI.dugme("Ayarlar")
 	ay.pressed.connect(func() -> void:
 		ana.visible = false

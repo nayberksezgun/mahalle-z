@@ -78,6 +78,7 @@ var kamera_carpan := 1.0
 var kamera_kay := Vector2.ZERO   # inşaatta kadraj yapıya kayar (insaat.gd)
 var kamera_yak := 1.0    # tezgâhta çalışırken yaklaşır (uretim.gd)
 var uretim_yon: Node
+var basarim_yon: CanvasLayer # başarımlar (rozetler)
 var uyku_yon: CanvasLayer # uyku sahnesi
 var el_is: Node          # pişirme, kaynatma, bandaj, yeme içme hareketleri
 var duraklat: CanvasLayer
@@ -107,6 +108,7 @@ var pusu_yon: Node
 var inis_yon: Node
 var bina_yon: Node
 var susler_yon: Node
+var buyume_yon: Node     # kampın büyümesi
 var yeni_bina_yon: Node  # karakol, eczane, okul, benzinlik
 var lamba_yon: Node
 var canli_yon: Node
@@ -260,6 +262,9 @@ func _ready() -> void:
 	uretim_yon = preload("res://kodlar/uretim.gd").new()
 	add_child(uretim_yon)
 	uretim_yon.kur(self)
+	basarim_yon = preload("res://kodlar/basarim.gd").new()
+	add_child(basarim_yon)
+	basarim_yon.kur(self)
 	uyku_yon = preload("res://kodlar/uyku.gd").new()
 	add_child(uyku_yon)
 	uyku_yon.kur(self)
@@ -304,6 +309,10 @@ func _ready() -> void:
 	nehir_yon.kur(self)
 	if yeni_bina_yon != null:
 		yeni_bina_yon.temizle()
+	if GORUNUM.yeni_mi():
+		buyume_yon = preload("res://kodlar/kamp_buyume.gd").new()
+		add_child(buyume_yon)
+		buyume_yon.kur(self)
 	arac_yon = ARAC.new()
 	add_child(arac_yon)
 	arac_yon.kur(self)
@@ -2127,6 +2136,8 @@ func dg_cur() -> Dictionary:
 
 
 func dg_ekle(k: String, n: int) -> void:
+	if basarim_yon != null:
+		basarim_yon.say(k, n)
 	var d := dg_cur()
 	var g: Dictionary = DGL[int(d.i)]
 	if int(d.ok) == 1 or g.k != k:
@@ -2678,6 +2689,10 @@ func xp_ekle(n: int) -> void:
 
 
 # ---------------- kayıt ----------------
+## Yerdeki eşyanın kayda giren ek bilgileri: mızrağın dayanıklılığı, kıyafet parçası, kalan süre
+const YER_EK := ["dur", "gslot", "glv", "gd", "omur"]
+
+
 func kaydet() -> void:
 	_kayit_t = 0.0
 	if bolge == "ogretici" or olu or (giris != null and giris.aktif):
@@ -2691,18 +2706,22 @@ func kaydet() -> void:
 	var yeni: Array = []
 	for i in toplananlar.size():
 		var p: Dictionary = toplananlar[i]
-		if p.has("omur"):
-			continue
 		if i < _ilk_esya:
 			if not p.alive:
 				es0.append(i)
 		elif p.alive:
-			yeni.append([p.kind, p.x, p.z, p.get("adet", 1)])
+			var ek := {}
+			for k in YER_EK:
+				if p.has(k):
+					ek[k] = p[k]
+			yeni.append([p.kind, p.x, p.z, p.get("adet", 1), ek])
+	yeni = yeni.slice(-120)   # çok uzun oyunda kayıt şişmesin
 	var d := {
 		"ad": Oturum.ad, "cins": Oturum.cins, "meslek_i": Oturum.meslek_i, "cilt_i": Oturum.cilt_i, "sac_i": Oturum.sac_i,
 		"px": ic_orig.x if ic else px, "pz": ic_orig.y if ic else pz, "fx": fx, "fz": fz, "can": can, "enerji": enerji, "aclik": aclik, "su": su,
 		"tod": tod, "gun": gun, "lvl": lvl, "xp": xp, "envanter": envanter, "aletler": aletler, "alet_i": alet_i,
 		"oldurulen": oldurulen, "bayrak": _bayrak, "gorev": gorev, "mag": mag, "bolge": bolge,
+		"drm": {"zehir": zehir, "kanama": kanama, "bat": karanlik_yon.bat, "mes": karanlik_yon.mes},
 		"qs": canta_ui.qs_kayit(), "qsg": canta_ui.qs_gordu.keys(),
 	}
 	var bs: Dictionary = Oturum.kayit_oku().get("b", {})
@@ -2767,6 +2786,11 @@ func _kayit_uygula() -> void:
 	alet_i = int(d.alet_i)
 	canta_ui.qs_yukle(d.get("qs", []), d.get("qsg", []))
 	mag = int(d.get("mag", 0))
+	var drm: Dictionary = d.get("drm", {})
+	zehir = float(drm.get("zehir", 0.0))
+	kanama = float(drm.get("kanama", 0.0))
+	karanlik_yon.bat = float(drm.get("bat", 0.0))
+	karanlik_yon.mes = float(drm.get("mes", 0.0))
 	var rb: Dictionary = d.get("b", {}).get(bolge, {})
 	if rb.is_empty() and bolge == "sessiz_vadi" and d.has("dugum"):
 		rb = d   # eski kayıt biçimi
@@ -2800,7 +2824,10 @@ func _kayit_uygula() -> void:
 	for b in rb.get("birakilan", []):
 		var f0 := fx
 		var f1 := fz
-		yere_birak(b[0], int(b[3]), float(b[1]), float(b[2]))
+		var ek: Dictionary = b[4] if b.size() > 4 and b[4] is Dictionary else {}
+		yere_birak(b[0], int(b[3]), float(b[1]), float(b[2]), float(ek.get("omur", 0.0)))
+		for k in ek:
+			toplananlar[-1][k] = ek[k]
 		fx = f0
 		fz = f1
 	_gorunurluk(true)
@@ -3718,8 +3745,9 @@ func _yeni_gun() -> void:
 	Ses.cal("birds", 0.8)
 	yagma_yon.yeni_gun()
 	hud.duyur("%d. Gün" % gun, "Sabah oldu.")
-	for p in toplananlar:
-		if not p.alive and randf() < 0.5:
+	for i in _ilk_esya:   # yalnız haritanın kendi eşyası; oyuncunun bırakıp geri aldığı yeniden çıkmasın
+		var p: Dictionary = toplananlar[i]
+		if not p.alive and not p.has("yok") and randf() < 0.5:
 			p.alive = true
 	for n in dugumler:
 		if not n.alive and not n.has("yok") and randf() < 0.35:
@@ -5102,8 +5130,8 @@ func _itest() -> void:
 	envanter["tas"] = 60
 	envanter["demir"] = 20
 	envanter["odun"] = 60
-	insa_yon.yukselt(1)
-	insa_yon.yukselt(2)
+	insa_yon.yukselt(1, true)
+	insa_yon.yukselt(2, true)
 	print("ITEST ev sev=", insa_yon.ev_seviye(), " oda=", insa_yon.ODA_B, " canmax=", can_max())
 	pz = ev.z + 3.0
 	insa_yon.kullan(ev)

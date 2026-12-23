@@ -125,6 +125,7 @@ func temizle() -> void:
 		for p in o.toplananlar:
 			if p.alive and p.x > x0 and p.x < x1 and p.z > z0 and p.z < b.z + 0.2:
 				p.alive = false
+				p["yok"] = true
 		_engel(b)
 	o._gorunurluk(true)
 

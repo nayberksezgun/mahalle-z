@@ -231,6 +231,9 @@ func konus(n: Dictionary) -> void:
 		o._bayrak["eti"] = (_b("eti") + 1) % L.size()
 		dlg.soyle("ELİF", L[_b("eti")], [], _bitir)
 		return
+	if n.has("soz"):
+		o.buyume_yon.konus(n, dlg, _bitir)
+		return
 	var e := _b("elf")
 	if id == "hatice":
 		if e == 1 and _b("elfH") == 0:
@@ -427,6 +430,8 @@ func _zey(n: Dictionary) -> void:
 				o.ver(k, int(Z.r[k]))
 				parca.append("+%d %s" % [int(Z.r[k]), _ad(k)])
 			o.xp_ekle(int(Z.x))
+			if o.buyume_yon != null:
+				o.buyume_yon.is_bitti(i)
 			o._bayrak["zq"] = _b("zq") + 1
 			o._bayrak["zqD"] = o.gun
 			Ses.cal("level", 0.9)
@@ -434,6 +439,8 @@ func _zey(n: Dictionary) -> void:
 			dlg.soyle(ad, "Çok teşekkürler! Bunları al, işine yarar.", [], _bitir)])
 	if _b("zsD") != o.gun:
 		sec.append(["Bunu yapamam, başka iş var mı?", func() -> void:
+			if o.buyume_yon != null:
+				o.buyume_yon.bitenler()   # atlanan iş yapılmış sayılmasın
 			o._bayrak["zsD"] = o.gun
 			o._bayrak["zq"] = _b("zq") + 1
 			_zey(n)])

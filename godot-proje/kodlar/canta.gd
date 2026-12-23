@@ -1191,8 +1191,8 @@ func _insa_ciz() -> void:
 			b2.custom_minimum_size.x = 84
 			b2.disabled = not yap2
 			b2.pressed.connect(func() -> void:
-				INS.yukselt(sev)
-				_ciz())
+				kapat()
+				INS.yukselt(sev))
 			u2.add_child(b2)
 			v2.add_child(u2)
 			var ds2 := UI.etiket(U[3], 11, Color("#b8ae94"), 500)

@@ -90,8 +90,10 @@ func basla(is_: Dictionary) -> void:
 	b = is_
 	var k: String = b.k
 	var Y: Array = insa.YAPILAR[k]
-	_hx = insa.EV_YARI[0].x if k == "home" else float(Y[5])
-	_hz = insa.EV_YARI[0].y if k == "home" else float(Y[6])
+	var sv := int(b.get("sv", 0))      # ev büyütme: yeni seviye
+	var gerek: Dictionary = insa.YUKSELT[sv][2] if sv > 0 else Y[2]
+	_hx = insa.EV_YARI[sv].x if k == "home" else float(Y[5])
+	_hz = insa.EV_YARI[sv].y if k == "home" else float(Y[6])
 	_hasar = o.hasar_say
 	_ct = 0.0
 	_n = 0
@@ -101,7 +103,7 @@ func basla(is_: Dictionary) -> void:
 	_kok.transform = Transform3D(Basis(Vector3.UP, float(b.r)), Vector3(b.x, 0, b.z))
 	o.add_child(_kok)
 	# yapının kendisi, parça parça açılan malzemeyle
-	var ad: String = insa.model_ad(k)
+	var ad: String = insa.model_ad(k, sv)
 	var ham: Mesh = Modeller.mesh(ad, false, Color(0.75, 0.78, 0.85) if k == "barikat3" else Color(1, 1, 1))
 	_mi = MeshInstance3D.new()
 	_mi.mesh = ham
@@ -145,16 +147,16 @@ func basla(is_: Dictionary) -> void:
 	# içine yürünmesin: yer şimdiden dolu
 	_hucre = []
 	if Y[7] and not b.ic:
-		insa._bitki(k, 0, b.x, b.z, b.r)
-		for h in insa._kapsam(k, b.x, b.z, b.r):
+		insa._bitki(k, sv, b.x, b.z, b.r)
+		for h in insa._kapsam(k, b.x, b.z, b.r, sv):
 			if h.x >= 0 and h.y >= 0 and h.x < o.R2 and h.y < o.R2 and o.engel[h.y * o.R2 + h.x] == 0:
 				o.engel[h.y * o.R2 + h.x] = 1
 				_hucre.append(h.y * o.R2 + h.x)
 		if not o.bos_mu(o.px, o.pz, 0.28):
 			o._serbest_yer()
 	_yer_sec()
-	_yigin_kur(Y[2])
-	_bar = CUBUK.yeni(o, str(Y[0]))
+	_yigin_kur(gerek)
+	_bar = CUBUK.yeni(o, ["", "Kütük Kulübe", "Taş Ev"][sv] if sv > 0 else str(Y[0]))
 	_yi = 0
 	_bek = 0.0
 	_git()

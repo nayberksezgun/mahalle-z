@@ -362,6 +362,11 @@ func model_ad(k: String, sev := 0) -> String:
 
 func _insaat_bitir(b: Dictionary) -> void:
 	var k: String = b.k
+	if b.has("sv"):
+		_ev_buyut(int(b.sv))
+		if not o.ic and not o.bos_mu(o.px, o.pz, 0.28):
+			o._serbest_yer()
+		return
 	yerlestir(k, b.x, b.z, b.r, 0 if (k == "home" or k == "kumes") else 5, b.ic)
 	if not o.ic and not o.bos_mu(o.px, o.pz, 0.28):
 		o._serbest_yer()   # inşaat sürerken içine yürüdüyse dışarı al
@@ -445,6 +450,8 @@ func en_yakin():
 		if y.ic != o.ic:
 			continue
 		var d := Vector2(y.x - o.px, y.z - o.pz).length()
+		if y.k == "home" and insaat.has("sv"):
+			continue       # büyütülürken içeri girilmez
 		if y.k == "home":
 			d -= EV_YARI[clampi(int(y.kul), 0, 2)].y - 0.6
 		if d < bd:
@@ -878,6 +885,9 @@ func ev_yik() -> void:
 	var e = ev()
 	if e == null or o.ic:
 		return
+	if insaat.has("sv") or (o._bayrak.has("ins") and o._bayrak.ins.has("sv")):
+		o.ipucu("Ev büyütülüyor, önce iş bitsin.")
+		return
 	if o.alet().id != "balyoz":
 		o.ipucu("Evi yıkmak için balyoz kuşan.")
 		return
@@ -914,10 +924,18 @@ func ev_seviye() -> int:
 	return int(e.kul) if e != null else -1
 
 
-func yukselt(sev: int) -> void:
+## Evi büyüt: yeni duvarlar eskisinin çevresinde parça parça yükselir (insaat.gd). hemen=true: test
+func yukselt(sev: int, hemen := false) -> void:
 	var e = ev()
 	if e == null or ev_seviye() != sev - 1:
 		return
+	if not hemen:
+		if not insaat.is_empty() or o._bayrak.has("ins"):
+			o.ipucu("Önce yarım kalan işi bitir: %s." % str(YAPILAR[str(o._bayrak.get("ins", insaat).k)][0]))
+			return
+		if o.ic or Vector2(e.x - o.px, e.z - o.pz).length() > 12.0:
+			o.ipucu("Evin yanına git, dışarıdan büyütülür.")
+			return
 	var U: Array = YUKSELT[sev]
 	if o.lvl < int(U[1]) or not var_mi(U[2]):
 		o.ipucu("Malzeme ya da seviye yetmiyor.")
@@ -926,6 +944,18 @@ func yukselt(sev: int) -> void:
 		o.envanter[id] -= int(U[2][id])
 		if o.envanter[id] <= 0:
 			o.envanter.erase(id)
+	if not hemen:
+		insaat = {"k": "home", "sv": sev, "x": float(e.x), "z": float(e.z), "r": float(e.r), "t": 0.0, "s": 14.0 if sev == 1 else 18.0, "ic": false, "b": o.bolge}
+		o._bayrak["ins"] = insaat
+		is_yon.basla(insaat)
+		return
+	_ev_buyut(sev)
+
+
+func _ev_buyut(sev: int) -> void:
+	var e = ev()
+	if e == null:
+		return
 	for h in _kapsam("home", e.x, e.z, e.r, sev - 1):
 		if h.x >= 0 and h.y >= 0 and h.x < o.R2 and h.y < o.R2:
 			o.engel[h.y * o.R2 + h.x] = 0
@@ -943,7 +973,7 @@ func yukselt(sev: int) -> void:
 		oda = null
 	o.xp_ekle(10)
 	Ses.cal("place", 1.0)
-	o.hud.duyur(U[0].replace(" Yükselt", ""), "Yükseltildi!", 2.5)
+	o.hud.duyur(["", "Kütük Kulübe", "Taş Ev"][sev], "Evin büyüdü.", 2.5)
 
 
 func gir() -> void:
@@ -954,7 +984,7 @@ func gir() -> void:
 	o.isinla(ODA_M.x, ODA_M.y + ODA_B.y / 2.0 - 1.4)
 	o.fx = 0.0
 	o.fz = -1.0
-	o.hud.duyur("Baraka", "", 1.2)
+	o.hud.duyur(["Baraka", "Kütük Kulübe", "Taş Ev"][clampi(ev_seviye(), 0, 2)], "", 1.2)
 
 
 func cik() -> void:
@@ -999,6 +1029,8 @@ func tulumda_uyu() -> String:
 	var acikta: bool = not o.ic
 	o.uyku_yon.basla(Vector3(o.px, 0.02, o.pz), gece, func() -> void:
 		o.can = maxf(o.can, o.can_max() * 0.75)
+		if gece:
+			o.basarim_yon.say("tulum")
 		o.enerji = maxf(o.enerji, 80.0)
 		o.hava_yon.uyudu(gece)
 		if acikta:
