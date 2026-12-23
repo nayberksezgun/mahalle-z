@@ -223,7 +223,7 @@ Parsel 2–7'de üçü uzakta; bağ kamp telsizidir (akşam, bir uykudan önce, 
 6. Cemal Amca'nın ipucu — Atlas'ın vadiden çıktığını öğren.
 7. Nöbetçi Malzemesi (Orhan) — 3 pil + 4 konserve getir.
 8. Hurda Malzemesi (Sabri) — 8 demir + 2 bozuk telefon getir.
-9. Pusuyu Temizle (Kazım) — 4 haydutu indir, Alev Atar sandığını aç.
+9. Pusuyu Temizle (Kazım) — 4 haydutu indir, Mangal Körüğü sandığını aç.
 10. Çocuklara Kıyafet (Nuray) — 8 kumaş getir.
 11. Köprü listesi (Remzi) — Malzeme listesini al.
 12. Köprü, 5 bölüm — Her bölümü malzemeyle tamamla, 1'er gün bekle.
@@ -511,7 +511,7 @@ Parsel 2–7'de üçü uzakta; bağ kamp telsizidir (akşam, bir uykudan önce, 
 
 ## 9. Hapishane
 
-**Unutulmaz sahne: "İlk tekne."** Şafakta kayıkhanenin önünde Fikret ilk on iki adı okur. Elif en son biner; inmeden önce oyuncunun eline katlanmış bir kâğıt sıkıştırır: bir adada iki çöp adam, birinin elinde fener. Hatice Murat'ın yüzünü iki eliyle tutar, bir şey söylemez, sonra oyuncuya döner: "Onu bana geri getir." Tarkan dümene geçmeden iskeleye, yıllarca mahkûm bindirdiği tahtalara bakar: "Bu sefer geri getireceğim." Tekne sisin içinde kaybolana kadar kimse konuşmaz; Murat zıpkın atıcısını omzuna asar ve iskelenin ucuna oturur. Duygu: ayrılığın acısı içinde ilk somut kurtuluş; artık geri dönülecek bir yer olduğu.
+**Unutulmaz sahne: "İlk tekne."** Şafakta kayıkhanenin önünde Fikret ilk on iki adı okur. Elif en son biner; inmeden önce oyuncunun eline katlanmış bir kâğıt sıkıştırır: bir adada iki çöp adam, birinin elinde fener. Hatice Murat'ın yüzünü iki eliyle tutar, bir şey söylemez, sonra oyuncuya döner: "Onu bana geri getir." Tarkan dümene geçmeden iskeleye, yıllarca mahkûm bindirdiği tahtalara bakar: "Bu sefer geri getireceğim." Tekne sisin içinde kaybolana kadar kimse konuşmaz; Murat arbaletini omzuna asar ve iskelenin ucuna oturur. Duygu: ayrılığın acısı içinde ilk somut kurtuluş; artık geri dönülecek bir yer olduğu.
 
 **Tema:** Kıyıda, taş duvarlı eski bir cezaevi; A blok, B blok, Müdür Katı, Bodrum, iskele. Ana Merkez'in insanlık dışı yüzü burada.
 **İşlevi:** Kesin kanıt: Ana Merkez deneklerini mahkûmlardan seçiyordu. Tekne ve son kayıt (giriş yeri) burada. Kafile iskeleye iner, seferler başlar. Görevler bitince adaya geçilir.
@@ -618,7 +618,7 @@ Son ekranında, ana sondan sonra kısa kartlar art arda gelir: her önemli NPC i
 | NPC | Koşul | Dal A (Sessiz kurtuluş) | Dal B (Gerçek ve bedel) |
 |---|---|---|---|
 | Atlas | Dala bağlı | "Atlas Yalıçam'da bir balkonda oturuyor. Telsizi hâlâ açık, ama artık kimseye seslenmiyor." | "Atlas'ın adı yayının ilk satırında okundu. Sinyal onun elinde durdu." |
-| Murat | Her zaman (oyuncuyla son teknede) | "Murat bir balıkçı teknesinde çalışıyor. Zıpkın atıcısını hâlâ yatağının altında tutuyor." | Aynı, ek: "Yayını dinleyenlere kampı o anlattı." |
+| Murat | Her zaman (oyuncuyla son teknede) | "Murat bir balıkçı teknesinde çalışıyor. Arbaletini hâlâ yatağının altında tutuyor." | Aynı, ek: "Yayını dinleyenlere kampı o anlattı." |
 | Elif | Her zaman (ilk sefer) | "Elif okula başladı. Saklambaçta onu hâlâ kimse bulamıyor." | Aynı |
 | Hatice | Her zaman (ilk sefer) | "Hatice Yalıçam'da yeni bir kamp kurdu. Bu sefer kapısında kilit yok." | Aynı |
 | Cemal Amca | Seferi yetişti (öneri: 5) | "Cemal Amca son teknedeydi. 'Umut iyidir,' dedi. 'Bu sefer kaçmadım.'" | Aynı |

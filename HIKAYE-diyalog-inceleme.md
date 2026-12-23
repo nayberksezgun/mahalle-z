@@ -92,7 +92,7 @@ Sorun: İpucu zincirinde bu cümle Burgaz görevi 5'in ("Havalandırmalar") daya
 Öneri: `'“Adanın bahçelerinde demir ızgaralar var. Hepsi aynı yöne, tepeye bakıyor. Yerin altı nefes alıyor, kardeşim. Izgaraların baktığı yere git.”'`
 
 **1.12 Murat kampta sopayla duruyor** — `region.js` 63 `mk('murat',…,'sopa')`
-Sorun: Kararlara göre Murat'ın silahı Zıpkın Atıcı ve "Sopa/balta geçen yerler buna göre düzelir". Pusu sahnesinde (`game.js` 541) zaten `zipkinAtici` taşıyor.
+Sorun: Kararlara göre Murat'ın silahı Arbalet ve "Sopa/balta geçen yerler buna göre düzelir". Pusu sahnesinde (`game.js` 541) zaten `zipkinAtici` taşıyor.
 Öneri: kamp NPC'sinin aracı `'zipkinAtici'` olsun (kod işi).
 
 ---
@@ -204,7 +204,7 @@ Sorun: Oyuncu dışarıda duruyor, kapatacağı bir kapı yok.
 - **"Kapı açıyorum":** Yusuf "Sana kapı açıyorum." ve Bora "Sana kapıyı açıyorum." Öneri (Bora): `ok:"Depoyu temizledin. Artık içeridesin."`
 - **"Borç":** Hatice "Bunun borcunu ömrümce ödeyemem", Murat "borcum büyük" ve "Sana borcum var". Öneri (Murat, `elf===3` listesi): `'Elif’i sen buldun. Bunu unutmam.'`
 - **"…al, işine yarar":** Salih ("Al şunu, işine yarar.") ile Zeynep ("Bunları al, işine yarar.") aynı kalıbı kullanıyor. Öneri (Salih): `ok:"Sağlam oldu. Artık geceleri yola bakmayı bırakabilirim. Şunlar senin."`
-- **Murat'ın "Zıpkınımı unutma":** Zıpkın atıcısını verdikten sonra geliyor, kafa karıştırıyor. Öneri: `'Yedek zıpkın sende. Babamdan kaldı, iyi bak.'` (`HIKAYE-giris.md`: "Benimkinin eşi. Babamdan kaldı.")
+- **Murat'ın "Arbaletimi unutma":** Arbaletini verdikten sonra geliyor, kafa karıştırıyor. Öneri: `'Yedek arbalet sende. Babamdan kaldı, iyi bak.'` (`HIKAYE-giris.md`: "Benimkinin eşi. Babamdan kaldı.")
 
 ---
 

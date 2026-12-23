@@ -57,7 +57,7 @@ Kullanıcıyla soru-cevapla alınan kararlar. Diğer HIKAYE-*.md taslakları bun
 - **Dal B'de müttefik Bora'nın akıbeti açık kalır** ("son teknede değildi, kimse öldüğünü görmedi").
 - Epilog kartlarının tonu sakin kalır.
 - **Kemal Ana Merkez'de kalır:** Dal B'de tesisi bildiği için Atlas'la birlikte kontrol odasında kalır; Dal A'da yer altında kaybolur (kimse ne olduğunu bilmez). Son teknede değildir.
-- **Murat'ın silahı Zıpkın Atıcı** (oyunda zaten elinde, arbalet benzeri). Sopa/balta geçen yerler buna göre düzelir.
+- **Murat'ın silahı Arbalet** (oyunda zaten elinde). Sopa/balta geçen yerler buna göre düzelir.
 - **Hikâye dışındaki 6 bölge (Yeşilköy, Sarnıç, Belediye, Yaban Tepe, Değirmendere, Sarıkaya) kapalı kalır;** ana hikâye 10 parselle tamam, bunlar sonraki güncellemeler/yan içerik için saklanır. (Kıyı Köyü'nün yeri Burgaz adası.)
 
 ### Atlas

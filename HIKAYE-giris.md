@@ -26,7 +26,7 @@ Devlet, bu vadiye silah sokulmasına en baştan izin vermemişti. Kurt-1 oyuncuy
 - Her şey kaybedilmiş görünürken uzaktan bir ıslık duyulur.
 
 ## Sahne 3 — Kurtarılış
-- Murat, elinde zıpkın atıcısıyla (arbalet benzeri) koşarak gelir. İki üç zombiyi hızlıca indirir. (Oyuncu da yardım edebilir. Murat'ın hasarı yüksek, oyuncuyu ezmez.)
+- Murat, elinde arbaletiyle koşarak gelir. İki üç zombiyi hızlıca indirir. (Oyuncu da yardım edebilir. Murat'ın hasarı yüksek, oyuncuyu ezmez.)
 - Murat: "Yaşıyorsun. Hâlâ yaşıyorsun. O helikopterden mi indin? Tabancayla mı geldin buraya, deli misin!"
 - Murat: "O silah burada işe yaramaz. Gürültü yapar, sonra yenisi gelir."
 
@@ -51,7 +51,7 @@ Zor bir görev olması istendi. Oyuncuya harita işareti verilmez. Yalnızca aya
 4. **Tehlike:** Yolda 2–3 zombi, bir de eski bir tuzak (teneke alarm ipi) vardır. Gürültü yapmak izleri kaçırma riski taşır.
 5. **Bulma:** İzler büyük bir ağacın dibinde biter. Elif ağacın kökleri arasında, bir kovuğa sıkışmış, sessizce saklanıyordur. Sesli çağırırsa zombi gelir; oyuncunun yavaşça yaklaşması gerekir.
 6. **Elif:** Korkmuştur, konuşmaz. Oyuncu bir şey verir (konserve ya da su). Elif "Abim nerede?" der.
-7. **Dönüş:** Elif'i kampa götürmek. Murat ve Hatice karşılar. Murat oyuncuya teşekkür eder ve kendi zıpkın atıcısının yedeğini verir ("Benimkinin eşi. Babamdan kaldı."); kamp artık oyuncuya güveniyor.
+7. **Dönüş:** Elif'i kampa götürmek. Murat ve Hatice karşılar. Murat oyuncuya teşekkür eder ve kendi arbaletinin yedeğini verir ("Benimkinin eşi. Babamdan kaldı."); kamp artık oyuncuya güveniyor.
 
 ## Ödül ve bağlantı
 - XP ve "Kamp güveni": Hatice artık depoyu açar, Cemal Amca'yla konuşmaya izin verir.
@@ -66,4 +66,4 @@ Zor bir görev olması istendi. Oyuncuya harita işareti verilmez. Yalnızca aya
 - ANA GÖREV paneli: yeni basamak "Elif'i bul" (Hatice konuşmasından sonra, radyodan önce).
 
 ## Karar bekleyenler
-Yok. (Kapandı: Elif 8 yaşında ve yalnızca birkaç kelime konuşur. Murat kampta kalır, Çamlıbel'de döner. Murat'ın silahı Zıpkın Atıcı.)
+Yok. (Kapandı: Elif 8 yaşında ve yalnızca birkaç kelime konuşur. Murat kampta kalır, Çamlıbel'de döner. Murat'ın silahı Arbalet.)

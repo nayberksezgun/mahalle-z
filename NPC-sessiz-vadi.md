@@ -33,7 +33,7 @@ Kilit mantığı: Sabri, Orhan bitmeden; Kazım, Sabri bitmeden; Nuray, Kazım b
 
 ## YARALI KAZIM
 - **Yer:** Haydut Pususu yanı (101,92). Görünüm: `cem` tipi.
-- **Hikâye rolü:** Haydutların soyduğu yolcu. Pusudaki silahı (alev atar) görmüş.
+- **Hikâye rolü:** Haydutların soyduğu yolcu. Pusudaki silahı (Mangal Körüğü) görmüş.
 - **Kişilik / ses:** Zayıf, yorgun, minnettar. "Burada… burada biraz dinleniyorum. Bacağım…"
 - **Motivasyon:** Pusunun temizlenmesi, eşyalarını geri almak.
 - **Oyundaki işlevi:** "Pusuyu Temizle": 4 haydutu öldür. Sabri bitmeden vermez.
@@ -70,7 +70,7 @@ Hatice, Cemal Amca, Zeynep, Ali, Murat, Elif. Konuşmaları `campTalk`, `aliTalk
 - **İşlev:** Elif görevi bitişi, harita parçası, Ali/Zeynep/Cemal'e yönlendirme.
 
 ## MURAT
-- **Rol:** Kampın genç nöbetçisi, Elif'in ağabeyi. Kendi silahı Zıpkın Atıcı (arbalet benzeri). Oyuncuyu yönlendirir, mızrak verir, savaşta destek olur. Elif bulununca kendi zıpkın atıcısının yedeğini (eşini) oyuncuya verir.
+- **Rol:** Kampın genç nöbetçisi, Elif'in ağabeyi. Kendi silahı Arbalet. Oyuncuyu yönlendirir, mızrak verir, savaşta destek olur. Elif bulununca kendi arbaletinin yedeğini (eşini) oyuncuya verir.
 - **İşlev:** Ortam yoldaşı, nehre girmez (suya girerse oyuncunun yanına geçer).
 - **Parsellerdeki yeri:** Sessiz Vadi'de ayrılır, kampta kalır ("Ben kampı bırakamam."); ayrılırken kamp telsizini verir (kanal 3). Kurt Deresi'ndeki seçim gecesi oyuncunun çağrısıyla kampı kafile olarak yola çıkarır. Çamlıbel'de Hatice'nin kampıyla, kafileyle döner; son günlerde (Çamlıbel, Hapishane, Burgaz) oyuncunun yanında savaşır. Tahliye listesine girmez; hep oyuncuyla son teknededir, oyuncu kurtulduğu için o da kurtulur (bkz. `HIKAYE-parseller.md`).
 
@@ -109,7 +109,7 @@ Hatice, Cemal Amca, Zeynep, Ali, Murat, Elif. Konuşmaları `campTalk`, `aliTalk
 - **Hikâye rolü:** Hatice'nin son kızı, Murat'ın kız kardeşi. Üç gün önce kayboldu, saklambaç oynuyor sanıyor.
 - **Kişilik / ses:** Küçük, çok iyi saklanır. Kırmızı tokası ilk ipucu.
 - **Motivasyon:** Ailesine dönmek, korktuğu için saklanıyor.
-- **Oyundaki işlevi:** Elif görevinin hedefi. Bulunca eve getirilir; Hatice 150 XP, konserve, bandaj verir; Murat kendi zıpkın atıcısının yedeğini verir.
+- **Oyundaki işlevi:** Elif görevinin hedefi. Bulunca eve getirilir; Hatice 150 XP, konserve, bandaj verir; Murat kendi arbaletinin yedeğini verir.
 - **Sonraki halka:** Hatice'nin Atlas hakkındaki bilgisi.
 - **Teknik:** `elifPlace`, `ELF`, `tutS.elf` (0-3), `FPR` ayak izleri. Saklandığı yer artık nehrin güneyinde, kampın güneyinde.
 
