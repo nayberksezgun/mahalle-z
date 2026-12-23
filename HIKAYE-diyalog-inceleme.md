@@ -1,4 +1,4 @@
-Taslak. Onaylanmadan oyuna işlenmedi.
+Not (2026-12-23, v0.2.200): 1.1, 1.2, 1.4, 1.5 (metin), 1.7, 1.8, 1.9, 1.10, 1.11 ve 2. bölümün çoğu Godot sürümüne işlendi. Görünüm (3.7) ve "Açık uçlar" işlenmedi.
 
 # Mahalle Z — Oyun içi diyalog incelemesi (Sessiz Vadi, Korkuteli, Panematikos, Fabrika)
 
