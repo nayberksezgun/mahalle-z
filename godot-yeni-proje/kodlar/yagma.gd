@@ -272,9 +272,9 @@ func _al(k: String) -> void:
 		c.erase(k)
 	elif k.begins_with("__tool"):
 		var tid: String = c[k]
-		o.aletler.append({"id": tid, "dur": float(ESYA.ALET[tid].max)})
+		o.aletler.append({"id": tid, "dur": float(l.get("yip", {}).get(k, ESYA.ALET[tid].max))})
 		if tid == "tabanca" and o.mag <= 0:
-			o.mag = 8
+			o.mag = int(l.get("mag", 8))
 		o.hud.duyur("+ " + ESYA.ALET[tid].n + "!", "", 2.0)
 		c.erase(k)
 	else:

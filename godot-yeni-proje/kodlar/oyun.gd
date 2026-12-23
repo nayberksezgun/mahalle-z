@@ -2963,9 +2963,11 @@ func _yeniden_dog() -> void:
 			else:
 				c[k] = int(envanter[k])
 	var ti := 0
+	var yip := {}   # aletler çantada tamir olmasın: dayanıklılıkları
 	for t in aletler:
 		if t.id != "el":
 			c["__tool" + (str(ti) if ti > 0 else "")] = t.id
+			yip["__tool" + (str(ti) if ti > 0 else "")] = float(t.dur)
 			ti += 1
 	var g: Dictionary = hava_yon.gear()
 	for gk in g:
@@ -2976,7 +2978,7 @@ func _yeniden_dog() -> void:
 	if not c.is_empty():
 		var ao := randf() * TAU
 		var ad2 := randf() * 12.0
-		_bayrak["olum"] = {"b": bolge, "x": ox, "z": oz, "ax": ox + cos(ao) * ad2, "az": oz + sin(ao) * ad2, "cont": c, "n": 5 + randi() % 6 + 2 * (n - 1), "sp": 0}
+		_bayrak["olum"] = {"b": bolge, "x": ox, "z": oz, "ax": ox + cos(ao) * ad2, "az": oz + sin(ao) * ad2, "cont": c, "yip": yip, "mag": mag, "n": 5 + randi() % 6 + 2 * (n - 1), "sp": 0}
 	else:
 		_bayrak.erase("olum")
 	var karsi := bolge == "sessiz_vadi" and not _bayrak.has("brg")   # köprü yoksa şehir yakasında doğma
@@ -3069,7 +3071,7 @@ func _olum_kur() -> void:
 		else:
 			c[k] = int(v)
 	od["cont"] = c
-	_olum_cant = {"x": float(od.x), "z": float(od.z), "r": 1.6, "full": true, "cnt": 1, "nz": true, "kind": "crate", "name": "ÖLEN ÇANTASI", "cont": c, "cont0": c.duplicate(), "dyn": true, "olum": true}
+	_olum_cant = {"x": float(od.x), "z": float(od.z), "r": 1.6, "full": true, "cnt": 1, "nz": true, "kind": "crate", "name": "ÖLEN ÇANTASI", "cont": c, "cont0": c.duplicate(), "dyn": true, "olum": true, "yip": od.get("yip", {}), "mag": int(od.get("mag", 8))}
 	yagma_yon.liste.append(_olum_cant)
 	var sp := Sprite3D.new()
 	sp.texture = ESYAVERI.ikon("g_canta1")
