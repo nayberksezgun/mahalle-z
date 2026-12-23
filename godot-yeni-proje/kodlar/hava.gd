@@ -37,6 +37,7 @@ func kur(oyun: Node3D) -> void:
 	chip.position = Vector2(66, 138)
 	chip.size = Vector2(205, 40)
 	chip.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	chip.visible = false   # yerini HUD simgeleri aldı
 	o.hud.kok.add_child(chip)
 	yag = CPUParticles3D.new()
 	yag.amount = 480
@@ -172,7 +173,10 @@ func kare(dt: float) -> void:
 		s.append("ISLAK")
 	if uyku > 60.0:
 		s.append("UYKUSUZ")
+	if o.zehir > 0.0:
+		s.insert(0, "ZEHİRLİ")
 	chip.text = " · ".join(s)
+	o.hud.durumlar(s)
 	durum_yaz()
 
 

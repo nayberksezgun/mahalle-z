@@ -1,0 +1,81 @@
+{
+  "name": "Mahalle Z",
+  "notes": "Tozlu, soluk, sıcak toprak tonları; kıyamet sonrası Türk mahallesi. Her malzeme 4 adımlı rampa (0=en koyu, 3=en açık). Saf siyah ve saf beyaz yok. Kan ve zombi yeşili sadece vurgu.",
+  "ramps": {
+    "rope": ["rope0", "rope1", "rope2", "rope3"],
+    "nylon": ["nyl0", "nyl1", "nyl2", "nyl3"],
+    "cream": ["crm0", "crm1", "crm2", "crm3"],
+    "metal": ["met0", "met1", "met2", "met3"],
+    "rust": ["rst0", "rst1", "rst2", "rst3"],
+    "wood": ["wd0", "wd1", "wd2", "wd3"],
+    "concrete": ["cnc0", "cnc1", "cnc2", "cnc3"],
+    "olive": ["olv0", "olv1", "olv2", "olv3"],
+    "zombie": ["zmb0", "zmb1", "zmb2", "zmb3"],
+    "blood": ["bld0", "bld1", "bld2"],
+    "glass": ["gls0", "gls1", "gls2", "gls3"]
+  },
+  "colors": {
+    "out": "#1f1a17",
+    "out_lit": "#3b302a",
+    "shadow": "#1f1a1770",
+
+    "rope0": "#4e3824",
+    "rope1": "#7f6140",
+    "rope2": "#ad8a5a",
+    "rope3": "#d6b985",
+
+    "nyl0": "#1d3350",
+    "nyl1": "#2d5680",
+    "nyl2": "#4a82ae",
+    "nyl3": "#86b6d4",
+
+    "crm0": "#7d776b",
+    "crm1": "#a9a292",
+    "crm2": "#d0c8b4",
+    "crm3": "#ece4d0",
+
+    "met0": "#363a3f",
+    "met1": "#585e65",
+    "met2": "#858c94",
+    "met3": "#bcc2c6",
+
+    "rst0": "#46211a",
+    "rst1": "#733824",
+    "rst2": "#a05634",
+    "rst3": "#c98552",
+
+    "wd0": "#3b281b",
+    "wd1": "#64462e",
+    "wd2": "#8d6b47",
+    "wd3": "#b79468",
+
+    "cnc0": "#46443f",
+    "cnc1": "#6a6760",
+    "cnc2": "#928e85",
+    "cnc3": "#b8b3a8",
+
+    "olv0": "#2c3221",
+    "olv1": "#495233",
+    "olv2": "#6a7548",
+    "olv3": "#939e66",
+
+    "zmb0": "#36452b",
+    "zmb1": "#55693f",
+    "zmb2": "#7a8f55",
+    "zmb3": "#a3b478",
+
+    "bld0": "#3a0e11",
+    "bld1": "#68191b",
+    "bld2": "#952a23",
+
+    "gls0": "#2f4a46",
+    "gls1": "#4f746c",
+    "gls2": "#7fa59a",
+    "gls3": "#c3dcd2",
+
+    "dirt0": "#352c23",
+    "dirt1": "#574838",
+    "warn": "#d2ab38",
+    "tea": "#a8441e"
+  }
+}

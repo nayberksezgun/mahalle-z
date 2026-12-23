@@ -17,18 +17,17 @@ func _init() -> void:
 
 func kur(o: Node) -> void:
 	oyun = o
-	var d := UI.dugme("", false, 36, 14)
-	d.icon = load("res://varliklar/arayuz/menu_ik.png")
-	d.expand_icon = true
-	d.icon_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	d.add_theme_constant_override("icon_max_width", 20)
-	d.custom_minimum_size = Vector2(40, 36)
+	var d := TextureButton.new()
+	d.texture_normal = load("res://varliklar/arayuz/hud/menu.png")
+	d.ignore_texture_size = true
+	d.stretch_mode = TextureButton.STRETCH_SCALE
+	d.focus_mode = Control.FOCUS_NONE
 	d.anchor_left = 1.0
 	d.anchor_right = 1.0
-	d.offset_left = -50
-	d.offset_right = -10
-	d.offset_top = 38
-	d.offset_bottom = 74
+	d.offset_left = -130
+	d.offset_right = -84
+	d.offset_top = 4
+	d.offset_bottom = 46
 	d.pressed.connect(ac)
 	add_child(d)
 

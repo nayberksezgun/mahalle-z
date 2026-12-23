@@ -62,8 +62,8 @@ func kur(oyun: Node3D) -> void:
 	bar.anchor_bottom = 1.0
 	bar.offset_left = 20
 	bar.offset_right = -20
-	bar.offset_top = -190
-	bar.offset_bottom = -140
+	bar.offset_top = -284
+	bar.offset_bottom = -234
 	for t in [["Döndür", "d"], ["Kur", "k"], ["İptal", "i"]]:
 		var b := UI.dugme(t[0], t[1] == "k", 50, 16)
 		b.size_flags_horizontal = Control.SIZE_EXPAND_FILL

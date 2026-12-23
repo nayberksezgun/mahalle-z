@@ -60,18 +60,28 @@ func _init() -> void:
 
 func kur(oyun: Node3D) -> void:
 	o = oyun
+	kemer = HUD.resim("kemer")
+	kemer.anchor_left = 0.5
+	kemer.anchor_right = 0.5
+	kemer.anchor_top = 1.0
+	kemer.anchor_bottom = 1.0
+	kemer.offset_left = -119
+	kemer.offset_right = 119
+	kemer.offset_top = -52
+	kemer.offset_bottom = -6
+	kemer.mouse_filter = Control.MOUSE_FILTER_STOP
+	add_child(kemer)
 	var d := Button.new()
 	d.focus_mode = Control.FOCUS_NONE
 	d.anchor_left = 0.5
 	d.anchor_right = 0.5
 	d.anchor_top = 1.0
 	d.anchor_bottom = 1.0
-	d.offset_left = -50
-	d.offset_right = -4
-	d.offset_top = -92
-	d.offset_bottom = -46
-	var sb := UI.kutu(Color(0.16, 0.13, 0.09, 0.9), Color("#786c54"), 2)
-	sb.set_corner_radius_all(23)
+	d.offset_left = -113
+	d.offset_right = -71
+	d.offset_top = -48
+	d.offset_bottom = -8
+	var sb := _yuva("yuva")
 	for n in ["normal", "hover", "pressed", "focus"]:
 		d.add_theme_stylebox_override(n, sb)
 	d.icon = load("res://varliklar/arayuz/canta.png")
@@ -87,8 +97,8 @@ func kur(oyun: Node3D) -> void:
 	sayi.anchor_right = 0.5
 	sayi.anchor_top = 1.0
 	sayi.anchor_bottom = 1.0
-	sayi.offset_left = -20
-	sayi.offset_top = -96
+	sayi.offset_left = -90
+	sayi.offset_top = -52
 	sayi.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(sayi)
 	cap_l = UI.etiket("", 10, Color("#d8cfae"), 800)
@@ -96,10 +106,10 @@ func kur(oyun: Node3D) -> void:
 	cap_l.anchor_right = 0.5
 	cap_l.anchor_top = 1.0
 	cap_l.anchor_bottom = 1.0
-	cap_l.offset_left = -50
-	cap_l.offset_right = 50
-	cap_l.offset_top = -108
-	cap_l.offset_bottom = -94
+	cap_l.offset_left = -119
+	cap_l.offset_right = -65
+	cap_l.offset_top = -23
+	cap_l.offset_bottom = -9
 	cap_l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	cap_l.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(cap_l)
@@ -109,10 +119,10 @@ func kur(oyun: Node3D) -> void:
 	u.anchor_right = 0.5
 	u.anchor_top = 1.0
 	u.anchor_bottom = 1.0
-	u.offset_left = 4
-	u.offset_right = 50
-	u.offset_top = -92
-	u.offset_bottom = -46
+	u.offset_left = 71
+	u.offset_right = 113
+	u.offset_top = -48
+	u.offset_bottom = -8
 	for n in ["normal", "hover", "pressed", "focus"]:
 		u.add_theme_stylebox_override(n, sb)
 	u.icon = load("res://varliklar/arayuz/uretim.png")
@@ -128,14 +138,15 @@ func kur(oyun: Node3D) -> void:
 	uret_rozet.anchor_right = 0.5
 	uret_rozet.anchor_top = 1.0
 	uret_rozet.anchor_bottom = 1.0
-	uret_rozet.offset_left = 36
-	uret_rozet.offset_right = 58
-	uret_rozet.offset_top = -98
-	uret_rozet.offset_bottom = -80
+	uret_rozet.offset_left = 97
+	uret_rozet.offset_right = 117
+	uret_rozet.offset_top = -55
+	uret_rozet.offset_bottom = -39
 	uret_rozet.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	uret_rozet.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 	var rs := UI.kutu(Color("#c0392b"), Color("#2a1008"), 1)
-	rs.set_corner_radius_all(9)
+	rs.set_corner_radius_all(3)
+	rs.set_content_margin_all(1)
 	uret_rozet.add_theme_stylebox_override("normal", rs)
 	uret_rozet.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	uret_rozet.visible = false
@@ -154,7 +165,7 @@ func kur(oyun: Node3D) -> void:
 	panel.offset_left = 8
 	panel.offset_right = -8
 	panel.offset_top = 0
-	panel.offset_bottom = -118
+	panel.offset_bottom = -64
 	add_child(panel)
 	var v := VBoxContainer.new()
 	v.add_theme_constant_override("separation", 8)
@@ -327,13 +338,7 @@ func _goster() -> void:
 	cap_l.visible = not ac_b6
 	for b in slot_d:
 		b.visible = not ac_b6
-	var dy := 22.0 if ac_b6 else 0.0
-	for n in [bag_b, uret_b]:
-		n.offset_top = -92.0 + dy
-		n.offset_bottom = -46.0 + dy
-	sayi.offset_top = -96.0 + dy
-	uret_rozet.offset_top = -98.0 + dy
-	uret_rozet.offset_bottom = -80.0 + dy
+	kemer.visible = not ac_b6
 	panel.visible = _acik and not b6
 	ust6.visible = _acik and b6
 	alt6.visible = _acik and b6
@@ -1316,25 +1321,38 @@ func _yap(r: Dictionary) -> void:
 
 
 # ---------------- hızlı slotlar (web: q0..q2) ----------------
+var kemer: TextureRect
+var slot_l: Array = []
+static var _yv := {}
+
+
+static func _yuva(ad: String) -> StyleBoxTexture:
+	if not _yv.has(ad):
+		var sb := StyleBoxTexture.new()
+		sb.texture = HUD.parca(ad)
+		sb.set_content_margin_all(5)
+		_yv[ad] = sb
+	return _yv[ad]
+
+
 func _slotlar_kur() -> void:
 	for i in 3:
 		var b := Button.new()
 		b.focus_mode = Control.FOCUS_NONE
-		b.anchor_left = 1.0
-		b.anchor_right = 1.0
+		b.anchor_left = 0.5
+		b.anchor_right = 0.5
 		b.anchor_top = 1.0
 		b.anchor_bottom = 1.0
-		b.offset_left = -4 - (3 - i) * 44
-		b.offset_right = b.offset_left + 38
-		b.offset_top = -86
-		b.offset_bottom = -48
-		var sb := UI.kutu(Color(0.12, 0.1, 0.07, 0.88), Color("#786c54"), 2)
+		b.offset_left = -67 + i * 46
+		b.offset_right = b.offset_left + 42
+		b.offset_top = -48
+		b.offset_bottom = -8
+		var sb := _yuva("yuva")
 		for n in ["normal", "hover", "pressed", "focus"]:
 			b.add_theme_stylebox_override(n, sb)
 		b.expand_icon = true
 		b.icon_alignment = HORIZONTAL_ALIGNMENT_CENTER
-		b.vertical_icon_alignment = VERTICAL_ALIGNMENT_TOP
-		b.add_theme_constant_override("icon_max_width", 22)
+		b.add_theme_constant_override("icon_max_width", 30)
 		b.clip_text = true   # uzun ad kutuyu büyütüp yandakinin üstüne binmesin
 		b.add_theme_font_override("font", HUD.yazi_tipi(800))
 		b.add_theme_font_size_override("font_size", 9)
@@ -1349,6 +1367,17 @@ func _slotlar_kur() -> void:
 			_basili[i] = false)
 		add_child(b)
 		slot_d.append(b)
+		var sl := UI.etiket("", 11, Color("#ece4d0"), 900)   # adet / dayanıklılık: sağ alt köşe
+		sl.set_anchors_preset(Control.PRESET_FULL_RECT)
+		sl.offset_right = -4
+		sl.offset_bottom = -1
+		sl.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+		sl.vertical_alignment = VERTICAL_ALIGNMENT_BOTTOM
+		sl.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		sl.add_theme_color_override("font_outline_color", Color("#1f1a17"))
+		sl.add_theme_constant_override("outline_size", 4)
+		b.add_child(sl)
+		slot_l.append(sl)
 
 
 func _alet_idx(t: Dictionary) -> int:
@@ -1370,7 +1399,10 @@ func _slot_dokun(i: int) -> void:
 			o.ipucu("%s kalmadı." % _ad(str(t.c)))
 		return
 	var k := _alet_idx(t)
-	if k >= 0:
+	if k >= 0 and o.alet_i == k:   # eldeki alete yeniden dokununca yumruk
+		o.alet_i = 0
+		o.ipucu("Yumruk. Alete dönmek için yeniden dokun.")
+	elif k >= 0:
 		o.alet_i = k
 	else:
 		_secici_ac(i)
@@ -1442,35 +1474,41 @@ func _slot_guncelle(dt: float) -> void:
 		if t == null:
 			b.icon = null
 			b.text = str(i + 1)
+			slot_l[i].text = ""
+			b.add_theme_stylebox_override("normal", _yuva("yuva"))
 			b.modulate = Color(1, 1, 1, 0.8)
 			continue
 		if t.has("c"):
 			b.icon = ESYA.ikon(str(t.c))
-			b.text = str(o.envanter.get(t.c, 0))
+			b.text = ""
+			slot_l[i].text = str(o.envanter.get(t.c, 0))
 			b.modulate = Color(1, 1, 1, 1.0 if o.envanter.get(t.c, 0) > 0 else 0.45)
 		else:
 			b.icon = ESYA.ikon(str(t.id))
 			var d: Dictionary = ESYA.ALET[t.id]
-			b.text = "%d" % ceili(t.dur) if d.max > 0 else ""
+			b.text = ""
+			slot_l[i].text = "%d" % ceili(t.dur) if d.max > 0 else ""
 			b.modulate = Color(1, 1, 1, 1)
 			var sec_b: bool = o.aletler[o.alet_i] == t
-			b.add_theme_stylebox_override("normal", UI.kutu(Color(0.2, 0.16, 0.08, 0.9) if sec_b else Color(0.12, 0.1, 0.07, 0.88), Color("#f0b04a") if sec_b else Color("#786c54"), 2))
+			b.add_theme_stylebox_override("normal", _yuva("yuva_sec" if sec_b else "yuva"))
 			continue
-		b.add_theme_stylebox_override("normal", UI.kutu(Color(0.12, 0.1, 0.07, 0.88), Color("#786c54"), 2))
+		b.add_theme_stylebox_override("normal", _yuva("yuva"))
 
 
 func _secici_ac(i: int) -> void:
 	if secici != null:
 		secici.queue_free()
 	secici = UI.panel(Color(0.1, 0.09, 0.07, 0.97))
+	secici.add_theme_stylebox_override("panel", UI.levha())
+	secici.grow_vertical = Control.GROW_DIRECTION_BEGIN
 	secici.anchor_left = 1.0
 	secici.anchor_right = 1.0
 	secici.anchor_top = 1.0
 	secici.anchor_bottom = 1.0
-	secici.offset_left = -230
-	secici.offset_right = -4
-	secici.offset_top = -270
-	secici.offset_bottom = -96
+	secici.offset_left = -236
+	secici.offset_right = -10
+	secici.offset_top = -60
+	secici.offset_bottom = -60
 	add_child(secici)
 	var v := VBoxContainer.new()
 	secici.add_child(v)

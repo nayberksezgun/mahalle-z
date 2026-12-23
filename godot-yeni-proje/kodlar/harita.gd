@@ -5,9 +5,9 @@ extends CanvasLayer
 const UI := preload("res://kodlar/ui.gd")
 const AD := ["Sisli Koru", "Kurt Deresi", "Fabrika", "Panematikos", "Karanlık Koru", "Burgaz Adası", "Sessiz Vadi", "Korkuteli",
 	"Çamlıbel", "Hapishane", "Belediye", "Yaban Tepe", "Yeşilköy", "Değirmendere", "Sarıkaya", "Sarnıç"]
-const MINI := 104.0
+const MINI := 66.0
 const MUREKKEP := Color("#4a2f17")
-const YARI := 22.0   # mini haritanın gösterdiği yarıçap (birim)
+const YARI := 18.0   # mini haritanın gösterdiği yarıçap (birim)
 
 var o: Node3D
 var n_hucre := 0
@@ -58,10 +58,10 @@ func kur(oyun: Node3D) -> void:
 	mini = Control.new()
 	mini.anchor_left = 1.0
 	mini.anchor_right = 1.0
-	mini.offset_left = -MINI - 10
-	mini.offset_right = -10
-	mini.offset_top = 82
-	mini.offset_bottom = 82 + MINI
+	mini.offset_left = -MINI - 14
+	mini.offset_right = -14
+	mini.offset_top = 16
+	mini.offset_bottom = 16 + MINI
 	mini.clip_children = CanvasItem.CLIP_CHILDREN_AND_DRAW
 	mini.draw.connect(func() -> void: mini.draw_circle(Vector2(MINI, MINI) / 2.0, MINI / 2.0, Color(0.06, 0.05, 0.04, 0.9)))
 	var mic := Control.new()
@@ -74,51 +74,14 @@ func kur(oyun: Node3D) -> void:
 		if (e is InputEventScreenTouch and e.pressed) or (e is InputEventMouseButton and e.pressed and e.button_index == MouseButton.MOUSE_BUTTON_LEFT):
 			ac())
 	add_child(mini)
-	var yon_l: Array = []
-	for yy in [["K", 0.5, 0.0], ["G", 0.5, 1.0], ["B", 0.0, 0.5], ["D", 1.0, 0.5]]:
-		var l := UI.etiket(yy[0], 11, Color(0.93, 0.86, 0.68), 800)
-		l.anchor_left = 1.0
-		l.anchor_right = 1.0
-		var cx := -MINI - 10 + MINI * float(yy[1])
-		var cy := 82.0 + MINI * float(yy[2])
-		var ix := 9.0 if yy[1] == 0.0 else (-9.0 if yy[1] == 1.0 else 0.0)
-		var iy := 9.0 if yy[2] == 0.0 else (-9.0 if yy[2] == 1.0 else 0.0)
-		l.offset_left = cx + ix - 8
-		l.offset_right = cx + ix + 8
-		l.offset_top = cy + iy - 9
-		l.offset_bottom = cy + iy + 9
-		l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-		l.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		add_child(l)
-		yon_l.append(l)
-	var mx := UI.dugme("x", false, 24, 12)
-	mx.anchor_left = 1.0
-	mx.anchor_right = 1.0
-	mx.offset_left = -MINI - 38
-	mx.offset_right = -MINI - 12
-	mx.offset_top = 80
-	mx.offset_bottom = 104
-	mx.custom_minimum_size = Vector2(24, 24)
-	add_child(mx)
-	var pill := UI.dugme("Harita", false, 30, 11)
-	pill.anchor_left = 1.0
-	pill.anchor_right = 1.0
-	pill.offset_left = -80
-	pill.offset_right = -10
-	pill.offset_top = 82
-	pill.offset_bottom = 112
-	pill.visible = false
-	add_child(pill)
-	var gizle := func(g: bool) -> void:
-		mini.visible = not g
-		for yl in yon_l:
-			yl.visible = not g
-		mx.visible = not g
-		pill.visible = g
-		if o.dg_chip != null:
-			o.dg_chip.offset_top = 120 if g else 192
-	mx.pressed.connect(func() -> void: gizle.call(true))
-	pill.pressed.connect(func() -> void: gizle.call(false))
+	var cr := preload("res://kodlar/hud.gd").resim("harita")   # tahta çerçeve
+	cr.anchor_left = 1.0
+	cr.anchor_right = 1.0
+	cr.offset_left = -86
+	cr.offset_right = -8
+	cr.offset_top = 10
+	cr.offset_bottom = 88
+	add_child(cr)
 	tam = ColorRect.new()
 	(tam as ColorRect).color = Color(0.07, 0.05, 0.02, 0.94)
 	tam.set_anchors_preset(Control.PRESET_FULL_RECT)
@@ -338,8 +301,6 @@ func _mini_ciz() -> void:
 	c.draw_texture_rect_region(kroki, Rect2(Vector2.ZERO, Vector2(MINI, MINI)), kaynak, Color(1, 1, 1, 0.6))
 	c.draw_texture_rect_region(doku, Rect2(Vector2.ZERO, Vector2(MINI, MINI)), kaynak)
 	_noktalar(c, org, olcek, 2.0)
-	c.draw_arc(Vector2(MINI, MINI) / 2.0, MINI / 2.0 - 3.0, 0, TAU, 48, Color("#2a1b0d"), 7.0)
-	c.draw_arc(Vector2(MINI, MINI) / 2.0, MINI / 2.0 - 2.5, 0, TAU, 48, Color("#8a5e30"), 2.0)
 
 
 func _tam_ciz() -> void:

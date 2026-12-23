@@ -1486,23 +1486,23 @@ func _arayuz_kur() -> void:
 	zehir_vig.modulate.a = 0.0
 	kok.add_child(zehir_vig)
 	stick = TextureRect.new()
-	stick.texture = _doku("stick")
+	stick.texture = _doku("hud/cubuk")
 	stick.size = Vector2(118, 118)
 	stick.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	stick.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	kok.add_child(stick)
 	knob = TextureRect.new()
-	knob.texture = _doku("knob")
-	knob.size = Vector2(50, 50)
+	knob.texture = _doku("hud/topuz")
+	knob.size = Vector2(54, 56)
 	knob.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	knob.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	kok.add_child(knob)
-	btn_kos = _dugme(kok, "run", "run_on", 31, 203, 44)
+	btn_kos = _dugme(kok, "hud/kos", "hud/kos_on", 11, 169, 54)
 	btn_kos.toggled.connect(func(v: bool) -> void: _kos(v))
-	btn_egil = _dugme(kok, "crouch", "crouch_on", 81, 203, 44)
+	btn_egil = _dugme(kok, "hud/egil", "hud/egil_on", 65, 169, 54)
 	btn_egil.toggled.connect(func(v: bool) -> void: _egil(v))
 	# AL / ARA düğmesi (yakında alınacak bir şey varken yanar)
-	btn_el = _dugme(kok, "hand", "hand_on", 110, 149, 56)
+	btn_el = _dugme(kok, "hud/el", "hud/el_on", 86, 113, 66)
 	btn_el.toggle_mode = false
 	btn_el.button_down.connect(etkilesim)
 	el_yazi = hud.etiket(10, 800)
@@ -1512,25 +1512,13 @@ func _arayuz_kur() -> void:
 	el_yazi.anchor_right = 1
 	el_yazi.anchor_top = 1
 	el_yazi.anchor_bottom = 1
-	el_yazi.offset_left = -110 - 56 - 20
-	el_yazi.offset_right = -110 + 20
-	el_yazi.offset_top = -149 + 4
-	el_yazi.offset_bottom = -149 + 18
+	el_yazi.offset_left = -119 - 50
+	el_yazi.offset_right = -119 + 50
+	el_yazi.offset_top = -120
+	el_yazi.offset_bottom = -106
 	kok.add_child(el_yazi)
-	ammo_l = hud.etiket(13, 800)
-	ammo_l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	ammo_l.anchor_left = 1
-	ammo_l.anchor_right = 1
-	ammo_l.anchor_top = 1
-	ammo_l.anchor_bottom = 1
-	ammo_l.offset_left = -96
-	ammo_l.offset_right = -4
-	ammo_l.offset_top = -203
-	ammo_l.offset_bottom = -183
-	ammo_l.visible = false
-	kok.add_child(ammo_l)
 	# büyük vuruş düğmesi
-	btn_vur = _dugme(kok, "act", "act_dn", 4, 89, 92)
+	btn_vur = _dugme(kok, "hud/vur", "hud/vur_dn", 6, 69, 94)
 	btn_vur.toggle_mode = false
 	btn_vur.button_down.connect(func() -> void:
 		vur_basili = true
@@ -1542,10 +1530,10 @@ func _arayuz_kur() -> void:
 	ic.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	ic.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
 	ic.set_anchors_preset(Control.PRESET_CENTER)
-	ic.offset_left = -23
-	ic.offset_right = 23
-	ic.offset_top = -23
-	ic.offset_bottom = 23
+	ic.offset_left = -26
+	ic.offset_right = 26
+	ic.offset_top = -26
+	ic.offset_bottom = 26
 	ic.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	btn_vur.add_child(ic)
 	vur_ad = hud.etiket(9, 800)
@@ -1554,11 +1542,21 @@ func _arayuz_kur() -> void:
 	vur_ad.anchor_right = 1.0
 	vur_ad.offset_left = 0
 	vur_ad.offset_right = 0
+	vur_ad.visible = false
 	vur_ad.offset_top = -26
 	vur_ad.offset_bottom = -12
 	vur_ad.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	vur_ad.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	btn_vur.add_child(vur_ad)
+	ammo_l = hud.etiket(12, 900)
+	ammo_l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	ammo_l.anchor_right = 1.0
+	ammo_l.anchor_top = 0.5
+	ammo_l.anchor_bottom = 0.5
+	ammo_l.offset_top = 11
+	ammo_l.offset_bottom = 27
+	ammo_l.visible = false
+	btn_vur.add_child(ammo_l)
 	vur_dur = Control.new()
 	vur_dur.set_anchors_preset(Control.PRESET_FULL_RECT)
 	vur_dur.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -1569,8 +1567,7 @@ func _arayuz_kur() -> void:
 			return
 		var f: float = clampf(float(t.dur) / mx, 0.0, 1.0)
 		var c := vur_dur.size / 2.0
-		var r: float = vur_dur.size.x / 2.0 - 3.0
-		vur_dur.draw_arc(c, r, 0, TAU, 48, Color(1, 1, 1, 0.12), 3.0)
+		var r: float = 37.0
 		vur_dur.draw_arc(c, r, -PI / 2, -PI / 2 + f * TAU, 48, Color("#9cb84a") if f > 0.3 else Color("#e0483a"), 3.0))
 	btn_vur.add_child(vur_dur)
 	if Oturum.ayar.sol:
@@ -1646,13 +1643,13 @@ func _ekran() -> Vector2:
 func _joy_eve() -> void:
 	var e := _ekran()
 	joy_x0 = (e.x - 63) if Oturum.ayar.sol else 63.0
-	joy_y0 = e.y - 134
+	joy_y0 = e.y - 126
 	_joy_ciz(0, 0)
 
 
 func _joy_ciz(dx: float, dy: float) -> void:
 	stick.position = Vector2(joy_x0 - 59, joy_y0 - 59)
-	knob.position = Vector2(joy_x0 - 25 + dx, joy_y0 - 25 + dy)
+	knob.position = Vector2(joy_x0 - 27 + dx, joy_y0 - 27 + dy)
 
 
 var _joy_bos := 0.0
@@ -1730,7 +1727,7 @@ func _unhandled_input(ev: InputEvent) -> void:
 			_joy_eve()
 	elif ev is InputEventScreenDrag and joy_on and ev.index == joy_id:
 		var d: Vector2 = ev.position - Vector2(joy_x0, joy_y0)
-		var mx := 48.0
+		var mx := 52.0
 		if d.length() > mx:
 			d = d * (mx / d.length())
 		joy_dx = d.x / mx
@@ -2032,6 +2029,7 @@ func dg_goster() -> void:
 	var mq := tut_gorev()
 	if bolge == "ogretici":
 		dg_chip.offset_left = -210
+		_dg_zemin(true)
 		dg_chip.text = (str(mq.t).replace("ÖĞRETİCİ ", "") + "\n" + str(mq.h)) if not mq.is_empty() else "Serbest deneme"
 		dg_chip.add_theme_color_override("font_color", Color("#f0d9a0"))
 		return
@@ -2039,15 +2037,35 @@ func dg_goster() -> void:
 		mq = ana_gorev()
 	var gunluk := "Günlük hedef: %s %s" % [g.t, "✓" if int(d.ok) == 1 else "%d/%d" % [int(d.p), int(g.n)]]
 	if mq.is_empty():
-		dg_chip.text = "GÖREVLER\n" + gunluk
+		dg_chip.text = gunluk
 	else:
 		var ad := str(mq.t).replace("ÖĞRETİCİ ", "")
-		dg_chip.text = "GÖREVLER\n" + ad + (("\n" + str(mq.h) + "\n" + gunluk) if dg_acik else "")
+		var uz := ""
+		var hd: Vector2 = ana_hedef() if not ic else Vector2.INF
+		if hd != Vector2.INF:
+			uz = " · %d m" % roundi(Vector2(hd.x - px, hd.y - pz).length())
+		dg_chip.text = ad + uz + (("\n" + str(mq.h) + "\n" + gunluk) if dg_acik else "")
+	_dg_zemin(dg_acik)
 	dg_chip.add_theme_color_override("font_color", Color("#9ad07a") if int(d.ok) == 1 and mq.is_empty() else KREM_Y)
 
 
 var dg_acik := false
+var _dg_t := 0.0
 const KREM_Y := Color("#f1e8d6")
+
+
+## Kapalıyken yalnız yazı, dokununca koyu kutuda ayrıntı
+func _dg_zemin(acik: bool) -> void:
+	if dg_chip.has_meta("zm") and dg_chip.get_meta("zm") == acik:
+		return
+	dg_chip.set_meta("zm", acik)
+	dg_chip.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT if acik else HORIZONTAL_ALIGNMENT_RIGHT
+	var sb := StyleBoxFlat.new()
+	sb.bg_color = Color(0.125, 0.11, 0.086, 0.82 if acik else 0.0)
+	sb.border_color = Color("#8d6b47", 1.0 if acik else 0.0)
+	sb.set_border_width_all(2)
+	sb.set_content_margin_all(6)
+	dg_chip.add_theme_stylebox_override("normal", sb)
 
 
 func _dg_kur() -> void:
@@ -2055,26 +2073,16 @@ func _dg_kur() -> void:
 	hud.engel_kutu = dg_chip
 	dg_chip.anchor_left = 1.0
 	dg_chip.anchor_right = 1.0
-	dg_chip.offset_left = -138
-	dg_chip.offset_right = -10
-	dg_chip.modulate.a = 0.85
+	dg_chip.offset_left = -200
+	dg_chip.offset_right = -6
 	dg_chip.mouse_filter = Control.MOUSE_FILTER_STOP
 	dg_chip.gui_input.connect(func(e: InputEvent) -> void:
 		if (e is InputEventScreenTouch and e.pressed) or (e is InputEventMouseButton and e.pressed):
 			dg_acik = not dg_acik
 			dg_goster())
-	dg_chip.offset_top = 192
+	dg_chip.offset_top = 88
 	dg_chip.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	dg_chip.add_theme_font_size_override("font_size", 11)
-	var sbx := StyleBoxFlat.new()
-	sbx.bg_color = Color(0.125, 0.11, 0.086, 0.7)
-	sbx.border_color = Color("#f0b04a")
-	sbx.border_width_left = 3
-	sbx.content_margin_left = 10
-	sbx.content_margin_right = 8
-	sbx.content_margin_top = 5
-	sbx.content_margin_bottom = 5
-	dg_chip.add_theme_stylebox_override("normal", sbx)
 	hud.kok.add_child(dg_chip)
 	dg_goster()
 	var tm := Timer.new()
@@ -2971,9 +2979,9 @@ func _ates(dmg: float) -> void:
 			Ses.cal("reload", 1.0)
 			bekleme = 0.8
 			return
-		ipucu("Mermi bitti.")
 		Ses.cal("bos", 1.0)
-		bekleme = 0.4
+		bekleme = 0.35
+		_yakina_gec("Mermi bitti.")
 		return
 	mag -= 1
 	sarsinti = maxf(sarsinti, 0.045)
@@ -3001,6 +3009,19 @@ var yakit := 0
 var basinc := 100.0
 
 
+## Cephane bitince eldeki en güçlü yakın dövüş aletine, yoksa yumruğa geçer
+func _yakina_gec(neden: String) -> void:
+	var en := 0
+	for i in aletler.size():
+		var A: Dictionary = ALETLER[aletler[i].id]
+		if A.has("gun") or A.has("rng") or A.has("rod") or aletler[i].id == "mizrak":   # mızrak fırlatılır
+			continue
+		if float(A.dmg) > float(ALETLER[aletler[en].id].dmg):
+			en = i
+	alet_i = en
+	ipucu("%s %s" % [neden, "Yumruğa geçtin." if aletler[en].id == "el" else "%s eline alındı." % str(ALETLER[aletler[en].id].n)])
+
+
 func _menzilli(T: Dictionary, tid: String) -> void:
 	if enerji < 4:
 		ipucu("Çok yorgunsun.")
@@ -3011,8 +3032,8 @@ func _menzilli(T: Dictionary, tid: String) -> void:
 	var dmg: float = float(T.dmg) * mkat
 	if T.has("zip"):
 		if int(envanter.get("zipkin", 0)) <= 0:
-			ipucu("Zıpkın bitti. Üretim: Zıpkın.")
-			bekleme = 0.5
+			bekleme = 0.35
+			_yakina_gec("Zıpkın bitti.")
 			return
 		envanter["zipkin"] -= 1
 		if envanter["zipkin"] <= 0:
@@ -3033,8 +3054,8 @@ func _menzilli(T: Dictionary, tid: String) -> void:
 		_asinma()
 	elif T.has("nail"):
 		if int(envanter.get("civi", 0)) <= 0:
-			ipucu("Çivi bitti.")
-			bekleme = 0.5
+			bekleme = 0.35
+			_yakina_gec("Çivi bitti.")
 			return
 		if basinc < 7.0:
 			ipucu("Basınç düşük. Ateşin yanında daha çabuk dolar.")
@@ -3070,7 +3091,7 @@ func _menzilli(T: Dictionary, tid: String) -> void:
 				yakit = 24
 				ipucu("Yakıt dolduruldu (1 odun).")
 			else:
-				ipucu("Yakıt yok. Odun lazım.")
+				_yakina_gec("Yakıt yok, odun lazım.")
 			bekleme = 0.5
 			return
 		yakit -= 1
@@ -3098,15 +3119,15 @@ func _ammo_guncelle() -> void:
 	if ALETLER[t.id].has("rng"):
 		var T2: Dictionary = ALETLER[t.id]
 		if T2.has("zip"):
-			ammo_l.text = "Zıpkın ×%d" % int(envanter.get("zipkin", 0))
+			ammo_l.text = "×%d" % int(envanter.get("zipkin", 0))
 		elif T2.has("nail"):
-			ammo_l.text = "Çivi %d · %%%d" % [int(envanter.get("civi", 0)), roundi(basinc)]
+			ammo_l.text = "%d · %%%d" % [int(envanter.get("civi", 0)), roundi(basinc)]
 		else:
-			ammo_l.text = "Yakıt %d · %d odun" % [yakit, int(envanter.get("odun", 0))]
+			ammo_l.text = "%d · %d odun" % [yakit, int(envanter.get("odun", 0))]
 		ammo_l.visible = true
 		return
 	if ALETLER[t.id].has("gun"):
-		ammo_l.text = "%d / %d" % [mag, int(envanter.get("sarjor", 0)) * 8 + int(envanter.get("mermi", 0))]
+		ammo_l.text = "%d/%d" % [mag, int(envanter.get("sarjor", 0)) * 8 + int(envanter.get("mermi", 0))]
 		ammo_l.visible = true
 	else:
 		ammo_l.visible = false
@@ -4122,6 +4143,12 @@ func _vur_ikon() -> void:
 	_vur_son = imza
 	var ik: Texture2D = ESYAVERI.ikon(str(t.id))
 	vur_ic.texture = ik if ik != null and t.id != "el" else _doku("el")
+	var ib := 21.0 if t.id == "el" else 25.0   # silahta altta mermi yazısına yer kalsın
+	var iy := -7.0 if ALETLER[t.id].has("rng") or ALETLER[t.id].has("gun") else 0.0
+	vur_ic.offset_left = -ib
+	vur_ic.offset_right = ib
+	vur_ic.offset_top = -ib + iy
+	vur_ic.offset_bottom = ib + iy
 	vur_ad.text = "" if t.id == "el" else str(ESYAVERI.ALET[t.id].n)
 	vur_dur.queue_redraw()
 
@@ -4368,7 +4395,7 @@ func _process(delta: float) -> void:
 			liste.append([yl2.name if yl2.name != null else "Kutu", Vector3(yl2.x, 0.9, yl2.z)])
 	_ammo_guncelle()
 	hud.isimler(liste)
-	btn_el.texture_normal = _doku("hand_on" if yakin else "hand")
+	btn_el.texture_normal = _doku("hud/el_on" if yakin else "hud/el")
 	el_yazi.visible = yakin != null
 	hud.statlar(can, can_max(), enerji, aclik, su)
 	hud.seviye(lvl, xp, gereken_xp(lvl))

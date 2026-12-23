@@ -60,15 +60,16 @@ class BarCiz extends Control:
 	var renk := Color.WHITE
 	func _draw() -> void:
 		var w := size.x
-		draw_rect(Rect2(0, 0, w, 8), Color("#14110d"))
-		var iw := (w - 4) * clampf(oran, 0, 1)
+		var az := oran <= 0.25
+		var yan := az and fmod(Time.get_ticks_msec() / 1000.0, 0.9) < 0.45   # azalınca yanıp söner
+		draw_rect(Rect2(0, 0, w, 10), Color("#ff5a3c") if yan else Color("#1f1a17"))
+		draw_rect(Rect2(2, 2, w - 4, 6), Color("#3b281b"))
+		var iw := 2.0 * ceilf((w - 4) * clampf(oran, 0, 1) / 2.0)
 		if iw > 0:
-			draw_rect(Rect2(2, 2, iw, 4), renk)
-			draw_rect(Rect2(2, 2, iw, 1), Color(1, 1, 1, 0.3))
-		var x := 2.0 + 4.0
-		while x < w - 2:
-			draw_rect(Rect2(x, 2, 1, 4), Color(0.078, 0.067, 0.051, 0.8))
-			x += 5.0
+			var r := Color("#ff5a3c") if az else renk
+			draw_rect(Rect2(2, 2, iw, 6), r)
+			draw_rect(Rect2(2, 2, iw, 2), r.lightened(0.25))
+			draw_rect(Rect2(2, 6, iw, 2), r.darkened(0.3))
 
 
 func _ready() -> void:
@@ -85,118 +86,100 @@ func _ready() -> void:
 	ipucu.anchor_right = 0.9
 	ipucu.anchor_top = 1
 	ipucu.anchor_bottom = 1
-	ipucu.offset_top = -262 - 40   # joystick ve vuruş düğmesinin üstünde
-	ipucu.offset_bottom = -262
+	ipucu.offset_top = -240 - 40   # joystick ve vuruş düğmesinin üstünde
+	ipucu.offset_bottom = -240
 	ipucu.vertical_alignment = VERTICAL_ALIGNMENT_BOTTOM
 	ipucu.add_theme_constant_override("shadow_outline_size", 6)
 	kok.add_child(ipucu)
 	_duyuru_kur()
 
 
+static func parca(ad: String) -> Texture2D:
+	return load("res://varliklar/arayuz/hud/%s.png" % ad)
+
+
+## Tahta HUD parçası: 2x çizilir
+static func resim(ad: String, x := 0.0, y := 0.0) -> TextureRect:
+	var t := TextureRect.new()
+	t.texture = parca(ad)
+	t.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	t.position = Vector2(x, y)
+	t.size = t.texture.get_size() * 2.0
+	t.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	return t
+
+
+const UST := 10.0      # üst sıranın ekran kenarına uzaklığı
+var _rakam := false    # şeride dokununca değerler sayıyla da yazılır
+var _durum_k: Control
+var _durum_l: Array = []
+var _durum_y := ""
+var _durum_t := 0.0
+
+
+## Sol üst: tek tahta şeritte can, enerji, açlık, susuzluk
 func _stat_seridi() -> void:
-	var p := PanelContainer.new()
-	var sb := StyleBoxFlat.new()
-	sb.bg_color = Color(32 / 255.0, 28 / 255.0, 22 / 255.0, 0.7)
-	sb.border_color = Color(120 / 255.0, 108 / 255.0, 84 / 255.0, 0.55)
-	sb.set_border_width_all(2)
-	sb.expand_margin_left = 2
-	sb.expand_margin_right = 2
-	sb.expand_margin_top = 2
-	sb.expand_margin_bottom = 2
-	sb.shadow_color = Color("#14110d")
-	sb.shadow_size = 2
-	sb.content_margin_left = 9
-	sb.content_margin_right = 9
-	sb.content_margin_top = 5
-	sb.content_margin_bottom = 5
-	p.add_theme_stylebox_override("panel", sb)
-	p.anchor_left = 0
-	p.anchor_right = 1
-	p.anchor_top = 1
-	p.anchor_bottom = 1
-	p.offset_left = 8
-	p.offset_right = -8
-	p.offset_top = -4 - 24
-	p.offset_bottom = -4
-	p.modulate.a = 0.85
-	p.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	kok.add_child(p)
-	var gx := Button.new()
-	gx.text = "×"
-	gx.focus_mode = Control.FOCUS_NONE
-	gx.flat = true
-	gx.add_theme_font_size_override("font_size", 14)
-	gx.add_theme_color_override("font_color", Color("#f5dfae"))
-	gx.anchor_left = 1.0
-	gx.anchor_right = 1.0
-	gx.anchor_top = 1.0
-	gx.anchor_bottom = 1.0
-	gx.offset_left = -34
-	gx.offset_right = -8
-	gx.offset_top = -48
-	gx.offset_bottom = -26
-	kok.add_child(gx)
-	var kalp := Button.new()
-	kalp.text = "♥"
-	kalp.focus_mode = Control.FOCUS_NONE
-	kalp.add_theme_font_size_override("font_size", 13)
-	kalp.add_theme_color_override("font_color", Color("#e0483a"))
-	var ks := UI_KUTU.kutu(Color(0.12, 0.1, 0.07, 0.85), Color("#786c54"), 2)
-	for n in ["normal", "hover", "pressed", "focus"]:
-		kalp.add_theme_stylebox_override(n, ks)
-	kalp.anchor_top = 1.0
-	kalp.anchor_bottom = 1.0
-	kalp.offset_left = 8
-	kalp.offset_right = 36
-	kalp.offset_top = -32
-	kalp.offset_bottom = -6
-	kalp.visible = false
-	kok.add_child(kalp)
-	gx.pressed.connect(func() -> void:
-		p.visible = false
-		gx.visible = false
-		kalp.visible = true)
-	kalp.pressed.connect(func() -> void:
-		p.visible = true
-		gx.visible = true
-		kalp.visible = false)
-	var h := HBoxContainer.new()
-	h.add_theme_constant_override("separation", 9)
-	h.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	p.add_child(h)
-	for s in [["can", "#e0483a"], ["enerji", "#e8d34a"], ["aclik", "#d98a3a"], ["susuzluk", "#4c9ad8"]]:
-		var st := HBoxContainer.new()
-		st.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		st.add_theme_constant_override("separation", 4)
-		st.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		h.add_child(st)
-		var ic := TextureRect.new()
-		ic.texture = load("res://varliklar/arayuz/st_%s.png" % s[0])
-		ic.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-		ic.custom_minimum_size = Vector2(14, 14)
-		ic.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-		ic.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		st.add_child(ic)
+	var s := resim("serit", 8, UST)
+	s.mouse_filter = Control.MOUSE_FILTER_STOP
+	kok.add_child(s)
+	var i := 0
+	for q in [["can", "can", "#d8402f"], ["enerji", "enerji", "#e8b93a"], ["aclik", "aclik", "#cf8a45"], ["susuzluk", "su", "#3f9ad8"]]:
+		var x := 4.0 + i * 52.0
+		var ic := resim("ic_" + q[1], x, 3)
+		s.add_child(ic)
 		var b := BarCiz.new()
-		b.renk = Color(s[1])
-		b.custom_minimum_size = Vector2(10, 8)
-		b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		b.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+		b.renk = Color(q[2])
+		b.position = Vector2(x + 20, 8)
+		b.size = Vector2(30, 10)
 		b.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		st.add_child(b)
-		stat_bar[s[0]] = b
-		var v := Label.new()
-		v.add_theme_font_override("font", piksel_tipi())
-		v.add_theme_font_size_override("font_size", 9)
-		v.add_theme_color_override("font_color", YAZI_RENK)
-		v.add_theme_color_override("font_shadow_color", Color("#14110d"))
-		v.add_theme_constant_override("shadow_offset_y", 1)
-		v.custom_minimum_size = Vector2(18, 0)
-		v.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
-		v.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-		v.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		st.add_child(v)
-		stat_yazi[s[0]] = v
+		s.add_child(b)
+		s.move_child(ic, -1)
+		stat_bar[q[0]] = b
+		var v := etiket(11, 900)
+		v.position = Vector2(x + 8, 24)
+		v.size = Vector2(42, 14)
+		v.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		v.visible = false
+		s.add_child(v)
+		stat_yazi[q[0]] = v
+		i += 1
+	s.gui_input.connect(func(e: InputEvent) -> void:
+		if (e is InputEventMouseButton and e.pressed) or (e is InputEventScreenTouch and e.pressed and not Input.is_emulating_mouse_from_touch()):
+			_rakam = not _rakam
+			for l in stat_yazi.values():
+				l.visible = _rakam)
+	_durum_k = Control.new()
+	_durum_k.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	kok.add_child(_durum_k)
+
+
+## Durum simgeleri (kanama, soğuk, ıslak...). Yeni başlayanın adı birkaç saniye yanında yazar.
+const DURUM := {"KANIYOR": "kan", "DONUYOR": "don", "SOĞUK": "soguk", "YAĞMUR": "yagmur", "ISLAK": "islak", "UYKUSUZ": "uyku", "ZEHİRLİ": "zehir"}
+
+
+func durumlar(l: Array) -> void:
+	_durum_k.position = Vector2(10, UST + (42 if _rakam else 29))
+	if l == _durum_l and (_durum_t > 0.0 or _durum_y == ""):
+		return
+	if l != _durum_l:
+		for k in l:
+			if not _durum_l.has(k) and k != "YAĞMUR":
+				_durum_y = k
+				_durum_t = 4.0
+	if _durum_t <= 0.0 or not l.has(_durum_y):
+		_durum_y = ""
+	_durum_l = l.duplicate()
+	for c in _durum_k.get_children():
+		c.queue_free()
+	var x := 0.0
+	for k in l:
+		_durum_k.add_child(resim("d_" + str(DURUM.get(k, "kan")), x, 0))
+		x += 26.0
+	if _durum_y != "":
+		var y := etiket(11, 800, Color("#ffb08a") if _durum_y in ["KANIYOR", "DONUYOR", "ZEHİRLİ"] else YAZI_RENK)
+		y.text = _durum_y
+		y.position = Vector2(x + 2, 3)
+		_durum_k.add_child(y)
 
 
 func _xp_cubugu() -> void:
@@ -220,13 +203,13 @@ func _xp_cubugu() -> void:
 	xp_dolu.size = Vector2(0, 4)
 	xp_dolu.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	kok.add_child(xp_dolu)
-	xp_yazi = Label.new()
-	xp_yazi.add_theme_font_override("font", piksel_tipi())
-	xp_yazi.add_theme_font_size_override("font_size", 11)
-	xp_yazi.add_theme_color_override("font_color", Color("#f0b04a"))
-	xp_yazi.add_theme_color_override("font_shadow_color", Color(0, 0, 0, 0.9))
-	xp_yazi.add_theme_constant_override("shadow_offset_y", 1)
-	xp_yazi.position = Vector2(10, 8)
+	xp_yazi = etiket(11, 900, Color("#f0c86a"))
+	xp_yazi.anchor_left = 1.0
+	xp_yazi.anchor_right = 1.0
+	xp_yazi.offset_left = -137
+	xp_yazi.offset_right = -77
+	xp_yazi.offset_top = UST + 27
+	xp_yazi.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	xp_yazi.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	kok.add_child(xp_yazi)
 	nz_k = Control.new()
@@ -331,7 +314,7 @@ func statlar(can: float, can_max: float, enerji: float, aclik: float, su: float)
 	for b in stat_bar.values():
 		b.queue_redraw()
 	stat_yazi.can.text = str(ceili(can))
-	stat_yazi.enerji.text = ""
+	stat_yazi.enerji.text = str(ceili(enerji))
 	stat_yazi.aclik.text = str(ceili(aclik))
 	stat_yazi.susuzluk.text = str(ceili(su))
 	for k in ["aclik", "susuzluk"]:
@@ -342,7 +325,7 @@ func statlar(can: float, can_max: float, enerji: float, aclik: float, su: float)
 func seviye(lvl: int, xp: int, gereken: int) -> void:
 	var w := get_viewport().get_visible_rect().size.x
 	xp_dolu.size = Vector2(w * float(xp) / gereken, 4)
-	xp_yazi.text = "SV %d · %d/%d XP" % [lvl, xp, gereken]
+	xp_yazi.text = "SV %d" % lvl
 
 
 func ipucu_goster(s: String) -> void:
@@ -370,7 +353,8 @@ func yukselen(x: float, z: float, yazi: String, renk: Color, y := 1.6) -> void:
 
 func _process(dt: float) -> void:
 	if engel_kutu != null:   # duyuru açıkken görev kutusu altına karışmasın
-		engel_kutu.modulate.a = move_toward(engel_kutu.modulate.a, 0.0 if duyuru_t > 0.0 else 0.85, dt * 5.0)
+		engel_kutu.modulate.a = move_toward(engel_kutu.modulate.a, 0.0 if duyuru_t > 0.0 else 1.0, dt * 5.0)
+	_durum_t = maxf(0.0, _durum_t - dt)
 	if ipucu_t > 0:
 		ipucu_t -= dt
 		if ipucu_t <= 0:
@@ -380,7 +364,7 @@ func _process(dt: float) -> void:
 		var w := get_viewport().get_visible_rect().size.x
 		duyuru_alt.custom_minimum_size.x = minf(w * 0.64 - 20, maxf(140, duyuru_alt.text.length() * 4.6))
 		duyuru_kutu.reset_size()
-		duyuru_kutu.position = Vector2((w - duyuru_kutu.size.x) / 2, 192)
+		duyuru_kutu.position = Vector2((w - duyuru_kutu.size.x) / 2, 150)
 		duyuru_kutu.modulate.a = 0.92 * minf(1.0, duyuru_t / 0.35)
 	else:
 		duyuru_kutu.modulate.a = 0
