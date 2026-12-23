@@ -292,7 +292,7 @@ func _ready() -> void:
 		envanter["bandaj"] = 1
 		hud.duyur("Öğretici alanı", "Adım adım görevleri tamamla.", 3.0)
 	if Oturum.giris:
-		_hizli_basla()   # helikopter sahnesi kaldırıldı; oyun doğrudan başlar
+		_hizli_basla()
 	if "--shot" in args:
 		_ekran_karesi = 40
 	for a in args:
@@ -1429,18 +1429,13 @@ func _golge_mat(a: float) -> ShaderMaterial:
 	return m
 
 
-## Helikopter girişi yerine: aynı başlangıç ekipmanı ve ipuçlarıyla doğrudan oyuna başla
+## Yeni oyun: uçuş konuşması, halatla iniş, sonra oyun
 func _hizli_basla() -> void:
 	Oturum.giris = false
-	if ResourceLoader.exists("res://varliklar/heli/heli_1.glb"):
-		heli_sahne = preload("res://kodlar/heli_giris.gd").new()
-		heli_sahne.kur(self)
 	fx = 0.0
 	fz = 1.0
-	var j: Dictionary = Oturum.meslek()
 	aletler.append({"id": "tabanca", "dur": 0.0})
 	alet_i = aletler.size() - 1
-	pusu_yon.basla()
 	envanter["sarjor"] = 1
 	mag = 8   # tabanca dolu gelsin
 	get_tree().create_timer(2.6).timeout.connect(func() -> void: ipucu("Tabanca: 2 şarjör. Zombilere ateş et!"))

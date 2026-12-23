@@ -246,6 +246,9 @@ const TESTLER := [
 		["g169", "Kamp dersi: Cemal Amca’dan sonra Ali sapan yaptırıyor, 3 teneke vuruluyor (kampın güneyi)"],
 		["g170", "Kamp dersi devamı: Murat ağ ve kapak veriyor, güney kapısı önünde ikisi de denenince bitiyor"],
 		["g171", "Ali’ye “Şimdi olmaz” deyince ana görev beklemeden köprüye geçiyor, Ali’yle takas hâlâ yapılıyor"],
+		["g172", "Yeni hikâye: Ramo telsizde araç vermiyor; helikopterde pilot Rasim ile konuşma var, GEÇ düğmesi çalışıyor"],
+		["g173", "İniş alanı: Rasim gidince, dalga bitince, ayak izlerine ve patikaya gelince kısa yazılar çıkıyor"],
+		["g174", "Murat’la ilk konuşma yeni; ayak izini gördüysen “Senin miydi?” diye soruyorsun"],
 	["g11", "Baraka, yatak, tezgâh, çit, kamp ateşi yeni voxel modelleriyle görünüyor"],
 	]],
 	["Kayıt", [

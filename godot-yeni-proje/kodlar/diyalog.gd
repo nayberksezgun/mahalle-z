@@ -110,6 +110,8 @@ func _portre(ad: String) -> Texture2D:
 				f = str(n.get("yuz", ""))
 	if f == "" and ad == "MURAT":
 		f = "murat_e"
+	elif ad == "RASİM":
+		f = "rasim_e"
 	var yol := "res://varliklar/arayuz/yuz/%s.png" % f
 	return load(yol) if f != "" and ResourceLoader.exists(yol) else null
 

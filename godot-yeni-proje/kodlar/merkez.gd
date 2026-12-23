@@ -5,15 +5,13 @@ const HUD := preload("res://kodlar/hud.gd")
 
 const SATIRLAR := [
 	["sys", "> Bağlantı kuruluyor…"], ["sys", "> Hat doğrulandı. Kayıt: KAPALI."], ["", ""],
-	["m", "HERMES-1: Hermes-1’den helikoptere. Ben Albay Ramo. Ne kadar kaldı?"],
-	["s", "SEN: Vardık. Halat için onay bekliyorum."],
-	["m", "HERMES-1: Unutma; devlet kırk bir gün önce Sessiz Vadi’nin üstünü çizdi. Atlas da o karantinanın içinde bırakıldı."],
-	["s", "SEN: Onu orada ölüme terk ettiniz."],
-	["m", "HERMES-1: Anlaşmamızı biliyorsun. Ana Merkez Laboratuvarı’ndaki o belgeleri bana getirirsen, Atlas’ı içeriden çıkarmana göz yumarım."],
-	["s", "SEN: İçeride hayatta kalanlar var."],
-	["m", "HERMES-1: O yüzden Hermes geçmişini unutacaksın. Senin için tek gerçek var: kardeşini arayan sıradan bir sivil."],
-	["m", "HERMES-1: Resmi sicilin bu gece sistemden silindi. Vadi’de seni tanıyacakları sivil kimliği şimdi oluştur."],
-	["m", "HERMES-1: Bu hat hiç açılmadı."],
+	["m", "HERMES-1: Ben Albay Ramo. Bu hat kayıtta değil."],
+	["s", "SEN: Kardeşim kırk bir gündür o vadide. Bir ekip gönderin."],
+	["m", "HERMES-1: Vadi haritadan silindi. Üstünden devletin tek bir uçağı bile geçmez."],
+	["s", "SEN: O zaman ben giderim."],
+	["m", "HERMES-1: Gidersen seni tanımam. Aracını kendin bulursun, silah da götürmezsin."],
+	["m", "HERMES-1: Atlas, Ana Merkez’deki belgelerin peşindeydi. Onları bana getir, kardeşini çıkarmana göz yumarım."],
+	["m", "HERMES-1: Sicilin bu gece siliniyor. Orada kim olacağını sen yaz."],
 	["", ""], ["sys", "> Sicilini doğrulamak için dosyanı tamamla."], ["sys", "> [HAT KAPANDI!]"],
 ]
 const RENK := {"sys": "#7a8a6a", "m": "#f4e6b4", "s": "#a9d3ff", "": "#e8d9a8"}
@@ -34,7 +32,7 @@ var bas := 0.0
 var basili := false
 var bitis := false
 var kapandi := false
-var sinyal: Label
+var sinyal: Control
 var sg_t := 0.0
 
 
@@ -78,16 +76,18 @@ func _ready() -> void:
 	baslik.add_theme_font_size_override("font_size", 11)
 	baslik.add_theme_color_override("font_color", Color("#8a7a52"))
 	add_child(baslik)
-	sinyal = Label.new()
-	sinyal.text = "▂▄▆█"
+	sinyal = Control.new()   # çekim çubukları (yazı tipinde karşılığı yok, çiziliyor)
 	sinyal.anchor_left = 1.0
 	sinyal.anchor_right = 1.0
-	sinyal.offset_left = -90
+	sinyal.offset_left = -56
 	sinyal.offset_right = -26
-	sinyal.offset_top = 20
-	sinyal.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
-	sinyal.add_theme_font_size_override("font_size", 11)
-	sinyal.add_theme_color_override("font_color", Color("#8a7a52"))
+	sinyal.offset_top = 21
+	sinyal.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	sinyal.draw.connect(func() -> void:
+		var son: int = [12, 10, 9, 12][int(sg_t / 0.42) % 4]
+		var b := [3, 6, 9 if int(sg_t / 0.42) % 4 != 2 else 7, son]
+		for k in 4:
+			sinyal.draw_rect(Rect2(k * 7, 12 - b[k], 5, b[k]), Color("#8a7a52")))
 	add_child(sinyal)
 	gec = Button.new()
 	gec.text = "GEÇ › (basılı tut)"
@@ -134,7 +134,7 @@ func _process(dt: float) -> void:
 	if kapandi:
 		return
 	sg_t += dt
-	sinyal.text = ["▂▄▆█", "▂▄▆▇", "▂▄▅▇", "▂▄▆█"][int(sg_t / 0.42) % 4]
+	sinyal.queue_redraw()
 	if basili:
 		bas += dt
 		dolgu.size.x = minf(bas / 0.9, 1.0) * (gec.size.x - 2)

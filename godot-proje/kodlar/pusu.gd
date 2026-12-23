@@ -178,14 +178,18 @@ func kare(dt: float) -> void:
 func _konus() -> void:
 	var pn: String = str(Oturum.ad).to_upper()
 	var L := [
-		["MURAT", "Helikopter sesini duyunca bizi kurtarmaya geldiler sandım! Bu vadiye sıkışıp kaldık, kimse gelmiyordu."],
-		["MURAT", "Ama sen tek başınaymışsın. Yaşıyorsun, o yeter. Rotor sesi kampa kadar geldi, bütün zombiler buraya aktı."],
-		[pn, "İnişte etrafımı sardılar. Zor kurtuldum."],
-		["MURAT", "Kimsin sen? Nereden geldin?"],
-		[pn, "Kardeşim Atlas bu vadide kayboldu. Bir pilota yalvardım, beni helikopterle buraya bıraktı. Onu arıyorum."],
-		["MURAT", "Atlas mı… Bilmiyorum. Ama kız kardeşim Elif de kayıp. Annem kuzeydeki kampta."],
-		["MURAT", "Birlikte gidelim, yalnız bırakmam seni. Al şu mızrağı, Elif’i ararken lazım olur."],
+		["MURAT", "Rotor sesini duyunca kurtarmaya geldiler sandım."],
+		[pn, "Kimse gelmiyor. Bir pilota para verdim, yalvardım, beni bıraktı."],
+		["MURAT", "Yaşıyorsun, o yeter. Rotor sesi kampa kadar geldi, bütün zombiler buraya aktı. Neden geldin ki buraya?"],
+		[pn, "Kardeşim Atlas bu vadide kayboldu. Onu arıyorum."],
+		["MURAT", "Atlas mı… Bilmiyorum. Annem kuzeydeki kampta, belki o bilir."],
 	]
+	if o._bayrak.has("izSoz"):   # iniş alanındaki izleri gördüyse
+		L.append([pn, "Aşağıdaki açıklıkta ayak izi gördüm. Senin miydi?"])
+		L.append(["MURAT", "Benim. Kardeşim Elif kayıp, üç gecedir onu arıyorum."])
+	else:
+		L.append(["MURAT", "Benim de kardeşim kayıp. Elif. Üç gecedir onu arıyorum, aşağıdaki açıklığa kadar indim."])
+	L.append(["MURAT", "Birlikte gidelim, yalnız bırakmam seni. Al şu mızrağı, Elif’i ararken lazım olur."])
 	o.get_tree().paused = true
 	o.npc_yon.dlg.dizi(L, func() -> void:
 		o._bayrak["murF"] = 1

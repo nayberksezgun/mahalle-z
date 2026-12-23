@@ -300,7 +300,7 @@ func _ready() -> void:
 		envanter["bandaj"] = 1
 		hud.duyur("Öğretici alanı", "Adım adım görevleri tamamla.", 3.0)
 	if Oturum.giris:
-		_hizli_basla()   # helikopter sahnesi kaldırıldı; oyun doğrudan başlar
+		_hizli_basla()
 	if "--shot" in args:
 		_ekran_karesi = 40 if not "--gec" in args else 24
 	for a in args:
@@ -1437,24 +1437,32 @@ func _golge_mat(a: float) -> ShaderMaterial:
 	return m
 
 
-## Helikopter girişi yerine: aynı başlangıç ekipmanı ve ipuçlarıyla doğrudan oyuna başla
+## Yeni oyun: uçuş konuşması, halatla iniş, sonra oyun
 func _hizli_basla() -> void:
 	Oturum.giris = false
+	fx = 0.0
+	fz = 1.0
+	aletler.append({"id": "tabanca", "dur": 0.0})
+	alet_i = aletler.size() - 1
+	envanter["sarjor"] = 1
+	mag = 8   # tabanca dolu gelsin
+	if DisplayServer.get_name() == "headless" and not "--ucus" in OS.get_cmdline_user_args():   # testler konuşmayı beklemesin
+		_inis_basla()
+	else:
+		preload("res://kodlar/ucus.gd").new().kur(self, _inis_basla)
+
+
+func _inis_basla() -> void:
 	if ResourceLoader.exists("res://varliklar/heli/heli_1.glb"):
 		heli_sahne = preload("res://kodlar/heli_giris.gd").new()
 		heli_sahne.kur(self)
-	fx = 0.0
-	fz = 1.0
-	var j: Dictionary = Oturum.meslek()
-	aletler.append({"id": "tabanca", "dur": 0.0})
-	alet_i = aletler.size() - 1
 	pusu_yon.basla()
-	envanter["sarjor"] = 1
-	mag = 8   # tabanca dolu gelsin
-	get_tree().create_timer(0.7).timeout.connect(func() -> void: ipucu("Vadi… Telsiz sustu. Önce hayatta kalmalıyım."))
-	get_tree().create_timer(2.6).timeout.connect(func() -> void: ipucu("Tabanca: 2 şarjör. Zombilere ateş et!"))
-	get_tree().create_timer(9.3).timeout.connect(func() -> void: hud.duyur("%s · %s" % [j.n, j.ab], j.abd, 3.2))
-	get_tree().create_timer(8.0).timeout.connect(func() -> void: ipucu("Kuzeyde duman gördüm. Sağ kalanlar orada olabilir; önce onlara sor."))
+	inis_yon.baslat()
+	var j: Dictionary = Oturum.meslek()
+	var son := func(sn: float, f: Callable) -> void:   # oyun duraklarsa beklesin
+		get_tree().create_timer(sn, false).timeout.connect(f)
+	son.call(5.6, func() -> void: ipucu("Rasim gitti. Sesini duyan ne varsa buraya geliyor."))
+	son.call(16.0, func() -> void: hud.duyur("%s · %s" % [j.n, j.ab], j.abd, 3.2))
 
 
 func _oyuncu_kur() -> void:

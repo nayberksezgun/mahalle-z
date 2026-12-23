@@ -9,6 +9,8 @@ var _t := 0.0
 var _cikti := false
 var _uyari := 0.0
 var _durum := -1
+var _sus := 3.0       # yazılar üst üste binmesin
+var _izler: PackedVector2Array = []   # ayak izi yolu: yanına gelince fark edilir
 
 
 func kur(oyun: Node3D) -> void:
@@ -16,6 +18,11 @@ func kur(oyun: Node3D) -> void:
 	if o.bolge == "inis":
 		o.tod = GECE
 		_iz_kur.call_deferred()
+
+
+## İniş sahnesi başladı: dalga sayacı buradan işler
+func baslat() -> void:
+	_t = 0.0
 
 
 func _balta() -> bool:
@@ -35,7 +42,10 @@ func _dalga() -> void:
 	for p in o.veri.get("dalga", []):
 		var q: Dictionary = o.zombi_yon.yarat(float(p[0]), float(p[1]), 5.0)
 		q["ch"] = true
-	o.ipucu("Rotor sesi onları uyandırdı. Geliyorlar!")
+	o.ipucu("Geliyorlar!")
+	get_tree().create_timer(2.6, false).timeout.connect(func() -> void:
+		if o._alet_var("tabanca"):
+			o.ipucu("Tabanca dolu, bir de yedek şarjör var. Ateş et!"))
 
 
 func kare(dt: float) -> void:
@@ -52,6 +62,17 @@ func kare(dt: float) -> void:
 			o._bayrak["inisDalga"] = 1
 			o.hud.duyur("Dalga bitti", "Şimdi kendine bir Taş Balta yap.", 3.6)
 			o.kaydet()
+			_sus = 8.5
+			get_tree().create_timer(4.2, false).timeout.connect(func() -> void: o.ipucu("Mermi bitti sayılır. Elimdeki dal ve taşla idare etmeliyim."))
+	elif _sus > 0.0:
+		_sus -= dt
+	elif not o._bayrak.has("izSoz") and _izler_yakin():
+		o._bayrak["izSoz"] = 1
+		_sus = 4.0
+		o.ipucu("Tek kişinin izi. Ormandan çıkmış, bir şey aramış.")
+	elif not o._bayrak.has("dumanSoz") and _balta() and o.pz < 6.0:
+		o._bayrak["dumanSoz"] = 1
+		o.ipucu("Kuzeyde duman var. Orada biri yaşıyor.")
 	var d := (1 if o._bayrak.has("inisDalga") else 0) + (2 if _balta() else 0)
 	if d != _durum:
 		_durum = d
@@ -67,6 +88,13 @@ func kare(dt: float) -> void:
 			if _uyari <= 0.0:
 				_uyari = 2.5
 				o.ipucu("Önce zombileri temizle." if not o._bayrak.has("inisDalga") else "Önce Taş Balta yap.")
+
+
+func _izler_yakin() -> bool:
+	for p in _izler:
+		if Vector2(p.x - o.px, p.y - o.pz).length_squared() < 2.0:
+			return true
+	return false
 
 
 ## Zombiler için yol alanı: her hücrenin oyuncuya adım uzaklığı
@@ -207,6 +235,7 @@ func _iz_kur() -> void:
 	var rng := RandomNumberGenerator.new()
 	rng.seed = int(o._bayrak["inisIz"]) * 7919 + 1
 	var yol_n := _iz_yol(rng, 1.0 if rng.randf() < 0.5 else -1.0)
+	_izler = yol_n
 	var st := SurfaceTool.new()
 	st.begin(Mesh.PRIMITIVE_TRIANGLES)
 	var kalan := 0.0
