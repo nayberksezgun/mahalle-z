@@ -6,20 +6,29 @@ const SHADER := preload("res://shaderlar/mz.gdshader")
 const ATLAS := preload("res://varliklar/atlas.png")
 
 var _mats := {}
+var _yuklu := {}
 var _meshler := {}       # ad -> Mesh (shader takılı)
 var _meshler_ham := {}   # ad -> içe aktarılmış ham Mesh
 
 
 func _ready() -> void:
 	for yol in ["res://varliklar/objeler.glb", "res://varliklar/karakter.glb", "res://varliklar/yeni_objeler.glb", "res://varliklar/cali.glb"]:
-		var sahne: Node = (load(yol) as PackedScene).instantiate()
-		for c in sahne.get_children():
-			if c is MeshInstance3D and c.mesh:
-				_meshler_ham[String(c.name)] = c.mesh
-		sahne.free()
+		glb_ekle(yol)
 	_meshler_ham["tool_tabanca"] = _tabanca_mesh()
 	_aletleri_kur()
 	_yeni_dogayi_bagla()
+
+
+## Bir GLB'deki modelleri adlarıyla ekler (bir kez)
+func glb_ekle(yol: String) -> void:
+	if _yuklu.has(yol):
+		return
+	_yuklu[yol] = 1
+	var sahne: Node = (load(yol) as PackedScene).instantiate()
+	for c in sahne.get_children():
+		if c is MeshInstance3D and c.mesh:
+			_meshler_ham[String(c.name)] = c.mesh
+	sahne.free()
 
 
 ## Tabanca: yeni, daha ince ve ayrıntılı model (namlu, sürgü, kabza, tetik koruması, nişangah)
