@@ -50,46 +50,11 @@ func _tip() -> int:
 	return 0 if r < 35.0 else (1 if r < 58.0 else (4 if r < 76.0 else (2 if r < 92.0 else 3)))
 
 
-func _kutu(n: Node3D, p: Vector3, b: Vector3, r: Color) -> void:
-	var mi := MeshInstance3D.new()
-	var bm := BoxMesh.new()
-	bm.size = b
-	mi.mesh = bm
-	mi.material_override = Modeller.mat(false, false, r)   # gece karanlıkta parlamasın
-	mi.position = p
-	n.add_child(mi)
-
-
 func _yarat(x: float, z: float, tip: int, ton: int) -> Dictionary:
 	var T: Dictionary = DOGB[tip]
 	var tn: float = [0.88, 1.0, 1.12][ton]
-	var bc := Color(T.b)
-	var b := Color(bc.r * tn, bc.g * tn, bc.b * tn)
-	var l := Color(T.l)
-	var d := Color(T.d)
-	var kok := Node3D.new()
-	var govde := Node3D.new()
-	var bas := Node3D.new()
-	var kuyruk := Node3D.new()
-	kok.add_child(govde)
-	kok.add_child(bas)
-	kok.add_child(kuyruk)
-	_kutu(govde, Vector3(0, 0.42, 0), Vector3(0.26, 0.26, 0.62), b)
-	_kutu(govde, Vector3(0, 0.3, 0.04), Vector3(0.22, 0.06, 0.4), l)
-	_kutu(bas, Vector3(0, 0.6, 0.36), Vector3(0.22, 0.22, 0.24), b)
-	_kutu(bas, Vector3(0, 0.55, 0.52), Vector3(0.13, 0.1, 0.14), l)
-	_kutu(bas, Vector3(0, 0.56, 0.6), Vector3(0.05, 0.05, 0.04), Color("#1a1a1a"))
-	_kutu(bas, Vector3(-0.1, 0.7, 0.33), Vector3(0.06, 0.12, 0.07), d)
-	_kutu(bas, Vector3(0.1, 0.7, 0.33), Vector3(0.06, 0.12, 0.07), d)
-	kuyruk.position = Vector3(0, 0.5, -0.32)
-	_kutu(kuyruk, Vector3(0, 0.08, -0.08), Vector3(0.06, 0.06, 0.22), d)
-	var bac: Array = []
-	for lg in [[-0.09, 0.22, 1.0], [0.09, 0.22, -1.0], [-0.09, -0.22, -1.0], [0.09, -0.22, 1.0]]:
-		var bn := Node3D.new()
-		bn.position = Vector3(lg[0], 0.3, lg[1])
-		_kutu(bn, Vector3(0, -0.15, 0), Vector3(0.07, 0.3, 0.07), l)
-		kok.add_child(bn)
-		bac.append([bn, lg[2]])
+	var H: Dictionary = Modeller.hayvan("kopek%d" % tip, Color(tn, tn, tn))
+	var kok: Node3D = H.kok
 	kok.scale = Vector3.ONE * float(T.sz)
 	o.add_child(kok)
 	Modeller.golge_tak(kok)
@@ -100,7 +65,7 @@ func _yarat(x: float, z: float, tip: int, ton: int) -> Dictionary:
 	o.add_child(g)
 	return {"x": x, "z": z, "fx": 0.0, "fz": 1.0, "tip": tip, "ton": ton, "trust": 0.0, "walk": randf() * 6.0, "mv": 0.0,
 		"t": randf() * 9.0, "st": "idle", "tm": 1.0 + randf() * 3.0, "tx": x, "tz": z, "wag": 0.0,
-		"kok": kok, "govde": govde, "bas": bas, "kuyruk": kuyruk, "bac": bac, "golge": g, "bite": 0.0, "ad": ""}
+		"kok": kok, "govde": H.g, "bas": H.b, "bas_y": H.by, "kuyruk": H.k, "bac": H.bac, "golge": g, "bite": 0.0, "ad": ""}
 
 
 func _git(d: Dictionary, tx: float, tz: float, sp: float, dt: float) -> void:
@@ -263,7 +228,11 @@ func _ciz(d: Dictionary, dt: float) -> void:
 	d.golge.position = Vector3(d.x, 0, d.z)
 	var bob: float = absf(sin(d.walk)) * 0.03 if d.mv > 0.0 else 0.0
 	d.govde.position.y = bob
-	d.bas.position.y = bob
+	d.bas.position.y = float(d.bas_y) + bob
+	var bk := 0.0   # başını çevirir: beklerken etrafı koklar, ısırırken öne atılır
+	if d.mv <= 0.0:
+		bk = sin(float(d.t) * 0.7) * 0.35
+	d.bas.rotation = Vector3(-0.5 if d.bite > 1.0 else (sin(d.walk * 2.0) * 0.06 if d.mv > 0.0 else 0.08 * sin(float(d.t) * 1.3)), bk, 0)
 	var sn: float = sin(d.walk) * 0.8 if d.mv > 0.0 else 0.0
 	for b in d.bac:
 		b[0].rotation.x = sn * float(b[1])

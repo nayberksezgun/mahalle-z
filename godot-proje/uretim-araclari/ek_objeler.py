@@ -161,6 +161,19 @@ def ucak():
     return v
 
 
+def hedef():
+    """atış dersi: kesik kütük ve üstündeki konserve tenekesi"""
+    a = Voxel(.05); b = Voxel(.05); K = ['#6a4a2e', '#5c3f27', '#7a5636']
+    for i in range(-5, 5):
+        for k in range(-5, 5):
+            d = math.hypot(i + .5, k + .5)
+            if d <= 4.6:
+                for j in range(12): a.put(i * .05 + .01, j * .05 + .01, k * .05 + .01, hexc(K[int(hs(i, 1, k) * 3)]) * (.8 + .25 * hs(i, j // 4, k)) if j < 11 or d > 3.6 else hexc('#c79a62') * (.8 if int(d * 1.2) % 2 else 1))
+            if d <= 2.7:
+                for j in range(8): b.put(i * .05 + .01, j * .05 + .01, k * .05 + .01, ('#8d948f' if d > 1.8 else '#6f7672') if j in (0, 7) else ('#a83a2a' if j not in (3, 4) else '#d8c48c'))
+    return a, b
+
+
 def kamp_kapi():
     """dost kampların kapısı: kütük direkler, ip bağlar, çapraz destekler, üstte elle boyanmış KAMP tabelası (güneye bakar)"""
     v = Voxel(.1); T = ['#6a4a2e', '#7a5636', '#5c3f27', '#84603c']
@@ -210,6 +223,6 @@ if __name__ == '__main__':
     m['pickTas'] = tas()
     m['lamba_0'], m['lamba_1'], m['lamba_2'], m['lamba_3'] = sokak(0), sokak(1), ahsap(0), ahsap(1)
     m['ucak'] = ucak()
-    m['kampKapi'] = kamp_kapi()
+    m['kampKapi'] = kamp_kapi(); m['hedefKutuk'], m['hedefTeneke'] = hedef()
     m['tabelaKasap'] = tabela('KASAP', '#8f2f28', '#f0e6cc', 1); m['tabelaBakkal'] = tabela('BAKKAL', '#2f5a3c', '#f0e6cc', 2); m['tabelaBerber'] = tabela('BERBER', '#31526e', '#f0e6cc', 3, berber_direk); m['tabelaCay'] = tabela('KAHVE', '#5a3620', '#ecd070', 4)
     yaz_glb(m, sys.argv[1])

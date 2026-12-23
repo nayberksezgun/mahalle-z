@@ -242,6 +242,10 @@ const TESTLER := [
 		["g165", "Yeni silahların kendi sesi var: sapan, ağ, kapak, topuz, çorap, satır, dikiş makinesi, körük"],
 		["g166", "Dükkânların üstünde tabela var: KASAP, BAKKAL, BERBER, KAHVE"],
 		["g167", "Kasap: Sessiz Vadi'nin kuzeyinde (25, 5). İçinde askıda etler; ilk açılan Kasap Tezgâhı'ndan Kasap Satırı çıkıyor"],
+		["g168", "Köpek (5 tür), geyik, tavşan ve yaban domuzu yeni voksel tasarımda; koşarken bacakları, beklerken başları oynuyor"],
+		["g169", "Kamp dersi: Cemal Amca’dan sonra Ali sapan yaptırıyor, 3 teneke vuruluyor (kampın güneyi)"],
+		["g170", "Kamp dersi devamı: Murat ağ ve kapak veriyor, güney kapısı önünde ikisi de denenince bitiyor"],
+		["g171", "Ali’ye “Şimdi olmaz” deyince ana görev beklemeden köprüye geçiyor, Ali’yle takas hâlâ yapılıyor"],
 	["g11", "Baraka, yatak, tezgâh, çit, kamp ateşi yeni voxel modelleriyle görünüyor"],
 	]],
 	["Kayıt", [

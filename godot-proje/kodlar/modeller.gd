@@ -12,7 +12,7 @@ var _meshler_ham := {}   # ad -> içe aktarılmış ham Mesh
 
 
 func _ready() -> void:
-	for yol in ["res://varliklar/objeler.glb", "res://varliklar/karakter.glb", "res://varliklar/yeni_objeler.glb", "res://varliklar/cali.glb", "res://varliklar/ek_objeler.glb", "res://varliklar/ot.glb"]:
+	for yol in ["res://varliklar/objeler.glb", "res://varliklar/karakter.glb", "res://varliklar/yeni_objeler.glb", "res://varliklar/cali.glb", "res://varliklar/ek_objeler.glb", "res://varliklar/ot.glb", "res://varliklar/hayvanlar.glb"]:
 		glb_ekle(yol)
 	_meshler_ham["tool_tabanca"] = _tabanca_mesh()
 	_aletleri_kur()
@@ -296,6 +296,37 @@ func mesh(ad: String, occ := false, tint := Color(1, 1, 1), emit := 0.0) -> Mesh
 		m.surface_set_material(i, mat(dokulu_mu(m, i), occ, tint, emit, salinim(ad)))
 	_meshler[k] = m
 	return m
+
+
+## Hayvan: gövde, baş, kuyruk ve dört bacak ayrı düğüm (uretim-araclari/hayvanlar.py). Eklem yerleri veri/hayvanlar.json
+static var _hayvan_yer := {}
+
+func hayvan(ad: String, tint := Color(1, 1, 1)) -> Dictionary:
+	if _hayvan_yer.is_empty():
+		_hayvan_yer = JSON.parse_string(FileAccess.get_file_as_string("res://veri/hayvanlar.json"))
+	var J: Dictionary = _hayvan_yer[ad]
+	var kok := Node3D.new()
+	var s := {"kok": kok, "bac": []}
+	for q in ["g", "b", "k"]:
+		if not J.has(q):
+			continue
+		var n := Node3D.new()
+		n.position = Vector3(J[q][0], J[q][1], J[q][2])
+		var mi := MeshInstance3D.new()
+		mi.mesh = mesh("%s_%s" % [ad, q], false, tint)
+		n.add_child(mi)
+		kok.add_child(n)
+		s[q] = n
+		s[q + "y"] = n.position.y
+	for l in [["o", -1.0, 1.0], ["o", 1.0, -1.0], ["a", -1.0, -1.0], ["a", 1.0, 1.0]]:
+		var b := Node3D.new()
+		b.position = Vector3(float(J.bx[0 if l[0] == "o" else 1]) * l[1], J[l[0]][1], J[l[0]][2])
+		var mi := MeshInstance3D.new()
+		mi.mesh = mesh("%s_%s" % [ad, l[0]], false, tint)
+		b.add_child(mi)
+		kok.add_child(b)
+		(s.bac as Array).append([b, l[2]])
+	return s
 
 
 func var_mi(ad: String) -> bool:

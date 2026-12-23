@@ -40,71 +40,9 @@ func kur(oyun: Node3D) -> void:
 					break
 
 
-func _kutu(n: Node3D, p: Vector3, b: Vector3, r: Color) -> void:
-	var mi := MeshInstance3D.new()
-	var bm := BoxMesh.new()
-	bm.size = b
-	mi.mesh = bm
-	mi.material_override = Modeller.mat(false, false, r)   # gece karanlıkta parlamasın
-	mi.position = p
-	n.add_child(mi)
-
-
 func _node(sp: String) -> Dictionary:
-	var kok := Node3D.new()
-	var govde := Node3D.new()
-	var bas := Node3D.new()
-	kok.add_child(govde)
-	kok.add_child(bas)
-	var bacaklar: Array = []
-	var hy := 0.3
-	var lg: Array = []
-	if sp == "tavsan":
-		hy = 0.11
-		_kutu(govde, Vector3(0, 0.2, -0.02), Vector3(0.2, 0.19, 0.3), Color("#b8a080"))
-		_kutu(govde, Vector3(0, 0.17, -0.19), Vector3(0.1, 0.09, 0.06), Color("#efe9dc"))
-		_kutu(bas, Vector3(0, 0.27, 0.16), Vector3(0.14, 0.14, 0.12), Color("#b8a080"))
-		_kutu(bas, Vector3(-0.04, 0.42, 0.12), Vector3(0.035, 0.19, 0.04), Color("#b8a080"))
-		_kutu(bas, Vector3(0.04, 0.42, 0.12), Vector3(0.035, 0.19, 0.04), Color("#b8a080"))
-		lg = [[-0.07, -0.1, 1.0], [0.07, -0.1, -1.0], [-0.06, 0.1, -1.0], [0.06, 0.1, 1.0]]
-		for l in lg:
-			var b := Node3D.new()
-			b.position = Vector3(l[0], hy, l[1])
-			_kutu(b, Vector3(0, -0.05, 0.02), Vector3(0.05, 0.11, 0.1), Color("#6a5a44"))
-			kok.add_child(b)
-			bacaklar.append([b, l[2]])
-	elif sp == "geyik":
-		hy = 0.66
-		_kutu(govde, Vector3(0, 0.81, -0.01), Vector3(0.34, 0.38, 0.9), Color("#9a6a3c"))
-		_kutu(govde, Vector3(0, 0.68, -0.02), Vector3(0.28, 0.08, 0.84), Color("#d8c8a8"))
-		_kutu(govde, Vector3(0, 1.15, 0.46), Vector3(0.12, 0.4, 0.17), Color("#9a6a3c"))
-		_kutu(bas, Vector3(0, 1.35, 0.6), Vector3(0.18, 0.2, 0.28), Color("#9a6a3c"))
-		_kutu(bas, Vector3(0, 1.33, 0.76), Vector3(0.1, 0.1, 0.08), Color("#4a3020"))
-		_kutu(bas, Vector3(-0.06, 1.62, 0.51), Vector3(0.02, 0.33, 0.02), Color("#c8b890"))
-		_kutu(bas, Vector3(0.06, 1.62, 0.51), Vector3(0.02, 0.33, 0.02), Color("#c8b890"))
-		lg = [[-0.11, -0.34, 1.0], [0.11, -0.34, -1.0], [-0.11, 0.34, -1.0], [0.11, 0.34, 1.0]]
-		for l in lg:
-			var b := Node3D.new()
-			b.position = Vector3(l[0], hy, l[1])
-			_kutu(b, Vector3(0, -0.33, 0), Vector3(0.07, 0.66, 0.07), Color("#4a3020"))
-			kok.add_child(b)
-			bacaklar.append([b, l[2]])
-	else:
-		hy = 0.32
-		_kutu(govde, Vector3(0, 0.55, 0), Vector3(0.56, 0.46, 1.0), Color("#4a3a30"))
-		_kutu(govde, Vector3(0, 0.78, 0), Vector3(0.4, 0.12, 0.7), Color("#2a1e18"))
-		_kutu(bas, Vector3(0, 0.53, 0.64), Vector3(0.4, 0.38, 0.36), Color("#4a3a30"))
-		_kutu(bas, Vector3(0, 0.46, 0.89), Vector3(0.26, 0.2, 0.18), Color("#6a5048"))
-		_kutu(bas, Vector3(-0.17, 0.49, 0.84), Vector3(0.04, 0.06, 0.12), Color("#e8e0cc"))
-		_kutu(bas, Vector3(0.17, 0.49, 0.84), Vector3(0.04, 0.06, 0.12), Color("#e8e0cc"))
-		lg = [[-0.16, -0.34, 1.0], [0.16, -0.34, -1.0], [-0.16, 0.3, -1.0], [0.16, 0.3, 1.0]]
-		for l in lg:
-			var b := Node3D.new()
-			b.position = Vector3(l[0], hy, l[1])
-			_kutu(b, Vector3(0, -0.16, 0), Vector3(0.1, 0.32, 0.1), Color("#2a1e18"))
-			kok.add_child(b)
-			bacaklar.append([b, l[2]])
-	return {"kok": kok, "govde": govde, "bas": bas, "bacaklar": bacaklar}
+	var H: Dictionary = Modeller.hayvan(sp)
+	return {"kok": H.kok, "govde": H.g, "bas": H.b, "bas_y": H.by, "bacaklar": H.bac}
 
 
 func _yarat(sp: String, x: float, z: float) -> void:
@@ -216,8 +154,8 @@ func kare(dt: float) -> void:
 		var bob: float = absf(sin(a.walk)) * 0.03 if a.mv > 0.0 else 0.0
 		nd.govde.position.y = bob
 		var pk: float = (sin(a.peck * 12.0) * 0.3 + 0.3) if a.peck > 0.0 else 0.0
-		nd.bas.position.y = bob
-		nd.bas.rotation.x = pk
+		nd.bas.position.y = float(nd.bas_y) + bob
+		nd.bas.rotation.x = pk * (1.9 if a.sp == "geyik" else 1.0)   # otlarken başını indirir
 		var sw: float = sin(a.walk) * 0.7 if a.mv > 0.0 else 0.0
 		for b in nd.bacaklar:
 			b[0].rotation.x = sw * float(b[1])

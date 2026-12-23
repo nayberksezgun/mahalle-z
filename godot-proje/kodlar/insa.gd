@@ -719,21 +719,6 @@ func _tavuk_yakala(h: Dictionary) -> void:
 	o.ipucu("Tavuğu yakaladın! Kümese götür.")
 
 
-func _kumes_gorsel(root: Node3D) -> void:
-	var kutu := func(p: Vector3, b: Vector3, r: Color) -> void:
-		var mi := MeshInstance3D.new()
-		var bm := BoxMesh.new()
-		bm.size = b
-		mi.mesh = bm
-		mi.material_override = Modeller.mat(false, false, r)   # gece karanlıkta parlamasın
-		mi.position = p
-		root.add_child(mi)
-	kutu.call(Vector3(0, 0.55, -0.1), Vector3(1.2, 0.9, 0.8), Color("#a87a4a"))
-	kutu.call(Vector3(0, 1.08, -0.1), Vector3(1.4, 0.16, 1.0), Color("#6a4a2a"))
-	kutu.call(Vector3(0, 0.12, 0.62), Vector3(1.2, 0.24, 0.5), Color("#8a6a3a"))
-	kutu.call(Vector3(0, 0.45, 0.31), Vector3(0.36, 0.6, 0.04), Color("#2a1c10"))
-
-
 func _kumes_kullan(y: Dictionary) -> void:
 	var d: Dictionary = y.dep
 	var hens := int(y.kul)

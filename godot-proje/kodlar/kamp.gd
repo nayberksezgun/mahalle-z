@@ -292,6 +292,8 @@ func konus(n: Dictionary) -> void:
 			dlg.soyle(ad, cs, [], _bitir)
 		return
 	if id == "ali":
+		if o.ders_yon.ali(dlg, _bitir):
+			return
 		var al: Array = ["Takas mı? Ben iyi pazarlık yaparım, abim öğretti!"] + ALN
 		var ai := _b("ali_i") % al.size()
 		o._bayrak["ali_i"] = ai + 1
@@ -314,6 +316,8 @@ func konus(n: Dictionary) -> void:
 			dlg.soyle(ad, ELFH[_b("mh") % 3], [], func() -> void:
 				o._bayrak["mh"] = (_b("mh") + 1) % 3
 				_bitir())
+			return
+		if o.ders_yon.murat(ad, dlg, _bitir):
 			return
 		var ml: Array = ["Elif’i sen buldun. Bunu unutmam.", "Kampı bundan sonra gözümü kırpmadan koruyacağım.", "Arbalet sende. Babamdan kaldı, iyi bak."] if e == 3 else MLN
 		o._bayrak["ml_i"] = (_b("ml_i") + 1) % ml.size()

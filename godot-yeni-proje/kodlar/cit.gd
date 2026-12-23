@@ -146,7 +146,7 @@ func kare(dt: float) -> void:
 		var hedef: Dictionary = {}
 		var bd := 10.0
 		for q in o.zombi_yon.liste:
-			if q.has("insan"):
+			if q.has("insan") or (q.has("ders") and int(o._bayrak.get("sil", 0)) == 4):
 				continue
 			var d2 := Vector2(q.x - b.x, q.z - b.z).length()
 			if d2 < bd:

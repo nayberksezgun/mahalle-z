@@ -94,6 +94,7 @@ var kirli_t := 0.0
 var zombi_yon: Node
 var npc_yon: Node
 var kamp_yon: Node
+var ders_yon: Node      # kampta sapan, ağ, kapak dersi
 var cit_yon: Node
 var vahsi_yon: Node
 var kopek_yon: Node
@@ -202,6 +203,9 @@ func _ready() -> void:
 	kamp_yon = KAMP.new()
 	add_child(kamp_yon)
 	kamp_yon.kur(self)
+	ders_yon = preload("res://kodlar/ders.gd").new()
+	add_child(ders_yon)
+	ders_yon.kur(self)
 	vahsi_yon = VAHSI.new()
 	add_child(vahsi_yon)
 	vahsi_yon.kur(self)
@@ -2193,6 +2197,9 @@ func ana_gorev() -> Dictionary:
 				return {"t": "Hatice Hanım’la konuş", "h": "Atlas hakkında bir şey biliyor. Kampta, haritada sarı işaretli."}
 			if int(_bayrak.get("cem", 0)) == 0:
 				return {"t": "Cemal Amca ile konuş", "h": "Atlas’ın nereye gittiğini biliyor. Kampta."}
+			var ders: Dictionary = ders_yon.gorev()
+			if not ders.is_empty() and (int(_bayrak.get("sil", 0)) > 0 or not _bayrak.has("brg")):
+				return ders
 			if not _bayrak.has("brg"):
 				if not _bayrak.has("brgInfo"):
 					return {"t": "Usta Remzi’yi bul", "h": "Köprüyü o onarır. Doğudaki Hayatta Kalanlar Kampı’nda, haritada sarı işaretli."}
@@ -2692,6 +2699,7 @@ func hasar_al(d: float) -> void:
 		d *= 0.25
 		Ses.cal("kapak", 1.0)
 		hud.yukselen(px, pz, "KALKAN", Color("#bcc2c6"), 2.4)
+		ders_yon.denendi("silK")
 		if hasar_say % 2 == 0:   # kapak iki darbede bir aşınır
 			_asinma()
 	d = hava_yon.hasar_azalt(d)
@@ -3136,12 +3144,17 @@ func _menzilli(T: Dictionary, tid: String) -> void:
 		var bs := 9.0
 		if hs != null:
 			bs = Vector2(hs.x - px, hs.z - pz).length()
+		var tnk = ders_yon.hedef(9.5, 0.86) if hs == null else null
+		if tnk != null:
+			bs = Vector2(tnk.x - px, tnk.z - pz).length()
 		_vurus_pozu()
 		oyuncu.yaw = atan2(fx, fz)
-		zombi_yon.ates_izi(oyuncu, px + fx * bs, pz + fz * bs, "tas", 0.95 if hs != null else 0.1)
+		zombi_yon.ates_izi(oyuncu, px + fx * bs, pz + fz * bs, "tas", 0.95 if hs != null else (0.7 if tnk != null else 0.1))
 		Ses.cal("sapan", 0.9)
 		if hs != null:
 			zombi_yon.hasar_ver(hs, dmg)
+		elif tnk != null:
+			ders_yon.vuruldu(tnk)
 		else:   # boşa giden taş: zombiler düştüğü yere gider
 			var tx := px + fx * bs
 			var tz := pz + fz * bs
@@ -3163,6 +3176,7 @@ func _menzilli(T: Dictionary, tid: String) -> void:
 		Ses.cal("ag", 1.0)
 		var tut: int = zombi_yon.ag_at(px + fx * ba, pz + fz * ba, 1.9)
 		if tut > 0:
+			ders_yon.denendi("silA")
 			hud.yukselen(px + fx * ba, pz + fz * ba, "%d ZOMBİ AĞDA" % tut if tut > 1 else "AĞDA", Color("#d6b985"), 2.2)
 		_asinma()
 	elif T.has("nail"):
@@ -4026,6 +4040,13 @@ func ana_hedef() -> Vector2:
 		return npc.call("hatice")
 	if int(_bayrak.get("cem", 0)) == 0:
 		return npc.call("cemal")
+	if not ders_yon.gorev().is_empty() and (int(_bayrak.get("sil", 0)) > 0 or not _bayrak.has("brg")):
+		match int(_bayrak.get("sil", 0)):
+			0: return npc.call("ali")
+			1: return Vector2.INF
+			2: return Vector2(59.0, 123.0)
+			3: return npc.call("murat")
+			4: return Vector2(66.0, 133.0)
 	if not _bayrak.has("brg"):
 		return npc.call("u3") if not _bayrak.has("brgInfo") else Vector2(39.0, 101.0)
 	if _bayrak.has("atlas") and not _bayrak.has("rec1"):
@@ -4488,6 +4509,7 @@ func _process(delta: float) -> void:
 	zombi_yon.kare(dt, 0.0)
 	npc_yon.kare(dt)
 	kamp_yon.kare(dt)
+	ders_yon.kare(dt)
 	vahsi_yon.kare(dt)
 	if bolge != "ogretici":
 		kopek_yon.kare(dt)
