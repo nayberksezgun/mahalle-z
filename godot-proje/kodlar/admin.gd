@@ -174,6 +174,12 @@ const TESTLER := [
 	["g97", "Haritada kırık köprü kırmızı nokta değil, çarpı"],
 	["g98", "Hapishane yeni görünüm: boyalı duvar, karo zemin, ranzalar, parmaklıklar, tuvaletler"],
 	["g99", "Öğretici alanı yeni görünüm: çimen, çiçek, patika, küçük kamp"],
+	["g100", "Bütün bölgelerde zemin yeni: piksel çimen, toprak, asfalt, kaldırım, çimen tutamları"],
+	["g101", "Yıkık binaların içi görünüyor, kapıdan girilebiliyor; bazılarında “Yıkıntı Sandığı” var"],
+	["g102", "Girilen binaların içi yeni: ev, bakkal, çay ocağı, berber, ofis, depo, durak, balıkçı, bodrum, yanmış binalar"],
+	["g103", "Kendi evinin içi ahşap duvarlı ve pencereli; içine kurduğun eşyalar yerinde duruyor"],
+	["g104", "Arabalar ve tırlar yeni modelli: sağlam, yanık, hurda"],
+	["g105", "Haydut peşini bırakınca kampına dönüyor"],
 	["g11", "Baraka, yatak, tezgâh, çit, kamp ateşi yeni voxel modelleriyle görünüyor"],
 	]],
 	["Kayıt", [

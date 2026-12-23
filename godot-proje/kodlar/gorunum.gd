@@ -1,7 +1,7 @@
 extends RefCounted
 ## Yeni zemin görünümü: piksel çimen/asfalt/kaldırım, çimen tutamları, doğru adım sesi.
-## Ekran görüntüsü onaylanmadan açılmaz (denemek için: -- --yenigor).
-const ACIK := false
+## 2026-12-23 onaylandı.
+const ACIK := true
 const OGR := preload("res://kodlar/ogretici_gor.gd")
 
 static var _zm := {}
