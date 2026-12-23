@@ -8,6 +8,7 @@ var o: Node3D
 var _t := 0.0
 var _cikti := false
 var _uyari := 0.0
+var _mal_t := 0.0
 var _durum := -1
 var _sus := 3.0       # yazılar üst üste binmesin
 var _izler: PackedVector2Array = []   # ayak izi yolu: yanına gelince fark edilir
@@ -25,16 +26,174 @@ func baslat() -> void:
 	_t = 0.0
 
 
+func _say(k: String) -> int:
+	return int(o.envanter.get(k, 0))
+
+
+## Dal ve taş başka eşyaya harcandıysa balta yapılamaz, patika açılmaz: eksik kalanı yere koy
+func _malzeme_tamam() -> void:
+	for m in [["dal", 3], ["tas", 2]]:
+		var n := _say(m[0])
+		for p in o.toplananlar:
+			if p.alive and p.kind == m[0]:
+				n += int(p.get("adet", 1))
+		for i in maxi(0, int(m[1]) - n):
+			for _d in 40:
+				var a := randf() * TAU
+				var x: float = o.px + cos(a) * randf_range(1.6, 3.4)
+				var z: float = o.pz + sin(a) * randf_range(1.6, 3.4)
+				if x > 2.0 and x < 18.0 and z > 2.5 and z < 18.0 and o.bos_mu(x, z, 0.35):
+					o.yere_birak(m[0], 1, x, z)
+					break
+
+
 func _balta() -> bool:
 	return BALTALAR.any(func(id): return o._alet_var(id))
 
 
 func gorev() -> Dictionary:
 	if not o._bayrak.has("inisDalga"):
-		return {"t": "Dalgayı durdur", "h": "Rotor sesine gelen zombileri temizle."}
+		return {"t": "Hayatta kal", "h": "Rotor sesine gelen zombileri temizle."}
+	if _mur() == 0:
+		return {"t": "Murat’la konuş", "h": "Kuzeyden biri yetişti. Yanına git."}
 	if not _balta():
-		return {"t": "Taş Balta yap", "h": "Yerden 3 dal, 2 taş topla; çantadan üret."}
-	return {"t": "Kuzeye yürü, vadiye in", "h": "Patika yarıda bitiyor. Ormanın içinden kuzeye devam et. Geri dönüş yok."}
+		return {"t": "Taş Balta yap", "h": "İlk görev: Murat bir balta yapmanı istedi. Dal %d/3 · Taş %d/2. Yerden topla, sonra sağ alttaki tezgâh düğmesi." % [mini(3, _say("dal")), mini(2, _say("tas"))]}
+	if _mur() == 1:
+		return {"t": "Baltayı Murat’a göster", "h": "Hazırsın. Yanına git, yola çıkın."}
+	return {"t": "Murat’la kuzeye yürü", "h": "Patika yarıda bitiyor. Ormanın içinden kuzeye devam et. Geri dönüş yok."}
+
+
+# ------------------------------------------------------------ Murat (ilk görev: balta)
+## _bayrak.inisMur: 0 tanışılmadı, 1 balta istedi, 2 balta tamam, vadiye götürüyor
+var _ses_t := 0.0
+var _yurur := 0.0
+
+
+func _mur() -> int:
+	return int(o._bayrak.get("inisMur", 0))
+
+
+## İlk gelişte kuzey patikasından, kayıttan dönünce yanında belirir
+func _murat_gel() -> void:
+	var P: Node = o.pusu_yon
+	P._murat_kur()
+	var yer := Vector2(10.0, 2.2)
+	var bas := Vector2(10.0, 1.6) if _mur() == 0 else Vector2(o.px, o.pz - 1.8)
+	for i in 60:
+		var a := i * 0.7
+		var q := bas + Vector2(cos(a), sin(a)) * i * 0.06
+		if q.y > 1.2 and o.bos_mu(q.x, q.y, 0.3):
+			yer = q
+			break
+	P._murat_koy(yer.x, yer.y)
+	P.m["x"] = yer.x
+	P.m["z"] = yer.y
+	o.npc_yon.liste.append(P.m)
+
+
+func _murat_kare(dt: float) -> void:
+	var P: Node = o.pusu_yon
+	if P.mk == null:
+		var mermi: int = int(o.mag) + int(o.envanter.get("sarjor", 0)) * 8 + int(o.envanter.get("mermi", 0))
+		if o._bayrak.has("inisDalga") or (_cikti and (mermi <= 5 or _t > 30.0)):
+			_murat_gel()
+		return
+	_ses_t -= dt
+	P.mk.move = 0.0
+	# yakındaki zombiye arbaletle yardım
+	P.cd -= dt
+	var best: Dictionary = {}
+	var bd := 1.0e9
+	for z in o.zombi_yon.liste:
+		var d := Vector2(z.x - P.mx, z.z - P.mz).length()
+		if d < bd:
+			bd = d
+			best = z
+	var gd := Vector2(o.px - P.mx, o.pz - P.mz).length()
+	if not best.is_empty():
+		if bd < 14.0 and P.cd <= 0.0:
+			P.cd = 0.85
+			o.zombi_yon.hasar_ver(best, 9.0)
+		P.yaw = atan2(best.x - P.mx, best.z - P.mz)
+	if _mur() == 2 and best.is_empty():
+		if gd < 5.0:
+			_murat_yuru(Vector2(10.0, 2.1), 2.9, dt)
+		elif _ses_t <= 0.0:
+			_ses_t = 6.0
+			o.hud.yukselen(P.mx, P.mz, "Bu taraftan, bekliyorum!", Color("#ffe9b0"), 2.0)
+	elif gd > (5.0 if not best.is_empty() else 2.0):
+		_murat_yuru(Vector2(o.px, o.pz), 3.4, dt)
+	elif best.is_empty():
+		P.yaw = lerp_angle(P.yaw, atan2(o.px - P.mx, o.pz - P.mz), minf(1.0, dt * 8.0))
+	P._ciz()
+	P.m["x"] = P.mx
+	P.m["z"] = P.mz
+	P.m["yaw"] = P.yaw
+	if best.is_empty() and gd < 2.8 and o._bayrak.has("inisDalga") and (_mur() == 0 or (_mur() == 1 and _balta())):
+		murat_konus()
+
+
+func _murat_yuru(h: Vector2, hiz: float, dt: float) -> void:
+	var P: Node = o.pusu_yon
+	if h.distance_to(Vector2(P.mx, P.mz)) < 0.3:
+		return
+	if h == Vector2(o.px, o.pz):   # ağaçların, kütüklerin çevresinden dolaş
+		var y := yol(P.mx, P.mz)
+		if y != Vector2.ZERO:
+			h = Vector2(P.mx, P.mz) + y
+	var once := Vector2(P.mx, P.mz)
+	P._git(h.x, h.y, hiz, dt)
+	_yurur = _yurur + dt if once.distance_to(Vector2(P.mx, P.mz)) < hiz * dt * 0.3 else 0.0
+	if _yurur > 1.5:   # takıldıysa hedefe doğru boş yere geç
+		_yurur = 0.0
+		for k in range(2, 12):
+			var p := once.move_toward(h, k * 0.4)
+			if o.bos_mu(p.x, p.y, 0.3):
+				P.mx = p.x
+				P.mz = p.y
+				break
+
+
+## Kendiliğinden ya da KONUŞ düğmesiyle açılır
+func murat_konus() -> void:
+	var pn: String = str(Oturum.ad).to_upper()
+	var L: Array = []
+	var yeni := _mur()
+	if yeni == 0:
+		L = [
+			["MURAT", "Rotor sesini duyunca kurtarmaya geldiler sandım."],
+			[pn, "Kimse gelmiyor. Bir pilota para verdim, yalvardım, beni bıraktı."],
+			["MURAT", "Yaşıyorsun, o yeter. Ben Murat. Neden geldin ki buraya?"],
+			[pn, "Kardeşim Atlas bu vadide kayboldu. Onu arıyorum."],
+			["MURAT", "Atlas mı… Bilmiyorum. Annem kuzeydeki kampta, belki o bilir."],
+			["MURAT", "Benim de kardeşim kayıp. Elif. Üç gecedir onu arıyorum, yerdeki izler hep benim."],
+		]
+		yeni = 1
+		if not _balta():
+			L.append(["MURAT", "Seni kampa götürürüm. Ama önce kendine bi balta yap, lazım olur. Vadide odunsuz barınak kurulmaz."])
+			L.append(["MURAT", "Yerden üç dal, iki taş topla yeter. Ben etrafı kollarım."])
+	if yeni == 1 and _balta():
+		L.append(["MURAT", "Hah, sağlam balta. İşini görür."])
+		L.append(["MURAT", "Al şu mızrağı da, Elif’i ararken lazım olur. Hadi, kuzeye. Peşimden ayrılma."])
+		yeni = 2
+	elif L.is_empty():
+		L = [["MURAT", "Baltasız olmaz. Üç dal, iki taş; tezgâh düğmesinden yaparsın."]] if yeni == 1 else [["MURAT", "Hadi, kuzeye. Kamp uzak değil."]]
+	var eski := _mur()
+	o.get_tree().paused = true
+	o.npc_yon.dlg.dizi(L, func() -> void:
+		o._bayrak["inisMur"] = yeni
+		if eski < 1 and yeni == 1:
+			o.hud.duyur("İlk görev: Taş Balta yap", "Yerden 3 dal, 2 taş topla. Sonra tezgâh düğmesi.", 4.6)
+		if yeni == 2 and eski < 2:
+			o._bayrak["murF"] = 1
+			o._bayrak["ms"] = 1
+			if not o._alet_var("mizrak"):
+				o.aletler.append({"id": "mizrak", "dur": float(o.ALETLER["mizrak"].max)})
+			o.xp_ekle(40)
+			o.hud.duyur("Murat’ı takip et", "Mızrak aldın. Kuzeye, vadiye iniyorsunuz.", 4.0)
+		o.dg_goster()
+		o.kaydet()
+		o.npc_yon._son())
 
 
 func _dalga() -> void:
@@ -129,26 +288,31 @@ func kare(dt: float) -> void:
 			_dalga()
 		elif _cikti and o.zombi_yon.liste.is_empty():
 			o._bayrak["inisDalga"] = 1
-			o.hud.duyur("Dalga bitti", "Şimdi kendine bir Taş Balta yap.", 3.6)
+			o.hud.duyur("Dalga bitti", "", 2.4)
 			o.kaydet()
-			_sus = 8.5
-			get_tree().create_timer(4.2, false).timeout.connect(func() -> void: o.ipucu("Mermi bitti sayılır. Elimdeki dal ve taşla idare etmeliyim."))
+			_sus = 4.0
 	elif _sus > 0.0:
 		_sus -= dt
-	elif not o._bayrak.has("izSoz") and _izler_yakin():
+	elif not o._bayrak.has("izSoz") and _mur() == 0 and _izler_yakin():
 		o._bayrak["izSoz"] = 1
 		_sus = 4.0
 		o.ipucu("Tek kişinin izi. Ormandan çıkmış, bir şey aramış.")
 	elif not o._bayrak.has("dumanSoz") and _balta() and o.pz < 6.0:
 		o._bayrak["dumanSoz"] = 1
-		o.ipucu("Kuzeyde duman var. Orada biri yaşıyor.")
-	var d := (1 if o._bayrak.has("inisDalga") else 0) + (2 if _balta() else 0)
+		o.ipucu("Kuzeyde duman var. Murat’ın kampı orası olmalı.")
+	_murat_kare(dt)
+	_mal_t -= dt
+	if _mal_t <= 0.0:
+		_mal_t = 2.0
+		if o._bayrak.has("inisDalga") and not _balta():
+			_malzeme_tamam()
+	var d := _mur() * 100 + (1 if o._bayrak.has("inisDalga") else 0) + (2 if _balta() else 0) + mini(3, _say("dal")) * 4 + mini(2, _say("tas")) * 16
 	if d != _durum:
 		_durum = d
 		o.dg_goster()
 	_uyari -= dt
 	if o.pz < 1.7 and absf(o.px - 10.0) < 1.8:
-		if o._bayrak.has("inisDalga") and _balta():
+		if o._bayrak.has("inisDalga") and _balta() and _mur() == 2:
 			o._bayrak["inisBit"] = 1
 			o.tod = SAFAK
 			o.call_deferred("_bolgeye_git", "sessiz_vadi", 0.0, 0.0, 0.0, -1.0, true)
@@ -156,7 +320,14 @@ func kare(dt: float) -> void:
 			o.pz = 1.7
 			if _uyari <= 0.0:
 				_uyari = 2.5
-				o.ipucu("Önce zombileri temizle." if not o._bayrak.has("inisDalga") else "Önce Taş Balta yap.")
+				if not o._bayrak.has("inisDalga"):
+					o.ipucu("Önce zombileri temizle.")
+				elif _mur() == 0 or _balta():
+					o.ipucu("Önce Murat’la konuşayım.")
+				elif _say("dal") >= 3 and _say("tas") >= 2:
+					o.ipucu("Murat: Malzemen tamam, tezgâh düğmesinden baltanı yap da gidelim.")
+				else:
+					o.ipucu("Murat: Baltasız olmaz! Dal %d/3, taş %d/2. Yerden topla." % [mini(3, _say("dal")), mini(2, _say("tas"))])
 
 
 func _izler_yakin() -> bool:

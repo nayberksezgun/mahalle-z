@@ -500,9 +500,13 @@ func _inis() -> void:
 	await _kare(30 * 22)
 	if not o._bayrak.has("inisDalga"):
 		_sorun("iniş dalgası bitmedi")
+	if not await _bekle_bayrak("inisMur", 1, 40.0, true):
+		_sorun("Murat iniş alanına gelip konuşmadı")
 	if not await _balta():
 		_sorun("iniş haritasında balta yapılamıyor: dal %d taş %d" % [_var("dal"), _var("tas")])
 	_yaz("iniş: balta tamam")
+	if not await _bekle_bayrak("inisMur", 2, 40.0, true):
+		_sorun("Murat baltayı görmedi")
 	await _git(10.0, 1.9, 0.9, "kuzey çıkışı")
 	Oturum.devam = true
 	for i in 200:

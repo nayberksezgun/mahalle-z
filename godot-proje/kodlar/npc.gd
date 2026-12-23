@@ -98,10 +98,13 @@ func kur(oyun: Node3D) -> void:
 func en_yakin(r: float):
 	var best = null
 	var bd := r
+	var hd: Vector2 = o.ana_hedef()
 	for n in liste:
 		var d := Vector2(n.x - o.px, n.z - o.pz).length()
 		if n.id == "kemal":
 			d -= 1.9   # parmaklığın arkasında: dışarıdan konuşulabilsin
+		elif d < r and hd != Vector2.INF and Vector2(n.x, n.z).distance_to(hd) < 0.1:
+			d -= 1.0   # görevin istediği kişi, yanındakinin gerisinde kalmasın
 		if d < bd:
 			bd = d
 			best = n
@@ -298,6 +301,9 @@ func konus(n: Dictionary) -> void:
 	o._bayrak["sohbet"] = 1
 	o.get_tree().paused = true
 	var ad: String = n.ad
+	if n.id == "murat_f" and o.bolge == "inis":
+		o.inis_yon.murat_konus()
+		return
 	if n.get("kamp", false):
 		o.kamp_yon.konus(n)
 		return

@@ -200,6 +200,8 @@ func _ready() -> void:
 	_diger_objeler()
 	_oyuncu_kur()
 	_arayuz_kur()
+	if Oturum.devam:   # kişiler ve görevler kurulurken kayıttaki durumu bilmeli (Elif, tenekeler, köpek)
+		_bayrak = Oturum.kayit_oku().get("bayrak", {})
 	zombi_yon = ZOMBI.new()
 	add_child(zombi_yon)
 	zombi_yon.kur(self)
@@ -293,6 +295,7 @@ func _ready() -> void:
 		_kayit_uygula()
 		if not bos_mu(px, pz, 0.3):
 			_serbest_yer()
+		_yoldaslari_topla()
 	else:
 		_baslangic_duzelt()
 	hava_yon.kur(self)
@@ -1616,7 +1619,11 @@ func _arayuz_kur() -> void:
 	# AL / ARA düğmesi (yakında alınacak bir şey varken yanar)
 	btn_el = _dugme(kok, "hud/el", "hud/el_on", 86, 113, 66)
 	btn_el.toggle_mode = false
-	btn_el.button_down.connect(etkilesim)
+	# Konuşma basınca açılıp oyunu durduruyor; düğme parmağın kalktığını yine duymalı, yoksa sonraki basışı yutuyor
+	btn_el.process_mode = Node.PROCESS_MODE_ALWAYS
+	btn_el.button_down.connect(func() -> void:
+		if not get_tree().paused:
+			etkilesim())
 	el_yazi = hud.etiket(10, 800)
 	el_yazi.text = "AL"
 	el_yazi.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
@@ -1632,7 +1639,10 @@ func _arayuz_kur() -> void:
 	# büyük vuruş düğmesi
 	btn_vur = _dugme(kok, "hud/vur", "hud/vur_dn", 6, 69, 94)
 	btn_vur.toggle_mode = false
+	btn_vur.process_mode = Node.PROCESS_MODE_ALWAYS
 	btn_vur.button_down.connect(func() -> void:
+		if get_tree().paused:
+			return
 		vur_basili = true
 		vur())
 	btn_vur.button_up.connect(func() -> void: vur_basili = false)
@@ -2756,7 +2766,6 @@ func _kayit_uygula() -> void:
 		aletler.append({"id": a.id, "dur": float(a.dur)})
 	alet_i = int(d.alet_i)
 	canta_ui.qs_yukle(d.get("qs", []), d.get("qsg", []))
-	_bayrak = d.get("bayrak", {})
 	mag = int(d.get("mag", 0))
 	var rb: Dictionary = d.get("b", {}).get(bolge, {})
 	if rb.is_empty() and bolge == "sessiz_vadi" and d.has("dugum"):
@@ -2795,6 +2804,23 @@ func _kayit_uygula() -> void:
 		fx = f0
 		fz = f1
 	_gorunurluk(true)
+
+
+## Kayıttan dönünce yanındaki Elif ve köpek kaldığı yerde değil, yanında olsun
+func _yoldaslari_topla() -> void:
+	var yer: Array[Vector2] = []
+	for i in 16:
+		var q := Vector2(px, pz) + Vector2.from_angle(i * 0.9) * (1.2 + i * 0.05)
+		if bos_mu(q.x, q.y, 0.3):
+			yer.append(q)
+	if yer.is_empty():
+		yer.append(Vector2(px, pz))
+	if int(_bayrak.get("elf", 0)) == 2 and kamp_yon.var_mi:
+		kamp_yon.elif_x = yer[0].x
+		kamp_yon.elif_z = yer[0].y
+	if not kopek_yon.pet.is_empty():
+		kopek_yon.pet["x"] = yer[-1].x
+		kopek_yon.pet["z"] = yer[-1].y
 
 
 func _notification(what: int) -> void:

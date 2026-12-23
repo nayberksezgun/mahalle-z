@@ -370,6 +370,9 @@ func _yoldas(dt: float) -> void:
 	if s == 1:
 		if km.is_empty():
 			return
+		if o._bayrak.has("inisMur") and not o._bayrak.has("vadiSoz"):
+			o._bayrak["vadiSoz"] = 1
+			o.hud.duyur("Murat’ı takip et", "Seni kampa götürüyor. Kız kardeşi Elif kayıp.", 4.6)
 		_onden(float(km.x), float(km.z), dt)
 		if Vector2(float(km.x) - mx, float(km.z) - mz).length() < 1.6:
 			_temizle()

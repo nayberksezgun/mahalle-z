@@ -41,7 +41,12 @@ func kur(oyun: Node3D) -> void:
 		return
 	var_mi = true
 	if not o._bayrak.has("elf"):
-		o._bayrak["elf"] = 1
+		# Elif görevi hatayla atlanmış kayıt: köprüyü geçtiyse bulunmuş say, yoksa görev baştan gelsin
+		var ileri: bool = ["brg", "atlas", "rec1"].any(func(k): return o._bayrak.has(k))
+		o._bayrak["elf"] = 3 if ileri else 1
+		if ileri:
+			o._bayrak["elfH"] = 1
+			o._bayrak["ms"] = 6
 	_elif_kur()
 
 
@@ -244,8 +249,8 @@ func konus(n: Dictionary) -> void:
 			o.xp_ekle(150)
 			o.ver("konserve", 2)
 			o.ver("bandaj", 2)
-			elif_x = 61.3
-			elif_z = 115.6
+			elif_x = 59.7      # Hatice'nin yanı; Cemal'in dibinde durunca KONUŞ hep Elif'i seçiyordu
+			elif_z = 117.4
 			elif_n["x"] = elif_x
 			elif_n["z"] = elif_z
 			elif_k.position = Vector3(elif_x, 0, elif_z)
