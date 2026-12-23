@@ -1604,6 +1604,8 @@ func _arayuz_kur() -> void:
 	btn_kos.toggled.connect(func(v: bool) -> void: _kos(v))
 	btn_egil = _dugme(kok, "hud/egil", "hud/egil_on", 65, 169, 54)
 	btn_egil.toggled.connect(func(v: bool) -> void: _egil(v))
+	for b in [btn_kos, btn_egil]:   # basılıyken konuşma açılırsa parmağın kalktığını duysun
+		b.process_mode = Node.PROCESS_MODE_ALWAYS
 	# AL / ARA düğmesi (yakında alınacak bir şey varken yanar)
 	btn_el = _dugme(kok, "hud/el", "hud/el_on", 86, 113, 66)
 	btn_el.toggle_mode = false
@@ -2836,6 +2838,14 @@ func _yoldaslari_topla() -> void:
 
 
 func _notification(what: int) -> void:
+	# Oyun durunca (çanta, harita, konuşma) parmağın kalktığı duyulmuyor: joystick ve vuruş basılı kalmasın
+	if what == NOTIFICATION_PAUSED and stick != null:
+		vur_basili = false
+		joy_on = false
+		joy_id = -1
+		joy_dx = 0.0
+		joy_dy = 0.0
+		_joy_eve()
 	if what == NOTIFICATION_WM_CLOSE_REQUEST or what == NOTIFICATION_APPLICATION_PAUSED or what == NOTIFICATION_APPLICATION_FOCUS_OUT:
 		if zombi_yon != null:
 			kaydet()

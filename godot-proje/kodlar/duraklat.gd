@@ -152,6 +152,8 @@ func _liste_paneli(baslik: String, doldur: Callable) -> void:
 	kayit_p = _ortala(p)
 	ana.visible = false
 	sc.custom_minimum_size.y = 60
+	if not is_inside_tree():
+		return
 	await get_tree().process_frame
 	if is_instance_valid(sc):
 		sc.custom_minimum_size.y = minf(470.0, ic.get_combined_minimum_size().y)

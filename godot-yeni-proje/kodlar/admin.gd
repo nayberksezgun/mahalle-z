@@ -262,6 +262,7 @@ const TESTLER := [
 		["g212", "Sayfayı yenileyince Elif kampta/yanında duruyor, Ali’nin tenekeleri yerinde"],
 		["g214", "Yenileyince yerdeki mızrak (dayanıklılığıyla), bıraktığın kıyafet, zombiden düşen eşya, zehir, kanama ve fener pili duruyor"],
 		["g215", "Yere bırakıp geri aldığın eşya ertesi gün yerde yeniden çıkmıyor"],
+		["g216", "Joystick basılıyken çanta/harita/menü açıp parmağını çek, kapat: karakter kendi kendine yürümüyor"],
 		["g180", "Köprü bitince yanında artık boşuna BAK çıkmıyor; yatakta UYU, sandıkta AÇ, tezgâhta ÜRET yazıyor"],
 		["g181", "Tezgâhta silah, alet, zırh ve çanta yaparken karakter masaya geçip çekiçle dövüyor, bitince müziksiz, sessizce alıyor"],
 		["g182", "Üretim sırasında yürüyünce ya da hasar alınca iş yarım kalıyor, malzeme eksilmiyor"],
