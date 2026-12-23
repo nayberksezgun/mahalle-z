@@ -317,6 +317,7 @@ func kare(dt: float, _x = null) -> void:
 			tz = zc
 			bh_t = 0.0
 			Ses.cal("notice", 0.8)
+			Oturum.titre(80, 0.8)
 			cubuk.visible = true
 			ilerleme_zem.visible = true
 			_yazi_goster("BALIK VURDU! Basılı tut!")

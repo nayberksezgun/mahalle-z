@@ -125,7 +125,9 @@ func kare(dt: float) -> void:
 	# şimşek: gök gürültüsünden hemen önce iki kısa çakış
 	if yagmur and Ses.gok_t > _gok0 + 5.0:
 		_sim_l = [0.0, 0.14]
-		o.get_tree().create_timer(0.75).timeout.connect(func() -> void: Ses.cal("gok", 0.8))
+		o.get_tree().create_timer(0.75).timeout.connect(func() -> void:
+			Ses.cal("gok", 0.8)
+			Oturum.titre(110, 0.3))
 	_gok0 = Ses.gok_t
 	simsek = maxf(0.0, simsek - dt * 7.0)
 	for i in range(_sim_l.size() - 1, -1, -1):

@@ -53,6 +53,13 @@ func kur(oyun: Node3D) -> void:
 	o = oyun
 	layer = 28
 	process_mode = Node.PROCESS_MODE_ALWAYS
+	is_yon = preload("res://kodlar/insaat.gd").new()
+	add_child(is_yon)
+	is_yon.kur(o, self)
+	yer_yon = preload("res://kodlar/yer_sec.gd").new()
+	o.add_child(yer_yon)
+	yer_yon.kur(o, self)
+	_yarim_is.call_deferred()
 	_sandik_kur()
 	bar = HBoxContainer.new()
 	bar.add_theme_constant_override("separation", 8)
@@ -134,6 +141,7 @@ func dokun(pos: Vector2) -> void:
 
 func iptal() -> void:
 	aktif = ""
+	yer_yon.kapat()
 	bar.visible = false
 	if hayalet != null:
 		hayalet.visible = false
@@ -190,7 +198,7 @@ func _ic_uygun(k: String, x: float, z: float, r: float) -> bool:
 	var ez := hx * s + hz * c
 	if absf(x - ODA_M.x) + ex > ODA_B.x / 2.0 - 0.1 or absf(z - ODA_M.y) + ez > ODA_B.y / 2.0 - 0.1:
 		return false
-	if Vector2(x - o.px, z - o.pz).length() < 0.5:
+	if not yer_yon.acik and Vector2(x - o.px, z - o.pz).length() < 0.5:
 		return false
 	if Vector2(x - ODA_M.x, z - (ODA_M.y + ODA_B.y / 2.0)).length() < 1.3:
 		return false
@@ -225,17 +233,16 @@ func _uygun(k: String, x: float, z: float, r: float) -> bool:
 		return _ic_uygun(k, x, z, r)
 	if mod == 1:
 		return false
-	if Vector2(x - o.px, z - o.pz).length() < 0.7:
+	var secim: bool = yer_yon.acik   # yer seçerken karakter engel değil: işe başlarken kenara çekilir
+	if not secim and Vector2(x - o.px, z - o.pz).length() < 0.7:
 		return false
 	for h in _kapsam(k, x, z, r):
 		if h.x < 0 or h.y < 0 or h.x >= o.R2 or h.y >= o.R2:
 			return false
-		if o.engel[h.y * o.R2 + h.x] != 0:
-			return false
-		if o.denizde((h.x + 0.5) / 2.0, (h.y + 0.5) / 2.0):
+		if hucre_dolu(h) or yapi_var(h):
 			return false
 		# oyuncunun durduğu yere sert yapı kurulmasın: duvarın içinde kalıyordu
-		if YAPILAR[k][7] and absf((h.x + 0.5) / 2.0 - o.px) < 0.6 and absf((h.y + 0.5) / 2.0 - o.pz) < 0.6:
+		if not secim and YAPILAR[k][7] and absf((h.x + 0.5) / 2.0 - o.px) < 0.6 and absf((h.y + 0.5) / 2.0 - o.pz) < 0.6:
 			return false
 	for y in yapilar:
 		if y.k == k and Vector2(y.x - x, y.z - z).length() < 0.4 and absf(angle_difference(y.r, r)) < 0.1:
@@ -264,10 +271,52 @@ func _guncelle() -> void:
 		gz = snappedf(o.pz + o.fz * ileri, st)
 	gecerli = _uygun(aktif, gx, gz, rot) and var_mi(Y[2]) and say(aktif) < int(Y[8])
 	var anahtar := "%s|%s" % [aktif, gecerli]
-	if anahtar != _renk_ok:
+	if anahtar != _renk_ok and not yer_yon.acik:
 		_renk_ok = anahtar
 		hayalet.mesh = Modeller.mesh(Y[4] if Y[4] != "" else "bench", false, Color(0.6, 1.0, 0.6) if gecerli else Color(1.0, 0.45, 0.4), 0.35)
 	hayalet.transform = Transform3D(Basis(Vector3.UP, rot), Vector3(gx, 0.02, gz))
+
+
+func hucre_dolu(h: Vector2i) -> bool:
+	return h.x < 0 or h.y < 0 or h.x >= o.R2 or h.y >= o.R2 or o.engel[h.y * o.R2 + h.x] != 0 or o.denizde((h.x + 0.5) / 2.0, (h.y + 0.5) / 2.0) or (o.nehir_yon != null and o.nehir_yon.var_mi and o.nehir_yon.su_icinde((h.x + 0.5) / 2.0, (h.y + 0.5) / 2.0))
+
+
+## Üstünden yürünen yapılar (ateş, kapan, alarm…) engel haritasında yok; üstlerine bir şey kurulmasın.
+func yapi_var(h: Vector2i) -> bool:
+	var p := Vector2((h.x + 0.5) / 2.0, (h.y + 0.5) / 2.0)
+	for y in yapilar:
+		var Y: Array = YAPILAR[y.k]
+		if y.ic or Y[7] or absf(y.x - p.x) > 1.5 or absf(y.z - p.y) > 1.5:
+			continue
+		var f := (p - Vector2(y.x, y.z)).rotated(float(y.r))
+		if absf(f.x) <= Y[5] and absf(f.y) <= Y[6]:
+			return true
+	return false
+
+
+## Neden kurulamıyor? Boşsa kurulur.
+func neden() -> String:
+	if aktif == "" or gecerli:
+		return ""
+	var Y: Array = YAPILAR[aktif]
+	var mod: int = IC_MOD.get(aktif, 0)
+	if mod == 1 and not o.ic:
+		return "Bunu evin içine kurmalısın"
+	if o.ic and mod == 0:
+		return "Bunu dışarıya kurmalısın"
+	if say(aktif) >= int(Y[8]):
+		return "En fazla %d tane kurulabilir" % int(Y[8])
+	if not var_mi(Y[2]):
+		return "Malzeme yetmiyor"
+	if o.ic:
+		return "Oda dar: duvardan, kapıdan ve eşyadan uzak tut"
+	for h in _kapsam(aktif, gx, gz, rot):
+		if hucre_dolu(h) or yapi_var(h):
+			return "Kırmızı karelerde bir şey var, kaydır"
+	for q in o.zombi_yon.liste:
+		if Vector2(q.x - gx, q.z - gz).length() < 0.8:
+			return "Orada zombi var"
+	return "Burada zaten bir yapı var"
 
 
 func _onayla() -> void:
@@ -284,16 +333,31 @@ func _onayla() -> void:
 		else:
 			o.ipucu("Buraya kurulamaz.")
 		return
+	if not insaat.is_empty() or o._bayrak.has("ins"):
+		o.ipucu("Önce yarım kalan işi bitir: %s." % str(YAPILAR[str(o._bayrak.get("ins", insaat).k)][0]))
+		return
 	var k := aktif
 	var Y2: Array = YAPILAR[k]
 	for id in Y2[2]:
 		o.envanter[id] -= int(Y2[2][id])
 		if o.envanter[id] <= 0:
 			o.envanter.erase(id)
-	insaat = {"k": k, "x": gx, "z": gz, "r": rot, "t": 0.0, "s": INSAAT_SURE.get(k, 8.0), "ic": o.ic, "px": o.px, "pz": o.pz}
+	insaat = {"k": k, "x": gx, "z": gz, "r": rot, "t": 0.0, "s": INSAAT_SURE.get(k, 8.0), "ic": o.ic, "b": o.bolge}
+	o._bayrak["ins"] = insaat
 	iptal()
-	o.ipucu("Yanında dur: karakterin kendisi kuruyor.")
-	return
+	is_yon.basla(insaat)
+
+
+## Kayıtta yarım kalmış inşaat varsa sürdür
+func _yarim_is() -> void:
+	var y = o._bayrak.get("ins")
+	if y is Dictionary and YAPILAR.has(str(y.get("k", ""))) and str(y.get("b", "")) == o.bolge:
+		insaat = y
+		is_yon.basla(y)
+
+
+func model_ad(k: String, sev := 0) -> String:
+	return "yeniKumes" if k == "kumes" else ("home_%d" % sev if k == "home" else (BOSTAN_MESH[bostan_sev] if k == "garden" else str(YAPILAR[k][4])))
 
 
 func _insaat_bitir(b: Dictionary) -> void:
@@ -335,6 +399,7 @@ func yerlestir(k: String, x: float, z: float, r: float, kul := 5, ic := false) -
 		fm.add_to_group("alev")
 		mi.add_child(fm)
 	if Y[7] and not ic:
+		_bitki(k, sev, x, z, r)
 		for h in _kapsam(k, x, z, r, bostan_sev if k == "garden" else sev):
 			if h.x >= 0 and h.y >= 0 and h.x < o.R2 and h.y < o.R2:
 				o.engel[h.y * o.R2 + h.x] = 1
@@ -342,6 +407,11 @@ func yerlestir(k: String, x: float, z: float, r: float, kul := 5, ic := false) -
 		y.kul = float(sev)
 		ODA_B = ODA_BS[sev]
 	yapilar.append(y)
+
+
+func _bitki(k: String, sev: int, x: float, z: float, r: float) -> void:
+	var b: Vector2 = EV_YARI[sev] if k == "home" else (BOSTAN_YARI[bostan_sev] if k == "garden" else Vector2(YAPILAR[k][5], YAPILAR[k][6]))
+	o.bitki_temizle.call_deferred(x, z, r, b.x, b.y)
 
 
 func atesler() -> Array:
@@ -413,7 +483,7 @@ func kullan(y: Dictionary) -> void:
 		Ses.cal("craft", 0.8)
 		o.ipucu("%s tamir edildi." % YAD[y.k])
 	elif y.k == "bed":
-		_uyu()
+		_uyu(y)
 	elif y.k == "garden":
 		_bostan(y)
 	elif y.k == "collector":
@@ -538,6 +608,21 @@ func _kutu(p: Vector3, b: Vector3, renk: Color) -> void:
 
 
 ## Oyuncunun evi, yeni görünüm: tahta duvar, parke, pencere, raf, kilim (süsler duvarda ya da yerde düz; yapıları engellemez)
+var cam_m: ShaderMaterial     # pencere camı: dışarıdaki saate göre
+
+
+## Pencereden görünen gökyüzü: gece lacivert, şafakta turuncu, gündüz açık
+func cam_isigi() -> void:
+	if cam_m == null:
+		return
+	var n: float = o._gece()
+	var t: float = o.tod
+	var dk := sin((t - 0.56) / 0.24 * PI) if t > 0.56 and t < 0.8 else (sin(t / 0.12 * PI) if t < 0.12 else 0.0)
+	var c := Color(1, 1, 1).lerp(Color(0.16, 0.24, 0.42), n).lerp(Color(1.15, 0.78, 0.5), dk * 0.7)
+	cam_m.set_shader_parameter("tint", Vector3(c.r, c.g, c.b))
+	cam_m.set_shader_parameter("emit", lerpf(0.4, 0.16, n))
+
+
 func _oda_yeni() -> void:
 	var KT := preload("res://kodlar/kutu.gd")
 	var w := ODA_B.x
@@ -596,7 +681,8 @@ func _oda_yeni() -> void:
 	var p2 = KT.new()
 	p2.cerceve("a", 0, 0, w, d)
 	p2.b(m - 0.5, 1.0, 0, m + 0.5, 1.8, 0.02, Color("#b9cdd2"))
-	p2.ekle(oda, KT.malzeme({}, false, Color.WHITE, 0.4), kok)
+	cam_m = KT.malzeme({}, false, Color.WHITE, 0.4)
+	p2.ekle(oda, cam_m, kok)
 
 
 func _oda_kur() -> void:
@@ -845,6 +931,7 @@ func yukselt(sev: int) -> void:
 			o.engel[h.y * o.R2 + h.x] = 0
 	e.kul = float(sev)
 	e.node.mesh = Modeller.mesh("home_%d" % sev, false, Color(1, 1, 1), 0.0)
+	_bitki("home", sev, e.x, e.z, e.r)
 	if e.node.has_node("golge"):
 		e.node.get_node("golge").mesh = Modeller.golge_mesh("home_%d" % sev)
 	for h in _kapsam("home", e.x, e.z, e.r, sev):
@@ -876,7 +963,7 @@ func cik() -> void:
 	o.isinla(o.ic_orig.x, o.ic_orig.y)
 
 
-func _uyu() -> void:
+func _uyu(yatak = null) -> void:
 	var gece: bool = o._gece() > 0.3
 	if not gece and o.enerji > 60.0:
 		o.ipucu("Uykun yok. Gece ya da yorgunken uyuyabilirsin.")
@@ -885,15 +972,43 @@ func _uyu() -> void:
 		if not q.has("insan") and Vector2(q.x - o.px, q.z - o.pz).length() < 14.0:
 			o.ipucu("Yakında zombi var, uyuyamazsın.")
 			return
-	o.can = o.can_max()
-	o.enerji = 100.0
-	o.hava_yon.uyudu(gece)
-	o.aclik = maxf(5.0, o.aclik - 12.0)
-	o.su = maxf(5.0, o.su - 12.0)
-	if gece:
-		o.tod = 0.999
-	Ses.cal("level", 0.5)
-	o.hud.duyur("İyi uyudun", "Can ve enerji doldu.", 2.5)
+	var yer := Vector3(yatak.x, 0.44, yatak.z) if yatak != null else Vector3(o.px, 0.02, o.pz)
+	o.uyku_yon.basla(yer, gece, func() -> void:
+		o.can = o.can_max()
+		o.enerji = 100.0
+		o.hava_yon.uyudu(gece)
+		o.aclik = maxf(5.0, o.aclik - 12.0)
+		o.su = maxf(5.0, o.su - 12.0)
+		if gece:
+			o.sabah_ol()
+		o.hud.duyur("%d. Gün" % o.gun if gece else "İyi uyudun", "İyi uyudun. Can ve enerji doldu." if gece else "Can ve enerji doldu.", 3.0))
+
+
+## Uyku tulumu: her yerde uyutur ama yataktan az dinlendirir, açıkta üşütür
+func tulumda_uyu() -> String:
+	var gece: bool = o._gece() > 0.3
+	if o.bolge == "inis" or o.bolge == "ogretici":
+		return "Burada uyunmaz."
+	if not gece and o.enerji > 60.0:
+		return "Uykun yok. Gece ya da yorgunken uyuyabilirsin."
+	if o.oyuncu.swim:
+		return "Suda uyunmaz."
+	for q in o.zombi_yon.liste:
+		if not q.has("insan") and Vector2(q.x - o.px, q.z - o.pz).length() < 22.0:
+			return "Yakında zombi var, uyuyamazsın."
+	var acikta: bool = not o.ic
+	o.uyku_yon.basla(Vector3(o.px, 0.02, o.pz), gece, func() -> void:
+		o.can = maxf(o.can, o.can_max() * 0.75)
+		o.enerji = maxf(o.enerji, 80.0)
+		o.hava_yon.uyudu(gece)
+		if acikta:
+			o.hava_yon.usume = minf(maxf(80.0, o.hava_yon.usume), o.hava_yon.usume + 35.0)
+		o.aclik = maxf(5.0, o.aclik - 28.0)
+		o.su = maxf(5.0, o.su - 28.0)
+		if gece:
+			o.sabah_ol()
+		o.hud.duyur("%d. Gün" % o.gun if gece else "Tulumda uyudun", "Biraz dinlendin." + (" Üşüdün, ateşe yaklaş." if acikta else ""), 3.0), true, true)
+	return ""
 
 
 # ---- sandık paneli ----
@@ -991,74 +1106,15 @@ func _tasi(k: String, al: bool) -> void:
 
 
 var insaat: Dictionary = {}
+var yer_yon: CanvasLayer   # yer_sec.gd: kurmadan önce yer seçme ekranı
+var is_yon: Node   # insaat.gd: çekiç, uçan parçalar, yükselen yapı
 const INSAAT_SURE := {"home": 20.0, "bed": 6.0, "chest": 5.0, "chest2": 7.0, "bench": 10.0, "fence": 15.0, "kumes": 12.0, "fire": 4.0, "garden": 10.0, "barikat": 15.0, "barikat3": 30.0}
 
 
-var _ic_kat: CanvasLayer
-var _ic_yazi: Label
-var _ic_cubuk: ProgressBar
-
-
-## Ekranın ortasında inşaat çubuğu: ne kuruluyor, kaç saniye kaldı, ne yapman gerekiyor
-func _insaat_paneli(yakin: bool) -> void:
-	if _ic_kat == null:
-		_ic_kat = CanvasLayer.new()
-		_ic_kat.layer = 12
-		o.add_child(_ic_kat)
-		var p := UI.panel(Color(0.1, 0.09, 0.07, 0.94))
-		p.anchor_left = 0.5
-		p.anchor_right = 0.5
-		p.offset_left = -140
-		p.offset_right = 140
-		p.offset_top = 262
-		p.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		_ic_kat.add_child(p)
-		var v := VBoxContainer.new()
-		v.add_theme_constant_override("separation", 6)
-		p.add_child(v)
-		_ic_yazi = UI.etiket("", 13, Color("#f0e6c8"), 800)
-		_ic_yazi.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-		v.add_child(_ic_yazi)
-		_ic_cubuk = ProgressBar.new()
-		_ic_cubuk.custom_minimum_size = Vector2(250, 14)
-		_ic_cubuk.show_percentage = false
-		_ic_cubuk.max_value = 1.0
-		_ic_cubuk.step = 0.001
-		_ic_cubuk.add_theme_stylebox_override("background", UI.kutu(Color(0, 0, 0, 0.6), Color("#786c54"), 1))
-		_ic_cubuk.add_theme_stylebox_override("fill", UI.kutu(Color("#f0b04a"), Color("#f0b04a"), 0))
-		v.add_child(_ic_cubuk)
-	_ic_kat.visible = not insaat.is_empty()
-	if insaat.is_empty():
-		return
-	var kalan := ceili(maxf(0.0, float(insaat.s) - float(insaat.t)))
-	var ad := str(YAPILAR[insaat.k][0])
-	_ic_yazi.text = ("%s kuruluyor · %d sn\nYanında dur, kendisi yapılıyor" % [ad, kalan]) if yakin else ("%s yarım kaldı · %d sn\nDevam etmesi için yanına dön" % [ad, kalan])
-	_ic_cubuk.value = float(insaat.t) / float(insaat.s)
-
-
-func _insaat_kare(dt: float) -> void:
-	if insaat.is_empty():
-		if _ic_kat != null:
-			_ic_kat.visible = false
-		return
-	var yakin: bool = Vector2(o.px - float(insaat.x), o.pz - float(insaat.z)).length() < 5.0
-	if yakin:
-		insaat.t += dt
-		o.oyuncu.tool_id = "cekic"
-		o.oyuncu.gun_a = 0.5 + 0.7 * absf(sin(insaat.t * 7.0))
-		if fmod(insaat.t, 0.45) < dt:
-			Ses.cal("place", 0.6)
-	_insaat_paneli(yakin)
-	if insaat.t >= insaat.s:
-		var b := insaat
-		insaat = {}
-		_ic_kat.visible = false
-		o.oyuncu.tool_id = ""
-		_insaat_bitir(b)
-
-
 func kare(dt: float) -> void:
-	_insaat_kare(dt)
+	is_yon.kare(dt)
+	if o.ic:
+		cam_isigi()
 	if aktif != "":
 		_guncelle()
 	_isik_t += dt

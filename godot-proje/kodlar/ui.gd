@@ -282,6 +282,11 @@ static func ayar_kutusu(kapat: Callable) -> PanelContainer:
 	za.custom_minimum_size.x = 220
 	v.add_child(za)
 	v.add_child(satir("Otomatik vuruş", ac_kapa(a.auto, ses.call("auto"))))
+	if Oturum.titrer_mi() or OS.has_feature("editor"):
+		v.add_child(satir("Titreşim", ac_kapa(a.get("tit", true), func(x: Variant) -> void:
+			Oturum.ayar["tit"] = x
+			Oturum.kaydet()
+			Oturum.titre(50))))
 	v.add_child(satir("Sol el modu", ac_kapa(a.sol, ses.call("sol"))))
 	v.add_child(satir("Düşük grafik (akıcı)", ac_kapa(a.dg, ses.call("dg"))))
 	var em := dugme("Emeği Geçenler")

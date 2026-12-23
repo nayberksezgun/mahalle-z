@@ -7,6 +7,7 @@ const ELFH := ["Elif uçak enkazının oralara gitmiştir. “Büyük adam geri 
 const MLN := ["Nöbet bende, rahat ol.", "Geceleri etraf çok sessiz oluyor. Sessizlik kötü.", "Zombi görünce önce ben bağırırım."]
 const ZLN := ["Kolum hâlâ ağrıyor ama… yaşıyoruz, değil mi?", "Dün gece çok korktum. Çocuklar uyuyamadı.", "Biraz su var mı? Yok mu? Neyse…"]
 const ALN := ["Ben büyüyünce asker olacağım!", "Kara Bayrak’ı gördüm, korkmadım. Biraz korktum.", "Bu ateş sönmesin, tamam mı?"]
+const PFISH := ["pBalik", "pHamsi", "pIstavrit", "pCipura", "pPalamut", "pLufer"]
 const FISH := ["balik", "hamsi", "istavrit", "cipura", "palamut", "lufer"]
 const TRADE := [
 	{"g": {"odun": 3}, "t": {"konserve": 1}}, {"g": {"tas": 4}, "t": {"su": 1}},
@@ -16,7 +17,7 @@ const TRADE := [
 ]
 const ZQ := [
 	{"n": "3 bandaj", "g": {"bandaj": 3}, "r": {"bakir": 1}, "r2": {"zipkin": 5}, "x": 40, "say": "Yaralılarımız çok, bandajımız bitti. 3 bandaj getirebilir misin?"},
-	{"n": "4 pişmiş balık", "g": {"pBalik": 4}, "r": {"zipkin": 6}, "r2": {"zipkin": 6}, "x": 40, "say": "Çocuklar günlerdir aç. Pişmiş 4 balık getirebilir misin?"},
+	{"n": "4 pişmiş balık", "g": {"pfish": 4}, "r": {"zipkin": 6}, "r2": {"zipkin": 6}, "x": 40, "say": "Çocuklar günlerdir aç. Pişmiş 4 balık getirebilir misin?"},
 	{"n": "6 demir", "g": {"demir": 6}, "r": {"disli": 1}, "r2": {"demir": 2, "civi": 4}, "x": 45, "say": "Kampın savunması zayıf, kapıyı sağlamlaştırmak istiyoruz. 6 demir lazım."},
 	{"n": "5 sebze", "g": {"sebze": 5}, "r": {"ilkYardim": 1}, "r2": {"bandaj": 3}, "x": 40, "say": "Taze bir şey yemeyeli günler oldu. 5 sebze bulabilir misin?"},
 	{"n": "6 kalas", "g": {"kalas": 6}, "r": {"celik": 1}, "r2": {"demir": 3}, "x": 45, "say": "Nöbet kulesi çürümüş, yenisini yapacağız. 6 kalas lazım."},
@@ -340,9 +341,9 @@ func _stok() -> Dictionary:
 
 
 func _say(k: String) -> int:
-	if k == "fish":
+	if k == "fish" or k == "pfish":
 		var t := 0
-		for f in FISH:
+		for f in (FISH if k == "fish" else PFISH):
 			t += int(o.envanter.get(f, 0))
 		return t
 	return int(o.envanter.get(k, 0))
@@ -357,9 +358,9 @@ func _var_mi(g: Dictionary) -> bool:
 
 func _ode(g: Dictionary) -> void:
 	for k in g:
-		if k == "fish":
+		if k == "fish" or k == "pfish":   # balığın cinsi fark etmez
 			var n: int = int(g[k])
-			for f in FISH:
+			for f in (FISH if k == "fish" else PFISH):
 				while n > 0 and int(o.envanter.get(f, 0)) > 0:
 					o._al(f)
 					n -= 1
@@ -369,7 +370,7 @@ func _ode(g: Dictionary) -> void:
 
 
 func _ad(k: String) -> String:
-	return "Çiğ balık" if k == "fish" else str(o.ESYALAR.get(k, [k])[0])
+	return "Çiğ balık" if k == "fish" else "Pişmiş balık" if k == "pfish" else str(o.ESYALAR.get(k, [k])[0])
 
 
 func _takas() -> void:

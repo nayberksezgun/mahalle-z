@@ -46,8 +46,20 @@ def koruk(k):   # üfleyiş + köz çıtırtısı
     n = int(.34*SR); x = R.randn(n); e = np.sin(np.pi*np.linspace(0, 1, n)**.6)**1.2; y = (alt(x, 420*k)*2.6+bant(x, 500*k, 1700*k)*.7)*e
     for i in range(12): kat(y, tik(.006, 1800, 9000), R.uniform(.03, .3), R.uniform(.3, 1.1))
     return son(y)
+def cizir(k):   # yağda, ateşte cızırtı: sürekli hışırtı + rastgele çıtırtı
+    n = int(.8*SR); y = bant(R.randn(n), 3200*k, 9500)*(.35+.25*alt(R.randn(n), 9)*8); e = np.minimum(1, np.minimum(np.linspace(0, 8, n), np.linspace(6, 0, n))); y *= e
+    for i in range(34): kat(y, tik(.005, 2200, 10000), R.uniform(0, .74), R.uniform(.3, 1.6))
+    return son(y)
+def fokur(k):   # kaynayan su: yükselen küçük kabarcıklar
+    y = np.zeros(int(.8*SR)); kat(y, alt(R.randn(len(y)), 500)*.5*np.hanning(len(y)))
+    for i in range(20):
+        t = t_(R.uniform(.03, .07)); f = R.uniform(260, 620)*k; kat(y, np.sin(2*np.pi*np.cumsum(f*(1+t*R.uniform(6, 14)))/SR)*np.sin(np.pi*np.linspace(0, 1, len(t)))**1.5, R.uniform(0, .7), R.uniform(.3, 1))
+    return son(y)
+def sargi(k):   # bez dolanır: kısa hışırtılar
+    y = np.zeros(int(.4*SR)); n = int(.3*SR); x = bant(R.randn(n), 900*k, 5200*k); kat(y, x*np.sin(np.pi*np.linspace(0, 1, n)**.7)**2*(1+.5*np.sin(np.linspace(0, 60, n))), .02, 1); kat(y, alt(R.randn(int(.05*SR)), 700)*np.exp(-t_(.05)/.015), .26, 1.4); return son(y)
 if __name__ == '__main__':
-    os.makedirs(CIK, exist_ok=True); L = {'sapan': (sapan, 3), 'tasSek': (taslas, 3), 'ag': (ag, 2), 'kapak': (kapak, 3), 'teneke': (teneke, 3), 'corap': (corap, 3), 'satir': (satir, 3), 'dikis': (dikis, 3), 'koruk': (koruk, 3)}
+    os.makedirs(CIK, exist_ok=True); L = {'sapan': (sapan, 3), 'tasSek': (taslas, 3), 'ag': (ag, 2), 'kapak': (kapak, 3), 'teneke': (teneke, 3), 'corap': (corap, 3), 'satir': (satir, 3), 'dikis': (dikis, 3), 'koruk': (koruk, 3), 'cizir': (cizir, 3), 'fokur': (fokur, 3), 'sargi': (sargi, 3)}
+    if len(sys.argv) > 2: L = {k: L[k] for k in sys.argv[2:]}   # yalnız istenenler
     for ad, (f, n) in L.items():
         for i in range(n):
             y = f([1, 1.09, .92][i]); p = '/tmp/_s.wav'

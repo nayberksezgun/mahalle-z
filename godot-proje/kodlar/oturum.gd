@@ -33,7 +33,7 @@ var meslek_i := 0
 var cilt_i := 1
 var sac_i := 0
 
-var ayar := {"mus": true, "mvol": 0.7, "sfx": true, "amb": true, "auto": true, "sol": false, "ses": 0.8, "dg": false, "dg_oto": false, "zor": false}
+var ayar := {"mus": true, "mvol": 0.7, "sfx": true, "amb": true, "auto": true, "sol": false, "ses": 0.8, "dg": false, "dg_oto": false, "zor": false, "tit": true}
 
 # geliştirici paneli
 var giris := false   # yeni oyun açılışı (helikopter) oynasın mı
@@ -42,6 +42,36 @@ var god := false
 var sinirsiz_enerji := false
 var gorunmez := false
 var hizli := false
+
+
+# ------------------------------------------------------------ titreşim
+var _tit_var := -1
+var _tit_son := 0
+
+
+## Cihaz titreyebiliyor mu? (iPhone tarayıcısı desteklemiyor)
+func titrer_mi() -> bool:
+	if _tit_var < 0:
+		_tit_var = 1 if OS.has_feature("android") or OS.has_feature("ios") else 0
+		if OS.has_feature("web"):
+			_tit_var = 1 if bool(JavaScriptBridge.eval("!!navigator.vibrate && matchMedia('(pointer: coarse)').matches", true)) else 0
+	return _tit_var == 1
+
+
+## ms kadar titret; guc 0..1 (yalnız Android uygulaması şiddeti ayarlayabilir). Üst üste binenlerde uzun olan kalır.
+var tit_say := 0      # test
+var _tit_bit := 0
+func titre(ms: int, guc := 0.6) -> void:
+	if not bool(ayar.get("tit", true)):
+		return
+	var t := Time.get_ticks_msec()
+	if t + ms <= _tit_bit or t - _tit_son < 45:
+		return
+	_tit_son = t
+	_tit_bit = t + ms
+	tit_say += 1
+	if titrer_mi():
+		Input.vibrate_handheld(ms, guc)
 
 
 func _ready() -> void:

@@ -397,9 +397,12 @@ func _yoldas(dt: float) -> void:
 			_yatir(ev)
 			_sohbet([["MURAT", "Elin hızlıymış. Sağ ol… Şuraya uzanayım."], ["MURAT", "Sabah oldu mu sen devam et. Küçük izler uçak enkazına gidiyor. Ben burada beklerim."]], func() -> void:
 				o._bayrak["ms"] = 5
-				if o._gece() > 0.3:
-					o.tod = 0.999
-				o.hud.duyur("Görev: Elif’i bul", "Sabah oldu. Küçük ayak izlerini izle.", 4.2))
+				if o._gece() > 0.3:   # Murat'ın başında sabahı bekle
+					o.uyku_yon.basla(Vector3(mx + 0.9, 0.0, mz + 0.1), true, func() -> void:
+						o.sabah_ol()
+						o.hud.duyur("Görev: Elif’i bul", "Sabah oldu. Küçük ayak izlerini izle.", 4.2), false)
+				else:
+					o.hud.duyur("Görev: Elif’i bul", "Sabah oldu. Küçük ayak izlerini izle.", 4.2))
 			return
 	elif s == 5:
 		var e2 := _ev()

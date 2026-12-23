@@ -2,7 +2,7 @@ extends Node
 ## Tezgâhta üretim: büyük aletler ve giysiler çekiçle dövülerek yapılır (kanta.gd _yap). Malzeme ancak iş bitince harcanır;
 ## yürürsen, vurursan ya da hasar alırsan iş yarım kalır, malzeme çantada durur.
 
-const HUD := preload("res://kodlar/hud.gd")
+const CUBUK := preload("res://kodlar/cubuk.gd")
 const ESYA := preload("res://kodlar/esya.gd")
 const EFEKT := preload("res://kodlar/efekt.gd")
 const TUR := 0.58          # bir çekiç vuruşu
@@ -111,7 +111,7 @@ func birak(haber := false) -> void:
 	if is_instance_valid(_kok):
 		_kok.queue_free()
 	if is_instance_valid(_bar):
-		_bar.get_parent().queue_free()
+		_bar.kapat()
 	_parca.clear()
 	o.oyuncu.atk_var = false
 	if haber and yarim:
@@ -170,28 +170,7 @@ func _kur() -> void:
 		_ses_m.append("bmetal" if str(k) in METAL else ("bwood" if str(k) in AHSAP else "cali"))
 	_metal = "bmetal" in _ses_m
 	_kor = 0.0
-	# üstte dolan tahta çubuk
-	var cl := CanvasLayer.new()
-	cl.layer = 12
-	o.add_child(cl)
-	_bar = Control.new()
-	_bar.size = Vector2(150, 46)
-	_bar.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	_bar.visible = false
-	cl.add_child(_bar)
-	var ctx := HUD.parca("yukleme")
-	var f := HUD.yazi_tipi(800)
-	var ad: String = r.ad
-	_bar.draw.connect(func() -> void:
-		var g := f.get_string_size(ad, HORIZONTAL_ALIGNMENT_LEFT, -1, 13).x
-		_bar.draw_string_outline(f, Vector2(75 - g / 2.0, 14), ad, HORIZONTAL_ALIGNMENT_LEFT, -1, 13, 5, Color("#1c120c"))
-		_bar.draw_string(f, Vector2(75 - g / 2.0, 14), ad, HORIZONTAL_ALIGNMENT_LEFT, -1, 13, Color("#f4e6c8"))
-		_bar.draw_texture(ctx, Vector2(12, 22))
-		var u := clampf(t / sure, 0.0, 1.0) if evre == 2 else 1.0
-		var w := roundf(115.0 * u)
-		_bar.draw_rect(Rect2(17, 27, w, 7), Color("#e8963a"))
-		_bar.draw_rect(Rect2(17, 27, w, 2), Color("#ffc878"))
-		_bar.draw_rect(Rect2(17, 33, w, 1), Color("#a55f20")))
+	_bar = CUBUK.yeni(o, r.ad)
 
 
 func _dilim(u: float) -> void:   # ürün aşağıdan yukarı belirir
@@ -217,20 +196,29 @@ func poz() -> bool:
 		o.oyuncu.tool_id = ""
 		o.oyuncu.atk = lerpf(-0.78, -1.15, sin(clampf(t / 0.9, 0.0, 1.0) * PI))
 		return true
+	cekic_poz(t)
+	return true
+
+
+## Çekiç vuruşu: yavaş kalkar, hızlı iner (inşaat da kullanır)
+func cekic_poz(zt: float) -> void:
+	o.oyuncu.iki_el = false
+	o.oyuncu.atk_var = true
+	o.oyuncu.atk_y = -0.12
+	o.oyuncu.atk_z = 0.0
 	o.oyuncu.tool_id = "cekic"
 	o.oyuncu.gun_a = 0.35
-	var u := fposmod(t, TUR) / TUR
+	var u := fposmod(zt, TUR) / TUR
 	if u < VUR - 0.16:
 		o.oyuncu.atk = lerpf(-0.95, -2.35, smoothstep(0.0, VUR - 0.16, u))
 	elif u < VUR:
 		o.oyuncu.atk = lerpf(-2.35, -0.78, pow((u - VUR + 0.16) / 0.16, 2.0))
 	else:
 		o.oyuncu.atk = lerpf(-0.78, -0.95, (u - VUR) / (1.0 - VUR))
-	return true
 
 
 func kare(dt: float) -> void:
-	o.kamera_yak = lerpf(o.kamera_yak, 0.56 if evre >= 2 else 1.0, 1.0 - exp(-dt * 4.0))
+	o.kamera_yak = lerpf(o.kamera_yak, 0.56 if evre >= 2 else (0.55 if o.el_is.comel() else (0.72 if o.el_is.ne == "sar" else o.insa_yon.is_yon.yakinlik())), 1.0 - exp(-dt * 4.0))
 	if evre == 0:
 		return
 	if o.olu or not is_instance_valid(masa.get("node")) or masa.ic != o.ic:
@@ -248,9 +236,8 @@ func kare(dt: float) -> void:
 		o.fx = d.normalized().x
 		o.fz = d.normalized().y
 	_bar.visible = evre == 2
-	var e: Vector2 = o.cam.unproject_position(Vector3(o.px, 2.55, o.pz))
-	_bar.position = (e - Vector2(75, 44)).round()
-	_bar.queue_redraw()
+	_bar.u = t / sure
+	_bar.yer(o.cam, Vector3(o.px, 2.55, o.pz))
 	if evre == 2:
 		for i in _parca.size():
 			if not _parca[i].visible and t > 0.10 * i:

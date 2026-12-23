@@ -181,7 +181,7 @@ func _ana_kur2() -> void:
 	_bilgi = UI.etiket("", 12, Color("#c9bfa6"))
 	_bilgi.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	v.add_child(_bilgi)
-	var surum := UI.etiket("v0.2.215 · 2026-12-23", 11, Color("#f1e8d6"), 600)
+	var surum := UI.etiket("v0.2.216 · 2026-12-23", 11, Color("#f1e8d6"), 600)
 	surum.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	surum.modulate = Color(1, 1, 1, 0.8)
 	_golge(surum)
@@ -491,8 +491,7 @@ func _onayla() -> void:
 	var tw := create_tween().set_parallel(true)
 	tw.tween_property(_damga, "scale", Vector2.ONE, 0.32).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
 	tw.tween_property(_damga, "modulate:a", 0.95, 0.2)
-	if OS.has_feature("android") or OS.has_feature("ios"):
-		Input.vibrate_handheld(40)
+	Oturum.titre(40)
 	await get_tree().create_timer(1.15).timeout
 	_basildi = false
 	_basla()

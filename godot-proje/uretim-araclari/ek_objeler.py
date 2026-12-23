@@ -275,6 +275,28 @@ def kopru_parca():
     return {'kopru_uc': uc, **{'kopru_%d' % q: k for q, k in enumerate(K)}}
 
 
+def mutfak():
+    """ateş başı: çatal ayaklı şiş, üç ayak + kanca, isli tencere, saplı tava"""
+    A, B, C, D = Voxel(.05), Voxel(.05), Voxel(.05), Voxel(.05)
+    o = lambda i, j, k: hexc(['#6a4a2e', '#5c3f27', '#7a5636'][int(hs(i, j // 4, k) * 3)]) * (.85 + .2 * hs(i, j, k))
+    for x in (-.55, .5): A.box(x, 0, 0, x + .05, .75, .05, o); A.box(x, .75, -.05, x + .05, .85, 0, o); A.box(x, .75, .05, x + .05, .85, .1, o)
+    A.box(-.7, .75, 0, .7, .8, .05, '#8d7a5e')
+    for a, b in ((-.6, -.45), (.6, -.45), (0, .65)): B.line((a, 0, b), (0, 1.35, 0), '#5c3f27', 1)
+    B.box(-.05, 1.3, -.05, .1, 1.4, .1, '#b09468'); B.box(0, .95, 0, .05, 1.3, .05, '#3a3a38')
+    for i in range(-5, 5):
+        for k in range(-5, 5):
+            d = math.hypot(i + .5, k + .5)
+            if d <= 4.7:
+                for j in range(7):
+                    if j == 0 or d > 3.6: C.put(i * .05 + .01, j * .05 + .01, k * .05 + .01, hexc('#4a4d4c' if j < 3 else '#6d7270') * (.8 + .3 * hs(i, j, k)) if j < 6 else hexc('#8d948f'))
+                if d <= 3.6: C.put(i * .05 + .01, .21, k * .05 + .01, hexc('#7fb6c8') * (.9 + .2 * hs(i, 1, k)))
+            if d <= 4.4: D.put(i * .05 + .01, .01, k * .05 + .01, hexc('#3b3d3e') * (.85 + .25 * hs(i, 0, k)))
+            if 3.5 < d <= 4.4: D.put(i * .05 + .01, .06, k * .05 + .01, '#565a5a')
+    C.line((-.25, .3, 0), (-.1, .5, 0), '#3a3a38'); C.line((.2, .3, 0), (.05, .5, 0), '#3a3a38'); C.box(-.1, .5, 0, .1, .55, .05, '#3a3a38')
+    D.box(.2, .05, -.03, .65, .1, .02, '#6a4a2e')
+    return {'sisAyak': A, 'ucAyak': B, 'tencere': C, 'tava': D}
+
+
 def kamp_kapi():
     """dost kampların kapısı: kütük direkler, ip bağlar, çapraz destekler, üstte elle boyanmış KAMP tabelası (güneye bakar)"""
     v = Voxel(.1); T = ['#6a4a2e', '#7a5636', '#5c3f27', '#84603c']
@@ -324,6 +346,7 @@ if __name__ == '__main__':
     m['pickTas'] = tas()
     m['lamba_0'], m['lamba_1'], m['lamba_2'], m['lamba_3'] = sokak(0), sokak(1), ahsap(0), ahsap(1)
     m['ucak'] = ucak()
+    m.update(mutfak())
     m['kampKapi'] = kamp_kapi(); m['hedefKutuk'], m['hedefTeneke'] = hedef()
     m['tabelaKasap'] = tabela('KASAP', '#8f2f28', '#f0e6cc', 1); m['tabelaBakkal'] = tabela('BAKKAL', '#2f5a3c', '#f0e6cc', 2); m['tabelaBerber'] = tabela('BERBER', '#31526e', '#f0e6cc', 3, berber_direk); m['tabelaCay'] = tabela('KAHVE', '#5a3620', '#ecd070', 4)
     yaz_glb(m, sys.argv[1])

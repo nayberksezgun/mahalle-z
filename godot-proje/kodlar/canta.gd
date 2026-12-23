@@ -15,6 +15,7 @@ const YEMEK := {
 	"yumurta": [6, 0, 0, 0, ""], "pYumurta": [22, 0, 0, 0, ""], "pPilav": [45, 0, 0, 0, ""], "pMakarna": [50, 0, 0, 0, ""],
 	"curuk": [5, 0, 0, 20, "Çürümüştü! Midem bulandı."], "curukBalik": [5, 0, 0, 20, "Çürümüştü! Midem bulandı."],
 	"etCig": [14, 0, 0, 16, "Çiğ et… midem bulandı. Pişirmek daha iyi."], "etPis": [50, 0, 0, 0, ""], "etKuru": [32, 0, 0, 0, ""],
+	"pBalik": [45, 0, 0, 0, ""], "pHamsi": [25, 0, 0, 0, ""], "pIstavrit": [35, 0, 0, 0, ""], "pCipura": [50, 0, 0, 0, ""], "pPalamut": [60, 0, 0, 0, ""], "pLufer": [75, 0, 0, 0, ""],
 	"bandaj": [0, 0, 35, 0, ""], "ilkYardim": [0, 0, 60, 0, ""],
 }
 
@@ -384,6 +385,9 @@ func _kamera(kay: bool) -> void:
 
 
 func _msg(s: String) -> void:
+	if not _acik:   # çanta kapalıyken oyun yazısı olarak çıksın
+		o.ipucu(s)
+		return
 	mesaj.text = s
 	var t := s
 	get_tree().create_timer(2.2).timeout.connect(func() -> void:
@@ -820,6 +824,16 @@ func _detay() -> void:
 				_msg("Sadece parazit… Atlas iki günde bir yayın yapıyor.")
 			_ciz())
 		h.add_child(rb)
+	if sec == "tulum":
+		var tu := UI.dugme("Uyu", true, 38, 13)
+		tu.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		tu.pressed.connect(func() -> void:
+			kapat()
+			var ne: String = o.insa_yon.tulumda_uyu()
+			if ne != "":
+				ac()
+				_msg(ne))
+		h.add_child(tu)
 	if sec == "mesale":
 		var my := UI.dugme("Yak", true, 38, 13)
 		my.size_flags_horizontal = Control.SIZE_EXPAND_FILL
@@ -867,7 +881,8 @@ func _detay() -> void:
 	_det_ekle(p)
 
 
-func kullan(id: String) -> void:
+## hemen: hareket bitti (ya da çanta açıkken yeniyor), etkisi işlensin
+func kullan(id: String, hemen := false) -> void:
 	var e: Array = YEMEK[id]
 	if e[0] > 0 and e[1] == 0 and e[2] == 0 and e[3] == 0 and o.aclik > 97:
 		_msg("Karnın tok.")
@@ -877,6 +892,17 @@ func kullan(id: String) -> void:
 		return
 	if e[2] > 0 and o.can >= o.can_max() and o.zehir <= 0.0 and o.kanama <= 0.0:
 		_msg("Canın tam.")
+		return
+	if not hemen and o.el_is != null and not o.uretim_yon.aktif():
+		if id == "bandaj" or id == "ilkYardim":
+			if _acik:
+				kapat()
+			if o.el_is.ne != "sar":
+				o.el_is.basla("sar", id, 1.5 if id == "bandaj" else 2.2, "Yaranı sarıyorsun", null, func() -> void: kullan(id, true))
+			return
+		if not _acik:   # hızlı slottan: yerken yürüyebilir, etkisi hemen işler
+			o.el_is.basla("ic" if (e[1] > 0 and e[0] == 0) or id == "cay" else "ye", id, 1.0, "", null, func() -> void: pass)
+	if int(o.envanter.get(id, 0)) <= 0:
 		return
 	var can_ek: float = e[2]
 	if id == "bandaj" and Oturum.meslek_id() == "dok":
@@ -894,13 +920,18 @@ func kullan(id: String) -> void:
 		o.kanama = 0.0
 	if e[3] > 0:
 		o.zehir = maxf(o.zehir, float(e[3]))
-	Ses.cal("drink" if (e[1] > 0 and e[0] == 0) else "eat", 0.9)
+	if id != "bandaj" and id != "ilkYardim":
+		Ses.cal("drink" if (e[1] > 0 and e[0] == 0) else "eat", 0.9)
 	o.envanter[id] -= 1
 	if o.envanter[id] <= 0:
 		o.envanter.erase(id)
 		sec = ""
 	if id == "konserve":
 		o.ver("bosKonserve", 1)
+	if id == "bandaj" or id == "ilkYardim":
+		o.hud.yukselen(o.px, o.pz, "+%d CAN" % roundi(can_ek), Color("#8fe06a"), 2.3)
+	if not _acik:
+		return
 	_msg(e[4] if e[4] != "" else "Tamam.")
 	_ciz()
 
@@ -1081,7 +1112,7 @@ func _insa_satiri(k: String, ata: Control) -> void:
 	b.custom_minimum_size.x = 84
 	b.pressed.connect(func() -> void:
 		kapat()
-		INS.basla(k))
+		INS.yer_yon.ac(k))
 	h.add_child(b)
 	ata.add_child(p)
 
@@ -1120,7 +1151,7 @@ func _insa_ciz() -> void:
 		b.disabled = not yapilir
 		b.pressed.connect(func() -> void:
 			kapat()
-			INS.basla(k))
+			INS.yer_yon.ac(k))
 		ust.add_child(b)
 		v.add_child(ust)
 		var ds := UI.etiket(sebep if sebep != "" and not yapilir else Y[3], 11, Color("#e0a468") if sebep != "" else Color("#b8ae94"), 500)
@@ -1537,6 +1568,9 @@ func _secici_ac(i: int) -> void:
 			secenek.append(t)
 	for c in ["bandaj", "su"]:
 		secenek.append({"c": c})
+	for c in YEMEK:   # çantadaki doyurucu yemekler: yürürken yenebilir
+		if not c in ["bandaj", "su"] and int(o.envanter.get(c, 0)) > 0 and float(YEMEK[c][3]) <= 0.0 and not c in ["pirinc", "makarna", "yumurta"]:
+			secenek.append({"c": c})
 	for t in secenek:
 		var b := Button.new()
 		b.focus_mode = Control.FOCUS_NONE

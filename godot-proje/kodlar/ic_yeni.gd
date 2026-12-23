@@ -33,6 +33,7 @@ static func tur_bul(q: Dictionary) -> String:
 				if nm.contains(k): return "lokanta"
 			return "bakkal"
 		"ofis":
+			if nm == "Karakol": return "karakol"
 			if nm.contains("Okul") or nm.contains("okul"): return "okul"
 			return "ofis"
 		"depo":
@@ -60,6 +61,7 @@ func hazirla(q: Dictionary, bolge: String) -> void:
 		"kasap": _kasap()
 		"ofis": _ofis()
 		"okul": _okul()
+		"karakol": _karakol()
 		_: _depo()
 	if ayna:
 		for e in esya:
@@ -149,6 +151,7 @@ func _tema() -> void:
 		"kasap": tema = {"d": 12, "r1": Color("#cbc8bb"), "r2": Color("#8f453b"), "z": [2, Color("#b9b5a8"), Color("#8a8880")]}
 		"berber": tema = {"d": 12, "r1": Color("#c9c3b0"), "r2": [Color("#6f97a6"), Color("#a56a5c"), Color("#7e9c86")][rng.randi() % 3], "z": [2, Color("#a9a69b"), Color("#5a5c5d")]}
 		"ofis": tema = {"d": 13, "r1": [Color("#b4b3a6"), Color("#b9ad94"), Color("#a2acae")][rng.randi() % 3], "r2": [Color("#5f7484"), Color("#7a6248"), Color("#5f7566")][rng.randi() % 3], "z": [[3, Color("#4c5868"), Color("#424d5b")], [3, Color("#5b5148"), Color("#4f463e")], [5, Color("#8f8c80"), Color("#767a76")]][rng.randi() % 3]}
+		"karakol": tema = {"d": 13, "r1": Color("#b9bdb8"), "r2": Color("#3f5a7a"), "z": [2, Color("#8d8b82"), Color("#6f6e68")]}
 		"okul": tema = {"d": 13, "r1": Color("#c6c0a4"), "r2": Color("#6b8a84"), "z": [1, Color("#94683f"), Color("#7c5533")]}
 		"durak": tema = {"d": 13, "r1": Color("#b9b6a6"), "r2": Color("#a8752f"), "z": [2, Color("#8d8b82"), Color("#77766f")]}
 		"balikci": tema = {"d": 13, "r1": Color("#a9b4b0"), "r2": Color("#3f6276"), "z": [4, Color("#77756d"), Color("#64635c")]}
@@ -314,6 +317,22 @@ func _okul() -> void:
 		_e("dosya", "s", 0, 0.3 + k * 0.72, 0.6, 0.3 + k * 0.72 + 0.68, k); _g(0.85, 0.64 + k * 0.72)
 	_e("otomat", "a", W - 1.0, 0, W - 0.1, 0.8); _g(W - 0.6, 0.95)
 	_e("ecza", "r", W - 0.25, 3.4, W, 3.9); _g(W - 0.5, 3.65)
+
+
+## Karakol: girişte banko, solda nezarethane, arkada silah ve dosya dolapları
+func _karakol() -> void:
+	_e("silahdolap", "a", W - 1.6, 0, W - 0.3, 0.6); _g(W - 0.95, 0.9)
+	_e("dosya", "a", W - 2.6, 0, W - 1.75, 0.6, 1); _g(W - 2.2, 0.9)
+	_e("dosya", "a", W - 3.55, 0, W - 2.7, 0.6, 0); _g(W - 3.1, 0.9)
+	_e("dosya", "r", W - 0.6, 1.5, W, 2.3, 2); _g(W - 0.9, 1.9)
+	_e("masao", "a", W - 3.6, 2.9, W - 1.8, 3.7); _g(W - 2.7, 3.95)
+	_e("ecza", "r", W - 0.25, 3.4, W, 3.9); _g(W - 0.5, 3.65)
+	_e("bank", "r", W - 0.6, D - 2.4, W, D - 0.7)
+	# nezarethane: parmaklık + içeride ranza; kapısı açık kalmış
+	_e("parmaklik", "a", 0.0, 3.6, 2.6, 3.75)
+	_e("parmaklik", "s", 3.6, 0.0, 3.75, 3.75)
+	_e("dosek", "s", 0.15, 0.3, 1.05, 2.1)
+	_e("pano", "s", 0, 4.2, 0.08, 6.0, null, false)
 
 
 func _depo() -> void:
@@ -1197,6 +1216,30 @@ func _c_lavabo(w: float, d: float, _x) -> void:
 	K.b(w * 0.3, 1.3, 0, w * 0.7, 1.36, 0.2, Color("#8a6440"))
 	for q in 4:
 		K.b(w * 0.32 + q * 0.14, 1.36, 0.04, w * 0.32 + q * 0.14 + 0.09, 1.52, 0.14, _r([Color("#d8d4c8"), Color("#4f8d9a"), Color("#c98a2f")]))
+
+
+## Demir parmaklık (nezarethane)
+func _c_parmaklik(w: float, d: float, _x) -> void:
+	var c := Color("#3a4146")
+	K.b(0, 0.0, 0, w, 0.08, d, c)
+	K.b(0, 1.72, 0, w, 1.82, d, c)
+	K.b(0, 0.92, 0, w, 0.98, d, c)
+	var u := 0.06
+	while u < w - 0.04:
+		K.b(u, 0.08, d * 0.3, u + 0.05, 1.72, d * 0.7, c.lightened(0.08 if int(u * 10.0) % 3 == 0 else 0.0))
+		u += 0.2
+
+
+## Silah dolabı: kapağı aralık çelik dolap, içinde askılık
+func _c_silahdolap(w: float, d: float, _x) -> void:
+	var c := Color("#46545a")
+	K.b(0, 0, 0, w, 1.85, d, c)
+	K.b(0.08, 0.12, d - 0.02, w * 0.5 - 0.02, 1.75, d + 0.02, Color("#14181a"))
+	K.b(w * 0.5 + 0.02, 0.1, d, w - 0.06, 1.77, d + 0.04, c.lightened(0.1))
+	K.b(w * 0.5 + 0.08, 0.85, d + 0.04, w * 0.5 + 0.14, 1.05, d + 0.07, Color("#c9a94a"))
+	for i in 3:
+		K.b(0.14 + i * 0.14, 0.4, d + 0.02, 0.18 + i * 0.14, 1.5, d + 0.05, Color("#6a4a2e") if i % 2 == 0 else Color("#2a2c30"))
+	K.b(0.08, 1.2, d + 0.02, w * 0.5 - 0.02, 1.26, d + 0.06, Color("#6d7370"))
 
 
 func _c_bank(w: float, d: float, _x) -> void:

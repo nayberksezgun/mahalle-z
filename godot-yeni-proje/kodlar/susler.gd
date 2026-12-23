@@ -4,6 +4,7 @@ extends Node
 const KUTU := preload("res://kodlar/kutu.gd")
 const PK := 6      # maske: piksel/metre
 const FH := 1.5
+const YENI := preload("res://kodlar/yeni_bina.gd")
 const DUVAR := 0.3
 
 ## Şehir dışındaki araba sıralarının altındaki karayolu (eski haritada çizilmemişti)
@@ -29,6 +30,8 @@ func kur(oyun: Node3D) -> void:
 	var im := Image.create(n * PK, n * PK, false, Image.FORMAT_R8)
 	for b in d.y:
 		im.fill_rect(Rect2i(int(b.x * PK) - 1, int(b.z * PK) - 1, int(b.w * PK) + 2, int(b.d * PK) + 2), Color.WHITE)
+	for r in YENI.maskeler(o.bolge):   # yerine yeni model konan binalar
+		im.fill_rect(Rect2i(int(r[0] * PK), int(r[1] * PK), int((r[2] - r[0]) * PK), int((r[3] - r[1]) * PK)), Color.WHITE)
 	for a in d.a:
 		_maske(im, a[0], a[1], a[2], -1.42, 1.42, 0.72)
 		_araba(a)
@@ -56,6 +59,8 @@ func kur(oyun: Node3D) -> void:
 						m.set_shader_parameter("mz_yol", yl)
 	_flat = KUTU.malzeme({"mz_nokta": 0.2}, true)
 	for b in d.y:
+		if YENI.yikik_mi(o.bolge, int(b.x), int(b.z)):
+			continue
 		b["x"] = int(b.x)
 		b["z"] = int(b.z)
 		b["w"] = int(b.w)

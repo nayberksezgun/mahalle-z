@@ -111,7 +111,10 @@ static func _tam(d: Dictionary) -> Dictionary:
 
 
 # web: roll0
-const KASAP := {"kasapRaf": [["deri", 4], ["ip", 2], ["kumas", 2], ["etKuru", 1], ["bandaj", 1]], "kasapBuz": [["etKuru", 3], ["curuk", 3], ["su", 3], ["konserve", 1]]}
+const KASAP := {"kasapRaf": [["deri", 4], ["ip", 2], ["kumas", 2], ["etKuru", 1], ["bandaj", 1]], "kasapBuz": [["etKuru", 3], ["curuk", 3], ["su", 3], ["konserve", 1]],
+	"silahDolap": [["mermi", 4], ["sarjor", 1], ["zipkin", 2], ["bandaj", 1]], "kanit": [["konserve", 2], ["pil", 1], ["kumas", 2], ["mesale", 1], ["bakir", 1]],
+	"eczaRaf": [["bandaj", 5], ["su", 1], ["kumas", 1], ["ilkYardim", 0.7]], "okulDolap": [["kumas", 3], ["ip", 2], ["pil", 1], ["konserve", 1], ["petSise", 1], ["okulCanta", 0.4]],
+	"pompa": [["benzin", 3], ["yakit", 2], ["petSise", 1]]}
 
 
 func zar(kind: String) -> Dictionary:

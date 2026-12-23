@@ -75,8 +75,11 @@ var cam_x := 0.0
 var cam_z := 0.0
 var tod := 0.12
 var kamera_carpan := 1.0
+var kamera_kay := Vector2.ZERO   # inşaatta kadraj yapıya kayar (insaat.gd)
 var kamera_yak := 1.0    # tezgâhta çalışırken yaklaşır (uretim.gd)
 var uretim_yon: Node
+var uyku_yon: CanvasLayer # uyku sahnesi
+var el_is: Node          # pişirme, kaynatma, bandaj, yeme içme hareketleri
 var duraklat: CanvasLayer
 var harita_yon: CanvasLayer
 var karanlik_yon: CanvasLayer
@@ -104,10 +107,12 @@ var pusu_yon: Node
 var inis_yon: Node
 var bina_yon: Node
 var susler_yon: Node
+var yeni_bina_yon: Node  # karakol, eczane, okul, benzinlik
 var lamba_yon: Node
 var canli_yon: Node
 var kanama := 0.0      # yalnız Gerçekçi zorlukta: bandaj sarana kadar can kaybı
 var sarsinti := 0.0
+var _sars_o := 0.0
 var yagma_yon: CanvasLayer
 var insa_yon: CanvasLayer
 var gorev := {}
@@ -237,17 +242,28 @@ func _ready() -> void:
 	bina_yon = BINA.new()
 	add_child(bina_yon)
 	bina_yon.kur(self)
+	if GORUNUM.yeni_mi():
+		yeni_bina_yon = preload("res://kodlar/yeni_bina.gd").new()
+		add_child(yeni_bina_yon)
+		yeni_bina_yon.kur(self)
 	yagma_yon = YAGMA.new()
 	add_child(yagma_yon)
 	yagma_yon.kur(self)
 	if susler_yon != null:
 		susler_yon.ganimet(yagma_yon)
+		yeni_bina_yon.ganimet(yagma_yon)
 	insa_yon = INSA.new()
 	add_child(insa_yon)
 	insa_yon.kur(self)
 	uretim_yon = preload("res://kodlar/uretim.gd").new()
 	add_child(uretim_yon)
 	uretim_yon.kur(self)
+	uyku_yon = preload("res://kodlar/uyku.gd").new()
+	add_child(uyku_yon)
+	uyku_yon.kur(self)
+	el_is = preload("res://kodlar/el_is.gd").new()
+	add_child(el_is)
+	el_is.kur(self)
 	canli_yon = preload("res://kodlar/canli.gd").new()
 	add_child(canli_yon)
 	canli_yon.kur(self)
@@ -283,6 +299,8 @@ func _ready() -> void:
 	balik_yon.kur(self)
 	_olum_kur()
 	nehir_yon.kur(self)
+	if yeni_bina_yon != null:
+		yeni_bina_yon.temizle()
 	arac_yon = ARAC.new()
 	add_child(arac_yon)
 	arac_yon.kur(self)
@@ -1408,6 +1426,10 @@ func _gruplari_kur(g: Dictionary) -> void:
 		mi.position = orta
 		add_child(mi)
 		var gad := str(k).get_slice("|", 0)
+		var bitki: Dictionary = {}
+		if gad.begins_with("cimTutam") or gad.begins_with("ot_") or gad.begins_with("cali_") or gad == "sprout":
+			bitki = {"mm": mm, "gm": null, "o": orta, "cali": gad.begins_with("cali_")}
+			_bitkiler.append(bitki)
 		if not gad.begins_with("cimTutam") and not gad.begins_with("ot_") and gad != "sprout":
 			var gm := MultiMesh.new()
 			gm.transform_format = MultiMesh.TRANSFORM_3D
@@ -1421,6 +1443,34 @@ func _gruplari_kur(g: Dictionary) -> void:
 				tt0.origin -= orta
 				gm.set_instance_transform(i, tt0)
 			add_child(gi)
+			if not bitki.is_empty():
+				bitki.gm = gm
+
+
+var _bitkiler: Array = []   # çalı ve ot kümeleri: yapı kurulunca altındakiler temizlenir
+
+
+## Yapının altında kalan çalı ve otları kaldırır (hx, hz: yarı boylar, r: dönüş)
+func bitki_temizle(x: float, z: float, r: float, hx: float, hz: float) -> void:
+	var c := cos(r)
+	var s := sin(r)
+	var ic_mi := func(px_: float, pz_: float, pay: float) -> bool:
+		var dx := px_ - x
+		var dz := pz_ - z
+		return absf(dx * c - dz * s) < hx + pay and absf(dx * s + dz * c) < hz + pay
+	for b in _bitkiler:
+		if absf(b.o.x - x) > 24.0 or absf(b.o.z - z) > 24.0:
+			continue
+		var mm: MultiMesh = b.mm
+		for i in mm.instance_count:
+			var t := mm.get_instance_transform(i)
+			if t.basis.get_scale().x > 0.001 and ic_mi.call(b.o.x + t.origin.x, b.o.z + t.origin.z, 0.5 if b.cali else 0.08):
+				t.basis = Basis.from_scale(Vector3.ONE * 0.0001)
+				t.origin.y = -5.0
+				mm.set_instance_transform(i, t)
+				if b.gm != null:
+					b.gm.set_instance_transform(i, t)
+	cali_yer = cali_yer.filter(func(q): return not ic_mi.call(float(q[0]), float(q[1]), 0.5))
 
 
 func _tek(ad: String, t: Transform3D, tint := Color(1, 1, 1), emit := 0.0, occ := false) -> MeshInstance3D:
@@ -2612,6 +2662,7 @@ func xp_ekle(n: int) -> void:
 		xp -= gereken_xp(lvl)
 		lvl += 1
 		Ses.cal("level", 0.9)
+		Oturum.titre(60, 0.5)
 		hud.duyur("SEVİYE %d!" % lvl, "Daha güçlüsün.")
 		can = minf(can_max(), can + 20)
 
@@ -2788,6 +2839,7 @@ func _ol() -> void:
 	kanama = 0.0
 	olu = true
 	Ses.cal("deathM", 1.0)
+	Oturum.titre(280, 1.0)
 	get_tree().create_timer(1.6).timeout.connect(func() -> void:
 		if "--zombi" in OS.get_cmdline_user_args() or "--zvur" in OS.get_cmdline_user_args():
 			return
@@ -3342,6 +3394,8 @@ func _harca(c: float) -> void:
 func vur() -> void:
 	if uretim_yon != null and uretim_yon.aktif():
 		uretim_yon.birak(true)
+	if el_is != null and el_is.aktif():
+		el_is.birak(el_is.ne != "ye" and el_is.ne != "ic")
 	if balik_yon != null and balik_yon.on:
 		balik_yon.vur(1)
 		return
@@ -3428,6 +3482,7 @@ func vur() -> void:
 	var odun_mu: bool = best.type == "tree" or best.type == "dead"
 	if T.get("chop", 0) > 0 or T.get("mine", 0) > 0:
 		Ses.cal("chop" if odun_mu else "mine", 0.9)
+		Oturum.titre(18, 0.45)
 	var pw: int = T.get("chop", 0) if odun_mu else T.get("mine", 0)
 	if pw == 0:
 		ipucu("Ağaç kesmek için balta lazım. Üretim menüsünden Taş Balta yap." if odun_mu else "Bunu kırmak için kazma lazım. Üretim menüsünden Taş Kazma yap.")
@@ -3463,6 +3518,7 @@ func vur() -> void:
 	if best.hp <= 0:
 		best.alive = false
 		Ses.cal("agacDus" if odun_mu else "kayaKir", 0.8)
+		Oturum.titre(70, 0.7)
 		for j in range(floori((best.z - 0.35) * 2), ceili((best.z + 0.35) * 2)):
 			for i in range(floori((best.x - 0.35) * 2), ceili((best.x + 0.35) * 2)):
 				engel[j * R2 + i] = 0
@@ -3556,15 +3612,12 @@ func etkilesim() -> void:
 		_tekne_kullan(p.tekne)
 		return
 	if p.has("pisir"):
-		_pisir()
+		if not el_is.aktif():
+			pisir_basla()
 		return
 	if p.has("kaynat"):
-		_al("kirliSu")
-		ver("su", 1)
-		tut_say("boiled")
-		xp_ekle(3)
-		Ses.cal("craft", 0.8)
-		ipucu("Su kaynadı, artık içilebilir.")
+		if not el_is.aktif():
+			kaynat_basla()
 		return
 	if p.has("su"):
 		_gol_su()
@@ -3626,6 +3679,12 @@ func _gece() -> float:
 	return (1.0 - tod / 0.06) if tod < 0.06 else (0.0 if tod < 0.64 else ((tod - 0.64) / 0.12 if tod < 0.76 else 1.0))
 
 
+## Uyuyunca: gece atlanır, gün ağarmış olur
+func sabah_ol() -> void:
+	tod = 0.055
+	_yeni_gun()
+
+
 func _yeni_gun() -> void:
 	dg_goster()
 	gun += 1
@@ -3637,7 +3696,7 @@ func _yeni_gun() -> void:
 		if not p.alive and randf() < 0.5:
 			p.alive = true
 	for n in dugumler:
-		if not n.alive and randf() < 0.35:
+		if not n.alive and not n.has("yok") and randf() < 0.35:
 			n.alive = true
 			n.hp = n.max
 			for j in range(floori((n.z - 0.35) * 2), ceili((n.z + 0.35) * 2)):
@@ -3702,9 +3761,11 @@ var _nisan_bit := 0.0
 func _vurus_pozu() -> void:
 	# web: armA / armY / armZ
 	oyuncu.atk_var = vurus_t > 0
-	if insa_yon != null and not insa_yon.insaat.is_empty():
+	if insa_yon != null and insa_yon.is_yon.poz():
 		return
 	if uretim_yon != null and uretim_yon.poz():
+		return
+	if el_is != null and el_is.poz():
 		return
 	oyuncu.tool_id = "" if alet().id == "el" else str(alet().id)
 	# web: tabanca / menzilli aletler vuruşta sallanmaz, kol öne kalkar ve nişan alır
@@ -3922,6 +3983,7 @@ func alarm_baslat() -> void:
 		if q.has("uyku") and q.uyku:
 			q.uyku = false
 			q.ch = true
+	Oturum.titre(350, 0.8)
 	hud.duyur("ALARM!", "Uyuyan herkes uyanıyor. Sirenin sesi yayılıyor!", 3.2)
 
 
@@ -4294,26 +4356,58 @@ func _gol_su() -> void:
 		ipucu("Kirli su: karnın bulandı.")
 
 
-func _pisir() -> void:
-	var ham := ""
-	for k in BALIKLAR:
+## Pişecek ilk çiğ malzeme ("" yoksa)
+func _ham_sec() -> String:
+	for k in BALIKLAR + ["etCig", "yumurta"]:
 		if int(envanter.get(k, 0)) > 0:
-			ham = k
-			break
-	if ham == "" and int(envanter.get("etCig", 0)) > 0:
-		ham = "etCig"
-	if ham == "" and int(envanter.get("yumurta", 0)) > 0:
-		ham = "yumurta"
-	if ham == "" and int(envanter.get("su", 0)) > 0:
+			return k
+	if int(envanter.get("su", 0)) > 0:
 		for k in ["pirinc", "makarna"]:
 			if int(envanter.get(k, 0)) > 0:
-				_al("su")
-				ham = k
-				break
-	if ham == "":
+				return k
+	return ""
+
+
+func pisen_ad(ham: String) -> String:
+	return PISEN.get(ham, "pBalik" if ham == "balik" else "p" + ham.substr(0, 1).to_upper() + ham.substr(1))
+
+
+func pisir_basla() -> bool:
+	var ham := _ham_sec()
+	var a = _pisirme_yeri()
+	if ham == "" or a == null:
+		return false
+	el_is.basla("pisir", ham, 3.0 if ham in ["pirinc", "makarna"] else 2.4, "%s pişiyor" % esya_isim(ham), a, func() -> void: _pisir(ham))
+	return true
+
+
+func kaynat_basla() -> bool:
+	var a = _pisirme_yeri()
+	if int(envanter.get("kirliSu", 0)) <= 0 or a == null:
+		return false
+	el_is.basla("kaynat", "kirliSu", 2.8, "Su kaynıyor", a, _kaynat)
+	return true
+
+
+func _kaynat() -> void:
+	if int(envanter.get("kirliSu", 0)) <= 0:
 		return
+	_al("kirliSu")
+	ver("su", 1)
+	tut_say("boiled")
+	xp_ekle(3)
+	ipucu("Su kaynadı, artık içilebilir.")
+
+
+func _pisir(ham: String) -> void:
+	if int(envanter.get(ham, 0)) <= 0:
+		return
+	if ham in ["pirinc", "makarna"]:
+		if int(envanter.get("su", 0)) <= 0:
+			return
+		_al("su")
 	_al(ham)
-	var pk: String = PISEN.get(ham, "pBalik" if ham == "balik" else "p" + ham.substr(0, 1).to_upper() + ham.substr(1))
+	var pk := pisen_ad(ham)
 	ver(pk, 1)
 	if hava_yon.sk_lv("yemek") >= 2 and randf() < 0.4:
 		ver(pk, 1)
@@ -4321,8 +4415,7 @@ func _pisir() -> void:
 	tut_say("cooked")
 	dg_ekle("cook", 1)
 	xp_ekle(3)
-	Ses.cal("craft", 0.8)
-	ipucu("%s pişti." % str(ESYALAR.get(pk, [pk])[0]))
+	ipucu("%s hazır." % str(ESYALAR.get(pk, [pk])[0]))
 
 
 func _tekne_kullan(b: Dictionary) -> void:
@@ -4408,10 +4501,32 @@ var _cz_kilit := 0.0
 var _cz_iyi := 0.0
 
 
+var _ortu: CanvasLayer
+var _ortu_n := 0
+
+
 func _olcek_uygula() -> void:
 	var w := Vector2(get_window().size)
 	var hedef: float = PIKSEL * _cz * (0.45 if _dg == 1 else 1.0)
-	get_viewport().scaling_3d_scale = clampf(sqrt(hedef / maxf(1.0, w.x * w.y)), 0.3, 1.0)
+	var y := clampf(sqrt(hedef / maxf(1.0, w.x * w.y)), 0.3, 1.0)
+	if absf(y - get_viewport().scaling_3d_scale) < 0.001:
+		return
+	# çözünürlük değişince bir kare simsiyah çiziliyordu: o an son görüntü üstte tutulur
+	if _fps_t >= 8.0 and DisplayServer.get_name() != "headless":
+		var im := get_viewport().get_texture().get_image()
+		if im != null and not im.is_empty():
+			var cl := CanvasLayer.new()
+			cl.layer = 126
+			var tr := TextureRect.new()
+			tr.texture = ImageTexture.create_from_image(im)
+			tr.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+			tr.set_anchors_preset(Control.PRESET_FULL_RECT)
+			tr.mouse_filter = Control.MOUSE_FILTER_IGNORE
+			cl.add_child(tr)
+			add_child(cl)
+			_ortu = cl
+			_ortu_n = 3
+	get_viewport().scaling_3d_scale = y
 
 
 func _grafik(dt: float) -> void:
@@ -4462,6 +4577,10 @@ func _grafik(dt: float) -> void:
 
 func _process(delta: float) -> void:
 	_vur_ikon()
+	if _ortu_n > 0:
+		_ortu_n -= 1
+		if _ortu_n == 0 and is_instance_valid(_ortu):
+			_ortu.queue_free()
 	_grafik(delta)
 	var dt := minf(delta, 0.05)
 	alarm_kare(dt)
@@ -4525,6 +4644,14 @@ func _process(delta: float) -> void:
 		var uy: Vector2 = uretim_yon.yuru(mx, mz)
 		mx = uy.x
 		mz = uy.y
+	elif el_is.aktif():
+		var ey: Vector2 = el_is.yuru(mx, mz)
+		mx = ey.x
+		mz = ey.y
+	elif insa_yon.is_yon.aktif():
+		var iy: Vector2 = insa_yon.is_yon.yuru(mx, mz)
+		mx = iy.x
+		mz = iy.y
 	var m := Vector2(mx, mz).length()
 	mv = 0.0
 	var yuzuyor := denizde(px, pz)
@@ -4586,6 +4713,7 @@ func _process(delta: float) -> void:
 	kamp_yon.kare(dt)
 	ders_yon.kare(dt)
 	uretim_yon.kare(dt)
+	el_is.kare(dt)
 	vahsi_yon.kare(dt)
 	if bolge != "ogretici":
 		kopek_yon.kare(dt)
@@ -4616,11 +4744,12 @@ func _process(delta: float) -> void:
 	oyuncu.walk = walk
 	oyuncu.flash_ayarla(0.6 if hasar_t > 0.0 else 0.0)
 	oyuncu.move = mv
-	oyuncu.crouch = 2 if egiliyor else 0
+	oyuncu.crouch = 2 if egiliyor or el_is.comel() else 0
 	oyuncu.swim = yuzuyor
 	oyuncu.poz()
 	golge.position = Vector3(px, 0, pz)
-	golge.visible = heli_sahne == null or not heli_sahne.kilitli()
+	var yolda: bool = arac_yon != null and arac_yon.gider_mi   # kamyonetin içinde
+	golge.visible = (heli_sahne == null or not heli_sahne.kilitli()) and not yolda
 	_gorunurluk()
 	# vurulan ağaç/kaya sallanır
 	var tt := Time.get_ticks_msec() / 1000.0
@@ -4629,7 +4758,7 @@ func _process(delta: float) -> void:
 			n.hit -= dt
 			n.mi.transform = n.t * Transform3D(Basis(Vector3.BACK, sin(tt * 60) * 0.06 if n.hit > 0 else 0.0), Vector3.ZERO)
 	# arayüz
-	var yakin = en_yakin_etkilesim()
+	var yakin = null if yolda else en_yakin_etkilesim()
 	halka.visible = yakin != null
 	var elb := _el_bilgi(yakin)
 	el_yazi.text = elb[0]
@@ -4657,7 +4786,7 @@ func _process(delta: float) -> void:
 			var lb: String = q3.lab.call() if q3.has("lab") else HAPIS.ix_etiket(self, q3)
 			if lb != "":
 				liste.append([lb, Vector3(q3.x, 1.6, q3.z)])
-	if not ic and not olu and _ham_say() > 0:
+	if not ic and not olu and not el_is.aktif() and _ham_say() > 0:
 		var ap2 = _pisirme_yeri()
 		if ap2 != null:
 			liste.append(["PİŞİR", Vector3(ap2[0], 1.0, ap2[1])])
@@ -4665,10 +4794,12 @@ func _process(delta: float) -> void:
 		var kd2 = kopek_yon.yakin()
 		if kd2 != null:
 			liste.append([kopek_yon.etiket(kd2), Vector3(kd2.x, 0.9, kd2.z)])
-	if not ic and not olu and int(envanter.get("kirliSu", 0)) > 0:
+	if not ic and not olu and not el_is.aktif() and int(envanter.get("kirliSu", 0)) > 0:
 		var kp2 = _pisirme_yeri()
 		if kp2 != null:
 			liste.append(["KAYNAT", Vector3(kp2[0], 1.0, kp2[1] + 0.4)])
+	if yolda:
+		liste.clear()
 	if not ic and not olu and not balik_yon.on and not bolge.begins_with("hapis_") and (int(ALETLER[alet().id].get("rod", 0)) <= 0 or int(envanter.get("bosKonserve", 0)) > 0):
 		var sw2: Dictionary = balik_yon.su_yakin()
 		if not sw2.is_empty():
@@ -4700,11 +4831,15 @@ func _kare_son(dt: float, tt: float) -> void:
 	_isiklar(tt)
 	# kamera (web: cam takibi ve yükseklik)
 	var k := 1.0 - pow(0.002, dt)
-	cam_x = lerpf(cam_x, px, k)
-	cam_z = lerpf(cam_z, pz, k)
+	kamera_kay = kamera_kay.lerp(insa_yon.is_yon.kadraj() if insa_yon != null else Vector2.ZERO, 1.0 - exp(-dt * 3.0))
+	cam_x = lerpf(cam_x, px + kamera_kay.x, k)
+	cam_z = lerpf(cam_z, pz + kamera_kay.y, k)
 	var kc := kamera_carpan * kamera_yak
 	cam.position = Vector3(cam_x, 12.5 * kc, cam_z + 10.5 * kc)
 	cam.look_at(Vector3(cam_x, 0.9 * (1.0 - kamera_yak), cam_z), Vector3.UP)
+	if sarsinti > _sars_o + 0.004:   # ekranı sarsan her şey telefonu da titretir
+		Oturum.titre(int(10.0 + sarsinti * 420.0), clampf(0.25 + sarsinti * 4.5, 0.25, 1.0))
+	_sars_o = sarsinti
 	if sarsinti > 0.0:
 		cam.position += Vector3(randf_range(-1, 1), 0, randf_range(-1, 1)) * sarsinti
 		sarsinti = maxf(0.0, sarsinti - dt * 0.55)
@@ -4891,10 +5026,16 @@ func _itest() -> void:
 		print("ITEST ", k, " gecerli=", insa_yon.gecerli)
 		insa_yon._dugme("k")
 		insa_yon._dugme("i")
+		if not insa_yon.insaat.is_empty():
+			insa_yon.insaat.t = 999.0
+			insa_yon.is_yon._bek = 0.0
+			insa_yon.is_yon._bitir()
 		px += 4.0
 		await get_tree().create_timer(0.1).timer if false else await get_tree().create_timer(0.1).timeout
 	print("ITEST dis yapi=", insa_yon.yapilar.size())
 	print("ITEST tavuklar=", insa_yon.tavuklar.size())
+	if not insa_yon.yapilar.any(func(y): return y.k == "kumes"):
+		insa_yon.yerlestir("kumes", px, pz + 3.0, 0.0, 0, false)
 	var km: Dictionary = insa_yon.yapilar.filter(func(y): return y.k == "kumes")[0]
 	var th: Dictionary = insa_yon.tavuklar[0]
 	px = th.x

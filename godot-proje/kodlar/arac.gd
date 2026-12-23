@@ -6,6 +6,7 @@ extends CanvasLayer
 const UI := preload("res://kodlar/ui.gd")
 const ESYA := preload("res://kodlar/esya.gd")
 const HARITA := preload("res://kodlar/harita.gd")
+const YOL := preload("res://kodlar/yol.gd")
 const GEREK := {"demir": 6, "disli": 1, "bakir": 1, "kumas": 2}
 const DEPO := 5
 const VADI := Vector2(37.0, 31.0)   # şehrin güney yolu
@@ -62,9 +63,14 @@ func kur(oyun: Node3D) -> void:
 	if o.bolge == "sessiz_vadi":
 		x = VADI.x
 		z = VADI.y
-	elif not _yer_bul():
+	elif not _yer():
 		return
 	var_mi = true
+	for p in o.toplananlar:   # kamyonetin altında kalan eşya önüne çıksın
+		if p.alive and absf(p.x - x) < 2.1 and absf(p.z - z) < 0.95:
+			p.z = z + 1.35
+			if is_instance_valid(p.mi):
+				p.mi.position.z = p.z
 	model = (load("res://varliklar/arac/kamyonet.glb") as PackedScene).instantiate()
 	model.position = Vector3(x, 0, z)
 	o.add_child(model)
@@ -90,6 +96,8 @@ func kur(oyun: Node3D) -> void:
 				var kk: String = k
 				o.ix_liste.append({"id": k, "x": PARCA[k][2], "z": PARCA[k][3], "r": 1.9 if _aranir() else 0.0,
 					"fn": func() -> void: _sok(kk), "lab": func() -> String: return PARCA[kk][1] if _aranir() else ""})
+	if not gelis and not o.bos_mu(o.px, o.pz, 0.2):
+		o._serbest_yer()
 	_panel_kur()
 	_harita_kur()
 	_perde_kur()
@@ -112,7 +120,21 @@ func _parca_ac() -> void:
 			q["r"] = 1.9
 
 
-func _yer_bul() -> bool:
+## Park yeri: bölge başına bir kez seçilir. Arkasında yol olan yer yeğlenir ki kamyonet sürerek gelebilsin.
+func _yer() -> bool:
+	var ak := "arcP_" + str(o.bolge)
+	var ks = o._bayrak.get(ak)
+	if ks is Array and ks.size() == 2:
+		x = float(ks[0])
+		z = float(ks[1])
+		return true
+	if not _yer_bul(4.0) and not _yer_bul(0.0):
+		return false
+	o._bayrak[ak] = [x, z]
+	return true
+
+
+func _yer_bul(yol: float) -> bool:
 	var sx := float(o.veri.start.x)
 	var sz := float(o.veri.start.z)
 	for h in range(8, 60):
@@ -131,7 +153,8 @@ func _yer_bul() -> bool:
 			if ok and o._acik_alan(xx, zz + 1.7):
 				x = xx
 				z = zz
-				return true
+				if yol <= 0.0 or _bos_yol() >= yol:
+					return true
 	return false
 
 
@@ -366,6 +389,7 @@ func _tamir() -> void:
 	o._bayrak["arcT"] = 1
 	_gorunum()
 	_cal("arac_mars")
+	Oturum.titre(300, 0.35)
 	await _bekle(2.2)
 	o._bayrak["arc"] = 1
 	o._bayrak["arcY"] = 2
@@ -587,9 +611,13 @@ func _yola_cik() -> void:
 	tw.parallel().tween_property(perde, "color:a", 1.0, 0.9).set_delay(1.1)
 	tw.parallel().tween_property(_ses, "pitch_scale", 1.7, 2.0)
 	await tw.finished
-	perde_l.text = "%s yolunda…" % HARITA.AD[secili]
 	o.kaydet()   # konum eski bölgede kalsın: indirme başarısızsa bir şey kaybolmaz
-	var ok: bool = await Oturum.bolge_hazirla(ad0)
+	var ok := false
+	if YOL.var_mi(ad0) and b("yol_" + ad0) == 0 and DisplayServer.get_name() != "headless":
+		ok = await _yol_sahnesi(ad0)
+	else:
+		perde_l.text = "%s yolunda…" % HARITA.AD[secili]
+		ok = await Oturum.bolge_hazirla(ad0)
 	if not ok:
 		perde_l.text = "Bölge indirilemedi.\nİnternetini kontrol et."
 		_ses.stop()
@@ -613,6 +641,27 @@ func _yola_cik() -> void:
 	Oturum.arac_gelis = true
 	get_tree().paused = false
 	o._bolge_yukle(ad0, float(j.start.x), float(j.start.z), 0.0, 1.0)
+
+
+## İlk gidişte yol sahnesi; bölge o oynarken iner
+func _yol_sahnesi(ad0: String) -> bool:
+	_ses.stop()
+	perde_l.text = ""
+	var y := YOL.new()
+	y.kur(o, ad0)
+	var son := [false]
+	var indir := func() -> void:
+		son[0] = await Oturum.bolge_hazirla(ad0)
+		y.hazir = true
+	indir.call()
+	await y.bitti
+	y.queue_free()
+	if son[0]:
+		o._bayrak["yol_" + ad0] = 1
+		perde_l.text = ""
+	else:
+		perde_l.text = "Bölge indirilemedi.\nİnternetini kontrol et."
+	return son[0]
 
 
 func _sur(u: float) -> void:
@@ -645,8 +694,66 @@ func _gelis() -> void:
 	perde.visible = true
 	perde.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	perde.color.a = 1.0
+	var boy := _bos_yol()
+	if DisplayServer.get_name() == "headless" or boy < 2.5:
+		var tw := create_tween()
+		tw.tween_interval(0.3)
+		tw.tween_property(perde, "color:a", 0.0, 1.1)
+		tw.tween_callback(func() -> void: perde.visible = false)
+		o.hud.duyur(ad(o.bolge), "Kamyonet burada seni bekliyor.", 3.6)
+		return
+	# kamyonet yoldan gelip durur, sonra oyuncu iner
+	mesgul = true
+	gider_mi = true
+	perde.mouse_filter = Control.MOUSE_FILTER_STOP
+	var gz: bool = Oturum.gorunmez
+	Oturum.gorunmez = true
+	o.oyuncu.visible = false
+	o.golge.visible = false
+	_yanas(0.0, boy)
+	_cal("arac_motor", true)
+	_ses.pitch_scale = 1.35
 	var tw := create_tween()
-	tw.tween_interval(0.3)
-	tw.tween_property(perde, "color:a", 0.0, 1.1)
-	tw.tween_callback(func() -> void: perde.visible = false)
+	tw.tween_interval(0.35)
+	tw.tween_property(perde, "color:a", 0.0, 0.7)
+	tw.parallel().tween_method(_yanas.bind(boy), 0.0, 1.0, 1.0 + boy * 0.16)
+	tw.parallel().tween_property(_ses, "pitch_scale", 0.85, 1.0 + boy * 0.16)
+	await tw.finished
+	var ts := create_tween()
+	ts.tween_property(_ses, "volume_db", -40.0, 0.5)
+	await _bekle(0.45)
+	Ses.cal("agirKapi", 0.6)
+	await _bekle(0.25)
+	o.oyuncu.visible = true
+	o.golge.visible = true
+	Oturum.gorunmez = gz
+	perde.visible = false
+	mesgul = false
+	gider_mi = false
 	o.hud.duyur(ad(o.bolge), "Kamyonet burada seni bekliyor.", 3.6)
+	await ts.finished
+	_ses.stop()
+	_ses.volume_db = -5.0
+
+
+## Kamyonetin arkasında ne kadar boş yol var (en çok 8 birim)
+func _bos_yol() -> float:
+	var d := 0.0
+	while d < 8.0:
+		for k in [-0.8, -0.3, 0.3, 0.8]:
+			var i := floori((x - 2.5 - d) * 2.0)
+			var j := floori((z + k) * 2.0)
+			if i < 0 or j < 0 or i >= o.R2 or j >= o.R2 or o.engel[j * o.R2 + i] != 0 or o.denizde(x - 2.5 - d, z + k):
+				return d
+		d += 0.5
+	return d
+
+
+## Yavaşlayarak park yerine yanaşır; dururken burnu hafifçe öne yatar
+func _yanas(u: float, boy: float) -> void:
+	var kalan := (1.0 - u) * (1.0 - u) * boy
+	model.position.x = x - kalan
+	model.position.y = absf(sin(kalan * 5.0)) * 0.03 * minf(1.0, kalan)
+	model.rotation.z = -0.035 * smoothstep(0.55, 0.85, u) * (1.0 - smoothstep(0.88, 1.0, u))
+	for i in 4:
+		model.get_node("teker%d" % i).rotation.z = kalan / 0.375

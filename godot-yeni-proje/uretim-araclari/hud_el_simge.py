@@ -73,7 +73,27 @@ for ad, ((w, f), L) in S.items():
     if ad == 'su':
         for p in ((4, 7), (4, 8), (5, 9)): o.putpixel((x0 + p[0], y0 + p[1]), F + (255,))
     o.save(C + 'el_%s.png' % ad)
+# yapı yeri seçme düğmeleri: döndür, vazgeç (küçük disk), kur (büyük disk)
+def par(x, y, a, b):
+    ax, ay = a; dx, dy = b[0] - ax, b[1] - ay; t = max(0, min(1, ((x - ax) * dx + (y - ay) * dy) / (dx * dx + dy * dy))); return math.hypot(x - ax - t * dx, y - ay - t * dy)
+def bas(zem, f, W, ad, F=None):
+    o = zem.copy(); m = o.width // 2; P = {(x, y) for x in range(-12, 13) for y in range(-12, 13) if f(x, y)}
+    for x, y in P:
+        for a, b in ((1, 0), (-1, 0), (0, 1), (0, -1)):
+            if (x + a, y + b) not in P: o.putpixel((m + x + a, m + y + b), (28, 18, 12, 255))
+    for x, y in P: o.putpixel((m + x, m + y), (F or W) + (255,) if F and (x - 1, y - 1) not in P else W + (255,))
+    o.save(C + ad + '.png')
+def don(x, y):
+    r = math.hypot(x, y); a = math.degrees(math.atan2(y, x)) % 360
+    return (3.6 <= r <= 5.4 and not 300 < a < 352) or (0 <= y + 3 + 0 and y <= 0 and x >= 2 and abs(x - 4.5) <= -y * 1.0 + 0.6 and y >= -4 + 0 and False) or (x, y) in {(2, -8), (2, -7), (3, -7), (2, -6), (3, -6), (4, -6), (2, -5), (3, -5), (4, -5), (5, -5), (2, -4), (3, -4), (4, -4), (2, -3), (3, -3), (2, -2)}
+B = Image.open(C + 'vur.png').convert('RGBA')
+bas(D, don, h('#ffa64d'), 'yer_don', h('#ffe2b0'))
+bas(D, lambda x, y: min(par(x, y, (-4, -4), (4, 4)), par(x, y, (-4, 4), (4, -4))) <= 1.15, h('#ff6a5a'), 'yer_iptal', h('#ffd0c8'))
+tik = lambda x, y: min(par(x, y, (-8, 1), (-3, 6)), par(x, y, (-3, 6), (8, -6))) <= 2.0
+bas(B, tik, h('#8fd45a'), 'yer_tamam', h('#dcf7b0')); bas(B, tik, h('#7d7466'), 'yer_yok', h('#a09684'))
 s = Image.new('RGB', (8 * 170, 3 * 170), '#4a5a2a')
 for i, ad in enumerate(S):
     a = Image.open(C + 'el_%s.png' % ad); a = a.resize((165, 165), 0); s.paste(a, (i % 8 * 170, i // 8 * 170), a)
+for i, ad in enumerate(('yer_don', 'yer_tamam', 'yer_yok', 'yer_iptal')):
+    a = Image.open(C + ad + '.png'); a = a.resize((a.width * 3, a.height * 3), 0); s.paste(a, (880 + i * 120, 345), a)
 s.save('/tmp/gz/el_simge.png'); print(list(S))

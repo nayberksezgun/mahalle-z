@@ -257,6 +257,25 @@ const TESTLER := [
 		["g180", "Köprü bitince yanında artık boşuna BAK çıkmıyor; yatakta UYU, sandıkta AÇ, tezgâhta ÜRET yazıyor"],
 		["g181", "Tezgâhta silah, alet, zırh ve çanta yaparken karakter masaya geçip çekiçle dövüyor, bitince müziksiz, sessizce alıyor"],
 		["g182", "Üretim sırasında yürüyünce ya da hasar alınca iş yarım kalıyor, malzeme eksilmiyor"],
+		["g183", "Baraka, çit, kümes, bostan… kurarken karakter çevresinde dolaşıp çekiç sallıyor, parçalar uçup yerine oturuyor, yapı yükseliyor"],
+		["g184", "İnşaatta yürüyünce iş duruyor, durunca sürüyor; oyunu kapatıp açınca kaldığı yerden devam ediyor"],
+		["g185", "Oyun ağırlaşınca arada bir an ekranın kararması düzeldi"],
+		["g186", "Kur’a basınca önce yer seçme ekranı açılıyor: oyun duruyor, parmakla sürükle, DÖNDÜR, KUR, VAZGEÇ; kırmızı karede kurulmuyor"],
+		["g187", "Yer uzaktaysa karakter önce oraya yürüyüp sonra kuruyor; yapının altındaki çalı ve otlar temizleniyor"],
+		["g188", "Ateşte PİŞİR ve KAYNAT: karakter diz çöküyor, balık ve et şişte, yumurta tavada, pilav ve su tencerede; malzeme bitene kadar sürüyor"],
+		["g189", "Bandaj ve ilk yardım kolu sararak uygulanıyor (1,5–2 sn), sararken ağır yürünüyor, vurunca bozuluyor ama bandaj gitmiyor"],
+		["g190", "Hızlı slota yemek konabiliyor; yerken ve içerken hareketi var, yürürken yenebiliyor"],
+		["g191", "Pişmiş balıklar artık yeniyor (hamsi 25 … lüfer 75 tokluk); Zeynep her cins pişmiş balığı kabul ediyor"],
+		["g192", "Yol sahnesi: Korkuteli, Panematikos, Fabrika ve Hapishane’ye ilk gidişte kamyonet yolda, ufukta bölge, karakter konuşuyor (Test > Hızlı geçiş > Yol düğmeleri)"],
+		["g193", "Yol sahnesinde ekrana dokununca sıradaki söz, GEÇ ile atlama; bölge bu sırada iniyor"],
+		["g194", "Bölgeye varınca kamyonet sürerek geliyor, duruyor, karakter iniyor"],
+		["g195", "Yer seçerken kamp ateşi, kapan ve tuzağın üstüne bir şey kurulamıyor"],
+		["g196", "Titreşim: hasar, silah, ağaç kesme, balık vurması, seviye, ölüm (Ayarlar > Titreşim; iPhone tarayıcısı desteklemiyor, Android’de çalışır)"],
+		["g197", "Yatakta UYU: karakter yorganın altında, üstte ay batıp güneş doğuyor, sabah aydınlık başlıyor; dokununca uyanıyor"],
+		["g198", "Uyku Tulumu artık çalışıyor: çantadan UYU; can %75’e kadar dolar, açıkta üşütür, 22 m içinde zombi varsa uyutmaz"],
+		["g199", "Murat yaralandığı gece barakanın yanında nöbet sahnesi, sonra sabah"],
+		["g200", "Yeni binalar: Korkuteli’de karakol ve eczane, Panematikos’ta ilkokul, Fabrika’da benzinlik (Test > Hızlı geçiş, o bölgedeyken Bina düğmesi)"],
+		["g201", "Karakolda silah dolabı ve nezarethane, okulda okul çantası çıkabilen dolaplar, benzinlikte aranabilen iki pompa"],
 	["g11", "Baraka, yatak, tezgâh, çit, kamp ateşi yeni voxel modelleriyle görünüyor"],
 	]],
 	["Kayıt", [
@@ -401,6 +420,18 @@ func _test_ciz() -> void:
 			o._bayrak["arcY"] = 5
 			o.arac_yon._gorunum()
 			o.isinla(37.0, 33.2))
+		for yb in [["korkuteli", "Yol: Korkuteli"], ["panematikos", "Yol: Panematikos"], ["fabrika", "Yol: Fabrika"], ["hapishane", "Yol: Hapishane"]]:   # sahneyi yolculuk etmeden izle
+			_dugme(g, yb[1], func() -> void:
+				var du: bool = get_tree().paused
+				get_tree().paused = true
+				var y = load("res://kodlar/yol.gd").new()
+				y.kur(o, yb[0])
+				y.hazir = true
+				await y.bitti
+				y.queue_free()
+				get_tree().paused = du)
+		for yb2 in load("res://kodlar/yeni_bina.gd").liste(o.bolge):
+			_dugme(g, "Bina: " + str(yb2.nm), func() -> void: o.isinla(yb2.x, yb2.z + 1.6))
 		_dugme(g, "Nöbetçi Kampı", func() -> void: o.isinla(29.0, 120.0))
 		_dugme(g, "Hurdacı Kampı", func() -> void: o.isinla(83.0, 116.0))
 		_dugme(g, "Haydut Pususu", func() -> void: o.isinla(106.0, 120.0))
