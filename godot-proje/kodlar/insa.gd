@@ -532,10 +532,7 @@ func _kutu(p: Vector3, b: Vector3, renk: Color) -> void:
 	var bm := BoxMesh.new()
 	bm.size = b
 	mi.mesh = bm
-	var m := StandardMaterial3D.new()
-	m.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-	m.albedo_color = renk
-	mi.material_override = m
+	mi.material_override = Modeller.mat(false, false, renk)   # gece karanlıkta parlamasın
 	mi.position = p
 	oda.add_child(mi)
 
@@ -728,10 +725,7 @@ func _kumes_gorsel(root: Node3D) -> void:
 		var bm := BoxMesh.new()
 		bm.size = b
 		mi.mesh = bm
-		var m := StandardMaterial3D.new()
-		m.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-		m.albedo_color = r
-		mi.material_override = m
+		mi.material_override = Modeller.mat(false, false, r)   # gece karanlıkta parlamasın
 		mi.position = p
 		root.add_child(mi)
 	kutu.call(Vector3(0, 0.55, -0.1), Vector3(1.2, 0.9, 0.8), Color("#a87a4a"))

@@ -27,6 +27,7 @@ static func tur_bul(q: Dictionary) -> String:
 		"market":
 			if nm.begins_with("Çay O"): return "cay"
 			if nm == "Berber": return "berber"
+			if nm == "Kasap": return "kasap"
 			if nm.contains("Eczane"): return "eczane"
 			for k in ["Cafe", "Restoran", "Çay Bah", "Yani", "Köşe", "Kardeş", "Çardak", "Akasya", "Yasemin", "Sahil", "Ergün"]:
 				if nm.contains(k): return "lokanta"
@@ -56,6 +57,7 @@ func hazirla(q: Dictionary, bolge: String) -> void:
 		"bakkal", "eczane": _bakkal()
 		"cay", "lokanta": _cay()
 		"berber": _berber()
+		"kasap": _kasap()
 		"ofis": _ofis()
 		"okul": _okul()
 		_: _depo()
@@ -144,6 +146,7 @@ func _tema() -> void:
 		"bakkal": tema = {"d": [12, 13][rng.randi() % 2], "r1": Color("#c4bba2"), "r2": [Color("#6f9488"), Color("#a7b3b0"), Color("#93643f")][rng.randi() % 3], "z": [2, Color("#b3ad9c"), Color("#8f8f86")]}
 		"eczane": tema = {"d": 12, "r1": Color("#cfd2c8"), "r2": Color("#8fb3a3"), "z": [2, Color("#c0c2ba"), Color("#a4aca8")]}
 		"cay", "lokanta": tema = {"d": [13, 11][rng.randi() % 2], "r1": [Color("#c2ab7c"), Color("#a9b096"), Color("#bd9a78")][rng.randi() % 3], "r2": [Color("#6b4a30"), Color("#58694f"), Color("#7a4032")][rng.randi() % 3], "z": [[2, Color("#a9a08c"), Color("#7d4f40")], [5, Color("#a3977a"), Color("#8a5a44")]][rng.randi() % 2]}
+		"kasap": tema = {"d": 12, "r1": Color("#cbc8bb"), "r2": Color("#8f453b"), "z": [2, Color("#b9b5a8"), Color("#8a8880")]}
 		"berber": tema = {"d": 12, "r1": Color("#c9c3b0"), "r2": [Color("#6f97a6"), Color("#a56a5c"), Color("#7e9c86")][rng.randi() % 3], "z": [2, Color("#a9a69b"), Color("#5a5c5d")]}
 		"ofis": tema = {"d": 13, "r1": [Color("#b4b3a6"), Color("#b9ad94"), Color("#a2acae")][rng.randi() % 3], "r2": [Color("#5f7484"), Color("#7a6248"), Color("#5f7566")][rng.randi() % 3], "z": [[3, Color("#4c5868"), Color("#424d5b")], [3, Color("#5b5148"), Color("#4f463e")], [5, Color("#8f8c80"), Color("#767a76")]][rng.randi() % 3]}
 		"okul": tema = {"d": 13, "r1": Color("#c6c0a4"), "r2": Color("#6b8a84"), "z": [1, Color("#94683f"), Color("#7c5533")]}
@@ -250,6 +253,19 @@ func _cay() -> void:
 	if W >= 9.0:
 		_e("masatakim", "a", W / 2.0 - 0.6, 1.9, W / 2.0 + 0.3, 2.8, lok)
 	_e("tvduvar", "s", 0, 1.0, 0.4, 1.9, null, false)
+
+
+func _kasap() -> void:
+	# camlı tezgâh ortada, arkasında askıda etler ve doğrama kütüğü; sağdan geçilir
+	var tz := 2.75
+	_e("etvitrin", "a", 0.7, tz, W - 2.3, tz + 0.75); _g(1.7, tz + 1.1); _g(W - 3.2, tz + 1.1)
+	_e("etaski", "a", 0.4, 0, W - 3.0, 0.5); _g(1.4, 0.85)
+	_e("dograma", "a", W - 2.75, 0.75, W - 2.05, 1.4); _g(W - 2.4, 1.75)
+	_e("camdolap", "r", W - 0.75, 0.5, W, 1.5); _g(W - 0.95, 1.0)
+	_e("camdolap", "r", W - 0.75, 1.65, W, 2.65); _g(W - 0.95, 2.15)
+	_e("kasa", "o", W - 2.6, D - 1.8, W - 0.6, D - 1.1, null); _g(W - 1.6, D - 1.45)
+	if D >= 8.0:
+		_e("koliler", "s", 0.2, D - 1.7, 1.0, D - 0.8)
 
 
 func _berber() -> void:
@@ -963,6 +979,85 @@ func _c_kasa(w: float, d: float, x) -> void:
 	for q in 4:
 		K.b(0.14 + (q % 2) * 0.08, 1.0 + q * 0.045, 0.22, 0.2 + (q % 2) * 0.08, 1.05 + q * 0.045, 0.39, _r(MAL))
 	K.b(0.4, 0.97, 0.25, 0.7, 0.99, 0.45, Color("#d8d2bd"))
+
+
+## Asılı et parçası: çengel, but / kaburga
+func _et(u: float, y: float, d: float, kal: float, t: int) -> void:
+	var e := Color("#8f342c").lerp(Color("#6e2822"), rng.randf())
+	var yg := Color("#d9c4ab")
+	K.b(u - 0.012, y - 0.1, d, u + 0.012, y, d + 0.02, Color("#8a8e90"))
+	if t == 0:      # but
+		K.b(u - kal * 0.5, y - 0.3, d - 0.03, u + kal * 0.5, y - 0.1, d + 0.08, e)
+		K.b(u - kal * 0.85, y - 0.72, d - 0.05, u + kal * 0.85, y - 0.3, d + 0.12, e.lightened(0.06))
+		K.b(u - kal * 0.85, y - 0.72, d + 0.12, u - kal * 0.3, y - 0.36, d + 0.13, yg)
+		K.b(u - kal * 0.4, y - 0.84, d - 0.02, u + kal * 0.4, y - 0.72, d + 0.09, e.darkened(0.1))
+	elif t == 1:    # kaburga
+		K.b(u - kal, y - 0.86, d - 0.03, u + kal, y - 0.1, d + 0.06, e)
+		for q in 6:
+			K.b(u - kal * 0.9, y - 0.8 + q * 0.115, d + 0.06, u + kal * 0.9, y - 0.755 + q * 0.115, d + 0.075, yg)
+	else:           # sucuk dizisi
+		for q in 5:
+			K.b(u - 0.05, y - 0.24 - q * 0.13, d - 0.01, u + 0.05, y - 0.13 - q * 0.13, d + 0.07, Color("#7a2f24").lightened(0.05 * (q % 2)))
+
+
+func _c_etaski(w: float, _d: float, _x) -> void:
+	for y in [1.92]:
+		K.b(0, y, 0.2, w, y + 0.05, 0.25, Color("#9aa0a2"))
+		for u in [0.05, w * 0.5, w - 0.1]:
+			K.b(u, y, 0, u + 0.05, y + 0.05, 0.22, Color("#7d8284"))
+	K.b(0, 0.0, 0, w, 0.06, 0.42, Color("#8a8d8a"))     # damlalık oluğu
+	K.b(0.05, 0.06, 0.05, w - 0.05, 0.07, 0.37, Color("#5b2520"))
+	var u2 := 0.3
+	var i := 0
+	while u2 < w - 0.2:
+		_et(u2, 1.92, 0.2, 0.13 + rng.randf() * 0.04, [0, 1, 2, 0, 1][i % 5])
+		i += 1
+		u2 += 0.46
+
+
+func _c_etvitrin(w: float, d: float, _x) -> void:
+	var bz := Color("#c9c6ba")
+	K.b(0, 0, 0.04, w, 0.62, d - 0.04, bz)
+	K.b(0, 0.06, d - 0.04, w, 0.5, d - 0.03, Color("#a03a30"))          # kırmızı kuşak
+	K.b(0, 0.0, d - 0.04, w, 0.06, d, Color("#5a5c5b"))
+	K.b(0, 0.62, 0, w, 0.68, d, Color("#dedcd2"))
+	K.b(0.04, 0.68, 0.12, w - 0.04, 0.7, d - 0.06, Color("#aeb4b4"))
+	var u := 0.1
+	while u < w - 0.4:   # tepsiler
+		K.b(u, 0.7, 0.18, u + 0.36, 0.73, d - 0.12, Color("#8d9494"))
+		var t := rng.randi() % 4
+		if rng.randf() < 0.8:
+			for q in 5:
+				var a := u + 0.04 + (q % 3) * 0.1
+				var b2 := 0.22 + (q / 3) * 0.17
+				var c: Color = [Color("#96382f"), Color("#7e2d27"), Color("#b2564a"), Color("#c9a08a")][t].darkened(rng.randf() * 0.2)
+				K.b(a, 0.73, b2, a + 0.085, 0.79 + 0.02 * (q % 2), b2 + 0.13, c)
+				if t < 2:
+					K.b(a, 0.79 + 0.02 * (q % 2), b2, a + 0.02, 0.795 + 0.02 * (q % 2), b2 + 0.13, Color("#dcc8b0"))
+		u += 0.42
+	for k in [0.0, w - 0.04]:
+		K.b(k, 0.68, 0.06, k + 0.04, 1.1, d, Color("#8a9092"))
+	K.b(0, 1.08, 0.06, w, 1.12, d * 0.62, Color("#b9c4c4"))
+	K.b(0, 0.7, d - 0.02, w, 0.74, d, Color("#8a9092"))
+	# tartı ve kâğıt rulosu
+	var m := w * 0.72
+	K.b(m, 1.12, 0.12, m + 0.32, 1.2, 0.38, Color("#c4c0b2"))
+	K.b(m + 0.03, 1.2, 0.14, m + 0.29, 1.225, 0.36, Color("#8f9698"))
+	K.b(m + 0.1, 1.2, 0.36, m + 0.22, 1.42, 0.39, Color("#c4c0b2"))
+
+
+func _c_dograma(w: float, d: float, _x) -> void:
+	for q in [[0.05, 0.05], [w - 0.15, 0.05], [0.05, d - 0.15], [w - 0.15, d - 0.15]]:
+		K.b(q[0], 0, q[1], q[0] + 0.1, 0.5, q[1] + 0.1, Color("#5f4330"))
+	K.b(0, 0.5, 0, w, 0.82, d, Color("#9a7448"))
+	for q in 5:
+		K.b(q * w / 5.0, 0.5, d, q * w / 5.0 + 0.015, 0.82, d + 0.008, Color("#6f5232"))
+	K.b(0.06, 0.82, 0.06, w - 0.06, 0.83, d - 0.06, Color("#86603c"))
+	K.b(0.1, 0.83, 0.1, 0.34, 0.836, 0.4, Color("#5b1f1b"))
+	K.b(0.12, 0.83, 0.14, 0.32, 0.92, 0.3, Color("#8f342c"))
+	K.b(0.12, 0.92, 0.14, 0.17, 0.925, 0.3, Color("#dcc8b0"))
+	K.b(w - 0.3, 0.83, 0.42, w - 0.14, 0.845, 0.46, Color("#5f4330"))   # bıçak
+	K.b(w - 0.3, 0.83, 0.2, w - 0.22, 0.842, 0.42, Color("#b9c0c2"))
 
 
 func _c_sebze(w: float, d: float, _x) -> void:

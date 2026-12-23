@@ -45,10 +45,7 @@ func _kutu(n: Node3D, p: Vector3, b: Vector3, r: Color) -> void:
 	var bm := BoxMesh.new()
 	bm.size = b
 	mi.mesh = bm
-	var m := StandardMaterial3D.new()
-	m.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-	m.albedo_color = r
-	mi.material_override = m
+	mi.material_override = Modeller.mat(false, false, r)   # gece karanlıkta parlamasın
 	mi.position = p
 	n.add_child(mi)
 

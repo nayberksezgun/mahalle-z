@@ -6,6 +6,7 @@ const IC := preload("res://kodlar/ic_yeni.gd")
 const GORUNUM := preload("res://kodlar/gorunum.gd")
 const IX := -400.0
 const IZ := -400.0
+const TABELA_Z := 0.1
 
 var o: Node3D
 var liste: Array = []
@@ -25,6 +26,10 @@ func kur(oyun: Node3D) -> void:
 	for b in v:
 		b["sgb"] = Marshalls.base64_to_raw(b.sg)
 		liste.append(b)
+		# dükkânın ne olduğu dışarıdan okunsun
+		var tb: String = {"Kasap": "tabelaKasap", "Bakkal": "tabelaBakkal", "Berber": "tabelaBerber", "Çay Ocağı": "tabelaCay"}.get(str(b.nm), "")
+		if tb != "" and Modeller.var_mi(tb):
+			o._tek(tb, Transform3D(Basis.IDENTITY, Vector3(float(b.dx), 1.8, float(b.dz) + TABELA_Z)), Color(0.42, 0.40, 0.38) if int(b.st) == 2 else Color.WHITE, 0.0, true)
 
 
 func _anahtar(b: Dictionary) -> String:

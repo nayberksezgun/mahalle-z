@@ -161,9 +161,55 @@ def ucak():
     return v
 
 
+def kamp_kapi():
+    """dost kampların kapısı: kütük direkler, ip bağlar, çapraz destekler, üstte elle boyanmış KAMP tabelası (güneye bakar)"""
+    v = Voxel(.1); T = ['#6a4a2e', '#7a5636', '#5c3f27', '#84603c']
+    kut = lambda s: (lambda i, j, k: hexc(T[int(hs(i + s, 1, k) * 4)]) * (.82 + .2 * hs(i + s, j // 4, k)) * (.7 if hs(i, j // 3, k + s) > .9 else 1))
+    yan = lambda s: (lambda i, j, k: hexc(T[int(hs(s, j, k) * 4)]) * (.82 + .22 * hs(i // 5, j, k + s)))
+    ip_ = lambda i, j, k: hexc('#b09468' if (i + j + k) % 2 else '#8a7048')
+    for q, x in enumerate((-1.75, 1.45)):
+        v.box(x, 0, -.15, x + .3, 2.5, .15, kut(q * 7)); v.box(x + .1, 2.5, -.05, x + .2, 2.7, .05, kut(q * 7))   # direk, sivri uç
+        v.box(x - .1, 0, -.25, x + .4, .2, .25, lambda i, j, k: hexc('#77736a') * (.75 + .3 * hs(i // 2, j, k // 2)))      # dipteki taşlar
+        for y in (.9, 2.0): v.box(x - .05, y, -.2, x + .35, y + .2, .2, ip_)
+    v.box(-2.1, 2.1, -.1, 2.1, 2.3, .1, yan(3))                                                                    # kiriş
+    for a in range(6): v.box(-1.45 + a * .1, 1.6 + a * .1, -.05, -1.35 + a * .1, 1.75 + a * .1, .05, T[2]); v.box(1.35 - a * .1, 1.6 + a * .1, -.05, 1.45 - a * .1, 1.75 + a * .1, .05, T[2])
+    v.box(-1.1, 2.3, 0, 1.1, 3.1, .1, lambda i, j, k: hexc(['#3f4a3a', '#3a4536'][(j // 4) % 2]) * (.92 + .1 * hs(i // 4, j, 5)))   # tabela: koyu yeşil boya
+    v.box(-1.1, 2.3, 0, -1.0, 3.1, .1, T[2]); v.box(1.0, 2.3, 0, 1.1, 3.1, .1, T[2])
+    H = {'K': ['101', '110', '100', '110', '101'], 'A': ['010', '101', '111', '101', '101'], 'M': ['10001', '11011', '10101', '10001', '10001'], 'P': ['110', '101', '110', '100', '100']}
+    x = -.8
+    for h in 'KAMP':
+        for r, sat in enumerate(H[h]):
+            for c, d in enumerate(sat):
+                if d == '1': v.box(round(x + c * .1, 2) + .001, 2.801 - r * .1, 0, round(x + c * .1, 2) + .099, 2.899 - r * .1, .1, '#f2e8cc')
+        x += (len(H[h][0]) + 1) * .1
+    v.box(-1.95, 1.75, -.05, -1.85, 2.1, .05, '#3a3a38'); v.box(-2.05, 1.4, -.1, -1.75, 1.75, .1, lambda i, j, k: hexc('#e8b04a' if j % 3 else '#4a4a46'))   # fener
+    return v
+
+
+HARF = {'H': ['101', '101', '111', '101', '101'], 'V': ['101', '101', '101', '101', '010'], 'K': ['101', '110', '100', '110', '101'], 'A': ['010', '101', '111', '101', '101'], 'S': ['111', '100', '111', '001', '111'], 'P': ['110', '101', '110', '100', '100'], 'B': ['110', '101', '110', '101', '110'], 'E': ['111', '100', '110', '100', '111'],
+        'R': ['110', '101', '110', '101', '101'], 'L': ['100', '100', '100', '100', '111'], 'Y': ['101', '101', '010', '010', '010']}
+def tabela(yazi, zemin, harf, seed, susu=None):
+    """dükkân tabelası: duvara asılı pano (z=0 duvar, +z yola bakar), solmuş boya"""
+    v = Voxel(.1); n = len(yazi) * 4 - 1; W2 = (n + 5) // 2; x0 = -W2 * .1; x1 = x0 + (n + 4) * .1
+    v.box(x0, 0, 0, x1, .9, .1, lambda i, j, k: hexc(zemin) * (.88 + .16 * hs(i // 3, j // 2, seed)) if hs(i, j, seed) < .95 else hexc('#8a857a') * .8)
+    for q in ((x0, 0, x1, .1), (x0, .8, x1, .9), (x0, 0, x0 + .1, .9), (x1 - .1, 0, x1, .9)): v.box(q[0], q[1], .1, q[2], q[3], .2, '#5b4a38')
+    for i, h in enumerate(yazi):
+        for r, sat in enumerate(HARF[h]):
+            for c, d in enumerate(sat):
+                if d == '1': xx = round(x0 + .2 + (i * 4 + c) * .1, 2); yy = .6 - r * .1; v.box(xx + .001, yy + .001, .1, xx + .099, yy + .099, .12, harf)
+    for x in (x0 + .3, x1 - .4): v.box(x, .9, .0, x + .1, 1.0, .3, '#3a3a38'); v.box(x - .05, .9, .3, x + .15, 1.0, .4, '#6d6a60')      # tabela lambaları
+    if susu: susu(v, x0, x1)
+    return v
+def berber_direk(v, x0, x1):
+    for j in range(9): v.box(x1 + .1, j * .1 - .6, .1, x1 + .3, j * .1 - .5, .3, ['#b0392f', '#ddd6c4', '#31608f'][j % 3])
+    v.box(x1, .0, .1, x1 + .1, .1, .2, '#5b4a38')
+
+
 if __name__ == '__main__':
     m = {'yeniKaya_%d' % i: t for i, t in enumerate(kaya())}
     m['pickTas'] = tas()
     m['lamba_0'], m['lamba_1'], m['lamba_2'], m['lamba_3'] = sokak(0), sokak(1), ahsap(0), ahsap(1)
     m['ucak'] = ucak()
+    m['kampKapi'] = kamp_kapi()
+    m['tabelaKasap'] = tabela('KASAP', '#8f2f28', '#f0e6cc', 1); m['tabelaBakkal'] = tabela('BAKKAL', '#2f5a3c', '#f0e6cc', 2); m['tabelaBerber'] = tabela('BERBER', '#31526e', '#f0e6cc', 3, berber_direk); m['tabelaCay'] = tabela('KAHVE', '#5a3620', '#ecd070', 4)
     yaz_glb(m, sys.argv[1])

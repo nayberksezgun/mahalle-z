@@ -1127,6 +1127,10 @@ func hareket(dx: float, dz: float) -> bool:
 			pz += dz
 			m = true
 		return m
+	var ana_x := absf(dx) >= absf(dz)
+	var ana_ok := bos_mu(px + dx, pz, YARICAP) if ana_x else bos_mu(px, pz + dz, YARICAP)
+	if not ana_ok and _kose_kay(dx, dz, ana_x):
+		return true
 	if dx != 0.0 and bos_mu(px + dx, pz, YARICAP):
 		px += dx
 		m = true
@@ -1134,6 +1138,29 @@ func hareket(dx: float, dz: float) -> bool:
 		pz += dz
 		m = true
 	return m
+
+
+## Köşeye takılınca: yarım metre içinde geçit varsa karakter kendiliğinden ona doğru kayar
+func _kose_kay(dx: float, dz: float, ana_x: bool) -> bool:
+	var ana := dx if ana_x else dz
+	var yan := dz if ana_x else dx
+	if ana == 0.0 or absf(yan) > absf(ana) * 0.75:   # çapraz iten zaten duvar boyunca kayıyor
+		return false
+	var il := signf(ana) * maxf(absf(ana), 0.12)
+	var hiz := Vector2(dx, dz).length() * 0.85
+	for k in 5:
+		var s := 0.1 * (k + 1)
+		for y in [1.0, -1.0] if yan >= 0.0 else [-1.0, 1.0]:
+			var ox := 0.0 if ana_x else float(y)
+			var oz := float(y) if ana_x else 0.0
+			if not bos_mu(px + ox * s + (il if ana_x else 0.0), pz + oz * s + (0.0 if ana_x else il), YARICAP):
+				continue
+			var ad := minf(hiz, s)
+			if bos_mu(px + ox * ad, pz + oz * ad, YARICAP):
+				px += ox * ad
+				pz += oz * ad
+				return true
+	return false
 
 
 # ---------------- sahne ----------------
@@ -2337,13 +2364,7 @@ func _mizrak_at() -> void:
 	aletler.remove_at(alet_i)
 	alet_i = 0
 	var mi := MeshInstance3D.new()
-	var bm := BoxMesh.new()
-	bm.size = Vector3(0.07, 0.07, 1.1)
-	mi.mesh = bm
-	var m := StandardMaterial3D.new()
-	m.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-	m.albedo_color = Color("#a07844")
-	mi.material_override = m
+	mi.mesh = Modeller.mesh("tool_mizrak")
 	add_child(mi)
 	var sx := px + fx * 0.6
 	var sz := pz + fz * 0.6
@@ -2671,9 +2692,10 @@ func hasar_al(d: float) -> void:
 		return
 	if ALETLER[alet().id].has("kalkan") and zombi_yon.kalkan():   # önden gelen darbe kapağa çarpar
 		d *= 0.25
-		Ses.cal("bmetal", 1.0)
+		Ses.cal("kapak", 1.0)
 		hud.yukselen(px, pz, "KALKAN", Color("#bcc2c6"), 2.4)
-		_asinma()
+		if hasar_say % 2 == 0:   # kapak iki darbede bir aşınır
+			_asinma()
 	d = hava_yon.hasar_azalt(d)
 	can = maxf(0.0, can - d)
 	hasar_t = 0.3
@@ -3052,6 +3074,7 @@ var ic := false
 var ic_orig := Vector2.ZERO
 var yakit := 0
 var basinc := 100.0
+var _koruk_t := 0
 
 
 ## Cephane bitince eldeki en güçlü yakın dövüş aletine, yoksa yumruğa geçer
@@ -3116,14 +3139,14 @@ func _menzilli(T: Dictionary, tid: String) -> void:
 		_vurus_pozu()
 		oyuncu.yaw = atan2(fx, fz)
 		zombi_yon.ates_izi(oyuncu, px + fx * bs, pz + fz * bs, "tas", 0.95 if hs != null else 0.1)
-		Ses.cal("yay", 0.7, 1.5)
+		Ses.cal("sapan", 0.9)
 		if hs != null:
 			zombi_yon.hasar_ver(hs, dmg)
 		else:   # boşa giden taş: zombiler düştüğü yere gider
 			var tx := px + fx * bs
 			var tz := pz + fz * bs
 			get_tree().create_timer(0.35).timeout.connect(func() -> void:
-				Ses.cal("sek", 0.6)
+				Ses.cal("tasSek", 0.7)
 				zombi_yon.ses(tx, tz, 9.0))
 		_asinma()
 	elif T.has("ag"):
@@ -3137,7 +3160,7 @@ func _menzilli(T: Dictionary, tid: String) -> void:
 			ba = Vector2(ha.x - px, ha.z - pz).length()
 		_vurus_pozu()
 		oyuncu.yaw = atan2(fx, fz)
-		Ses.cal("swing", 0.9, 0.7)
+		Ses.cal("ag", 1.0)
 		var tut: int = zombi_yon.ag_at(px + fx * ba, pz + fz * ba, 1.9)
 		if tut > 0:
 			hud.yukselen(px + fx * ba, pz + fz * ba, "%d ZOMBİ AĞDA" % tut if tut > 1 else "AĞDA", Color("#d6b985"), 2.2)
@@ -3155,7 +3178,7 @@ func _menzilli(T: Dictionary, tid: String) -> void:
 		if envanter["civi"] <= 0:
 			envanter.erase("civi")
 		basinc -= 7.0
-		bekleme = 0.2
+		bekleme = 0.28
 		vurus_t = 0.16
 		_harca(1.5)
 		gurultu_t = maxf(gurultu_t, 0.8)
@@ -3167,7 +3190,7 @@ func _menzilli(T: Dictionary, tid: String) -> void:
 		_vurus_pozu()
 		oyuncu.yaw = atan2(fx, fz)
 		zombi_yon.ates_izi(oyuncu, px + fx * bd2, pz + fz * bd2, "civi")
-		Ses.cal("shotS", 0.8)
+		Ses.cal("dikis", 0.9)
 		if hz2 != null:
 			zombi_yon.hasar_ver(hz2, dmg)
 		if randf() < 0.4:
@@ -3198,7 +3221,10 @@ func _menzilli(T: Dictionary, tid: String) -> void:
 			var ex := px + (fx * c - fz * s) * r
 			var ez := pz + (fx * s + fz * c) * r
 			zombi_yon.iz(ex - fx * 0.3, ez - fz * 0.3, ex + fx * 0.3, ez + fz * 0.3, Color(1.0, 0.55 + randf() * 0.3, 0.1))
-		Ses.cal("swing", 0.8, 0.5)
+		_koruk_t = maxi(0, _koruk_t - 1)
+		if _koruk_t == 0:   # her püskürtmede değil, iki üflemede bir
+			_koruk_t = 2
+			Ses.cal("koruk", 0.9)
 		zombi_yon.alev(dmg)
 		if randf() < 0.3:
 			_asinma()
@@ -3278,6 +3304,8 @@ func vur() -> void:
 			fz = (zh.z - pz) / zd
 	if vahsi_yon.vur(T, float(T.dmg) * mkat, rch) or zombi_yon.vur(T, float(T.dmg) * mkat, rch):
 		tut_say("auto")
+		if T.has("ses"):
+			Ses.cal(str(T.ses), 0.9)
 		gurultu_t = maxf(gurultu_t, 1.8)
 		zombi_yon.ses(px, pz, 4.0 if tid == "el" else 9.0)
 		_harca(9 if tid == "mizrak" or "Balta" in tid or "Kazma" in tid else 8)

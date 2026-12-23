@@ -71,19 +71,9 @@ func _engel(p: Vector2) -> void:
 		o.engel[j * o.R2 + i] = 1
 
 
-## Kapı: iki kalın direk ve üst kiriş
+## Kapı: kütük direkler ve KAMP tabelası (uretim-araclari/ek_objeler.py)
 func _kapi_kur(p: Vector2) -> void:
-	var m := StandardMaterial3D.new()
-	m.albedo_color = Color("#5a3d22")
-	m.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-	for q in [[-KAPI_EN / 2.0, 1.1, Vector3(0.3, 2.2, 0.3)], [KAPI_EN / 2.0, 1.1, Vector3(0.3, 2.2, 0.3)], [0.0, 2.3, Vector3(KAPI_EN + 0.6, 0.22, 0.22)]]:
-		var bm := BoxMesh.new()
-		bm.size = q[2]
-		var mi := MeshInstance3D.new()
-		mi.mesh = bm
-		mi.material_override = m
-		mi.position = Vector3(p.x + q[0], q[1], p.y)
-		o.add_child(mi)
+	Modeller.golge_ek(o._tek("kampKapi", Transform3D(Basis.IDENTITY, Vector3(p.x, 0, p.y)), Color.WHITE, 0.0, true), "kampKapi")
 
 
 func _bekci_kur(kapi: Dictionary, no: int) -> void:

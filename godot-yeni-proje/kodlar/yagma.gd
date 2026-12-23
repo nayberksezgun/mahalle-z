@@ -111,8 +111,11 @@ static func _tam(d: Dictionary) -> Dictionary:
 
 
 # web: roll0
+const KASAP := {"kasapRaf": [["deri", 4], ["ip", 2], ["kumas", 2], ["etKuru", 1], ["bandaj", 1]], "kasapBuz": [["etKuru", 3], ["curuk", 3], ["su", 3], ["konserve", 1]]}
+
+
 func zar(kind: String) -> Dictionary:
-	var tb: Array = tablo.get(kind, tablo.crate)
+	var tb: Array = KASAP[kind] if KASAP.has(kind) else tablo.get(kind, tablo.crate)
 	var top := 0.0
 	for a in tb:
 		top += a[1]
@@ -126,6 +129,9 @@ func zar(kind: String) -> Dictionary:
 				var c := (1 + randi() % 2) if a[0] in KATLI else 1
 				got[a[0]] = int(got.get(a[0], 0)) + c
 				break
+	if kind == "kasapRaf" and not o._bayrak.has("satirB"):   # ilk açılan kasap tezgâhında satır kesin var
+		o._bayrak["satirB"] = 1
+		got["__tool"] = "satir"
 	if kind == "fridge" and randf() < 0.04 and not o._alet_var("satir"):
 		got["__tool"] = "satir"
 	if Oturum.gercekci():   # mermi kıt

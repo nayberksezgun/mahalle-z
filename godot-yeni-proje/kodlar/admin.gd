@@ -236,6 +236,12 @@ const TESTLER := [
 		["g159", "Dikiş Makinesi Çivi Atar tarifi Hurdacı Sabri'nin işi bitince açılıyor; Mangal Körüğü pusudaki sandıkta"],
 		["g160", "Mermi artık az; görevler ok veriyor. Susturucu tabancanın sesini kısıyor, 10 atışta patlıyor"],
 		["g161", "Boşa sallanan alet artık tabanca kadar ses çıkarmıyor"],
+		["g162", "Köşeye takılınca karakter kendiliğinden kenara kayıyor (kamp kapısı, kaya araları)"],
+		["g163", "Kamp kapıları yeni: kütük direkler, fener ve KAMP tabelası"],
+		["g164", "Köpek, tavşan, geyik ve kümes gece karanlıkta parlamıyor; atılan mızrak gerçek mızrak"],
+		["g165", "Yeni silahların kendi sesi var: sapan, ağ, kapak, topuz, çorap, satır, dikiş makinesi, körük"],
+		["g166", "Dükkânların üstünde tabela var: KASAP, BAKKAL, BERBER, KAHVE"],
+		["g167", "Kasap: Sessiz Vadi'nin kuzeyinde (25, 5). İçinde askıda etler; ilk açılan Kasap Tezgâhı'ndan Kasap Satırı çıkıyor"],
 	["g11", "Baraka, yatak, tezgâh, çit, kamp ateşi yeni voxel modelleriyle görünüyor"],
 	]],
 	["Kayıt", [
@@ -384,6 +390,7 @@ func _test_ciz() -> void:
 		_dugme(g, "Hurdacı Kampı", func() -> void: o.isinla(83.0, 116.0))
 		_dugme(g, "Haydut Pususu", func() -> void: o.isinla(106.0, 120.0))
 		_dugme(g, "Körük kasası", func() -> void: o.isinla(115.7, 115.5))
+		_dugme(g, "Kasap", func() -> void: o.isinla(25.5, 7.0))
 		_dugme(g, "Nuray Kampı", func() -> void: o.isinla(102.0, 128.0))
 		_dugme(g, "Tabanca+mermi", func() -> void:
 			o.aletler.append({"id": "tabanca", "dur": 0.0})

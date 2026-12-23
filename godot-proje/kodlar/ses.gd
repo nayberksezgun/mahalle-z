@@ -9,6 +9,8 @@ const SFX_V := {
 	"lose": 0.9, "pick": 0.8, "craft": 0.8, "paper": 0.9, "birds": 0.7, "bush": 0.7, "unlock": 0.9,
 	"sting": 0.7, "creak": 0.7, "bark": 1.0, "dogAtt": 0.8, "cluck": 0.8, "can": 0.9, "wood": 0.9, "burp": 0.7, "bwood": 0.8, "bmetal": 0.7, "bham": 0.8,
 	# CC0 (atıf gerekmez): plinkfx, Red Eclipse ambience
+	# mahalle silahları (uretim-araclari/silah_sesleri.py üretir)
+	"sapan": 0.8, "tasSek": 0.6, "ag": 0.75, "kapak": 0.85, "teneke": 0.8, "corap": 0.9, "satir": 0.85, "dikis": 0.75, "koruk": 0.7,
 	"shot": 0.95, "reload": 0.8, "bos": 0.7, "kovan": 0.45, "sek": 0.5, "yay": 0.9, "adimCim": 0.42, "adimTas": 0.5, "adimTahta": 0.5, "adimSu": 0.55,
 	"agacDus": 0.8, "kayaKir": 0.8, "yemek": 0.8, "icme": 0.8, "sandik": 0.8, "agirKapi": 0.9, "kilitli": 0.8, "kilitAc": 0.9, "gorevYeni": 0.7,
 	"gorevTamam": 0.8, "kalp": 0.9, "tik": 0.35, "sapla": 0.9, "gok": 0.8, "urperti": 0.6, "yaniyor": 0.8, "cali": 0.6, "dusme": 0.6, "alarmZ": 0.8,
