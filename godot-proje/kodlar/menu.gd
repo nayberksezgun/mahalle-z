@@ -119,18 +119,13 @@ func _ana_kur2() -> void:
 	v.alignment = BoxContainer.ALIGNMENT_CENTER
 	var logo := _logo(64)
 	v.add_child(logo)
-	var bs := Control.new()
-	bs.custom_minimum_size = Vector2(0, 18)
-	v.add_child(bs)
-	var sp := TextureRect.new()
-	sp.texture = preload("res://varliklar/tabela_slogan.png")
-	sp.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-	sp.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
-	sp.custom_minimum_size = Vector2(190, 86)
-	sp.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
-	v.add_child(sp)
 	var bosluk := Control.new()
 	bosluk.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	bosluk.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	# slogan: Z ile ilk tahta düğmenin tam ortasında telsiz satırı
+	var tl := preload("res://kodlar/telsiz.gd").new()
+	tl.set_anchors_preset(Control.PRESET_FULL_RECT)
+	bosluk.add_child(tl)
 	v.add_child(bosluk)
 	if Oturum.kayit_var():
 		var dv := UI.dugme("Devam et", true)
@@ -138,13 +133,30 @@ func _ana_kur2() -> void:
 			if Oturum.kayit_profil():
 				var b: String = str(Oturum.kayit_oku().get("bolge", "sessiz_vadi"))
 				dv.disabled = true
-				dv.text = "Bölge yükleniyor…"
+				await Oturum.perde_ac(Oturum.bolge_baslik(b))
 				if not await Oturum.bolge_hazirla(b):
+					Oturum.perde_kapat()
 					dv.text = "Bölge indirilemedi"
 					dv.disabled = false
 					return
 				Oturum.bolge_ad = b
 				get_tree().change_scene_to_file("res://sahneler/oyun.tscn"))
+		# kaldığın yer: gün, seviye, bölge
+		var kd := Oturum.kayit_oku()
+		dv.custom_minimum_size.y = 60
+		for st in ["normal", "hover", "pressed", "focus"]:
+			var sb: StyleBox = dv.get_theme_stylebox(st).duplicate()
+			sb.content_margin_bottom = 24
+			dv.add_theme_stylebox_override(st, sb)
+		var al := UI.etiket("%d. gün · Sv %d · %s" % [int(kd.get("gun", 1)), int(kd.get("lvl", 1)), Oturum.bolge_baslik(str(kd.get("bolge", "sessiz_vadi")))], 12, Color("#ffe9b8"), 800)
+		al.add_theme_color_override("font_outline_color", Color("#2a1608"))
+		al.add_theme_constant_override("outline_size", 5)
+		al.set_anchors_preset(Control.PRESET_BOTTOM_WIDE)
+		al.offset_top = -27
+		al.offset_bottom = -11
+		al.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		al.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		dv.add_child(al)
 		v.add_child(dv)
 	var yeni := UI.dugme("Yeni oyun", not Oturum.kayit_var())
 	yeni.pressed.connect(_merkez_ac)
@@ -155,6 +167,7 @@ func _ana_kur2() -> void:
 		Oturum.devam = false
 		Oturum.giris = false
 		Oturum.bolge_ad = "ogretici"
+		await Oturum.perde_ac("Öğretici")
 		get_tree().change_scene_to_file("res://sahneler/oyun.tscn"))
 	v.add_child(og)
 	var ay := UI.dugme("Ayarlar")
@@ -168,7 +181,7 @@ func _ana_kur2() -> void:
 	_bilgi = UI.etiket("", 12, Color("#c9bfa6"))
 	_bilgi.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	v.add_child(_bilgi)
-	var surum := UI.etiket("v0.2.206 · 2026-12-23", 11, Color("#f1e8d6"), 600)
+	var surum := UI.etiket("v0.2.207 · 2026-12-23", 11, Color("#f1e8d6"), 600)
 	surum.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	surum.modulate = Color(1, 1, 1, 0.8)
 	_golge(surum)
@@ -189,6 +202,15 @@ func _ana_kur2() -> void:
 	mc.add_child(v)
 	add_child(mc)
 	ana = mc
+	# açılışta tahtalar sırayla belirir
+	var si := 0
+	for c in v.get_children():
+		if c is Button:
+			c.modulate.a = 0.0
+			var tw := c.create_tween()
+			tw.tween_interval(0.35 + si * 0.12)
+			tw.tween_property(c, "modulate:a", 1.0, 0.3)
+			si += 1
 
 
 func _logo(_punto: int) -> Control:

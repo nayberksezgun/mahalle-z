@@ -109,11 +109,11 @@ body {
 /* Mahalle Z yukleme ekrani */
 #status { background: #141118; }
 #status-splash.fullsize--true { object-fit: cover; }
-#status-progress { position: absolute; bottom: 12%; box-sizing: border-box; width: 62%; left: 0; right: 0; margin: 0 auto; height: 14px; -webkit-appearance: none; appearance: none; border: 2px solid #2a1606; border-radius: 8px; overflow: hidden; background: #241a12; }
-#status-progress::-webkit-progress-bar { background: #241a12; }
-#status-progress::-webkit-progress-value { background: #e08a2c; }
-#status-progress::-moz-progress-bar { background: #e08a2c; }
-#mz-yazi { position: absolute; bottom: calc(12% + 26px); left: 0; right: 0; text-align: center; color: #f6e3b4; font: 700 16px system-ui, sans-serif; text-shadow: 0 2px 3px #000; }
+#status-progress { visibility: hidden; }
+@font-face { font-family: MZRubik; src: url(mz-rubik.woff2) format('woff2'); font-display: swap; }
+#mz-bar { position: absolute; bottom: calc(15% - 8px); left: 0; right: 0; margin: 0 auto; width: 250px; height: 50px; image-rendering: pixelated; }
+#mz-yazi { position: absolute; bottom: calc(15% + 48px); left: 0; right: 0; text-align: center; color: #f1e4c3; font: 800 16px MZRubik, system-ui, sans-serif; text-shadow: 0 2px 3px #000; }
+#mz-ipucu { position: absolute; top: calc(85% + 22px); left: 0; right: 0; margin: 0 auto; width: 280px; text-align: center; color: #c9bfa6; font: 800 13px/1.4 MZRubik, system-ui, sans-serif; }
 		</style>
 		<link id="-gd-engine-icon" rel="icon" type="image/png" href="index.icon.png" />
 <link rel="apple-touch-icon" href="mz-ikon-180.png"/>
@@ -131,28 +131,19 @@ body {
 		<div id="status">
 			<canvas id="status-splash" class="show-image--true fullsize--true use-filter--true" width="756" height="1344"></canvas>
 			<progress id="status-progress"></progress>
+			<canvas id="mz-bar" width="125" height="25"></canvas>
 			<div id="mz-yazi">Yükleniyor…</div>
+			<div id="mz-ipucu"></div>
 			<div id="status-notice"></div>
 		</div>
 
-		<script>
-(function () {
-	var p = document.getElementById('status-progress'), y = document.getElementById('mz-yazi');
-	if (!p || !y) return;
-	setInterval(function () {
-		if (!document.body.contains(y)) return;
-		if (p.max > 1 && p.value > 0 && p.value < p.max) y.textContent = 'Yükleniyor… %' + Math.floor(p.value / p.max * 100);
-		else y.textContent = 'Yükleniyor…';
-	}, 200);
-})();
-		</script>
-		<script src="mz-yukleme.js?v=4"></script>
+		<script src="mz-yukleme.js?v=5"></script>
 		<script>
 		// yukleme bitince Z'ye dogru yakinlasarak menuye gec
 		window.mzHazir = function () { window.mzMenuVar = true; };
 		window.mzGecis = function (el) {
 			var oldu = false;
-			['status-progress', 'mz-yazi'].forEach(function (i) { var e = document.getElementById(i); if (e) e.style.display = 'none'; });
+			['mz-bar', 'mz-yazi', 'mz-ipucu'].forEach(function (i) { var e = document.getElementById(i); if (e) e.style.display = 'none'; });
 			function git() {
 				if (oldu) return; oldu = true;
 				setTimeout(function () {
@@ -169,7 +160,7 @@ body {
 		</script>
 		<script src="index.js"></script>
 		<script>
-const GODOT_CONFIG = {"args":[],"canvasResizePolicy":2,"emscriptenPoolSize":8,"ensureCrossOriginIsolationHeaders":true,"executable":"index","experimentalVK":false,"fileSizes":{"index.pck":51344448,"index.wasm":32012415},"focusCanvas":true,"gdextensionLibs":[],"godotPoolSize":4};
+const GODOT_CONFIG = {"args":[],"canvasResizePolicy":2,"emscriptenPoolSize":8,"ensureCrossOriginIsolationHeaders":true,"executable":"index","experimentalVK":false,"fileSizes":{"index.pck":51349168,"index.wasm":32012415},"focusCanvas":true,"gdextensionLibs":[],"godotPoolSize":4};
 const GODOT_THREADS_ENABLED = false;
 const engine = new Engine(GODOT_CONFIG);
 try { if (navigator.storage && navigator.storage.persist) { navigator.storage.persist(); } } catch (e) {}
@@ -207,6 +198,7 @@ try {
 		statusOverlay.style.visibility = 'visible';
 		statusProgress.style.display = mode === 'progress' ? 'block' : 'none';
 		statusNotice.style.display = mode === 'notice' ? 'block' : 'none';
+		if (mode === 'notice') ['mz-bar', 'mz-yazi', 'mz-ipucu'].forEach(function (i) { const e = document.getElementById(i); if (e) e.remove(); });
 		statusMode = mode;
 	}
 

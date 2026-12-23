@@ -151,6 +151,37 @@ func bolge_hazir(ad: String) -> bool:
 
 
 ## Bölge paketini indirip yükler. Başarılıysa true.
+## Yükleme perdesini açar (ekrana gelmesi için iki kare bekler). Bot ve testlerde açılmaz.
+var perde: CanvasLayer
+
+
+func perde_ac(baslik: String) -> void:
+	if DisplayServer.get_name() == "headless" or is_instance_valid(perde):
+		return
+	perde = load("res://kodlar/gecis.gd").new()
+	perde.set_meta("eski", get_tree().current_scene)
+	add_child(perde)
+	perde.kur(baslik)
+	await get_tree().create_timer(0.22, true).timeout
+
+
+func perde_kapat() -> void:
+	if is_instance_valid(perde):
+		perde.kapat()
+
+
+## Bölgenin ekranda yazan adı
+func bolge_baslik(ad0: String) -> String:
+	if ad0 == "ogretici":
+		return "Öğretici"
+	if ad0.begins_with("hapis"):
+		return "Hapishane"
+	for k in BOLGELER:
+		if BOLGELER[k][0] == ad0:
+			return load("res://kodlar/harita.gd").AD[int(k)]
+	return ad0.capitalize()
+
+
 func bolge_hazirla(ad0: String) -> bool:
 	if bolge_hazir(ad0):
 		return true

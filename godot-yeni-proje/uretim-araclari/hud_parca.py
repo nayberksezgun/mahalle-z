@@ -107,3 +107,7 @@ for ad, r in (('el', P['crm1']), ('el_on', TUR)):
     orta(o, q, 16.5, 16.5); kay(o, ad)
 dugme('egil', 27, 11, EGIL, P['crm3'], False); dugme('egil_on', 27, 11, EGIL, TUR, True)
 dugme('kos', 27, 11, KOS, P['crm3'], False); dugme('kos_on', 27, 11, KOS, TUR, True)
+# ---- yükleme çubuğu (oyuk 5,5 - 119,11)
+o, d = t(125, 17); tahta(o, 0, 0, 125, 17, 1, 7); d.rectangle((4, 4, 120, 12), fill=O); d.rectangle((5, 5, 119, 11), fill=hx('#2a1c12'))
+for x in (1, 122): civi(d, x, 2); civi(d, x, 13)
+kay(o, 'yukleme'); o.save(A + '/../../godot/mz-yk-tahta.png')

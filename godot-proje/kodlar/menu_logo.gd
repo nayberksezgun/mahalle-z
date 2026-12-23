@@ -18,7 +18,7 @@ const PAR := [[100, 10], [154, 16], [120, -4], [170, -2], [92, 14]]
 
 
 func _ready() -> void:
-	custom_minimum_size = Vector2(300, 292)
+	custom_minimum_size = Vector2(300, 282)
 	size = Vector2(300, 292)
 	mouse_filter = Control.MOUSE_FILTER_PASS
 	var g := Gradient.new()
@@ -241,5 +241,23 @@ func _alevler() -> void:
 		var k := 0.5 + 0.5 * sin(_t * 9.0 + sd * 2.3) * cos(_t * 5.3 + sd)
 		var c := zr.position + Vector2(float(a[0]) * zr.size.x, float(a[1]) * zr.size.y)
 		var r: float = float(a[2]) * zr.size.x * (0.85 + 0.3 * k)
-		_fc.draw_circle(c + Vector2(0, -r * 0.3), r, Color(0.35, 0.16, 0.02, (0.10 + 0.18 * k) * op))
-		_fc.draw_circle(c + Vector2(0, -r * 0.4), r * 0.55, Color(0.45, 0.30, 0.05, (0.08 + 0.16 * k) * op))
+		var g := r * 1.7   # yumuşak kenarlı parıltı
+		_fc.draw_texture_rect(_hale(), Rect2(c + Vector2(-g, -g - r * 0.35), Vector2(g, g) * 2.0), false, Color(1.0, 0.52, 0.16, (0.16 + 0.26 * k) * op))
+
+
+var _hl: GradientTexture2D
+
+
+func _hale() -> GradientTexture2D:
+	if _hl == null:
+		var g := Gradient.new()
+		g.offsets = PackedFloat32Array([0.0, 0.25, 0.55, 1.0])
+		g.colors = PackedColorArray([Color(1, 1, 1, 0.75), Color(1, 1, 1, 0.38), Color(1, 1, 1, 0.09), Color(1, 1, 1, 0.0)])
+		_hl = GradientTexture2D.new()
+		_hl.gradient = g
+		_hl.fill = GradientTexture2D.FILL_RADIAL
+		_hl.fill_from = Vector2(0.5, 0.5)
+		_hl.fill_to = Vector2(1.0, 0.5)
+		_hl.width = 96
+		_hl.height = 96
+	return _hl

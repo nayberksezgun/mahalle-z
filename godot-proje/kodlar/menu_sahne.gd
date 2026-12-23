@@ -7,6 +7,28 @@ var _isiklar: Array = []   # [Sprite2D, taban_alfa, hız, faz]
 var _dalga: Array = []
 var _yildiz: Array = []
 var _add: CanvasItemMaterial
+var _sis: Array = []
+var _simsek: TextureRect
+var _sim_t := 6.0
+var _karga: Control
+var _karga_x := -400.0
+var _karga_bek := 2.5
+
+
+## Piksel kargalar: kanat iki karede açılıp kapanır, bazıları süzülür
+func _karga_ciz() -> void:
+	if _karga_bek > 0.0:
+		return
+	for i in 6:
+		var p := Vector2(_karga_x - absf(i - 2.0) * 34.0 - i * 9.0, 235.0 + i * 17.0 + sin(_t * 1.3 + i) * 7.0).snapped(Vector2(3, 3))
+		var kn := 0 if sin(_t * 0.8 + i) > 0.55 else int(_t * 7.0 + i * 1.7) % 3 - 1
+		var r := Color(0.27, 0.31, 0.39, 0.9)
+		_karga.draw_rect(Rect2(p, Vector2(12, 3)), r)
+		_karga.draw_rect(Rect2(p + Vector2(12, 0), Vector2(3, 3)), r)
+		for y in [-1, 1]:
+			var q := p + Vector2(4.5 + y * 6.0, -3.0 * kn)
+			_karga.draw_rect(Rect2(q, Vector2(6, 3)), r)
+			_karga.draw_rect(Rect2(q + Vector2(y * 6.0, -3.0 * kn), Vector2(6, 3)), r)
 
 
 func _ready() -> void:
@@ -63,6 +85,37 @@ func _ready() -> void:
 		s.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		_kok.add_child(s)
 		_yildiz.append([s, yr.randf() * 6.0, yr.randf_range(0.8, 2.2)])
+	# denizden gelen sis: iki kat, farklı hızda
+	for f in [[610.0, 0.20, 9.0], [700.0, 0.15, -6.0], [1010.0, 0.12, 12.0]]:
+		for i in 3:
+			var s := Sprite2D.new()
+			s.texture = _radyal(Color(0.62, 0.70, 0.78, f[1]), Color(0.62, 0.70, 0.78, 0.0))
+			s.scale = Vector2(5.2, 0.95)
+			s.position = Vector2(i * 420.0, f[0] + (i % 2) * 26.0)
+			_kok.add_child(s)
+			_sis.append([s, f[2], i * 420.0])
+	# uzak şimşek: gökyüzü bir an aydınlanır
+	_simsek = TextureRect.new()
+	var sg := GradientTexture2D.new()
+	var gg := Gradient.new()
+	gg.colors = PackedColorArray([Color(0.62, 0.74, 1.0, 0.55), Color(0.62, 0.74, 1.0, 0.0)])
+	sg.gradient = gg
+	sg.fill_to = Vector2(0, 1)
+	sg.width = 4
+	sg.height = 128
+	_simsek.texture = sg
+	_simsek.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	_simsek.size = Vector2(OR.x, 760)
+	_simsek.material = _add
+	_simsek.modulate.a = 0.0
+	_simsek.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_kok.add_child(_simsek)
+	# kargalar
+	_karga = Control.new()
+	_karga.size = OR
+	_karga.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_karga.draw.connect(_karga_ciz)
+	_kok.add_child(_karga)
 	get_viewport().size_changed.connect(_duzen)
 	_duzen()
 
@@ -131,6 +184,23 @@ func _duzen() -> void:
 func _process(dt: float) -> void:
 	_t += dt
 	_duzen()
+	for m in _sis:
+		m[0].position.x = fposmod(float(m[2]) + _t * float(m[1]) + 260.0, 1260.0) - 260.0
+	_sim_t -= dt
+	if _sim_t <= 0.0:
+		_sim_t = 9.0 + randf() * 12.0
+		var tw := create_tween()
+		for a in [0.85, 0.15, 0.6, 0.0]:
+			tw.tween_property(_simsek, "modulate:a", a, 0.05 if a > 0.0 else 0.5)
+	if _karga_bek > 0.0:
+		_karga_bek -= dt
+		if _karga_bek <= 0.0:
+			_karga_x = -40.0
+	else:
+		_karga_x += dt * 78.0
+		if _karga_x > 1120.0:
+			_karga_bek = 8.0 + randf() * 10.0
+	_karga.queue_redraw()
 	for i in _isiklar:
 		var s: Sprite2D = i[0]
 		var f := 0.78 + 0.14 * sin(_t * i[2] + i[3]) + 0.08 * sin(_t * i[2] * 2.7 + i[3])

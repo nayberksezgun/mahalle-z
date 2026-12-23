@@ -3963,8 +3963,9 @@ func _kenar() -> void:
 	px = clampf(px, 0.9, n - 0.9)
 	pz = clampf(pz, 0.9, n - 0.9)
 	kaydet()
-	ipucu("Bölge yükleniyor…")
+	await Oturum.perde_ac(Oturum.bolge_baslik(ad))
 	if not await Oturum.bolge_hazirla(ad):
+		Oturum.perde_kapat()
 		ipucu("Bölge indirilemedi, internetini kontrol et.")
 		await get_tree().create_timer(2.0).timeout
 		_gecis = false
@@ -3982,7 +3983,9 @@ func _bolgeye_git(ad: String, nx: float, nz: float, nfx: float, nfz: float, ic: 
 		return
 	_gecis = true
 	kaydet()
+	await Oturum.perde_ac(Oturum.bolge_baslik(ad))
 	if not await Oturum.bolge_hazirla(ad):
+		Oturum.perde_kapat()
 		ipucu("Bölge indirilemedi.")
 		_gecis = false
 		return
@@ -4006,6 +4009,7 @@ func _bolge_yukle(ad: String, nx: float, nz: float, nfx: float, nfz: float) -> v
 	Oturum.devam = true
 	Oturum.giris = false
 	Oturum.bolge_ad = ad
+	await Oturum.perde_ac(Oturum.bolge_baslik(ad))
 	get_tree().reload_current_scene()
 
 
@@ -4116,8 +4120,9 @@ func _tekne_kullan(b: Dictionary) -> void:
 	var hedef := "burgaz" if bolge == "sessiz_vadi" else "sessiz_vadi"
 	_gecis = true
 	kaydet()
-	ipucu("Tekneyle yola çıkılıyor…")
+	await Oturum.perde_ac(Oturum.bolge_baslik(hedef))
 	if not await Oturum.bolge_hazirla(hedef):
+		Oturum.perde_kapat()
 		ipucu("Bölge indirilemedi, internetini kontrol et.")
 		await get_tree().create_timer(2.0).timeout
 		_gecis = false

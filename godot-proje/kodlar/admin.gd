@@ -194,6 +194,9 @@ const TESTLER := [
 	["g117", "Haritanın altındaki görev yazısına dokununca ayrıntısı açılıyor"],
 	["g118", "Mermi bitince kendiliğinden en güçlü yakın dövüş aletine, yoksa yumruğa geçiyor"],
 	["g119", "Alttaki seçili alete yeniden dokununca yumruğa geçiyor, bir daha dokununca alet geri geliyor"],
+	["g120", "Yükleme ekranı: yanan tahta çubuk, yüzde ve değişen ipuçları"],
+	["g121", "Menü: Devam et'in altında gün, seviye ve bölge yazıyor; sis, kargalar, uzak şimşek ve telsiz satırı var"],
+	["g122", "Bölge değiştirince yanan Z, bölgenin adı ve ipucu olan geçiş ekranı çıkıyor"],
 	["g11", "Baraka, yatak, tezgâh, çit, kamp ateşi yeni voxel modelleriyle görünüyor"],
 	]],
 	["Kayıt", [
