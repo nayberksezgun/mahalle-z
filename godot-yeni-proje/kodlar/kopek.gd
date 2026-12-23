@@ -95,6 +95,7 @@ func _yarat(x: float, z: float, tip: int, ton: int) -> Dictionary:
 		bac.append([bn, lg[2]])
 	kok.scale = Vector3.ONE * float(T.sz)
 	o.add_child(kok)
+	Modeller.golge_tak(kok)
 	var g := MeshInstance3D.new()
 	g.mesh = Modeller._meshler_ham.get("shadow")
 	g.material_override = o._golge_mat(0.35)

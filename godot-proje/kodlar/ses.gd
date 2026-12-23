@@ -179,7 +179,6 @@ func kare(o: Dictionary) -> void:
 		gok_t -= dt
 		if gok_t <= 0.0:
 			gok_t = 16.0 + randf() * 26.0
-			cal("gok", 0.7)
 	# can azalınca kalp atışı
 	if float(o.get("can", 1.0)) < 0.28 and float(o.get("can", 1.0)) > 0.0:
 		kalp_t -= dt

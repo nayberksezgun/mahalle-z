@@ -94,6 +94,7 @@ func _daire(r: float, a: float, p: Vector3, ata: Node3D) -> MeshInstance3D:
 	c.rings = 0
 	m.mesh = c
 	m.material_override = o._golge_mat(a)
+	m.material_override.set_shader_parameter("sabit", 1.0)
 	m.position = p
 	ata.add_child(m)
 	return m

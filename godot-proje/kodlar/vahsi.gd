@@ -113,6 +113,7 @@ func _node(sp: String) -> Dictionary:
 func _yarat(sp: String, x: float, z: float) -> void:
 	var nd := _node(sp)
 	o.add_child(nd.kok)
+	Modeller.golge_tak(nd.kok)
 	var g := MeshInstance3D.new()
 	g.mesh = Modeller._meshler_ham.get("shadow")
 	g.material_override = o._golge_mat(0.35)

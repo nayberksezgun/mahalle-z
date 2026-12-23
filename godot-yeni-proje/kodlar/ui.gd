@@ -144,7 +144,7 @@ static func etiket(yazi: String, punto := 14, renk := KREM, kalin := 700) -> Lab
 	return l
 
 
-static func ac_kapa(acik: bool, degisti: Callable) -> Button:
+static func ac_kapa(acik: bool, degisti: Callable, adlar := ["Kapalı", "Açık"]) -> Button:
 	var b := Button.new()
 	b.toggle_mode = true
 	b.custom_minimum_size = Vector2(78, 34)
@@ -153,7 +153,7 @@ static func ac_kapa(acik: bool, degisti: Callable) -> Button:
 	b.add_theme_font_override("font", HUD.yazi_tipi(800))
 	var ah := ahsap
 	var guncel := func(v: bool) -> void:
-		b.text = "Açık" if v else "Kapalı"
+		b.text = adlar[1] if v else adlar[0]
 		if ah:
 			var z := YESIL if v else Color("#3a2610")
 			var y := Color.WHITE if v else AH_YAZI
@@ -276,6 +276,11 @@ static func ayar_kutusu(kapat: Callable) -> PanelContainer:
 	v.add_child(satir("Efekt sesleri", ac_kapa(a.sfx, ses.call("sfx"))))
 	v.add_child(satir("Ortam sesleri", ac_kapa(a.amb, ses.call("amb"))))
 	v.add_child(satir("Ses seviyesi", kaydirici(a.ses, ses.call("ses"))))
+	v.add_child(satir("Zorluk", ac_kapa(a.zor, ses.call("zor"), ["Normal", "Gerçekçi"])))
+	var za := etiket("Gerçekçi: yaralar kanar, yük yavaşlatır, mermi azdır, soğuk ve açlık sertleşir.", 11, AH_YAZI if ahsap else KREM, 700)
+	za.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	za.custom_minimum_size.x = 220
+	v.add_child(za)
 	v.add_child(satir("Otomatik vuruş", ac_kapa(a.auto, ses.call("auto"))))
 	v.add_child(satir("Sol el modu", ac_kapa(a.sol, ses.call("sol"))))
 	v.add_child(satir("Düşük grafik (akıcı)", ac_kapa(a.dg, ses.call("dg"))))

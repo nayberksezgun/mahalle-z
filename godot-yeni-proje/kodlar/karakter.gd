@@ -62,6 +62,9 @@ func kur(cinsiyet: String, meslek: String, is_zombi := false, yeni_model := fals
 		_yeni_model_tak(cinsiyet, meslek)
 	elif zombi and yeni_model:
 		_zombi_model_tak()
+	if _yeni == null:
+		for p in [leg_l, leg_r, torso, arm_l, arm_r, head]:
+			p.material_overlay = Modeller.golge_mat()
 
 
 ## Zombi için yeni voxel modellerinden birini seçer (ağırlıklı rastgele)
@@ -109,7 +112,7 @@ func _yeni_yol_tak(yol: String) -> void:
 	_yeni.scale = Vector3.ONE * YENI_BOY
 	_yeni.position = Vector3(0, YENI_BOY * 0.5, 0)
 	for p in [leg_l, leg_r, torso, arm_l, arm_r, head]:
-		p.layers = 0   # çizilmez ama çocukları (alet) çizilmeye devam eder
+		p.material_override = Modeller.golge_mat()   # kendisi çizilmez, yalnız gölgesini düşürür
 	_yeni_boya(_yeni)
 	_iskelet_hazirla()
 

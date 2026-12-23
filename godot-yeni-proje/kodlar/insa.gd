@@ -324,6 +324,8 @@ func yerlestir(k: String, x: float, z: float, r: float, kul := 5, ic := false) -
 	mi.mesh = Modeller.mesh("yeniKumes", false, Color(1, 1, 1), 0.0) if k == "kumes" else Modeller.mesh("home_%d" % sev if k == "home" else (BOSTAN_MESH[bostan_sev] if k == "garden" else Y[4]), false, Color(0.75, 0.78, 0.85) if k == "barikat3" else Color(1, 1, 1), emit)
 	mi.transform = Transform3D(Basis(Vector3.UP, r), Vector3(x, 0.0, z))
 	o.add_child(mi)
+	if not ic:
+		Modeller.golge_ek(mi, "yeniKumes" if k == "kumes" else ("home_%d" % sev if k == "home" else (BOSTAN_MESH[bostan_sev] if k == "garden" else str(Y[4]))))
 	var y := {"k": k, "x": x, "z": z, "r": r, "node": mi, "kul": float(kul), "cd": 0.0, "dep": {}, "ic": ic}
 	if k == "collector":
 		y.kul = 0.0
@@ -632,6 +634,7 @@ func _tavuk_node() -> Node3D:
 	var n := Node3D.new()
 	var mi := MeshInstance3D.new()
 	mi.mesh = Modeller.mesh("yeniTavuk", false, Color(1, 1, 1), 0.0)
+	Modeller.golge_ek(mi, "yeniTavuk")
 	mi.scale = Vector3(1.15, 1.15, 1.15)
 	n.add_child(mi)
 	return n
@@ -863,6 +866,8 @@ func yukselt(sev: int) -> void:
 			o.engel[h.y * o.R2 + h.x] = 0
 	e.kul = float(sev)
 	e.node.mesh = Modeller.mesh("home_%d" % sev, false, Color(1, 1, 1), 0.0)
+	if e.node.has_node("golge"):
+		e.node.get_node("golge").mesh = Modeller.golge_mesh("home_%d" % sev)
 	for h in _kapsam("home", e.x, e.z, e.r, sev):
 		if h.x >= 0 and h.y >= 0 and h.x < o.R2 and h.y < o.R2:
 			o.engel[h.y * o.R2 + h.x] = 1

@@ -17,6 +17,9 @@ global uniform vec3 mz_c0;
 global uniform vec3 mz_c1;
 global uniform vec3 mz_c2;
 global uniform vec3 mz_c3;
+global uniform vec4 mz_hava;    // ıslaklık, yağış, rüzgâr, bulut
+global uniform vec4 mz_fen;     // el feneri: x, z, yön
+global uniform vec3 mz_fenc;
 
 uniform sampler2D tex : filter_linear_mipmap, repeat_disable;
 uniform bool occ = false;
@@ -25,6 +28,17 @@ uniform float emit = 0.0;
 
 varying vec3 wpos;
 varying vec3 wnrm;
+
+float hsh(vec2 p) {
+	return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453);
+}
+
+float vno(vec2 p) {
+	vec2 i = floor(p);
+	vec2 f = fract(p);
+	f = f * f * (3.0 - 2.0 * f);
+	return mix(mix(hsh(i), hsh(i + vec2(1.0, 0.0)), f.x), mix(hsh(i + vec2(0.0, 1.0)), hsh(i + vec2(1.0, 1.0)), f.x), f.y);
+}
 
 void vertex() {
 	wpos = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz;
@@ -39,7 +53,9 @@ void fragment() {
 		}
 	}
 	vec3 n = normalize(wnrm);
-	vec3 lit = mz_amb * (0.72 + 0.28 * n.y) + mz_sun * max(dot(n, -mz_sun_dir), 0.0);
+	vec3 gun = mz_sun * max(dot(n, -mz_sun_dir), 0.0);
+	if (mz_hava.w > 0.0) gun *= 1.0 - mz_hava.w * smoothstep(0.48, 0.70, vno(wpos.xz * 0.055 + TIME * vec2(0.035, 0.014)));   // geçen bulut
+	vec3 lit = mz_amb * (0.72 + 0.28 * n.y) + gun;
 	vec4 L[4] = vec4[4](mz_l0, mz_l1, mz_l2, mz_l3);
 	vec3 C[4] = vec3[4](mz_c0, mz_c1, mz_c2, mz_c3);
 	for (int i = 0; i < 4; i++) {
@@ -48,6 +64,12 @@ void fragment() {
 		float a = max(0.0, 1.0 - d / max(L[i].w, 0.001));
 		a *= a;
 		lit += C[i] * a * (0.4 + 0.6 * max(dot(n, lp / max(d, 0.001)), 0.0));
+	}
+	if (mz_fenc.x > 0.01) {   // el feneri konisi
+		vec2 fv = wpos.xz - mz_fen.xy;
+		float fd = max(length(fv), 0.05);
+		float fa = smoothstep(0.80, 0.95, dot(fv / fd, mz_fen.zw)) * clamp(1.0 - fd / 11.5, 0.0, 1.0) * (0.35 + 0.65 * smoothstep(0.4, 3.2, fd));
+		lit += mz_fenc * fa * (0.45 + 0.55 * max(dot(n, normalize(vec3(-fv.x, 1.3, -fv.y))), 0.0));
 	}
 	vec3 base = texture(tex, UV).rgb * tint;
 	vec3 col = mix(base * lit, base, emit);

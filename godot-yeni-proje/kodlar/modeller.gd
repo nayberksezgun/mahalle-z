@@ -160,8 +160,8 @@ func _aletleri_kur() -> void:
 
 
 ## Malzeme: dokulu mu, ağaç gibi oyuncunun önündeyse seyrelsin mi, renk tonu, parlama
-func mat(dokulu: bool, occ := false, tint := Color(1, 1, 1), emit := 0.0) -> ShaderMaterial:
-	var k := "%s|%s|%s|%s" % [dokulu, occ, tint, emit]
+func mat(dokulu: bool, occ := false, tint := Color(1, 1, 1), emit := 0.0, sal := 0.0) -> ShaderMaterial:
+	var k := "%s|%s|%s|%s|%s" % [dokulu, occ, tint, emit, sal]
 	if _mats.has(k):
 		return _mats[k]
 	var m := ShaderMaterial.new()
@@ -171,8 +171,96 @@ func mat(dokulu: bool, occ := false, tint := Color(1, 1, 1), emit := 0.0) -> Sha
 	m.set_shader_parameter("occ", occ)
 	m.set_shader_parameter("tint", Vector3(tint.r, tint.g, tint.b))
 	m.set_shader_parameter("emit", emit)
+	m.set_shader_parameter("sal", sal)
 	_mats[k] = m
 	return m
+
+
+## Rüzgârda ne kadar sallanır (tepedeki kayma = sal * yükseklik²)
+static func salinim(ad: String) -> float:
+	if ad.begins_with("tree_") or ad.begins_with("yeniAgac"):
+		return 0.0075
+	if ad.begins_with("cali_"):
+		return 0.05
+	if ad.begins_with("cimTutam"):
+		return 0.45
+	return 0.0
+
+
+# ---------------- gerçek gölgeler ----------------
+const GOLGE_YER := preload("res://shaderlar/golge_yer.gdshader")
+var _gm := {}
+var _gmesh := {}
+var _gveri := {}
+
+
+func golge_mat(sal := 0.0) -> ShaderMaterial:
+	if not _gm.has(sal):
+		var m := ShaderMaterial.new()
+		m.shader = GOLGE_YER
+		m.set_shader_parameter("sal", sal)
+		_gm[sal] = m
+	return _gm[sal]
+
+
+## Bir modelin gölgesini düşüren az üçgenli kutu hali (veri/golge.json; uretim-araclari/golge_uret.py)
+func golge_mesh(ad: String) -> Mesh:
+	if _gmesh.has(ad):
+		return _gmesh[ad]
+	if _gveri.is_empty():
+		_gveri = JSON.parse_string(FileAccess.get_file_as_string("res://veri/golge.json"))
+	var kay := ad
+	if ad.begins_with("tree_"):
+		kay = "yeniAgac_%d" % (int(ad.substr(5)) % 3)
+	elif ad.begins_with("rock_"):
+		kay = "yeniKaya_%d" % int(ad.substr(5))
+	var m: Mesh = null
+	if _gveri.has(kay):
+		var g: Array = _gveri[kay]
+		var s: float = g[0]
+		var o := Vector3(g[1], g[2], g[3])
+		var b: Array = g[4]
+		var v := PackedVector3Array()
+		var idx := PackedInt32Array()
+		for q in range(0, b.size(), 6):
+			var t := v.size()
+			for e in 8:
+				v.append(o + Vector3(b[q + (3 if e & 1 else 0)], b[q + 1 + (3 if e & 2 else 0)], b[q + 2 + (3 if e & 4 else 0)]) * s)
+			for e in [2, 3, 7, 2, 7, 6, 0, 1, 3, 0, 3, 2, 4, 5, 7, 4, 7, 6, 0, 2, 6, 0, 6, 4, 1, 3, 7, 1, 7, 5]:   # alt yüz gereksiz
+				idx.append(t + e)
+		var arr := []
+		arr.resize(Mesh.ARRAY_MAX)
+		arr[Mesh.ARRAY_VERTEX] = v
+		arr[Mesh.ARRAY_INDEX] = idx
+		m = ArrayMesh.new()
+		m.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arr)
+	elif _meshler_ham.has(ad):
+		m = (_meshler_ham[ad] as Mesh).duplicate()
+	if m != null:
+		for i in m.get_surface_count():
+			m.surface_set_material(i, golge_mat(salinim(ad)))
+		m.custom_aabb = m.get_aabb().grow(3.0)
+	_gmesh[ad] = m
+	return m
+
+
+## Modelin altına gölge düğümü ekler (modelle birlikte gizlenir, taşınır)
+func golge_ek(mi: Node3D, ad: String) -> void:
+	var m := golge_mesh(ad)
+	if m == null or mi == null:
+		return
+	var g := MeshInstance3D.new()
+	g.name = "golge"
+	g.mesh = m
+	mi.add_child(g)
+
+
+## Kutulardan kurulu küçük modeller (hayvan, tabela): kendi geometrisi gölge düşürür
+func golge_tak(n: Node) -> void:
+	if n is MeshInstance3D:
+		n.material_overlay = golge_mat()
+	for c in n.get_children():
+		golge_tak(c)
 
 
 static func dokulu_mu(mesh: Mesh, i: int) -> bool:
@@ -190,7 +278,7 @@ func mesh(ad: String, occ := false, tint := Color(1, 1, 1), emit := 0.0) -> Mesh
 		return null
 	var m: Mesh = ham.duplicate()
 	for i in m.get_surface_count():
-		m.surface_set_material(i, mat(dokulu_mu(m, i), occ, tint, emit))
+		m.surface_set_material(i, mat(dokulu_mu(m, i), occ, tint, emit, salinim(ad)))
 	_meshler[k] = m
 	return m
 

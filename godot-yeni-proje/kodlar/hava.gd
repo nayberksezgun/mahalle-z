@@ -8,6 +8,11 @@ const SKT := [3, 10, 25, 50, 90]
 var o: Node3D
 var yagmur := false
 var t := 140.0 + randf() * 120.0
+var yagis := 0.0          # 0..1, yumuşak geçişli yağış (ışık ve sis buna göre)
+var zemin_islak := 0.0    # yerdeki ıslaklık; yağmur bitince yavaş kurur
+var simsek := 0.0
+var _sim_l: Array = []
+var _gok0 := 0.0
 var islak := 0.0
 var usume := 0.0
 var uyku := 0.0
@@ -23,8 +28,11 @@ func kur(oyun: Node3D) -> void:
 	yagmur = bool(b.get("hv_y", false))
 	t = float(b.get("hv_t", t))
 	islak = float(b.get("hv_i", 0.0))
+	yagis = 1.0 if yagmur else 0.0
+	zemin_islak = yagis
 	usume = float(b.get("hv_u", 0.0))
 	uyku = float(b.get("hv_s", 0.0))
+	o.kanama = float(b.get("hv_k", 0.0))
 	chip = o.hud.etiket(11, 800)
 	chip.position = Vector2(66, 138)
 	chip.size = Vector2(205, 40)
@@ -36,7 +44,7 @@ func kur(oyun: Node3D) -> void:
 	yag.preprocess = 0.8
 	yag.emission_shape = CPUParticles3D.EMISSION_SHAPE_BOX
 	yag.emission_box_extents = Vector3(11, 0.1, 11)
-	yag.direction = Vector3(0.12, -1, 0.0)
+	yag.direction = Vector3(0.22, -1, 0.05)
 	yag.spread = 2.0
 	yag.initial_velocity_min = 20.0
 	yag.initial_velocity_max = 24.0
@@ -60,6 +68,7 @@ func durum_yaz() -> void:
 	b["hv_i"] = islak
 	b["hv_u"] = usume
 	b["hv_s"] = uyku
+	b["hv_k"] = o.kanama
 
 
 # ---- beceriler ----
@@ -110,6 +119,19 @@ func kare(dt: float) -> void:
 		if yagmur and not ic:
 			o.hud.duyur("Yağmur başladı", "Dışarıda üşürsün. Ateşin yanına git.", 2.4)
 	yag.emitting = yagmur and not ic
+	yagis = move_toward(yagis, 1.0 if yagmur else 0.0, dt / 7.0)
+	zemin_islak = move_toward(zemin_islak, 1.0 if yagmur else 0.0, dt / (14.0 if yagmur else 70.0))
+	# şimşek: gök gürültüsünden hemen önce iki kısa çakış
+	if yagmur and Ses.gok_t > _gok0 + 5.0:
+		_sim_l = [0.0, 0.14]
+		o.get_tree().create_timer(0.75).timeout.connect(func() -> void: Ses.cal("gok", 0.8))
+	_gok0 = Ses.gok_t
+	simsek = maxf(0.0, simsek - dt * 7.0)
+	for i in range(_sim_l.size() - 1, -1, -1):
+		_sim_l[i] -= dt
+		if _sim_l[i] <= 0.0:
+			simsek = 1.0 if i == 1 else 0.6
+			_sim_l.remove_at(i)
 	yag.global_position = Vector3(o.px, 9.0, o.pz + 2.0)
 	var gece: float = o._gece()
 	var oran: float = 0.0 if (ic or o.bolge == "inis") else ((0.7 if gece > 0.5 else 0.0) + (1.2 if yagmur else 0.0))
@@ -128,6 +150,8 @@ func kare(dt: float) -> void:
 	dc *= 1.6 if (islak > 40.0 and oran > 0.0) else 1.0
 	if oran > 0.0 and Oturum.meslek_id() == "itf" and o.jlv() >= 2:
 		dc *= 0.6
+	if Oturum.gercekci() and dc > 0.0:
+		dc *= 1.5
 	usume = clampf(usume + dc * dt, 0.0, 100.0)
 	_ipucu_t -= dt
 	if usume > 70.0 and _ipucu_t <= 0.0:
@@ -136,6 +160,8 @@ func kare(dt: float) -> void:
 	if usume >= 100.0:
 		o.can = maxf(1.0, o.can - dt * 0.9)
 	var s: Array = []
+	if o.kanama > 0.0:
+		s.append("KANIYOR")
 	if usume >= 100.0:
 		s.append("DONUYOR")
 	elif usume > 50.0:

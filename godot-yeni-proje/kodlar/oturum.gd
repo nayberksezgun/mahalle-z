@@ -33,7 +33,7 @@ var meslek_i := 0
 var cilt_i := 1
 var sac_i := 0
 
-var ayar := {"mus": true, "mvol": 0.7, "sfx": true, "amb": true, "auto": true, "sol": false, "ses": 0.8, "dg": false, "dg_oto": false}
+var ayar := {"mus": true, "mvol": 0.7, "sfx": true, "amb": true, "auto": true, "sol": false, "ses": 0.8, "dg": false, "dg_oto": false, "zor": false}
 
 # geliştirici paneli
 var giris := false   # yeni oyun açılışı (helikopter) oynasın mı
@@ -62,6 +62,11 @@ func _pencere_oran() -> void:
 	else:
 		w.content_scale_aspect = Window.CONTENT_SCALE_ASPECT_EXPAND
 		w.content_scale_size = Vector2i(390, 844)
+
+
+## Ayarlardaki zorluk "Gerçekçi" mi
+func gercekci() -> bool:
+	return bool(ayar.get("zor", false))
 
 
 func meslek() -> Dictionary:

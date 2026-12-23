@@ -126,6 +126,10 @@ func zar(kind: String) -> Dictionary:
 				var c := (1 + randi() % 2) if a[0] in KATLI else 1
 				got[a[0]] = int(got.get(a[0], 0)) + c
 				break
+	if Oturum.gercekci():   # mermi kıt
+		for k in ["mermi", "sarjor"]:
+			if got.has(k) and randf() < 0.5:
+				got.erase(k)
 	return got
 
 

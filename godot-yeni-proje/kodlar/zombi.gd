@@ -565,10 +565,21 @@ func kare(dt: float, tt: float) -> void:
 		q.dt += dt
 		var u: float = minf(1.0, q.dt / 0.45)
 		var k: Node3D = q.node
-		k.poz()
-		k.transform = Transform3D(k.transform.basis * Basis(Vector3.RIGHT, -u * 1.5), Vector3(q.x, -u * 0.25, q.z))
-		q.golge.position = Vector3(q.x, 0, q.z)
-		if q.dt > 1.4:
+		if q.dt - dt < 0.5:   # düşüş bitince ceset kıpırdamaz
+			var yon: float = q.get_or_add("dus", (1.0 if randf() < 0.3 else -1.0) * (1.42 + randf() * 0.12))   # sırtüstü ya da yüzüstü
+			k.poz()
+			k.transform = Transform3D(k.transform.basis * Basis(Vector3.RIGHT, u * u * yon) * Basis(Vector3.UP, u * float(q.get_or_add("don", randf_range(-0.5, 0.5)))), Vector3(q.x, u * 0.10, q.z))
+			q.golge.position = Vector3(q.x, 0, q.z)
+			if u >= 1.0 and not q.has("lk"):
+				q["lk"] = 1
+				o.canli_yon.leke(q.x, q.z, 0.52 + randf() * 0.2, q.has("insan"))
+		var son: float = q.get_or_add("son", 45.0)
+		if olenler.size() > (3 if Oturum.ayar.get("dg", false) else 7) and olenler[0] == q:   # çok birikirse en eskisi gider
+			son = minf(son, q.dt)
+			q.son = son
+		if q.dt > son:
+			k.position.y -= dt * 0.45
+		if q.dt > son + 1.0 or Vector2(q.x - o.px, q.z - o.pz).length() > 30.0:
 			k.queue_free()
 			q.golge.queue_free()
 			olenler.erase(q)
@@ -724,7 +735,7 @@ func kare(dt: float, tt: float) -> void:
 				o.hasar_al(float(q.dmg))
 		elif d < 0.8 and q.cd <= 0.0 and (q.hit <= 0.0 or q.get("tur", "") == "zirhli") and not Oturum.gorunmez:
 			q.cd = 1.1
-			o.hasar_al(float(TUR[q.get("tur", "normal")][2]) + (zorluk() - 1) * 1.5)
+			o.hasar_al((float(TUR[q.get("tur", "normal")][2]) + (zorluk() - 1) * 1.5) * (1.25 if Oturum.gercekci() else 1.0))
 			if q.get("tur", "") == "zehir" and not Oturum.god:
 				o.zehir = maxf(o.zehir, 6.0)
 			Ses.cal("hit", 0.5)
@@ -761,6 +772,9 @@ func kare(dt: float, tt: float) -> void:
 		if k.lunge > 0.0 and not q.has("insan"):
 			k.position += Vector3(q.fx, 0, q.fz).normalized() * 0.22 * k.lunge
 		k.poz()
+		if q.hit > 0.0 and q.get("tur", "") != "zirhli":   # darbe: gövde geriye savrulur
+			var sv2 := sin(clampf(q.hit / 0.2, 0.0, 1.0) * PI)
+			k.transform = Transform3D(Basis(Vector3(-q.fz, 0, q.fx).normalized(), 0.34 * sv2) * k.transform.basis, k.transform.origin + Vector3(-q.fx, 0, -q.fz) * 0.06 * sv2)
 		q.golge.position = Vector3(q.x, 0, q.z)
 	# eski yağmaları temizle
 	for p in o.toplananlar.duplicate():

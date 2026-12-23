@@ -104,7 +104,9 @@ static func mermi(o: Node3D, a: Vector3, b: Vector3, renk := Color(1.0, 0.9, 0.5
 
 
 static func kan(o: Node3D, x: float, z: float, insan := false) -> void:
-	patla(o, x, z, Color("#b02a22") if insan else Color("#6f8a3a"), 7, 1.0, 2.4, 0.07, 0.4, 9.0)
+	patla(o, x, z, Color("#b02a22") if insan else Color("#6a2a1c"), 9, 1.0, 2.6, 0.065, 0.45, 9.0)
+	if o.get("canli_yon") != null and randf() < 0.7:
+		o.canli_yon.leke(x + randf_range(-0.45, 0.45), z + randf_range(-0.45, 0.45), 0.16 + randf() * 0.16, insan)
 
 
 static func toz(o: Node3D, x: float, z: float) -> void:
@@ -112,5 +114,5 @@ static func toz(o: Node3D, x: float, z: float) -> void:
 
 
 static func olum(o: Node3D, x: float, z: float, insan := false) -> void:
-	patla(o, x, z, Color("#b02a22") if insan else Color("#587a30"), 16, 0.8, 3.2, 0.09, 0.6, 8.0)
+	patla(o, x, z, Color("#b02a22") if insan else Color("#5a2418"), 16, 0.8, 3.2, 0.09, 0.6, 8.0)
 	patla(o, x, z, Color(0.6, 0.6, 0.58, 0.7), 5, 0.3, 1.2, 0.14, 0.7, -0.8)

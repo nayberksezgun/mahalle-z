@@ -8,6 +8,7 @@ const DUVAR := 0.3
 
 var o: Node3D
 var yikik: Array = []
+var yanik: Array = []      # yanık araç yerleri (duman için)
 var _kare := 0
 var _flat: ShaderMaterial
 
@@ -28,6 +29,8 @@ func kur(oyun: Node3D) -> void:
 	for a in d.a:
 		_maske(im, a[0], a[1], a[2], -1.42, 1.42, 0.72)
 		_araba(a)
+		if int(a[3]) == 1:
+			yanik.append(Vector2(a[0], a[1]))
 	for a in d.t:
 		_maske(im, a[0], a[1], a[2], -4.75, 4.05, 0.86)
 		_tir(a)
@@ -73,14 +76,15 @@ func _araba(a: Array) -> void:
 	var tur: String = ["sedan", "sedan", "hatch", "hatch", "minibus"][sd % 5]
 	var hal: String = ["saglam", "yanik", "hurda"][int(a[3])]
 	var tn: Color = Color.WHITE if hal == "yanik" else RENK[(sd / 7) % RENK.size()]
-	o._tek("oto_%s_%s" % [tur, hal], Transform3D(Basis(Vector3.UP, a[2]), Vector3(a[0], 0.0, a[1])), tn, 0.0, false)
+	var ad := "oto_%s_%s" % [tur, hal]
+	Modeller.golge_ek(o._tek(ad, Transform3D(Basis(Vector3.UP, a[2]), Vector3(a[0], 0.0, a[1])), tn, 0.0, false), ad)
 
 
 func _tir(a: Array) -> void:
 	var sd := int(a[3])
 	var t := Transform3D(Basis(Vector3.UP, a[2]), Vector3(a[0], 0.0, a[1]))
-	o._tek("tir_kabin", t, [Color("#a8452f"), Color("#4d6f86"), Color("#cfccc2")][sd % 3], 0.0, true)
-	o._tek("tir_dorse", t, [Color("#9c4a3a"), Color("#56788a"), Color("#c9c3b0"), Color("#66784c")][(sd / 3) % 4], 0.0, true)
+	Modeller.golge_ek(o._tek("tir_kabin", t, [Color("#a8452f"), Color("#4d6f86"), Color("#cfccc2")][sd % 3], 0.0, true), "tir_kabin")
+	Modeller.golge_ek(o._tek("tir_dorse", t, [Color("#9c4a3a"), Color("#56788a"), Color("#c9c3b0"), Color("#66784c")][(sd / 3) % 4], 0.0, true), "tir_dorse")
 
 
 # ---------------- yıkık binalar ----------------

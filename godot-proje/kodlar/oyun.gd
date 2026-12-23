@@ -101,6 +101,9 @@ var pusu_yon: Node
 var inis_yon: Node
 var bina_yon: Node
 var susler_yon: Node
+var canli_yon: Node
+var kanama := 0.0      # yalnız Gerçekçi zorlukta: bandaj sarana kadar can kaybı
+var sarsinti := 0.0
 var yagma_yon: CanvasLayer
 var insa_yon: CanvasLayer
 var gorev := {}
@@ -235,6 +238,9 @@ func _ready() -> void:
 	insa_yon = INSA.new()
 	add_child(insa_yon)
 	insa_yon.kur(self)
+	canli_yon = preload("res://kodlar/canli.gd").new()
+	add_child(canli_yon)
+	canli_yon.kur(self)
 	cit_yon = CIT.new()
 	add_child(cit_yon)
 	cit_yon.kur(self)
@@ -1244,24 +1250,13 @@ static func _tr(x: float, y: float, z: float, yaw := 0.0, s := 1.0) -> Transform
 func _objeler_kur() -> void:
 	# ağaçlar, kayalar, hurdalar ve yerdeki toplanabilirler. Web'deki gibi yalnız oyuncunun
 	# çevresindekiler çizilir (kameraya çok yakın ağaçlar görüşü kapatmasın diye).
-	var sd: Array = veri.sun
-	var hl := Vector2(sd[0], sd[2]).length()
-	var shx: float = -sd[0] / hl
-	var shz: float = -sd[2] / hl
-	var gm_agac := _golge_mat(0.22)
-	var gm_diger := _golge_mat(0.25)
-	var golge_mesh: Mesh = Modeller._meshler_ham.get("shadow")
 	for n in veri.nodes:
 		var agac: bool = n[0] == "tree"
 		var t := _tr(n[2], 0, n[3], n[4], n[5])
 		var mi := _tek(n[1], t, Color(1, 1, 1), 0.0, agac)
 		var g := MeshInstance3D.new()
-		g.mesh = golge_mesh
-		g.material_override = gm_agac if agac else gm_diger
-		if agac:
-			g.transform = Transform3D(Basis.from_scale(Vector3(2.5, 1, 2.5)), Vector3(n[2] + shx * 0.9, 0, n[3] + shz * 0.9))
-		else:
-			g.transform = Transform3D(Basis.from_scale(Vector3(1.6, 1, 1.6)), Vector3(n[2], 0, n[3]))
+		g.mesh = Modeller.golge_mesh(n[1])
+		g.transform = t
 		add_child(g)
 		var kutuk: MeshInstance3D = null
 		if n[0] == "tree" or n[0] == "dead":
@@ -1311,7 +1306,7 @@ func _diger_objeler() -> void:
 	_gruplari_kur(gruplar)
 	# tabelalar
 	for s in veri.signs:
-		_tek(s[0], _tr(s[1], 0, s[2], 0, s[3]))
+		Modeller.golge_tak(_tek(s[0], _tr(s[1], 0, s[2], 0, s[3])))
 	# gölet
 	var pd: Dictionary = veri.pond
 	if pd:
@@ -1359,6 +1354,20 @@ func _gruplari_kur(g: Dictionary) -> void:
 		mi.multimesh = mm
 		mi.position = orta
 		add_child(mi)
+		var gad := str(k).get_slice("|", 0)
+		if not gad.begins_with("cimTutam") and gad != "sprout":
+			var gm := MultiMesh.new()
+			gm.transform_format = MultiMesh.TRANSFORM_3D
+			gm.mesh = Modeller.golge_mesh(gad)
+			gm.instance_count = mm.instance_count
+			var gi := MultiMeshInstance3D.new()
+			gi.multimesh = gm
+			gi.position = orta
+			for i in mm.instance_count:
+				var tt0: Transform3D = g[k][i][0]
+				tt0.origin -= orta
+				gm.set_instance_transform(i, tt0)
+			add_child(gi)
 
 
 func _tek(ad: String, t: Transform3D, tint := Color(1, 1, 1), emit := 0.0, occ := false) -> MeshInstance3D:
@@ -2627,11 +2636,18 @@ func hasar_al(d: float) -> void:
 	d = hava_yon.hasar_azalt(d)
 	can = maxf(0.0, can - d)
 	hasar_t = 0.3
+	sarsinti = maxf(sarsinti, 0.13)
+	if canli_yon != null and not ic:
+		canli_yon.leke(px + randf_range(-0.3, 0.3), pz + randf_range(-0.3, 0.3), 0.22, true)
+	if Oturum.gercekci() and d >= 2.0 and kanama <= 0.0 and randf() < 0.3 and bolge != "ogretici":
+		kanama = 90.0
+		ipucu("Yaran kanıyor! Bandaj sar.")
 	Ses.cal("hurtM", 0.9)
 	hud.yukselen(px, pz, "-%d" % roundi(d), Color("#ff5a4a"), 1.9)
 
 
 func _ol() -> void:
+	kanama = 0.0
 	olu = true
 	Ses.cal("deathM", 1.0)
 	get_tree().create_timer(1.6).timeout.connect(func() -> void:
@@ -2960,6 +2976,7 @@ func _ates(dmg: float) -> void:
 		bekleme = 0.4
 		return
 	mag -= 1
+	sarsinti = maxf(sarsinti, 0.045)
 	tut_say("shot")
 	Ses.cal("shot", 0.8)
 	get_tree().create_timer(0.42).timeout.connect(func() -> void: Ses.cal("kovan", 0.8))
@@ -3413,6 +3430,9 @@ func _statlar(dt: float, hareketli: bool) -> void:
 	elif zehir_vig != null and zehir_vig.modulate.a > 0.0:
 		zehir_vig.modulate.a = 0.0
 		_zehir_t = 0.0
+	if kanama > 0.0:
+		kanama = 0.0 if Oturum.god or not Oturum.gercekci() else maxf(0.0, kanama - dt)
+		can = maxf(1.0, can - dt * 0.45)
 	# enerji
 	if not (kosuyor and hareketli):
 		if enerji_bekle > 0:
@@ -3423,7 +3443,7 @@ func _statlar(dt: float, hareketli: bool) -> void:
 		yorgun = false
 	# açlık / susuzluk / can
 	var mid := Oturum.meslek_id()
-	var dr := 0.85 if mid == "cif" else 1.0
+	var dr := (0.85 if mid == "cif" else 1.0) * (1.35 if Oturum.gercekci() else 1.0)
 	if kirli_t > 0.0:
 		dr *= 2.6
 		kirli_t = maxf(0.0, kirli_t - dt)
@@ -3504,8 +3524,15 @@ func _isiklar(t: float) -> void:
 	# web: meşale (gece oyuncunun önünde) + ateş varilleri, en yakın 4 ışık
 	var nt := _gece()
 	var L: Array = []
+	var fen := nt > 0.05 and not ic and not bolge.begins_with("hapis_") and int(envanter.get("fener", 0)) > 0
 	if nt > 0.05:
-		L.append([Vector3(px + fx * 1.2, 1.6, pz + fz * 1.2), 8.0, Vector3(1.25, 1.05, 0.75) * nt, true])
+		if fen:   # el feneri varsa ışık öne toplanır, çevrede az ışık kalır
+			L.append([Vector3(px + fx * 0.6, 1.6, pz + fz * 0.6), 6.8, Vector3(0.95, 0.85, 0.68) * nt, true])
+		else:
+			L.append([Vector3(px + fx * 1.2, 1.6, pz + fz * 1.2), 8.0, Vector3(1.25, 1.05, 0.75) * nt, true])
+	_fen_a = lerp_angle(_fen_a, atan2(fx, fz), 0.22)
+	RenderingServer.global_shader_parameter_set("mz_fen", Vector4(px, pz, sin(_fen_a), cos(_fen_a)))
+	RenderingServer.global_shader_parameter_set("mz_fenc", Vector3(2.3, 2.15, 1.75) * (nt if fen else 0.0))
 	if ic:
 		L.append([Vector3(insa_yon.ODA_M.x, 2.2, insa_yon.ODA_M.y), 9.0, Vector3(1.1, 0.9, 0.6), true])
 	var vl: Array = []
@@ -3554,11 +3581,39 @@ func _isik() -> void:
 		fog = Vector3(0.045, 0.06, 0.1)
 	if ic and GORUNUM.yeni_mi():   # bina içi: duvarların dışı karanlık
 		fog = Vector3(0.05, 0.046, 0.044)
+	# gölge: sabah batıya uzun, öğlen kısa, akşam doğuya uzun; gece soluk ay gölgesi
+	var yag: float = hava_yon.yagis if hava_yon != null else 0.0
+	var gu := clampf(t / 0.70, 0.0, 1.0)
+	var sd: Array = veri.sun
+	var y0 := Vector2(sd[0], sd[2]).normalized()
+	var gd := y0.rotated((lerpf(-1.25, 0.0, gu / 0.45) if gu < 0.45 else lerpf(0.0, 0.8, (gu - 0.45) / 0.55)) * (1.0 - nt))
+	var boy := lerpf(0.62 + 1.4 * pow(absf(gu - 0.45) / 0.55, 2.4), 0.8, nt)
+	var koyu := lerpf(0.42 * smoothstep(0.0, 0.03, t) * (1.0 - smoothstep(0.62, 0.70, t)), 0.20, smoothstep(0.75, 0.82, t) if t > 0.5 else 0.0)
+	koyu *= 1.0 - 0.72 * yag
+	var ici: bool = ic or bolge.begins_with("hapis_")
+	var yuv := 1.0 if ici else 0.0
+	RenderingServer.global_shader_parameter_set("mz_golge", Vector4(gd.x * boy, gd.y * boy, 0.0 if ici else koyu, yuv))
+	RenderingServer.global_shader_parameter_set("mz_sun_dir", Vector3(gd.x * Vector2(sd[0], sd[2]).length(), sd[1], gd.y * Vector2(sd[0], sd[2]).length()))
+	# yağış: güneş kapanır, hava kurşuni olur
+	if yag > 0.0 and not ici:
+		sun = sun.lerp(Vector3(0.52, 0.56, 0.62) * (1.0 - nt) + sun * 0.7 * nt, yag * 0.75)
+		amb = amb.lerp(amb * Vector3(0.86, 0.93, 1.04), yag)
+		fog = fog.lerp(Vector3(0.27, 0.30, 0.33) * (1.0 - nt) + fog * nt, yag * 0.8)
+	var sis := 0.0
+	if not ici:
+		sis = maxf(smoothstep(0.0, 0.01, t) * (1.0 - smoothstep(0.05, 0.13, t)), yag * 0.55)   # sabah sisi
+		fog = fog.lerp(Vector3(0.44, 0.47, 0.48), (1.0 - nt) * sis * 0.55)
+	var sim: float = hava_yon.simsek if hava_yon != null else 0.0
+	if sim > 0.0 and not ici:
+		amb += Vector3(0.75, 0.82, 1.0) * sim
+		fog += Vector3(0.25, 0.28, 0.36) * sim
+	RenderingServer.global_shader_parameter_set("mz_hava", Vector4(0.0 if ici else (hava_yon.zemin_islak if hava_yon != null else 0.0), 0.0 if ici else yag,
+		(0.45 + 0.25 * sin(isik_t * 0.21) + 0.12 * sin(isik_t * 0.57 + 1.0)) * (1.0 + yag * 1.1), 0.0 if ici or Oturum.ayar.get("dg", false) else 0.42 * (1.0 - nt) * (1.0 - yag)))
 	RenderingServer.global_shader_parameter_set("mz_sun", sun)
 	RenderingServer.global_shader_parameter_set("mz_amb", amb)
 	RenderingServer.global_shader_parameter_set("mz_fog_color", fog)
-	RenderingServer.global_shader_parameter_set("mz_fog_near", 16.0)
-	RenderingServer.global_shader_parameter_set("mz_fog_far", 34.0)
+	RenderingServer.global_shader_parameter_set("mz_fog_near", 16.0 - 3.5 * sis)
+	RenderingServer.global_shader_parameter_set("mz_fog_far", 34.0 - 5.0 * sis)
 	ortam.background_color = Color(fog.x, fog.y, fog.z)
 
 
@@ -4073,6 +4128,8 @@ func _vur_ikon() -> void:
 
 ## Düşük grafik: 3B çözünürlük düşer, uzak süsler gizlenir. Kare hızı uzun süre düşükse kendiliğinden açılır.
 var _dg := -1
+var isik_t := 0.0
+var _fen_a := 0.0
 var _fps_t := 0.0
 var _fps_dus := 0.0
 
@@ -4169,6 +4226,10 @@ func _process(delta: float) -> void:
 			_kos(false)
 			yorgun = true
 		var hiz := HIZ_YUZ if yuzuyor else (HIZ_KOS if kosuyor else (HIZ_EGIL if egiliyor else HIZ_YURU))
+		if Oturum.gercekci() and not yuzuyor:   # yük ve yara yavaşlatır
+			hiz *= 1.0 - 0.14 * clampf((canta_dolu_goz() / float(maxi(1, canta_boyu())) - 0.6) / 0.4, 0.0, 1.0)
+			if can < can_max() * 0.25:
+				hiz *= 0.86
 		if Oturum.hizli:
 			hiz *= 2.0
 		var sp := hiz * m * dt
@@ -4219,6 +4280,7 @@ func _process(delta: float) -> void:
 		pusu_yon.kare(dt)
 		inis_yon.kare(dt)
 		cit_yon.kare(dt)
+	canli_yon.kare(dt)
 	bina_yon.kare(dt)
 	_mizrak_kare(dt)
 	insa_yon.kare(dt)
@@ -4318,6 +4380,7 @@ func _process(delta: float) -> void:
 
 
 func _kare_son(dt: float, tt: float) -> void:
+	isik_t = tt
 	_isiklar(tt)
 	# kamera (web: cam takibi ve yükseklik)
 	var k := 1.0 - pow(0.002, dt)
@@ -4325,6 +4388,9 @@ func _kare_son(dt: float, tt: float) -> void:
 	cam_z = lerpf(cam_z, pz, k)
 	cam.position = Vector3(cam_x, 12.5 * kamera_carpan, cam_z + 10.5 * kamera_carpan)
 	cam.look_at(Vector3(cam_x, 0, cam_z), Vector3.UP)
+	if sarsinti > 0.0:
+		cam.position += Vector3(randf_range(-1, 1), 0, randf_range(-1, 1)) * sarsinti
+		sarsinti = maxf(0.0, sarsinti - dt * 0.55)
 	RenderingServer.global_shader_parameter_set("mz_player", Vector3(px, 0, pz))
 	_isik()
 	# alevler

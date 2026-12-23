@@ -17,12 +17,16 @@ global uniform vec3 mz_c0;
 global uniform vec3 mz_c1;
 global uniform vec3 mz_c2;
 global uniform vec3 mz_c3;
+global uniform vec4 mz_hava;    // ıslaklık, yağış, rüzgâr, bulut
+global uniform vec4 mz_fen;     // el feneri: x, z, yön
+global uniform vec3 mz_fenc;
 
 uniform sampler2D atlas : filter_nearest, repeat_disable;
 uniform bool use_tex = false;
 uniform bool occ = false;
 uniform vec3 tint = vec3(1.0);
 uniform float emit = 0.0;
+uniform float sal = 0.0;         // rüzgârda sallanma (ağaç, çalı, ot)
 uniform float mz_hapis = 0.0;   // 0 kapalı, 1 avlu, 2 mutfak/bodrum, 3 B Blok, 4 müdür katı (yeni hapishane görünümü)
 
 uniform float mz_zemin = 0.0;    // 1: bölge zemini (piksel çimen, asfalt, kaldırım) ve düz yüzeylere piksel doku
@@ -263,6 +267,11 @@ vec3 ic_desen(vec3 w0, vec3 n) {
 void vertex() {
 	wpos = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz;
 	wnrm = (MODEL_MATRIX * vec4(NORMAL, 0.0)).xyz;
+	if (sal > 0.0) {
+		float f = MODEL_MATRIX[3].x * 0.45 + MODEL_MATRIX[3].z * 0.31;
+		wpos.xz += vec2(sin(TIME * 1.25 + f) + 0.4 * sin(TIME * 2.9 + f * 2.0), 0.5 * cos(TIME * 1.05 + f)) * wpos.y * wpos.y * sal * mz_hava.z;
+		POSITION = PROJECTION_MATRIX * (VIEW_MATRIX * vec4(wpos, 1.0));
+	} else POSITION = PROJECTION_MATRIX * (MODELVIEW_MATRIX * vec4(VERTEX, 1.0));
 }
 
 void fragment() {
@@ -274,7 +283,9 @@ void fragment() {
 		}
 	}
 	vec3 n = normalize(wnrm);
-	vec3 lit = mz_amb * (0.72 + 0.28 * n.y) + mz_sun * max(dot(n, -mz_sun_dir), 0.0);
+	vec3 gun = mz_sun * max(dot(n, -mz_sun_dir), 0.0);
+	if (mz_hava.w > 0.0) gun *= 1.0 - mz_hava.w * smoothstep(0.48, 0.70, vno(wpos.xz * 0.055 + TIME * vec2(0.035, 0.014)));   // geçen bulut
+	vec3 lit = mz_amb * (0.72 + 0.28 * n.y) + gun;
 	vec4 L[4] = vec4[4](mz_l0, mz_l1, mz_l2, mz_l3);
 	vec3 C[4] = vec3[4](mz_c0, mz_c1, mz_c2, mz_c3);
 	for (int i = 0; i < 4; i++) {
@@ -284,21 +295,47 @@ void fragment() {
 		a *= a;
 		lit += C[i] * a * (0.4 + 0.6 * max(dot(n, lp / max(d, 0.001)), 0.0));
 	}
+	if (mz_fenc.x > 0.01) {   // el feneri konisi
+		vec2 fv = wpos.xz - mz_fen.xy;
+		float fd = max(length(fv), 0.05);
+		float fa = smoothstep(0.80, 0.95, dot(fv / fd, mz_fen.zw)) * clamp(1.0 - fd / 11.5, 0.0, 1.0) * (0.35 + 0.65 * smoothstep(0.4, 3.2, fd));
+		lit += mz_fenc * fa * (0.45 + 0.55 * max(dot(n, normalize(vec3(-fv.x, 1.3, -fv.y))), 0.0));
+	}
 	vec3 vc = COLOR.rgb;
 	vec3 base = vc * tint;
+	float su = 0.0;
 	if (use_tex) {
 		vec4 tx = texture(atlas, UV);
 		float lm = clamp(dot(vc, vec3(0.333)) * 1.5, 0.35, 1.0);
 		base = mix(tx.rgb * lm * tint, vc * tint * tx.rgb * 1.12, tx.a);
 	}
 	if (mz_zemin > 0.5) {
-		if (use_tex && n.y > 0.9 && wpos.y < 0.004) base = zemin_boya(base, vc, wpos);
+		if (use_tex && n.y > 0.9 && wpos.y < 0.004) {
+			base = zemin_boya(base, vc, wpos);
+			if (mz_hava.x > 0.01) {   // ıslak zemin ve su birikintisi
+				vec2 q = floor(wpos.xz * 10.0) / 10.0;
+				float sert = smoothstep(0.09, 0.03, max(max(vc.r, vc.g), vc.b) - min(min(vc.r, vc.g), vc.b));   // asfalt ve taş
+				base *= 1.0 - mz_hava.x * mix(0.20, 0.34, sert);
+				float p = vno(q * 0.55 + 50.0) * 0.55 + vno(q * vec2(1.1, 1.7) + 17.0) * 0.33 + vno(q * 3.1) * 0.12;
+				float es = mix(0.735, 0.60, sert) + (1.0 - mz_hava.x) * 0.3;
+				if (p > es) {
+					su = p > es + 0.03 ? 0.58 : 0.28;
+					if (mz_hava.y > 0.0) {   // damla halkaları
+						vec2 h = floor(wpos.xz * 2.2);
+						float z = TIME * 1.7 + hsh(h) * 7.0;
+						vec2 m = fract(wpos.xz * 2.2) - 0.5 - (vec2(hsh(h + floor(z)), hsh(h - floor(z))) - 0.5) * 0.5;
+						if (abs(length(m) - fract(z) * 0.32) < 0.045) su = 1.0 - fract(z) * 0.3;
+					}
+				}
+			}
+		}
 		else if (wpos.y > 0.03) base *= 0.92 + 0.15 * hsh(floor(yuzey(wpos, n) * 10.0) + 0.5);
 	}
 	if (mz_hapis > 0.5 && use_tex) base = hapis_boya(base, wpos, n);
 	if (mz_desen > 0) base = ic_desen(wpos + n * 0.002, n);
 	if (mz_nokta > 0.0) base *= 1.0 + mz_nokta * (hsh(floor(yuzey(wpos, n) * 16.0 + 0.01) + 0.5) - 0.5);
 	vec3 col = mix(base * lit, base, emit);
+	if (su > 0.0) col = mix(col, (mz_amb * vec3(0.50, 0.60, 0.72) + mz_sun * 0.12) + max(lit - mz_amb - gun, vec3(0.0)) * 0.30, su * mz_hava.x);
 	float f = clamp((distance(wpos, CAMERA_POSITION_WORLD) - mz_fog_near) / (mz_fog_far - mz_fog_near), 0.0, 1.0);
 	col = mix(col, mz_fog_color, f);
 	ALBEDO = col;
