@@ -228,11 +228,33 @@ func _git() -> void:
 	_yol_t = 0.0
 	if _yerler.is_empty():
 		return
-	var h: Vector2 = _yerler[_yi % _yerler.size()]
-	if Vector2(o.px, o.pz).distance_to(h) > 0.35:
+	var ben := Vector2(o.px, o.pz)
+	for _d in _yerler.size():
+		var h: Vector2 = _yerler[_yi % _yerler.size()]
+		if ben.distance_to(h) <= 0.35:
+			return
+		var y: Array = []
 		if not b.ic:
-			_yol = o.inis_yon._yol_bul(Vector2(o.px, o.pz), h)
-		_yol.append(h)
+			y = o.inis_yon._yol_bul(ben, h)
+		if _yol_uygun(y, ben.distance_to(h)):
+			_yol = y
+			_yol.append(h)
+			return
+		_yi += 1   # duvarın, çitin öbür yanı: sıradaki noktaya bak
+	_yolda = false   # hiçbirine kısa yol yok: olduğu yerden çalışır
+
+
+## Duvar arkasındaki noktaya mahalleyi dolaşarak gitmesin, işin başından ayrılmasın
+func _yol_uygun(y: Array, duz: float) -> bool:
+	if y.is_empty():
+		return b.ic or duz < 5.0
+	var boy := 0.0
+	var m := Vector2(float(b.x), float(b.z))
+	for i in range(1, y.size()):
+		boy += (y[i] as Vector2).distance_to(y[i - 1])
+	if boy > duz * 2.5 + 6.0:
+		return false
+	return _yolda or not y.any(func(q): return q.distance_to(m) > 4.9)
 
 
 ## Joystick oyuncudaysa ona bırakır; boştaysa karakter sıradaki noktaya kendi yürür

@@ -9,6 +9,7 @@ var sure := 0.0
 var gun0 := 1
 var _t0 := 0
 var kopru_dahil := true
+var zincir := false
 
 
 func kur(oyun: Node3D) -> void:
@@ -17,6 +18,7 @@ func kur(oyun: Node3D) -> void:
 	hayat = "--hayat" in OS.get_cmdline_user_args()
 	if "--zor" in OS.get_cmdline_user_args():
 		Oturum.ayar.zor = true
+	zincir = "--zincir" in OS.get_cmdline_user_args()
 	kopru_dahil = not "--kisa" in OS.get_cmdline_user_args()
 	_oyna.call_deferred()
 
@@ -485,7 +487,8 @@ func _oyna() -> void:
 		"inis":
 			await _inis()
 		"sessiz_vadi":
-			await _vadi()
+			if not o._bayrak.has("rec1") or not o.arac_yon.calisiyor():   # --zincir dönüşünde yeniden oynama
+				await _vadi()
 		"hapishane", "hapis_k", "hapis_b", "hapis_m", "hapis_z":
 			await _hapis()
 			return
@@ -493,7 +496,52 @@ func _oyna() -> void:
 			await _bolge()
 	if is_instance_valid(o) and o.is_inside_tree():
 		_yaz("OZET [%s] sorun=%d ana=%s" % [o.bolge, sorun, o.ana_gorev().get("t", "-")])
+		if zincir and o.bolge != "inis":
+			await _yola()
+			return
 		get_tree().quit()
+
+
+## --zincir: bölge bitince kamyonetle hikâyede sıradaki bölgeye gider, benzini kendisi arar
+func _yola() -> void:
+	var a = o.arac_yon
+	var s: String = a.siradaki()
+	if s == "" or s == o.bolge:   # hikâye bitti: yarım yan görevi olan bölgeye dön
+		s = ""
+		for b in ["korkuteli", "panematikos", "fabrika"]:
+			if b != o.bolge and not o._bayrak.has("zn_" + b):
+				s = b
+				break
+		if s == "":
+			_yaz("ZINCIR BITTI gün=%d seviye=%d" % [o.gun, o.lvl])
+			get_tree().quit()
+			return
+		o._bayrak["zn_" + s] = 1
+	var gun_1: int = o.gun
+	if int(o._bayrak.get("arcY", 0)) < a.ucret(s) and _var("benzin") < 1:
+		if not await _topla("benzin", 1):
+			_sorun("benzin bulunamadı (%s)" % o.bolge)
+			o.envanter["benzin"] = 1
+		_yaz("benzin bulundu (%d gün)" % (o.gun - gun_1))
+	for deneme in 3:
+		await _git(a.x, a.z + 1.6, 1.6, "kamyonet", true)
+		if await _bas(func(y): return y.has("ix") and y.ix.id == "arac", "kamyonet"):
+			break
+	if not a.harita.visible:
+		_sorun("kamyonet haritası açılmadı")
+		get_tree().quit()
+		return
+	a._doldur()
+	for k in Oturum.BOLGELER:
+		if Oturum.BOLGELER[k][0] == s:
+			a.secili = k
+	a._harita_ciz()
+	_yaz("yola çıkıyor: %s · %s" % [s, a.bilgi.text])
+	if a.git_b.disabled:
+		_sorun("gidilemiyor: " + a.bilgi.text)
+		get_tree().quit()
+		return
+	a.git_b.pressed.emit()
 
 
 func _inis() -> void:
@@ -946,6 +994,9 @@ func _hapis() -> void:
 						await _gorev(n, n.gorlar[7])
 				else:
 					_yaz("OZET hapishane sorun=%d saat=%s mektup=%d" % [sorun, o.gorev.get("hapis_b:halil", 0), _var("mektup")])
+					if zincir:
+						await _yola()
+						return
 					get_tree().quit()
 					return
 			_sorun("hapishane adımları bitmedi")

@@ -264,6 +264,7 @@ const TESTLER := [
 		["g215", "Yere bırakıp geri aldığın eşya ertesi gün yerde yeniden çıkmıyor"],
 		["g216", "Joystick basılıyken çanta/harita/menü açıp parmağını çek, kapat: karakter kendi kendine yürümüyor"],
 		["g217", "Ölüp çantanı geri alınca aletler kaldığı dayanıklılıkta, tabanca kaldığı mermide geliyor (bedava tamir yok)"],
+		["g218", "Duvar ya da çit dibinde bir şey kurunca karakter uzaklara yürümüyor, iş yarım kalmadan bitiyor"],
 		["g180", "Köprü bitince yanında artık boşuna BAK çıkmıyor; yatakta UYU, sandıkta AÇ, tezgâhta ÜRET yazıyor"],
 		["g181", "Tezgâhta silah, alet, zırh ve çanta yaparken karakter masaya geçip çekiçle dövüyor, bitince müziksiz, sessizce alıyor"],
 		["g182", "Üretim sırasında yürüyünce ya da hasar alınca iş yarım kalıyor, malzeme eksilmiyor"],
