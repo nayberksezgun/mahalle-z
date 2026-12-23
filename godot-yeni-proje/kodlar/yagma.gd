@@ -166,7 +166,7 @@ func ac(l: Dictionary) -> void:
 	_ciz()
 
 
-const YARDIM := ["bakir", "ip", "demir", "pil", "fener", "kumas", "konserve", "su", "bandaj", "telefon", "civi", "makarna", "ilkYardim", "disli", "boru", "jenParca"]
+const YARDIM := ["bakir", "ip", "demir", "pil", "fener", "kumas", "konserve", "su", "bandaj", "telefon", "civi", "makarna", "ilkYardim", "disli", "boru", "jenParca", "yakit"]
 
 
 ## Getir görevinde eksik kalan sıradan malzeme, ilk kez açılan kutulardan daha sık çıksın (günlerce arama olmasın)
@@ -174,16 +174,24 @@ func _gorev_yardimi(l: Dictionary) -> void:
 	# köprü bitene kadar kumaş (kontrplak için) kutularda daha sık çıksın
 	if not l.get("olum", false) and o.bolge == "sessiz_vadi" and o._bayrak.has("brgInfo") and not o._bayrak.has("brg") and randf() < 0.4:
 		l.cont["kumas"] = int(l.cont.get("kumas", 0)) + 2
-	if l.nz or l.get("olum", false) or l.get("trap", 0):
+	if l.get("olum", false) or l.get("trap", 0):
 		return
+	var k := gorev_eksigi()
+	if k != "" and randf() < (0.15 if l.nz else 0.45):
+		l.cont[k] = int(l.cont.get(k, 0)) + 1
+
+
+## Alınmış getir görevlerinde eksik olan ilk sıradan malzeme ("" yoksa)
+func gorev_eksigi() -> String:
+	var ek: Array = []
 	for n in o.npc_yon.liste:
 		for q in n.gorlar:
 			if str(q.get("t", "")) != "bring" or int(o.gorev.get(q.qid, 0)) != 1:
 				continue
 			for k in q.it:
-				if k in YARDIM and int(o.envanter.get(k, 0)) < int(q.it[k]) and randf() < 0.45:
-					l.cont[k] = int(l.cont.get(k, 0)) + 1
-					return
+				if k in YARDIM and int(o.envanter.get(k, 0)) < int(q.it[k]):
+					ek.append(k)
+	return "" if ek.is_empty() else str(ek[randi() % ek.size()])
 
 
 func kapat() -> void:

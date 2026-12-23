@@ -899,6 +899,9 @@ func kullan(id: String) -> void:
 
 
 func _birak(n: int) -> void:
+	if sec in ESYA.GOREV_ESYA:
+		_msg("Bu bir görev eşyası, atamazsın.")
+		return
 	var say: int = mini(n, o.envanter[sec])
 	o.yere_birak(sec, say)
 	o.envanter[sec] -= say

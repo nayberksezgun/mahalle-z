@@ -272,7 +272,11 @@ func _noktalar(c: Control, org: Vector2, olcek: float, r: float) -> void:
 			c.draw_polyline(pts, Color("#3f7a96"), maxf(2.0, float(nh.sam[0][4]) * olcek), true)
 		if not nh.B.is_empty():
 			var bp: Vector2 = org + Vector2(float(nh.B.x), float(nh.B.z)) * olcek
-			c.draw_circle(bp, r * 1.2, Color("#c9a050") if nh.asama() >= 5 else Color("#d9402b"))
+			if nh.asama() >= 5:
+				c.draw_circle(bp, r * 1.2, Color("#c9a050"))
+			else:   # kırık köprü: çarpı (kırmızı nokta haydut sanılıyordu)
+				for sg in [-1.0, 1.0]:
+					c.draw_line(bp - Vector2(r, r * sg) * 1.3, bp + Vector2(r, r * sg) * 1.3, Color("#7a1f12"), maxf(2.0, r * 0.6), true)
 	for l in o.yagma_yon.liste:
 		if l.full:
 			_nokta(c, l.x, l.z, org, olcek, Color("#c98a1c"), r)

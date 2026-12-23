@@ -2403,11 +2403,15 @@ func canta_boyu() -> int:
 func canta_dolu_goz() -> int:
 	var s := 0
 	for k in envanter:
+		if k in ESYAVERI.GOREV_ESYA:
+			continue
 		s += ceili(maxf(0, envanter[k]) / float(yigin(k)))
 	return s
 
 
 func canta_yer(id: String) -> int:
+	if id in ESYAVERI.GOREV_ESYA:
+		return 99
 	var c: int = maxi(0, envanter.get(id, 0))
 	var st := yigin(id)
 	return (ceili(c / float(st)) * st - c) + maxi(0, canta_boyu() - canta_dolu_goz()) * st
@@ -2681,9 +2685,13 @@ func _yeniden_dog() -> void:
 	var ox := ic_orig.x if ic else px
 	var oz := ic_orig.y if ic else pz
 	var c := {}
+	var kalan := {}   # görev eşyaları üstünde kalır
 	for k in envanter:
 		if int(envanter[k]) > 0:
-			c[k] = int(envanter[k])
+			if k in ESYAVERI.GOREV_ESYA or (k == "yakit" and bolge.begins_with("hapis")):
+				kalan[k] = int(envanter[k])
+			else:
+				c[k] = int(envanter[k])
 	var ti := 0
 	for t in aletler:
 		if t.id != "el":
@@ -2702,7 +2710,7 @@ func _yeniden_dog() -> void:
 	else:
 		_bayrak.erase("olum")
 	var karsi := bolge == "sessiz_vadi" and not _bayrak.has("brg")   # köprü yoksa şehir yakasında doğma
-	envanter = {}
+	envanter = kalan
 	aletler = [{"id": "el", "dur": 0}]
 	alet_i = 0
 	mag = 0

@@ -367,6 +367,11 @@ func _oldur(q: Dictionary) -> void:
 	if q.has("drop"):
 		var jd := 0
 		for id in q.drop:
+			if id in o.ESYAVERI.GOREV_ESYA:   # görev eşyası yerde kaybolmasın, doğrudan çantaya
+				o.ver(id, int(q.drop[id]), q.x, q.z)
+				o.hud.duyur(str(o.ESYALAR[id][0]) + " alındı", "", 2.6)
+				Ses.cal("notice", 0.8)
+				continue
 			var ad2 := jd * 2.1
 			o.yere_birak(id, int(q.drop[id]), q.x + cos(ad2) * 0.4, q.z + sin(ad2) * 0.4, 600.0)
 			jd += 1
@@ -384,6 +389,9 @@ func _oldur(q: Dictionary) -> void:
 			if r <= 0:
 				dusen[a[0]] = dusen.get(a[0], 0) + 1
 				break
+	var gk: String = o.yagma_yon.gorev_eksigi()
+	if gk != "" and randf() < 0.18:   # görevde eksik kalan sıradan malzeme zombiden de çıkabilir
+		dusen[gk] = dusen.get(gk, 0) + 1
 	if randf() < 0.25:
 		dusen["deri"] = dusen.get("deri", 0) + 1
 	var j := 0

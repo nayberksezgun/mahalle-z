@@ -168,6 +168,10 @@ const TESTLER := [
 	["g91", "Hareket ederken haydutların mermisi daha sık ıskalıyor"],
 	["g92", "Zırhlı zombi geri savrulmuyor; ileri bölgelerde bir savuruş en fazla 3 zombiye değiyor"],
 	["g93", "Hapishanede A Blok’un sonundaki dolap siyah değil, ahşap görünüyor"],
+	["g94", "Ölünce kart, anahtar, mektup gibi görev eşyaları üstünde kalıyor; çantadan atılamıyor, çanta doluyken de alınıyor"],
+	["g95", "Müdürü ya da gardiyan amirini öldürünce kart/anahtar doğrudan çantaya giriyor"],
+	["g96", "Görevde eksik kalan malzeme kutulardan ve zombilerden de çıkabiliyor"],
+	["g97", "Haritada kırık köprü kırmızı nokta değil, çarpı"],
 	["g11", "Baraka, yatak, tezgâh, çit, kamp ateşi yeni voxel modelleriyle görünüyor"],
 	]],
 	["Kayıt", [
