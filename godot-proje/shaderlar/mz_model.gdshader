@@ -20,6 +20,7 @@ global uniform vec3 mz_c3;
 global uniform vec4 mz_hava;    // ıslaklık, yağış, rüzgâr, bulut
 global uniform vec4 mz_fen;     // el feneri: x, z, yön
 global uniform vec3 mz_fenc;
+global uniform sampler2D mz_gur : filter_linear, repeat_enable;   // 256x256 rastgele değerler
 
 uniform sampler2D tex : filter_linear_mipmap, repeat_disable;
 uniform bool occ = false;
@@ -29,15 +30,15 @@ uniform float emit = 0.0;
 varying vec3 wpos;
 varying vec3 wnrm;
 
-float hsh(vec2 p) {
-	return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453);
+float hsh(vec2 p) {   // hazır gürültü dokusundan: telefonda sin'den çok daha ucuz
+	return texelFetch(mz_gur, ivec2(floor(p)) & ivec2(255), 0).r;
 }
 
 float vno(vec2 p) {
 	vec2 i = floor(p);
 	vec2 f = fract(p);
 	f = f * f * (3.0 - 2.0 * f);
-	return mix(mix(hsh(i), hsh(i + vec2(1.0, 0.0)), f.x), mix(hsh(i + vec2(0.0, 1.0)), hsh(i + vec2(1.0, 1.0)), f.x), f.y);
+	return textureLod(mz_gur, (i + f + 0.5) / 256.0, 0.0).r;   // tek okuma, aynı sonuç
 }
 
 void vertex() {
@@ -59,6 +60,7 @@ void fragment() {
 	vec4 L[4] = vec4[4](mz_l0, mz_l1, mz_l2, mz_l3);
 	vec3 C[4] = vec3[4](mz_c0, mz_c1, mz_c2, mz_c3);
 	for (int i = 0; i < 4; i++) {
+		if (C[i].r <= 0.001) continue;
 		vec3 lp = L[i].xyz - wpos;
 		float d = length(lp);
 		float a = max(0.0, 1.0 - d / max(L[i].w, 0.001));

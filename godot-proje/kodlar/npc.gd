@@ -46,13 +46,17 @@ func kur(oyun: Node3D) -> void:
 		o.add_child(k)
 		var slug: String = str(d.model) if d.has("model") else _slug(str(d.get("ad", "")))
 		var ck := "k" if g[0] == "f" else "e"
+		var yz := ""   # konuşma kutusundaki portre
 		if str(d.get("gorunum", "")) == "mur":
+			yz = "murat_e"
 			k.kur("m", "murat", false, true)
 			k.tool_id = "zipkinAtici"
 			k.gun_a = 0.75
 		elif ResourceLoader.exists("res://varliklar/karakterler/npc_%s_%s.glb" % [slug, ck]):
+			yz = "npc_%s_%s" % [slug, ck]
 			k.kur(g[0], "npc_" + slug, false, true)
 		elif d.has("model"):
+			yz = "%s_%s" % [KARAKTER.meslek_dosya(str(d.model)), ck]
 			k.kur(g[0], str(d.model), false, true)
 		else:
 			k.kur(g[0], MESLEK.get(d.id, "isz"), false, MESLEK.has(d.id))
@@ -64,6 +68,7 @@ func kur(oyun: Node3D) -> void:
 		n["yaw"] = float(d.yaw)
 		n["node"] = k
 		n["golge"] = gl
+		n["yuz"] = yz
 		n["x"] = float(d.x)
 		n["z"] = float(d.z)
 		var q = d.get("gor")

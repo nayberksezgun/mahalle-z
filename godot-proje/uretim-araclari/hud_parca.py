@@ -111,3 +111,8 @@ dugme('kos', 27, 11, KOS, P['crm3'], False); dugme('kos_on', 27, 11, KOS, TUR, T
 o, d = t(125, 17); tahta(o, 0, 0, 125, 17, 1, 7); d.rectangle((4, 4, 120, 12), fill=O); d.rectangle((5, 5, 119, 11), fill=hx('#2a1c12'))
 for x in (1, 122): civi(d, x, 2); civi(d, x, 13)
 kay(o, 'yukleme'); o.save(A + '/../../godot/mz-yk-tahta.png')
+# ---- isim etiketi / konuşma düğmesi (2x kaydedilir, 9 dilim)
+o, d = t(64, 20); tahta(o, 0, 0, 64, 20, 1, 5)
+import random; rr = random.Random(9); d.rectangle((1, 1, 62, 18), fill=P['wd3']); d.line((1, 1, 62, 1), fill=hx('#d3b385')); d.line((1, 18, 62, 18), fill=P['wd2'])
+for _ in range(15): x, y = rr.randint(3, 50), rr.randint(4, 16); d.line((x, y, x + rr.randint(4, 11), y), fill=hx('#a9855a'))
+o = o.resize((128, 40), 0); kay(o, 'etiket')

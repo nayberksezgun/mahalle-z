@@ -197,6 +197,13 @@ const TESTLER := [
 	["g120", "Yükleme ekranı: yanan tahta çubuk, yüzde ve değişen ipuçları"],
 	["g121", "Menü: Devam et'in altında gün, seviye ve bölge yazıyor; sis, kargalar, uzak şimşek ve telsiz satırı var"],
 	["g122", "Bölge değiştirince yanan Z, bölgenin adı ve ipucu olan geçiş ekranı çıkıyor"],
+	["g123", "Oyun telefonda daha akıcı: 3B görüntünün çözünürlüğü sınırlı, takılırsa kendiliğinden biraz iniyor"],
+	["g124", "Sürünen zombi: yerde geliyor, zor görülüyor"],
+	["g125", "Çığlıkçı (solgun zombi): seni görünce bağırıp çevredekileri çağırıyor"],
+	["g126", "Kıran (iri zombi): kollarını kaldırıp vuruyor, geri çekilince ıskalıyor; barikatı 4 kat hızlı kırıyor"],
+	["g127", "Her bölgenin havası farklı: Sisli Koru sisli, Fabrika'da kül yağıyor, Sarıkaya tozlu"],
+	["g128", "Konuşma kutusu tahta; konuşanın yüzü ve ismi görünüyor, notlar kâğıtta"],
+	["g129", "Personel formu tahta panoya raptiyeli; seçilen cinsiyet ve meslek kırmızı"],
 	["g11", "Baraka, yatak, tezgâh, çit, kamp ateşi yeni voxel modelleriyle görünüyor"],
 	]],
 	["Kayıt", [

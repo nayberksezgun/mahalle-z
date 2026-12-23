@@ -2,6 +2,7 @@ extends Node
 ## Yaşayan dünya: kan lekeleri, kargalar ve kuş sürüleri, uçuşan kâğıt/yaprak, yanık araç dumanı,
 ## ateş böcekleri, soğukta nefes, su sıçraması, uzaktan sesler, hasar kızarması.
 const EFEKT := preload("res://kodlar/efekt.gd")
+const ATMOS := preload("res://kodlar/atmosfer.gd")
 const LEKE := 64
 
 var o: Node3D
@@ -24,6 +25,8 @@ var _karga_t := 5.0
 var kargalar: Array = []
 var suru: Array = []
 var _acik := false
+var _ucus_y := 0.65
+var _kuru := true       # yağmurda durur (kül durmaz)
 
 
 func kur(oyun: Node3D) -> void:
@@ -71,16 +74,20 @@ func kur(oyun: Node3D) -> void:
 	o.hud.kok.move_child(_vig, 0)
 	if not _acik:
 		return
-	var sehir: bool = o.veri.fires.size() > 12
-	_ucus = _parcacik(7, 7.0, Vector3(0.17, 0.006, 0.22) if sehir else Vector3(0.09, 0.006, 0.13), Color(0.80, 0.78, 0.70) if sehir else Color(0.52, 0.34, 0.14))
-	_ucus.emission_box_extents = Vector3(11, 0.5, 11)
-	_ucus.direction = Vector3(1, 0.06, 0.25)
-	_ucus.spread = 14.0
-	_ucus.initial_velocity_min = 0.7
-	_ucus.initial_velocity_max = 2.3
-	_ucus.gravity = Vector3(0, -0.05, 0)
+	var ps: Array = ATMOS.al(o.bolge).p
+	var u: Array = ATMOS.UCUS[ps[0]]
+	_ucus = _parcacik(int(ps[1]), u[2], u[0], u[1])
+	_ucus.preprocess = 4.0
+	_ucus.emission_box_extents = Vector3(8.5, u[9], 11)
+	_ucus.direction = u[3]
+	_ucus.spread = u[4]
+	_ucus.initial_velocity_min = u[5]
+	_ucus.initial_velocity_max = u[6]
+	_ucus.gravity = Vector3(0, u[7], 0)
 	_ucus.particle_flag_rotate_y = true
 	_ucus.angle_max = 360.0
+	_ucus_y = u[8]
+	_kuru = ps[0] in ["kagit", "yaprak", "toz", "polen"]
 	_bocek = _parcacik(10, 5.0, Vector3(0.05, 0.05, 0.05), Color(0.85, 1.0, 0.35), 1.0)
 	_bocek.emission_box_extents = Vector3(9, 0.6, 9)
 	_bocek.spread = 180.0
@@ -274,8 +281,8 @@ func kare(dt: float) -> void:
 	var dusuk: bool = Oturum.ayar.get("dg", false)
 	var gece: float = o._gece()
 	var yag: float = o.hava_yon.yagis
-	_ucus.emitting = dis and not dusuk and yag < 0.3
-	_ucus.position = Vector3(o.px - 4.0, 0.65, o.pz - 2.0)
+	_ucus.emitting = dis and not dusuk and (yag < 0.3 or not _kuru)
+	_ucus.position = Vector3(o.px - 4.0, _ucus_y, o.pz - 1.0)
 	_bocek.emitting = dis and not dusuk and gece > 0.6 and yag < 0.3 and o.veri.fires.size() <= 12
 	_bocek.position = Vector3(o.px, 0.9, o.pz - 1.0)
 	# yanık araçtan tüten duman

@@ -109,6 +109,26 @@ static func resim(ad: String, x := 0.0, y := 0.0) -> TextureRect:
 	return t
 
 
+static var _te := {}
+
+
+## Açık renk küçük tahta (isim etiketi, konuşma düğmesi)
+static func tahta_etiket(koyu := false) -> StyleBoxTexture:
+	if not _te.has(koyu):
+		var s := StyleBoxTexture.new()
+		s.texture = parca("etiket")
+		s.set_texture_margin_all(4)
+		s.axis_stretch_horizontal = StyleBoxTexture.AXIS_STRETCH_MODE_TILE
+		s.content_margin_left = 14
+		s.content_margin_right = 14
+		s.content_margin_top = 6
+		s.content_margin_bottom = 7
+		if koyu:
+			s.modulate_color = Color(0.75, 0.72, 0.7)
+		_te[koyu] = s
+	return _te[koyu]
+
+
 const UST := 10.0      # üst sıranın ekran kenarına uzaklığı
 var _rakam := false    # şeride dokununca değerler sayıyla da yazılır
 var _durum_k: Control

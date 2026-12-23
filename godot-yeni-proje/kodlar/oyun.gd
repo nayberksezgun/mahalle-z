@@ -18,6 +18,7 @@ const ESYAVERI := preload("res://kodlar/esya.gd")
 const CANTA := preload("res://kodlar/canta.gd")
 const ZOMBI := preload("res://kodlar/zombi.gd")
 const NPC := preload("res://kodlar/npc.gd")
+const ATMOS := preload("res://kodlar/atmosfer.gd")
 const EFEKT := preload("res://kodlar/efekt.gd")
 const BASKIN := preload("res://kodlar/baskin.gd")
 const BINA := preload("res://kodlar/bina.gd")
@@ -3565,7 +3566,7 @@ func _isiklar(t: float) -> void:
 	vl.sort_custom(func(a, b): return Vector2(a[0].x - px, a[0].z - pz).length() < Vector2(b[0].x - px, b[0].z - pz).length())
 	L.append_array(vl)
 	for k in 4:
-		if k < L.size():
+		if k < L.size() and Vector2(L[k][0].x - cam_x, L[k][0].z - cam_z).length() < 26.0:   # ekrana ulaşmayan ışık hesaplanmasın
 			var l: Array = L[k]
 			var c: Vector3 = l[2]
 			if not l[3]:
@@ -3602,6 +3603,12 @@ func _isik() -> void:
 		fog = Vector3(0.045, 0.06, 0.1)
 	if ic and GORUNUM.yeni_mi():   # bina içi: duvarların dışı karanlık
 		fog = Vector3(0.05, 0.046, 0.044)
+	var hv: Dictionary = ATMOS.al(bolge)   # bölgenin kendi havası
+	var disari: bool = not ic and not bolge.begins_with("hapis_") and bolge != "inis"
+	if disari:
+		sun *= Vector3.ONE.lerp(hv.g, 1.0 - nt * 0.6)
+		amb *= Vector3.ONE.lerp(hv.a, 1.0 - nt * 0.4)
+		fog = fog.lerp((hv.s as Vector3) * lerpf(1.0, 0.16, nt), float(hv.k) * (1.0 - dk * 0.4))
 	# gölge: sabah batıya uzun, öğlen kısa, akşam doğuya uzun; gece soluk ay gölgesi
 	var yag: float = hava_yon.yagis if hava_yon != null else 0.0
 	var gu := clampf(t / 0.70, 0.0, 1.0)
@@ -3624,6 +3631,8 @@ func _isik() -> void:
 	if not ici:
 		sis = maxf(smoothstep(0.0, 0.01, t) * (1.0 - smoothstep(0.05, 0.13, t)), yag * 0.55)   # sabah sisi
 		fog = fog.lerp(Vector3(0.44, 0.47, 0.48), (1.0 - nt) * sis * 0.55)
+		if disari:
+			sis = maxf(sis, float(hv.y) * (1.0 - nt * 0.35)) + 0.25 * minf(sis, float(hv.y))
 	var sim: float = hava_yon.simsek if hava_yon != null else 0.0
 	if sim > 0.0 and not ici:
 		amb += Vector3(0.75, 0.82, 1.0) * sim
@@ -4166,19 +4175,63 @@ var _fps_t := 0.0
 var _fps_dus := 0.0
 
 
+## 3B görüntü telefonun tam çözünürlüğünde çizilmez (yazı ve düğmeler çizilir). Kare hızı düşerse
+## çözünürlük kendiliğinden biraz iner, rahatlayınca geri çıkar.
+const PIKSEL := 1150000.0
+var _cz := 1.0          # 1 = tavan, 0.4'e kadar iner
+var _cz_t := 0.0
+var _cz_n := 0
+var _cz_once := 0.0     # son düşürmeden önceki kare hızı
+var _cz_kilit := 0.0
+var _cz_iyi := 0.0
+
+
+func _olcek_uygula() -> void:
+	var w := Vector2(get_window().size)
+	var hedef: float = PIKSEL * _cz * (0.45 if _dg == 1 else 1.0)
+	get_viewport().scaling_3d_scale = clampf(sqrt(hedef / maxf(1.0, w.x * w.y)), 0.3, 1.0)
+
+
 func _grafik(dt: float) -> void:
 	var ist := 1 if bool(Oturum.ayar.get("dg", false)) else 0
 	if ist != _dg:
 		_dg = ist
-		get_viewport().scaling_3d_scale = 0.68 if ist == 1 else 1.0
-	if ist == 1 or get_tree().paused or DisplayServer.get_name() == "headless":
+		_olcek_uygula()
+		if not get_window().size_changed.is_connected(_olcek_uygula):
+			get_window().size_changed.connect(_olcek_uygula)
+	if get_tree().paused or DisplayServer.get_name() == "headless":
 		_fps_dus = 0.0
 		return
 	_fps_t += dt
-	if _fps_t < 12.0:   # yüklenme anını sayma
+	if _fps_t < 8.0:   # yüklenme anını sayma
+		return
+	_cz_kilit = maxf(0.0, _cz_kilit - dt)
+	_cz_t += dt
+	_cz_n += 1
+	if _cz_t >= 2.5:
+		var f := _cz_n / _cz_t
+		_cz_t = 0.0
+		_cz_n = 0
+		if _cz_once > 0.0:   # düşürmek işe yaramadıysa (30 kare sınırı, işlemci) geri al ve bekle
+			if f < _cz_once * 1.08:
+				_cz = minf(1.0, _cz / 0.75)
+				_olcek_uygula()
+				_cz_kilit = 90.0
+			_cz_once = 0.0
+		elif f < 42.0 and _cz > 0.42 and _cz_kilit <= 0.0:
+			_cz_once = f
+			_cz *= 0.75
+			_olcek_uygula()
+		_cz_iyi = _cz_iyi + 2.5 if f > 56.0 else 0.0
+		if _cz_iyi >= 25.0 and _cz < 1.0:
+			_cz_iyi = 0.0
+			_cz = minf(1.0, _cz / 0.75)
+			_olcek_uygula()
+	if ist == 1:
+		_fps_dus = 0.0
 		return
 	_fps_dus = _fps_dus + dt if Engine.get_frames_per_second() < 22.0 else maxf(0.0, _fps_dus - dt * 2.0)
-	if _fps_dus > 9.0 and not Oturum.ayar.get("dg_oto", false):
+	if _fps_dus > 14.0 and not Oturum.ayar.get("dg_oto", false):
 		Oturum.ayar["dg"] = true
 		Oturum.ayar["dg_oto"] = true
 		Oturum.kaydet()

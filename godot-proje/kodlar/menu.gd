@@ -181,7 +181,7 @@ func _ana_kur2() -> void:
 	_bilgi = UI.etiket("", 12, Color("#c9bfa6"))
 	_bilgi.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	v.add_child(_bilgi)
-	var surum := UI.etiket("v0.2.207 · 2026-12-23", 11, Color("#f1e8d6"), 600)
+	var surum := UI.etiket("v0.2.208 · 2026-12-23", 11, Color("#f1e8d6"), 600)
 	surum.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	surum.modulate = Color(1, 1, 1, 0.8)
 	_golge(surum)
@@ -267,30 +267,42 @@ func _olustur_kur() -> void:
 	kok.set_anchors_preset(Control.PRESET_FULL_RECT)
 	add_child(kok)
 	olustur = kok
-	# kâğıt zemin + ince form çerçevesi
-	var z := ColorRect.new()
-	z.color = KAGIT
-	z.set_anchors_preset(Control.PRESET_FULL_RECT)
-	kok.add_child(z)
-	var cerceve := Panel.new()
-	cerceve.set_anchors_preset(Control.PRESET_FULL_RECT)
-	cerceve.offset_left = 8
-	cerceve.offset_top = 8
-	cerceve.offset_right = -8
-	cerceve.offset_bottom = -8
-	cerceve.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	cerceve.add_theme_stylebox_override("panel", UI.kutu(Color(0, 0, 0, 0), Color(0.165, 0.133, 0.1, 0.4), 2))
-	kok.add_child(cerceve)
+	# tahta pano, üstüne iğnelenmiş kâğıt form
+	var pano := Panel.new()
+	pano.set_anchors_preset(Control.PRESET_FULL_RECT)
+	pano.add_theme_stylebox_override("panel", UI.levha())
+	kok.add_child(pano)
+	var kg := Panel.new()
+	kg.set_anchors_preset(Control.PRESET_FULL_RECT)
+	kg.offset_left = 20
+	kg.offset_right = -20
+	kg.offset_top = 66
+	kg.offset_bottom = -88
+	kg.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	var kgs := UI.kutu(KAGIT, Color("#8f8160"), 2)
+	kgs.shadow_color = Color(0, 0, 0, 0.45)
+	kgs.shadow_size = 4
+	kgs.shadow_offset = Vector2(2, 5)
+	kg.add_theme_stylebox_override("panel", kgs)
+	kg.draw.connect(func() -> void:   # köşelerde paslı raptiyeler
+		for q in [Vector2(12, 12), Vector2(kg.size.x - 12, 12)]:
+			kg.draw_circle(q + Vector2(1, 2), 5.0, Color(0, 0, 0, 0.3))
+			kg.draw_circle(q, 5.0, Color("#7a2a1c"))
+			kg.draw_circle(q - Vector2(1.5, 1.5), 1.8, Color("#c9705a")))
+	kok.add_child(kg)
 
 	var sc := ScrollContainer.new()
 	sc.set_anchors_preset(Control.PRESET_FULL_RECT)
-	sc.offset_top = 62
-	sc.offset_bottom = -84
+	sc.offset_left = 22
+	sc.offset_right = -22
+	sc.offset_top = 70
+	sc.offset_bottom = -92
 	sc.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
 	kok.add_child(sc)
 	var m := MarginContainer.new()
-	m.add_theme_constant_override("margin_left", 20)
-	m.add_theme_constant_override("margin_right", 20)
+	m.add_theme_constant_override("margin_left", 16)
+	m.add_theme_constant_override("margin_right", 16)
+	m.add_theme_constant_override("margin_top", 14)
 	m.add_theme_constant_override("margin_bottom", 24)
 	m.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	sc.add_child(m)
@@ -299,15 +311,15 @@ func _olustur_kur() -> void:
 	m.add_child(v)
 
 	var geri := UI.dugme("← Geri", false, 38, 13)
-	UI.stil(geri, KAGIT_KOYU, MUREKKEP)
-	geri.position = Vector2(14, 14)
-	geri.custom_minimum_size.x = 84
-	geri.size = Vector2(84, 38)
+	_tahta_dugme(geri, false)
+	geri.position = Vector2(20, 18)
+	geri.custom_minimum_size.x = 92
+	geri.size = Vector2(92, 40)
 	geri.pressed.connect(func() -> void: _goster(ana))
 	kok.add_child(geri)
 
 	# başlık
-	var bas := UI.etiket("PERSONEL SİCİL FORMU", 20, MUREKKEP, 900)
+	var bas := UI.etiket("PERSONEL SİCİL FORMU", 19, MUREKKEP, 900)
 	bas.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	bas.add_theme_color_override("font_shadow_color", Color(0, 0, 0, 0))
 	v.add_child(bas)
@@ -330,8 +342,8 @@ func _olustur_kur() -> void:
 	_sicil.add_theme_color_override("default_color", MUREKKEP)
 	_sicil.add_theme_font_override("normal_font", HUD.yazi_tipi(700))
 	_sicil.add_theme_font_override("bold_font", HUD.yazi_tipi(900))
-	_sicil.add_theme_font_size_override("normal_font_size", 14)
-	_sicil.add_theme_font_size_override("bold_font_size", 14)
+	_sicil.add_theme_font_size_override("normal_font_size", 12)
+	_sicil.add_theme_font_size_override("bold_font_size", 13)
 	ust.add_child(_sicil)
 	v.add_child(ust)
 
@@ -412,30 +424,16 @@ func _olustur_kur() -> void:
 		e.add_theme_color_override("font_shadow_color", Color(0, 0, 0, 0))
 	v.add_child(hp)
 
-	var alt := ColorRect.new()
-	alt.color = KAGIT
-	alt.anchor_top = 1.0
-	alt.anchor_bottom = 1.0
-	alt.anchor_right = 1.0
-	alt.offset_top = -84
-	kok.add_child(alt)
-	var alt_cizgi := ColorRect.new()
-	alt_cizgi.color = Color(0.165, 0.133, 0.1, 0.4)
-	alt_cizgi.anchor_top = 1.0
-	alt_cizgi.anchor_bottom = 1.0
-	alt_cizgi.anchor_right = 1.0
-	alt_cizgi.offset_top = -84
-	alt_cizgi.offset_bottom = -82
-	kok.add_child(alt_cizgi)
+	UI.ahsap = true
 	var basla := UI.dugme("Dosyayı onayla", true, 56, 17)
-	UI.stil(basla, MUREKKEP, KAGIT)
+	UI.ahsap = false
 	basla.anchor_top = 1.0
 	basla.anchor_bottom = 1.0
 	basla.anchor_right = 1.0
 	basla.offset_left = 20
 	basla.offset_right = -20
-	basla.offset_top = -70
-	basla.offset_bottom = -14
+	basla.offset_top = -78
+	basla.offset_bottom = -20
 	basla.pressed.connect(_onayla)
 	kok.add_child(basla)
 
@@ -458,6 +456,25 @@ func _olustur_kur() -> void:
 	_damga.visible = false
 	kok.add_child(_damga)
 	_yenile()
+
+
+## Küçük açık tahta düğme; seçiliyken kızıla boyanır
+static var _tk := {}
+
+
+func _tahta_dugme(b: Button, secili: bool) -> void:
+	for n in ["normal", "hover", "pressed", "focus"]:
+		var k := 2 if secili else (1 if n == "pressed" else 0)
+		if not _tk.has(k):
+			var sb: StyleBoxTexture = HUD.tahta_etiket().duplicate()
+			sb.content_margin_left = 5
+			sb.content_margin_right = 5
+			sb.modulate_color = [Color.WHITE, Color(0.75, 0.72, 0.7), Color(0.70, 0.34, 0.21)][k]
+			_tk[k] = sb
+		b.add_theme_stylebox_override(n, _tk[k])
+	for n in ["font_color", "font_hover_color", "font_pressed_color"]:
+		b.add_theme_color_override(n, Color("#fff1d0") if secili else Color("#2a1608"))
+	b.focus_mode = Control.FOCUS_NONE
 
 
 func _onayla() -> void:
@@ -637,10 +654,10 @@ func _yenile() -> void:
 	for i in _meslek_dugmeleri.size():
 		var b: Button = _meslek_dugmeleri[i]
 		var sec := i == Oturum.meslek_i
-		UI.stil(b, Color(Oturum.MESLEKLER[i].ic) if sec else KAGIT_KOYU, Color.WHITE if sec else MUREKKEP)
+		_tahta_dugme(b, sec)
 	for c in _cins_dugmeleri:
 		var sec: bool = c[0] == Oturum.cins
-		UI.stil(c[1], MUREKKEP if sec else KAGIT_KOYU, KAGIT if sec else MUREKKEP)
+		_tahta_dugme(c[1], sec)
 	for pair in [[_cilt_dugmeleri, Oturum.cilt_i], [_sac_dugmeleri, Oturum.sac_i]]:
 		for i in pair[0].size():
 			var d: Array = pair[0][i]

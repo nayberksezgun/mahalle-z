@@ -71,7 +71,17 @@ func kur(cinsiyet: String, meslek: String, is_zombi := false, yeni_model := fals
 const ZOMBI_MODELLER := [["zombi_normal", 50], ["zombi_kosan", 20], ["zombi_zirhli", 15], ["zombi_zehir", 15]]
 
 
+## Yeni türler var olan modelleri kullanır; tonu, boyu ve duruşu değişir
+const TUR_MODEL := {"surunen": "normal", "ciglik": "kosan", "kiran": "zirhli"}
+var olcek := 1.0
+var surun := false     # yerde sürünür: kollar ileri uzanır
+var kol_yuk := 0.0     # 0..1: iki kolu yukarı kaldırma (kıranın vuruş hazırlığı)
+
+
 func _zombi_model_tak() -> void:
+	if TUR_MODEL.has(zombi_tur):
+		_yeni_yol_tak("res://varliklar/karakterler/zombi_%s.glb" % TUR_MODEL[zombi_tur])
+		return
 	if zombi_tur != "" and ResourceLoader.exists("res://varliklar/karakterler/zombi_%s.glb" % zombi_tur):
 		_yeni_yol_tak("res://varliklar/karakterler/zombi_%s.glb" % zombi_tur)
 		return
@@ -363,7 +373,7 @@ func sx_leg(v: float) -> float:
 
 func poz() -> void:
 	_tool_guncelle()
-	var s := SC * (0.95 if kadin else 1.0)
+	var s := SC * (0.95 if kadin else 1.0) * olcek
 	transform.basis = Basis(Vector3.UP, yaw).scaled(Vector3(s, s, s))
 	var cr: int = crouch
 	var c: Dictionary = CR[cr] if cr > 0 else {"dy": 0.0, "lean": 0.0, "ls": 1.0, "lg": 0.0, "arm": 0.0}
@@ -400,6 +410,12 @@ func poz() -> void:
 	elif zombi:
 		la = -1.45 + sin(walk * 0.7) * 0.12 - 0.55 * lunge
 		ra = -1.35 - sin(walk * 0.7) * 0.12 - 0.55 * lunge
+		if surun:   # sırayla uzanıp kendini çeker
+			la = -2.75 + sin(walk * 1.1) * 0.45
+			ra = -2.75 - sin(walk * 1.1) * 0.45
+		elif kol_yuk > 0.0:
+			la = lerpf(la, -3.0, kol_yuk)
+			ra = lerpf(ra, -3.0, kol_yuk)
 	elif cr:
 		la = c.arm - sw * 0.4
 		ra = atk if atk_var else (c.arm if tool_id != "" else c.arm + sw * 0.4)
@@ -411,7 +427,7 @@ func poz() -> void:
 	var ay := atk_y if atk_var else 0.0
 	var az := (0.05 + atk_z) if atk_var else 0.1
 	arm_r.transform = bb * T(ox, 1.44 + bob, 0) * RY(ay) * RX(ra) * RZ(az)
-	var hx: float = (0.35 + 0.3 * lunge) if zombi else (-0.9 if sm else (-c.lean * 0.55 if cr else 0.0))
+	var hx: float = (-1.5 if surun else 0.35 + 0.3 * lunge) if zombi else (-0.9 if sm else (-c.lean * 0.55 if cr else 0.0))
 	head.transform = bb * T(0, 1.5 + bob, 0) * RX(hx)
 	if _yeni != null:
 		var su := Time.get_ticks_msec()

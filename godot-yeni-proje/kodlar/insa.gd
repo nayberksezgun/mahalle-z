@@ -1133,7 +1133,7 @@ func kare(dt: float) -> void:
 			var nz := 0
 			for q in o.zombi_yon.liste:
 				if q.get("ch", false) and not q.has("insan") and Vector2(q.x - y.x, q.z - y.z).length() < 1.25:
-					nz += 1
+					nz += 4 if q.get("tur", "") == "kiran" else 1
 			if nz > 0:
 				hp -= dt * 3.0 * nz
 				y.dep["hp"] = hp

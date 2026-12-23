@@ -39,11 +39,14 @@ func _bos(x: float, z: float) -> bool:
 ## Bölge zorluğu: hikâyede ilerledikçe zombiler ve haydutlar sertleşir
 const ZORLUK := {"korkuteli": 2, "panematikos": 3, "fabrika": 4, "burgaz": 5, "kurt_deresi": 5}
 ## tür: [can çarpanı, hız çarpanı, vuruş, tecrübe]
-const TUR := {"normal": [1.0, 1.0, 9.0, 10], "kosan": [0.7, 1.75, 7.0, 14], "zirhli": [2.4, 0.8, 13.0, 22], "zehir": [1.1, 0.95, 6.0, 16]}
+const TUR := {"normal": [1.0, 1.0, 9.0, 10], "kosan": [0.7, 1.75, 7.0, 14], "zirhli": [2.4, 0.8, 13.0, 22], "zehir": [1.1, 0.95, 6.0, 16],
+	"surunen": [0.6, 0.62, 8.0, 12], "ciglik": [0.8, 1.15, 5.0, 20], "kiran": [3.4, 0.72, 20.0, 45]}
 const TUR_AGIR := {
-	1: {"normal": 82, "kosan": 12, "zirhli": 0, "zehir": 6}, 2: {"normal": 62, "kosan": 20, "zirhli": 8, "zehir": 10},
-	3: {"normal": 52, "kosan": 22, "zirhli": 13, "zehir": 13}, 4: {"normal": 42, "kosan": 25, "zirhli": 18, "zehir": 15},
-	5: {"normal": 36, "kosan": 26, "zirhli": 21, "zehir": 17},
+	1: {"normal": 76, "kosan": 11, "zehir": 6, "surunen": 7},
+	2: {"normal": 53, "kosan": 18, "zirhli": 8, "zehir": 9, "surunen": 8, "ciglik": 4},
+	3: {"normal": 42, "kosan": 19, "zirhli": 12, "zehir": 11, "surunen": 8, "ciglik": 5, "kiran": 3},
+	4: {"normal": 33, "kosan": 22, "zirhli": 15, "zehir": 13, "surunen": 7, "ciglik": 6, "kiran": 4},
+	5: {"normal": 28, "kosan": 22, "zirhli": 18, "zehir": 14, "surunen": 7, "ciglik": 6, "kiran": 5},
 }
 
 
@@ -73,6 +76,14 @@ func yarat(x: float, zz: float, hp := 3.0, cins := "", meslek := "", tur := "") 
 	if tur == "":
 		tur = _tur_sec()
 	k.zombi_tur = tur
+	if tur == "surunen":
+		k.surun = true
+		k.tint = Color(0.92, 0.86, 0.80)
+	elif tur == "ciglik":
+		k.tint = Color(1.45, 1.28, 1.25)   # solgun, neredeyse beyaz
+	elif tur == "kiran":
+		k.olcek = 1.38
+		k.tint = Color(1.0, 0.66, 0.58)
 	var tv: Array = TUR[tur]
 	hp = snappedf(hp * float(tv[0]) * (1.0 + 0.18 * (zorluk() - 1)), 0.1)
 	o.add_child(k)
@@ -92,11 +103,18 @@ func yarat(x: float, zz: float, hp := 3.0, cins := "", meslek := "", tur := "") 
 	return q
 
 
+## Vurulunca sendelemeyen, geri savrulmayan türler
+func _agir(q: Dictionary) -> bool:
+	return q.get("tur", "") in ["zirhli", "kiran"]
+
+
 ## Yeni bir zombi türüyle ilk kez yakından karşılaşınca kısa ipucu
 func _tur_ipucu(tur: String) -> void:
 	if tur != "normal" and not o._bayrak.has("zt_" + tur):
 		o._bayrak["zt_" + tur] = 1
-		o.ipucu({"kosan": "Bu zombi koşuyor! Uzaktan vur ya da kaçarken kapı arkasına geç.", "zirhli": "Zırhlı zombi: yavaş ama çok dayanıklı. Sessiz vuruş ya da ağır silah dene.", "zehir": "Zehirli zombi: dokunursa canın bir süre azalır. Bandaj iyi gelir."}[tur])
+		o.ipucu({"kosan": "Bu zombi koşuyor! Uzaktan vur ya da kaçarken kapı arkasına geç.", "zirhli": "Zırhlı zombi: yavaş ama çok dayanıklı. Sessiz vuruş ya da ağır silah dene.", "zehir": "Zehirli zombi: dokunursa canın bir süre azalır. Bandaj iyi gelir.",
+			"surunen": "Sürünen zombi! Yerde, zor görülür. Ayağına yapışmadan vur.", "ciglik": "Çığlıkçı! Bağırıp çevredekileri çağırır. Önce onu sustur.",
+			"kiran": "Kıran! Kollarını kaldırınca geri çekil. Kapı ve barikatları çabuk kırar."}[tur])
 
 
 func kamp_kur() -> void:
@@ -323,14 +341,68 @@ func vur(T: Dictionary, dmg: float, rch: float) -> bool:
 		EFEKT.kan(o, q.x, q.z, q.has("insan"))
 		o.hud.yukselen(q.x, q.z, "-%s" % snappedf(dmg, 0.1), Color("#ffd24a"), 1.9)
 		var k: float = (0.7 if T.has("reach") else 0.5) / maxf(d, 0.01)
-		if q.get("tur", "") == "zirhli":   # zırhlı geri savrulmaz
+		if _agir(q):   # zırhlı ve kıran geri savrulmaz
 			k = 0.0
 		elif not q.has("insan"):
-			k *= [1.0, 1.0, 0.9, 0.75, 0.65, 0.55][zorluk()]
+			k *= [1.0, 1.0, 0.9, 0.75, 0.65, 0.55][zorluk()] * (0.75 if Oturum.gercekci() else 1.0)
 		_git(q, dx * k, dz * k)
 		if q.hp <= 0:
 			_oldur(q)
 	return vuruldu
+
+
+## Sürünen zombi yüzükoyun yatar, gövdesi hafif kalkık
+func _yat(k: Node3D, kalk: float) -> Transform3D:
+	var b: Basis = k.transform.basis * Basis(Vector3.RIGHT, 1.40)
+	var ileri := Vector3(sin(k.yaw), 0, cos(k.yaw))
+	return Transform3D(b, k.position - ileri * 0.65 + Vector3(0, 0.13 + 0.05 * kalk * absf(sin(k.walk * 1.1)), 0))
+
+
+## Çığlıkçı: oyuncuyu fark edince durup bağırır, çevredekiler üstüne gelir
+func _ciglik(q: Dictionary, dt: float, d: float) -> void:
+	q["cg"] = float(q.get("cg", 0.0)) - dt
+	if q.cg > 0.0 or d > 11.0 or q.hit > 0.0 or o.olu:
+		return
+	q["cg"] = 13.0
+	q["dur"] = 1.2
+	Ses.cal("urperti", 0.9, 1.5)
+	Ses.zombi_ses("n", 1.0)
+	o.hud.yukselen(q.x, q.z, "ÇIĞLIK!", Color("#ff8a7a"), 2.2)
+	o.sarsinti = maxf(o.sarsinti, 0.05)
+	var n := 0
+	for p in liste:
+		if p != q and not p.has("insan") and not p.has("uyku") and Vector2(p.x - q.x, p.z - q.z).length() < 20.0 and n < 6:
+			p.ch = true
+			p.snd = null
+			n += 1
+
+
+## Kıran: kollarını kaldırıp yarım saniye sonra vurur; o sırada geri çekilen kurtulur
+func _kiran(q: Dictionary, dt: float, d: float) -> void:
+	var ku := float(q.get("kur", 0.0))
+	if ku > 0.0:
+		ku -= dt
+		q["kur"] = ku
+		q["dur"] = 0.1
+		if ku <= 0.0:
+			o.sarsinti = maxf(o.sarsinti, 0.16)
+			Ses.cal("dusme", 1.0, 0.7)
+			o.EFEKT.toz(o, q.x + q.fx * 0.9, q.z + q.fz * 0.9)
+			if d < 1.75 and not o.olu:
+				o.hasar_al((float(TUR.kiran[2]) + (zorluk() - 1) * 1.5) * (1.35 if Oturum.gercekci() else 1.0))
+				var m := maxf(d, 0.05)
+				for i in 6:   # geri savur
+					o.hareket((o.px - q.x) / m * 0.2, (o.pz - q.z) / m * 0.2)
+			q.cd = 1.5
+	elif q.ch and d < 1.25 and q.cd <= 0.0 and not Oturum.gorunmez:
+		q["kur"] = 0.62
+	elif q.ch and q.mv > 0.0 and d < 9.0:   # ağır adım
+		q["ad"] = float(q.get("ad", 0.0)) - dt
+		if q.ad <= 0.0:
+			q["ad"] = 0.75
+			Ses.cal("dusme", 0.35 * (1.0 - d / 10.0), 0.6)
+			o.sarsinti = maxf(o.sarsinti, 0.02)
+	q.node.kol_yuk = clampf(1.0 - ku / 0.35, 0.0, 1.0) if ku > 0.0 else move_toward(q.node.kol_yuk, 0.0, dt * 7.0)
 
 
 func _oldur(q: Dictionary) -> void:
@@ -568,7 +640,10 @@ func kare(dt: float, tt: float) -> void:
 		if q.dt - dt < 0.5:   # düşüş bitince ceset kıpırdamaz
 			var yon: float = q.get_or_add("dus", (1.0 if randf() < 0.3 else -1.0) * (1.42 + randf() * 0.12))   # sırtüstü ya da yüzüstü
 			k.poz()
-			k.transform = Transform3D(k.transform.basis * Basis(Vector3.RIGHT, u * u * yon) * Basis(Vector3.UP, u * float(q.get_or_add("don", randf_range(-0.5, 0.5)))), Vector3(q.x, u * 0.10, q.z))
+			if k.surun:
+				k.transform = _yat(k, 1.0 - 0.5 * u)
+			else:
+				k.transform = Transform3D(k.transform.basis * Basis(Vector3.RIGHT, u * u * yon) * Basis(Vector3.UP, u * float(q.get_or_add("don", randf_range(-0.5, 0.5)))), Vector3(q.x, u * 0.10, q.z))
 			q.golge.position = Vector3(q.x, 0, q.z)
 			if u >= 1.0 and not q.has("lk"):
 				q["lk"] = 1
@@ -650,7 +725,7 @@ func kare(dt: float, tt: float) -> void:
 		elif q.ch:
 			vx = dx / d
 			vz = dz / d
-			sp = q.spd * lerpf(1.0, 1.4, nt)
+			sp = q.spd * lerpf(1.0, 1.4, nt) * (1.07 if Oturum.gercekci() else 1.0)
 			if d > 1.2 and (o.bolge == "inis" or q.has("dalgaz") or q.get("dolan", 0.0) > 0.0):   # engelin etrafından dolaş
 				q["dolan"] = float(q.get("dolan", 0.0)) - dt
 				_yol_iste = true
@@ -695,8 +770,13 @@ func kare(dt: float, tt: float) -> void:
 			q.side_t -= dt
 			vx = cos(q.side_a)
 			vz = sin(q.side_a)
-		if q.hit > 0.0 or d < 0.6:
+		if q.ch and q.get("tur", "") == "ciglik":
+			_ciglik(q, dt, d)
+		if q.get("tur", "") == "kiran":
+			_kiran(q, dt, d)
+		if (q.hit > 0.0 and q.get("tur", "") != "kiran") or d < 0.6 or q.get("dur", 0.0) > 0.0:
 			sp = 0.0
+		q["dur"] = maxf(0.0, float(q.get("dur", 0.0)) - dt)
 		var st: float = sp * dt
 		var yurudu := false
 		if st > 0.0:
@@ -733,14 +813,18 @@ func kare(dt: float, tt: float) -> void:
 			if q.ai == "hostile" and not q.gun and d < 0.8 and q.cd <= 0.0 and q.hit <= 0.0 and not Oturum.gorunmez:
 				q.cd = 0.9
 				o.hasar_al(float(q.dmg))
-		elif d < 0.8 and q.cd <= 0.0 and (q.hit <= 0.0 or q.get("tur", "") == "zirhli") and not Oturum.gorunmez:
+		elif d < 0.8 and q.cd <= 0.0 and q.get("tur", "") != "kiran" and (q.hit <= 0.0 or _agir(q)) and not Oturum.gorunmez:
 			q.cd = 1.1
-			o.hasar_al((float(TUR[q.get("tur", "normal")][2]) + (zorluk() - 1) * 1.5) * (1.25 if Oturum.gercekci() else 1.0))
+			o.hasar_al((float(TUR[q.get("tur", "normal")][2]) + (zorluk() - 1) * 1.5) * (1.35 if Oturum.gercekci() else 1.0))
 			if q.get("tur", "") == "zehir" and not Oturum.god:
 				o.zehir = maxf(o.zehir, 6.0)
 			Ses.cal("hit", 0.5)
 		# görünüm
 		var k: Node3D = q.node
+		if d > 23.0:   # ekranın çok dışında: çizme, poz hesaplama
+			k.visible = false
+			continue
+		k.visible = true
 		k.position = Vector3(q.x, 0, q.z)
 		k.yaw = atan2(q.fx, q.fz)
 		k.walk = q.walk
@@ -772,7 +856,9 @@ func kare(dt: float, tt: float) -> void:
 		if k.lunge > 0.0 and not q.has("insan"):
 			k.position += Vector3(q.fx, 0, q.fz).normalized() * 0.22 * k.lunge
 		k.poz()
-		if q.hit > 0.0 and q.get("tur", "") != "zirhli":   # darbe: gövde geriye savrulur
+		if k.surun:
+			k.transform = _yat(k, 1.0)
+		elif q.hit > 0.0 and not _agir(q):   # darbe: gövde geriye savrulur
 			var sv2 := sin(clampf(q.hit / 0.2, 0.0, 1.0) * PI)
 			k.transform = Transform3D(Basis(Vector3(-q.fz, 0, q.fx).normalized(), 0.34 * sv2) * k.transform.basis, k.transform.origin + Vector3(-q.fx, 0, -q.fz) * 0.06 * sv2)
 		q.golge.position = Vector3(q.x, 0, q.z)
