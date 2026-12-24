@@ -4,5 +4,7 @@
 - [ ] Sürü bölümü (Kurtbeli Gişeleri): oyunda, kullanıcı bakacak
 - [ ] Ana Merkez: 7. Koğuş kuru kalır (su altındaki yedinci vananın karşılığı)
 - [x] Tekne batışı ve su altını hikâyeye bağlama (Tarkan Kaptan, hapishane kapısı)
-- [ ] Burgaz adası görevleri: ada keşfi, Aya Yani Kilisesi, Ana Merkez'e iniş
+- [ ] Burgaz Adası (yeni harita): kullanıcı ufak tefek değişiklikler yapacak
+- [ ] Burgaz görevleri (iskeleden kurnaya): oyunda, kullanıcı bakacak
+- [ ] Aya Yani'nin altındaki sarnıç ve Ana Merkez'e iniş: önce harita resmi
 - [ ] iPhone'da baştan sona deneme (kullanıcı yapacak)

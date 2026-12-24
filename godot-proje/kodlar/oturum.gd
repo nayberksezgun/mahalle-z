@@ -168,7 +168,7 @@ func tam_ekran(ac: bool) -> void:
 
 # ---- bölgeler (haritadaki 4x4 ızgara; her bölge ayrı pakette, gerektiğinde indirilir) ----
 const BOLGELER := {5: ["burgaz", 192], 9: ["hapishane", 172], 0: ["sisli_koru", 174], 1: ["kurt_deresi", 180], 2: ["fabrika", 148], 3: ["panematikos", 128], 10: ["belediye", 160], 12: ["yesilkoy", 136], 4: ["karanlik_koru", 182], 6: ["sessiz_vadi", 136], 7: ["korkuteli", 176], 8: ["camlibel", 144], 11: ["yaban_tepe", 156], 13: ["degirmendere", 172], 14: ["sarikaya", 146], 15: ["sarnic", 164]}
-const PCK_SURUM := "14"
+const PCK_SURUM := "15"
 var bolge_ad := ""          # devam ederken / geçişte açılacak bölge ("" = Sessiz Vadi)
 var _pck_yuklu := {}
 var arac_gelis := false      # kamyonetle yeni gelindi
@@ -177,7 +177,7 @@ var indirme: HTTPRequest    # süren bölge indirmesi (yüzde göstermek için)
 
 ## Bölge paketi yüklü mü? (Sessiz Vadi ana pakette)
 func bolge_hazir(ad: String) -> bool:
-	return ad == "sessiz_vadi" or ad == "inis" or (ad == "kurtbeli" and FileAccess.file_exists("res://veri/kurtbeli.json")) or _pck_yuklu.has(ad) or (ResourceLoader.exists("res://varliklar/" + ad + "_1.glb") and OS.get_environment("MZ_PCKTEST") == "")
+	return ad == "sessiz_vadi" or ad == "inis" or (ad in ["kurtbeli", "burgaz"] and FileAccess.file_exists("res://veri/%s.json" % ad)) or _pck_yuklu.has(ad) or (ResourceLoader.exists("res://varliklar/" + ad + "_1.glb") and OS.get_environment("MZ_PCKTEST") == "")
 
 
 ## Bölge paketini indirip yükler. Başarılıysa true.

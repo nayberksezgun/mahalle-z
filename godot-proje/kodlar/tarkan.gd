@@ -4,7 +4,7 @@ extends RefCounted
 const GEREK := {"odun": 8, "kumas": 4, "civi": 10}
 const AD := "TARKAN KAPTAN"
 const YER := Vector2(89.5, 122.6)       # hapishane kapısı
-const ADA := Vector2(154.5, 88.6)       # Burgaz rıhtımı
+const ADA := Vector2(160.9, 86.4)       # Burgaz rıhtımı
 
 
 static func _acik(o: Node3D) -> bool:

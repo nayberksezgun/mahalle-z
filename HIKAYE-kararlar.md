@@ -165,3 +165,9 @@ Kullanıcı bu değişiklikleri toplu onayladı. Ayrıntı: `HIKAYE-parseller.md
 - Dosyalar: kodlar/suru.gd, shaderlar/suru.gdshader, varliklar/gecit.glb, veri/kurtbeli*, uretim-araclari/{gecit_model,kurtbeli_harita}.py. `suru_pisir.gd`+`suru_azalt.py` (kalabalık kareleri), `kurtbeli_boya.py` (Niyazi, Perihan).
 - Bağlantı: Fabrika bitince Hapishane seçilince ilk seferde Kurtbeli'ye gelinir (`arac.gd`), paket `kurtbeli.pck` (preset B_kurtbeli). Durum `_bayrak.krt` 0-8, `krt_bitti`. Hapishaneye önceden girmiş kayıtlar bölümü görmez.
 - Harita düzenleyici (`duzen/`): resimler `uretim-araclari/duzen/hepsi.sh` ile yenilenir; Kurtbeli'de yapı, araba ve ceset de taşınır (`ek` listesi; kaydedilen dosyada l = yer/araba/ceset, i = `veri/kurtbeli.json` sırası).
+
+## Yeni Burgaz Adası (24.12.2026, kullanıcı onayladı, kodda)
+- Gerçek adadan (OpenStreetMap: `uretim-araclari/burgazada_osm.json`), 192x192. Su Sporları Kulübü + havuz ve Bayrak Tepe kullanıcının şartı. Kullanıcı sonra ufak değişiklikler yapacak (to do).
+- Üretim: `ada_plan.py` (küçültme) > `ada_harita.py` (veri/burgaz*, zemin, lambalar, ot, çalı) ; `ada_model.py` > `nesne_hafiflet.py 30` > `varliklar/ada.glb`; sonra `golge_uret.py`. Kod: `ada.gd`, `ada_gorev.gd`. Paket `burgaz.pck` (B_burgaz), `PCK_SURUM` 15. Eski ada kayıtları `ada2` bayrağıyla sıfırlanır.
+- Görevler (`_bayrak.ada` 0-7): iskeleyi temizle > pano, posta kutusu, şadırvan > üç sıcak ızgara > Aya Yani çevresi > kulüpten halat > çan, 40 sn dayan > kurna açıldı. Sıradaki: sarnıç kapısı (şifre 4719) ve Ana Merkez.
+- Deniz suyu artık içilmiyor (KİRLİ SU İÇ yalnız gölet ve nehirde).

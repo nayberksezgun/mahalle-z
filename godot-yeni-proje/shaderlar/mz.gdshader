@@ -215,6 +215,20 @@ vec3 zemin_boya(vec3 b, vec3 vc, vec3 w) {
 	return c * isik * tint;
 }
 
+// Açık deniz: kıyıda turkuaz, uzakta lacivert; dalga ışıltısı ve kıyı köpüğü. d: 0 kıyı, 1 açık
+vec3 acik_deniz(float d, vec2 w) {
+	vec2 q = floor(w * 10.0) / 10.0;
+	float g = hsh(q * 10.0);
+	float k = clamp(d + (vno(q * 0.35 + TIME * 0.04) - 0.5) * 0.16, 0.0, 1.0);
+	k = floor(k * 9.0 + (g - 0.5) * 0.5) / 9.0;
+	vec3 c = mix(vec3(0.26, 0.58, 0.60), vec3(0.075, 0.27, 0.40), smoothstep(0.0, 0.85, k));
+	if (vno(q * vec2(0.8, 2.6) + vec2(TIME * 0.30, 0.0)) > 0.80 && g > 0.5) c *= 1.30;
+	float f = 0.055 + 0.035 * sin(TIME * 0.9 + vno(q * 0.25) * 9.0);
+	if (d < f && g > 0.22) c = vec3(0.84, 0.92, 0.90);
+	else if (d < f + 0.05 && g > 0.62) c = vec3(0.62, 0.82, 0.82);
+	return c * (0.96 + 0.06 * g);
+}
+
 // Bina içi desenleri
 vec3 ic_desen(vec3 w0, vec3 n) {
 	vec3 w = w0 - mz_kok;
@@ -361,6 +375,7 @@ void fragment() {
 		lit += mz_fenc * fa * (0.45 + 0.55 * max(dot(n, normalize(vec3(-fv.x, 1.3, -fv.y))), 0.0));
 	}
 	vec3 vc = COLOR.rgb;
+	if (mz_zemin > 2.5) vc = texture(atlas, UV).rgb;   // ada: köşe rengi yerine zemin planı
 	vec3 base = vc * tint;
 	if (sal > 0.0) base = vc.g > vc.r * 1.1 ? clamp(vec3(vc.r + vc.g * (tint.r - 1.0), vc.g * tint.g, vc.b + vc.g * (tint.b - 1.0) * 0.5), vec3(0.01), vec3(1.0)) : vc;   // bölgenin yaprak tonu, gövde değişmez
 	float su = 0.0;
@@ -371,7 +386,8 @@ void fragment() {
 	}
 	if (mz_zemin > 0.5) {
 		if (n.y > 0.9 && (use_tex ? wpos.y < 0.004 : (mz_zemin > 1.5 && wpos.y < 0.011))) {
-			base = zemin_boya(base, vc, wpos);
+			if (mz_zemin > 2.5 && vc.b > 0.9) base = acik_deniz(vc.g, wpos.xz);
+			else base = zemin_boya(base, vc, wpos);
 			if (mz_hava.x > 0.01) {   // ıslak zemin ve su birikintisi
 				vec2 q = floor(wpos.xz * 10.0) / 10.0;
 				float sert = smoothstep(0.09, 0.03, max(max(vc.r, vc.g), vc.b) - min(min(vc.r, vc.g), vc.b));   // asfalt ve taş

@@ -321,6 +321,12 @@ const TESTLER := [
 		["g272", "Kurtbeli: hızlı yürüyünce, vurunca, sürü durduğunda kıpırdayınca ŞÜPHE artıyor; su birikintisi kokuyu alıyor"],
 		["g273", "Kurtbeli: iki tır ve ambulans sığınak, yakalanınca son sığınaktan devam; oyunu kapatıp açınca da öyle"],
 		["g274", "Kurtbeli: Perihan ilacı alıp anahtar veriyor, siren çalınca sürü doğudaki gedikten akıp gidiyor, kamyonet Hapishane’ye gidiyor"],
+		["g275", "Burgaz Adası baştan çizildi: gerçek kıyı ve sokaklar, 108 girilebilen bina, Su Sporları Kulübü’nün havuzu, Bayrak Tepe, Aya Yani, iskele"],
+		["g276", "Burgaz: eski kayıtla adadayken açınca denizde ya da duvarda kalmıyorsun, rıhtımda başlıyorsun"],
+		["g277", "Burgaz görevleri: iskeleyi temizle, muhtarlık panosu + posta kutusu + şadırvan notları (“Burgaz: görev baştan” düğmesi)"],
+		["g278", "Burgaz: bahçelerde buhar çıkan üç ızgara, sonra kilisenin çevresindeki zombiler"],
+		["g279", "Burgaz: kulüpten halat, kulenin dibinden çan; çan çalınca zombiler geliyor, 40 saniye dayanınca kurna açılıyor"],
+		["g280", "Deniz kenarında artık KİRLİ SU İÇ çıkmıyor (gölet ve nehirde duruyor)"],
 		["g180", "Köprü bitince yanında artık boşuna BAK çıkmıyor; yatakta UYU, sandıkta AÇ, tezgâhta ÜRET yazıyor"],
 		["g181", "Tezgâhta silah, alet, zırh ve çanta yaparken karakter masaya geçip çekiçle dövüyor, bitince müziksiz, sessizce alıyor"],
 		["g182", "Üretim sırasında yürüyünce ya da hasar alınca iş yarım kalıyor, malzeme eksilmiyor"],
@@ -637,6 +643,13 @@ func _test_ciz() -> void:
 				if kb2[1] == 6:
 					o._bayrak["krtK"] = 1
 				o._bolgeye_git("kurtbeli", kb2[2], kb2[3], 0.0, -1.0, false))
+		for kb3 in [["Burgaz: görev baştan", 0, 149.9, 86.0], ["Burgaz: kilise", 3, 128.4, 99.0], ["Burgaz: çan", 5, 125.6, 96.0]]:
+			_dugme(g, kb3[0], func() -> void:
+				for kb in ["ada", "ada_pano", "ada_posta", "ada_sadirvan", "ada_izgara0", "ada_izgara1", "ada_izgara2"]:
+					o._bayrak.erase(kb)
+				o._bayrak["su_bitti"] = 1
+				o._bayrak["ada"] = kb3[1]
+				o._bolgeye_git("burgaz", kb3[2], kb3[3], 0.0, -1.0, false))
 		_dugme(g, "Tarkan’a git", func() -> void:   # hapishane bitmiş gibi
 			for i in 8:
 				o.gorev["hapishane:kemal" + ("" if i == 0 else ".%d" % i)] = 2

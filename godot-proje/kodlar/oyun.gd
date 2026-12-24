@@ -110,6 +110,9 @@ var inis_yon: Node
 var bina_yon: Node
 var susler_yon: Node
 var suru_yon: Node3D
+var ada_yon: Node3D          # Burgaz görevleri
+var kilit := false           # ara sahne: oyuncu yürüyemez
+var kam_hedef := Vector2.INF # ara sahne: kameranın baktığı yer
 var buyume_yon: Node     # kampın büyümesi
 var sehir_yon: Node      # Sessiz Vadi'nin büyüyen şehri
 var yeni_bina_yon: Node  # karakol, eczane, okul, benzinlik
@@ -289,6 +292,13 @@ func _ready() -> void:
 	cit_yon.kur(self)
 	if bolge == "hapishane" or bolge.begins_with("hapis_"):
 		HAPIS.kur(self)
+	if bolge == "burgaz":
+		var ada: Node3D = preload("res://kodlar/ada.gd").new()
+		add_child(ada)
+		ada.kur(self)
+		ada_yon = preload("res://kodlar/ada_gorev.gd").new()
+		add_child(ada_yon)
+		ada_yon.kur(self)
 	if bolge == "kurtbeli":
 		suru_yon = preload("res://kodlar/suru.gd").new()
 		add_child(suru_yon)
@@ -1338,6 +1348,9 @@ func _dunya_kur() -> void:
 	if bolge == "kurtbeli":
 		preload("res://kodlar/suru.gd").zemin(self)
 		return
+	if bolge == "burgaz":
+		preload("res://kodlar/ada.gd").zemin(self)
+		return
 	if bolge == "ogretici":
 		if OGR_GOR.yeni_mi():
 			OGR_GOR.zemin(self)
@@ -2292,7 +2305,7 @@ func ana_gorev() -> Dictionary:
 		"kurtbeli":
 			return suru_yon.gorev() if suru_yon != null else {}
 		"burgaz":
-			return {"t": "Burgaz Adası", "h": "Ana Merkez’in girişi Aya Yani Kilisesi’nin altında. Adayı gez. (Devamı yakında)"}
+			return ada_yon.gorev() if ada_yon != null else {}
 		"fabrika":
 			if not kk.call("u1"):
 				return {"t": "Fabrika: işe yarar mısın?", "h": "Reis Bora’yla konuş. Sınavı geç: yakıt, depo, gece savunması."}
@@ -2818,7 +2831,7 @@ func kaydet() -> void:
 		"qs": canta_ui.qs_kayit(), "qsg": canta_ui.qs_gordu.keys(),
 	}
 	var bs: Dictionary = Oturum.kayit_oku().get("b", {})
-	bs[bolge] = {"dugum": dg, "alinan": es0, "birakilan": yeni, "yagma": yagma_yon.durum(), "insa": insa_yon.durum(), "harita": harita_yon.durum(), "olu": zombi_yon.olu, "y2": 1}
+	bs[bolge] = {"dugum": dg, "alinan": es0, "birakilan": yeni, "yagma": yagma_yon.durum(), "insa": insa_yon.durum(), "harita": harita_yon.durum(), "olu": zombi_yon.olu, "y2": 1, "ada2": 1}
 	d["b"] = bs
 	d["gezilen"] = harita_yon.gezilen
 	var f := FileAccess.open(Oturum.KAYIT, FileAccess.WRITE)
@@ -2889,6 +2902,20 @@ func _kayit_uygula() -> void:
 		rb = d   # eski kayıt biçimi
 	if bolge == "sessiz_vadi" and not rb.is_empty() and not rb.has("y2"):
 		rb = _nehir_goc(rb, str(d.get("bolge", "sessiz_vadi")) == "sessiz_vadi")
+	if bolge == "burgaz" and not rb.has("ada2"):   # ada yeniden çizildi: eski haritanın kesilen ağaçları, yapıları geçersiz
+		if not rb.is_empty() and (not bos_mu(px, pz, 0.3) or denizde(px, pz)):
+			px = float(veri.start.x)
+			pz = float(veri.start.z)
+			cam_x = px
+			cam_z = pz
+		rb = {"ada2": 1}
+		if _bayrak.get("ev") is Dictionary and str(_bayrak.ev.get("b", "")) == "burgaz":
+			_bayrak.erase("ev")
+		var od2 = _bayrak.get("olum")
+		if od2 is Dictionary and str(od2.get("b", "")) == "burgaz":
+			for q in [["x", "ax"], ["z", "az"]]:
+				od2[q[0]] = float(veri.start[q[0]])
+				od2[q[1]] = float(veri.start[q[0]])
 	zombi_yon.olu = {}
 	var oluk: Dictionary = rb.get("olu", {})
 	for kk in oluk:
@@ -3724,7 +3751,7 @@ func en_yakin_etkilesim():
 			var rod_var: bool = int(ALETLER[alet().id].get("rod", 0)) > 0
 			if not rod_var or int(envanter.get("bosKonserve", 0)) > 0:
 				var sw: Dictionary = balik_yon.su_yakin()
-				if not sw.is_empty():
+				if not sw.is_empty() and str(sw.get("kind", "")) != "sea":   # deniz suyu içilmez
 					ad.append([minf(1.0, uz.call(sw.x, sw.z)), {"su": sw, "x": float(sw.x), "z": float(sw.z), "kind": "su"}])
 		for q in ix_liste:
 			var dq: float = uz.call(q.x, q.z)
@@ -4279,7 +4306,7 @@ func _baslangic_duzelt() -> void:
 func ana_hedef() -> Vector2:
 	if bolge != "sessiz_vadi":
 		var yg := ana_gorev()
-		if yg.has("p") and bolge in ["hapishane", "kurtbeli"]:
+		if yg.has("p") and bolge in ["hapishane", "kurtbeli", "burgaz"]:
 			return Vector2(yg.p[0], yg.p[1])
 		return arac_yon.hedef() if arac_yon != null and arac_yon.var_mi and str(yg.get("t", "")).ends_with("bölgesine git") else Vector2.INF
 	if int(_bayrak.get("murF", 0)) == 0:
@@ -4575,7 +4602,7 @@ func adaya_gec() -> void:
 	if _bayrak.has("su_bitti"):
 		sabah_ol()
 		xp_ekle(600)
-		_bolgeye_git("burgaz", 154.5, 88.6, 1.0, 0.0, false)
+		_bolgeye_git("burgaz", 160.9, 86.4, 1.0, 0.0, false)
 	else:
 		ipucu("Tarkan Kaptan kapıda bekliyor. Hazır olunca kaldığın yerden dal.")
 
@@ -4618,7 +4645,7 @@ func _tekne_kullan(b: Dictionary) -> void:
 		_gecis = false
 		return
 	var bx := 160.9
-	var bz := 87.0
+	var bz := 86.0
 	if hedef == "sessiz_vadi":
 		var vj = JSON.parse_string(FileAccess.get_file_as_string("res://veri/sessiz_vadi.json"))
 		for q in vj.boats:
@@ -4837,7 +4864,7 @@ func _process(delta: float) -> void:
 	if heli_sahne != null and heli_sahne.kilitli():
 		mx = 0.0
 		mz = 0.0
-	if suru_yon != null and suru_yon.kilit:
+	if kilit or (suru_yon != null and suru_yon.kilit):
 		mx = 0.0
 		mz = 0.0
 	if uretim_yon.aktif():
@@ -5004,7 +5031,7 @@ func _process(delta: float) -> void:
 		liste.clear()
 	if not ic and not olu and not balik_yon.on and not bolge.begins_with("hapis_") and (int(ALETLER[alet().id].get("rod", 0)) <= 0 or int(envanter.get("bosKonserve", 0)) > 0):
 		var sw2: Dictionary = balik_yon.su_yakin()
-		if not sw2.is_empty():
+		if not sw2.is_empty() and str(sw2.get("kind", "")) != "sea":
 			liste.append(["KUTUYA DOLDUR" if int(envanter.get("bosKonserve", 0)) > 0 else "KİRLİ SU İÇ", Vector3(float(sw2.x), 0.5, float(sw2.z))])
 	if not ic and not olu and bina_yon != null:
 		var bn2 = bina_yon.en_yakin()
@@ -5035,6 +5062,9 @@ func _kare_son(dt: float, tt: float) -> void:
 	var k := 1.0 - pow(0.002, dt)
 	kamera_kay = kamera_kay.lerp(insa_yon.is_yon.kadraj() if insa_yon != null else Vector2.ZERO, 1.0 - exp(-dt * 3.0))
 	var kh := Vector2(px, pz) + kamera_kay
+	if kam_hedef != Vector2.INF:
+		kh = kam_hedef
+		k *= 0.35
 	if suru_yon != null and suru_yon.kam != Vector2.INF:
 		kh = suru_yon.kam
 		k *= 0.35

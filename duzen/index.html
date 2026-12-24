@@ -30,7 +30,7 @@ const TUR={tree:["Ağaç","#2f9e44","nodes","tree","tree_8"],dead:["Kuru ağaç"
 dal:["Dal","#d9a066","pickups","dal","pickDal_0"],tas:["Taş","#ffffff","pickups","tas","pickTas"],mantar:["Mantar","#ff6b6b","pickups","mantar","pickMantar_0"],zmantar:["Zehirli mantar","#e64980","pickups","zmantar","pickMantar_1"],bosKonserve:["Kutu","#74c0fc","pickups","bosKonserve","pickKutu"],
 sign:["Tabela","#ffd43b","signs","sign","signA"],
 yer:["Yapı, eşya","#cfd8dc","yer","yer","",1],araba:["Araba","#4dabf7","araba","araba","araba",1],ceset:["Ceset","#ff8787","ceset","ceset","ceset",1]};   // son sayı 1: yalnız bu türün olduğu haritalarda eklenir
-const AD={gcTesis:"Dinlenme tesisi",yb_benzinlik:"Benzinlik",gcJen:"Jeneratör",gcCay:"Çay ocağı",gcKapi:"Tel kapı",gcIstinat0:"Duvar",gcIstinat1:"Duvar",gcGise0:"Gişe",gcGise1:"Perihan’ın gişesi",gcGise2:"Gişe",gcKanopi:"Gişe çatısı",gcTir0:"Kırmızı tır",gcTir1:"Mavi tır",gcAmb:"Ambulans",gcKule:"Siren kulesi",gcUst:"Üst geçit",gcGantri:"Yön tabelası",gcLamba:"Lamba",gcJersey0:"Beton bariyer",gcJersey1:"Beton bariyer",sh_otobus:"Otobüs",sh_cadir:"Çadır",bench:"Masa"};
+const AD={adYani:"Aya Yani Kilisesi",adKulup:"Su Sporları Kulübü",adHavuz:"Havuz",adBayrak:"Bayrak Tepe",adManastir:"Manastır",adIskele:"Vapur iskelesi",adSait:"Sait Faik’in evi",sh_cami:"Cami",adKalpazan:"Kalpazankaya",adPano:"Muhtarlık panosu",adPosta:"Posta kutusu",adSadirvan:"Şadırvan",adIzgara:"Izgara",adKosk0:"Köşk",adKosk1:"Yıkık köşk",adKosk2:"Köşk",adKule0:"Kuleli köşk",adKule1:"Kuleli köşk",adSira0:"Sokak evi",adSira1:"Sokak evi",adSira2:"Sokak evi",adBahce0:"Bahçeli ev",adBahce1:"Bahçeli ev",adLokanta0:"Lokanta",adLokanta1:"Lokanta",adLokanta2:"Lokanta",adKaya0:"Kaya",adKaya1:"Kaya",adKaya2:"Kaya",adSandal0:"Sandal",adSandal1:"Sandal",adSandal2:"Sandal",adYelkenli:"Yelkenli",adBank:"Bank",adBisiklet:"Bisiklet",adDuvar:"Bahçe duvarı",adDuvarC:"Begonvilli duvar",adKasa:"Kasa",adKonteyner:"Çöp konteyneri",adMasa:"Masa",adSezlong:"Şezlong",gcTesis:"Dinlenme tesisi",yb_benzinlik:"Benzinlik",gcJen:"Jeneratör",gcCay:"Çay ocağı",gcKapi:"Tel kapı",gcIstinat0:"Duvar",gcIstinat1:"Duvar",gcGise0:"Gişe",gcGise1:"Perihan’ın gişesi",gcGise2:"Gişe",gcKanopi:"Gişe çatısı",gcTir0:"Kırmızı tır",gcTir1:"Mavi tır",gcAmb:"Ambulans",gcKule:"Siren kulesi",gcUst:"Üst geçit",gcGantri:"Yön tabelası",gcLamba:"Lamba",gcJersey0:"Beton bariyer",gcJersey1:"Beton bariyer",sh_otobus:"Otobüs",sh_cadir:"Çadır",bench:"Masa"};
 const $=id=>document.getElementById(id), c=$("c"), g=c.getContext("2d");
 let ad="sessiz_vadi",veri,img=new Image(),nes=[],gecmis=[],mod="bak",ekle="tree",sec=null,z=1,ox=0,oy=0,yuk=0;
 const anahtar=()=>"mzduzen_"+ad;
@@ -42,8 +42,8 @@ function kur(){ // özgün nesneler
   return l}
 async function yukle(a){
   const s=++yuk;ad=a;$("durum").textContent="Yükleniyor…";
-  const v=await (await fetch(a+".json?v=0223",{cache:"no-cache"})).json();
-  const im=new Image();im.src=a+".jpg?v=0223";await im.decode();
+  const v=await (await fetch(a+".json?v=0224",{cache:"no-cache"})).json();
+  const im=new Image();im.src=a+".jpg?v=0224";await im.decode();
   if(s!==yuk)return;
   veri=v;img=im;gecmis=[];sec=null;nes=kur();if(TUR[ekle][5]&&!(v.ek||[]).some(a=>a[0]===ekle))ekle="tree";
   try{const k=JSON.parse(localStorage.getItem(anahtar()));if(Array.isArray(k))nes=k}catch(e){}

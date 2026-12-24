@@ -5,7 +5,7 @@ extends Node
 const PX := 4            # ışık haritası: piksel/metre
 const PAY := 8           # haritanın dışına taşan pay (gölgelendiricideki 8.0 ve 16.0 ile aynı)
 const YAR := 5.4         # ışık yarıçapı
-const UC := [Vector3(0, 3.12, 0.80), Vector3.ZERO, Vector3(0, 2.27, 0.55), Vector3.ZERO]   # ampulün yeri (modele göre)
+const UC := [Vector3(0, 3.12, 0.80), Vector3.ZERO, Vector3(0, 2.27, 0.55), Vector3.ZERO, Vector3(0, 3.28, 0.0)]   # ampulün yeri (modele göre)
 
 var o: Node3D
 var liste: Array = []    # {x, z, m, i, uc}
@@ -30,7 +30,7 @@ func kur(oyun: Node3D) -> void:
 		if not o.bos_mu(l[0], l[1], 0.45):   # oyuncunun yapısı ya da çit gelmiş: lamba koyma
 			continue
 		var t := Transform3D(Basis(Vector3.UP, l[2]), Vector3(l[0], 0, l[1]))
-		o._gruba(gr, "lamba_%d" % int(l[3]), t, Color.WHITE)
+		o._gruba(gr, "adLamba" if int(l[3]) == 4 else "lamba_%d" % int(l[3]), t, Color.WHITE)
 		o.engel[floori(l[1] * 2.0) * o.R2 + floori(l[0] * 2.0)] = 1
 		liste.append({"x": float(l[0]), "z": float(l[1]), "m": int(l[3]), "i": int(l[4]), "uc": t * (UC[int(l[3])] as Vector3), "t": t})
 	if o.bolge == "sessiz_vadi":   # köprünün iki ucundaki asılı fenerler

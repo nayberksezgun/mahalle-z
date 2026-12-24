@@ -33,6 +33,7 @@ func _process(d: float) -> bool:
 			for q in l:
 				if q.has("node"): q.node.visible = false
 				if q.has("golge"): q.golge.visible = false
+		for zz in o.zombi_yon.liste: zz.node.visible = false
 		if o.get("suru_yon") != null:
 			o.suru_yon.visible = false
 		if o.kopek_yon != null and o.kopek_yon.get("k") is Node3D:

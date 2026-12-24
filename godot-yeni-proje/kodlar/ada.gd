@@ -1,0 +1,92 @@
+extends Node3D
+## Yeni Burgaz Adası: zemin planı, deniz, tepeler, binalar. Veri: uretim-araclari/ada_harita.py (gerçek plan © OpenStreetMap)
+const MZ := preload("res://shaderlar/mz.gdshader")
+const K := 24.0
+var o: Node3D
+
+
+static func zemin(o: Node3D) -> void:
+	var n := float(o.veri.N)
+	var m := ShaderMaterial.new()
+	m.shader = MZ
+	m.set_shader_parameter("atlas", load("res://varliklar/ada_zemin.png"))
+	m.set_shader_parameter("mz_zemin", 3.0)
+	var pm := PlaneMesh.new()
+	pm.size = Vector2(n + K * 2.0, n + K * 2.0)
+	var mi := MeshInstance3D.new()
+	mi.mesh = pm
+	mi.material_override = m
+	mi.position = Vector3(n / 2.0, 0, n / 2.0)
+	o.add_child(mi)
+	_tepeler(o, int(n))
+
+
+## Ormandaki basamaklı yükselti: 16 birimlik parçalar, görünmeyen çizilmez
+static func _tepeler(o: Node3D, n: int) -> void:
+	var h := FileAccess.get_file_as_bytes("res://veri/%s_yukselti.bin" % o.bolge)
+	var al := func(i: int, j: int) -> float: return h[j * n + i] * 0.5 if i >= 0 and j >= 0 and i < n and j < n else 0.0
+	var mt := ShaderMaterial.new()
+	mt.shader = MZ
+	mt.set_shader_parameter("mz_nokta", 0.24)
+	var otl := [Color(0.225, 0.292, 0.135), Color(0.205, 0.270, 0.125), Color(0.262, 0.312, 0.155), Color(0.320, 0.300, 0.175)]
+	var r := RandomNumberGenerator.new()
+	r.seed = 12
+	for bj in range(0, n, 16):
+		for bi in range(0, n, 16):
+			var st := SurfaceTool.new()
+			st.begin(Mesh.PRIMITIVE_TRIANGLES)
+			var say := 0
+			for j in range(bj, mini(n, bj + 16)):
+				for i in range(bi, mini(n, bi + 16)):
+					var y: float = al.call(i, j)
+					if y <= 0.0:
+						continue
+					say += 1
+					for a in 2:
+						for b in 2:
+							st.set_normal(Vector3.UP)
+							st.set_color(otl[clampi(int(1.5 + 1.6 * sin(i * 0.31 + j * 0.23) + r.randf_range(-0.8, 0.8)), 0, 3)] * r.randf_range(0.95, 1.05))
+							for q in [Vector2(0, 0), Vector2(0, 1), Vector2(1, 0), Vector2(1, 0), Vector2(0, 1), Vector2(1, 1)]:
+								st.add_vertex(Vector3(i + (a + q.x) * 0.5, y, j + (b + q.y) * 0.5))
+					for d in [Vector2i(1, 0), Vector2i(-1, 0), Vector2i(0, 1)]:
+						var k: float = al.call(i + d.x, j + d.y)
+						var t := y
+						while t > k + 0.01:
+							var alt := maxf(t - 0.25, k)
+							st.set_normal(Vector3(d.x, 0, d.y))
+							st.set_color((Color(0.235, 0.225, 0.135) if t == y else Color(0.420, 0.345, 0.265).lerp(Color(0.315, 0.260, 0.205), 0.5 + 0.5 * sin(t * 5.0 + i * 0.5 + j * 0.4))) * r.randf_range(0.90, 1.08))
+							var p0 := Vector3(i, 0, j + 1) if d.y == 1 else Vector3(i + (1 if d.x == 1 else 0), 0, j)
+							var p1 := p0 + (Vector3(1, 0, 0) if d.y == 1 else Vector3(0, 0, 1))
+							for q in [p0 + Vector3(0, alt, 0), p0 + Vector3(0, t, 0), p1 + Vector3(0, alt, 0), p1 + Vector3(0, alt, 0), p0 + Vector3(0, t, 0), p1 + Vector3(0, t, 0)]:
+								st.add_vertex(q)
+							t = alt
+			if say > 0:
+				var mi := MeshInstance3D.new()
+				mi.mesh = st.commit()
+				mi.material_override = mt
+				o.add_child(mi)
+
+
+func kur(oyun: Node3D) -> void:
+	o = oyun
+	for g in {"ada": "adHavuz", "sehir": "sh_cami"}:
+		if not Modeller.var_mi({"ada": "adHavuz", "sehir": "sh_cami"}[g]):
+			Modeller.glb_ekle("res://varliklar/%s.glb" % g)
+	for y in o.veri.yer:
+		var s: float = y[4]
+		var t := Transform3D(Basis(Vector3.UP, y[3]).scaled(Vector3(s, s, s)), Vector3(y[1], 0, y[2]))
+		var ad: String = y[0]
+		if ad in ["adSandal0", "adSandal1", "adSandal2", "adYelkenli"]:
+			t.origin.y = -0.12
+		var tn := Color(y[5][0], y[5][1], y[5][2]) if y.size() > 5 else Color.WHITE
+		var mi: MeshInstance3D = o._tek(ad, t, tn, 0.0, true)
+		if mi == null:
+			push_warning("model yok " + ad)
+			continue
+		Modeller.golge_ek(mi, ad)
+		if Modeller.var_mi(ad + "L"):
+			o._tek(ad + "L", t, Color.WHITE, 0.85, true)
+	var g2 := {}
+	for a in o.veri.yuk:   # tepelerdeki ağaçlar
+		o._gruba(g2, a[0], Transform3D(Basis(Vector3.UP, a[3]).scaled(Vector3.ONE * a[4]), Vector3(a[1], a[5] - 0.03, a[2])), Color.WHITE)
+	o._gruplari_kur(g2)
