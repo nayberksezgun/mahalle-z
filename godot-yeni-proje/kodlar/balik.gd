@@ -174,7 +174,7 @@ func su_yakin() -> Dictionary:
 				var x2: float = o.px + cos(a3) * d2
 				var z2: float = o.pz + sin(a3) * d2
 				if o.denizde(x2, z2):
-					return {"kind": "sea", "x": x2, "z": z2}
+					return {"kind": "pond" if o.veri.has("tatli") else "sea", "start": false, "x": x2, "z": z2}
 			d2 += 0.6
 	return {}
 

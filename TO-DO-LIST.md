@@ -21,4 +21,4 @@
 - [x] Sessiz Vadi'nin güneyindeki kamp barakaları, kütük oturaklar ve devrik "ŞEHİR MERKEZİ" tabelası
 - [x] Hapishanenin iç odaları (A Blok, B Blok, mutfak, Müdür Katı, Atölye)
 - [x] Eldeki oltalar ve çivili tuzak (3 boyutlu model)
-- [ ] Hikâyede geçmeyen 10 yan bölgenin haritası ve tekneleri
+- [x] Hikâyede geçmeyen 10 yan bölgenin haritası ve tekneleri

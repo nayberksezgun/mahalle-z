@@ -304,6 +304,10 @@ func _ready() -> void:
 		var vdh: Node3D = preload("res://kodlar/vadi.gd").new()   # şelale, sabah pusu
 		add_child(vdh)
 		vdh.kur(self)
+	if bolge in Oturum.YAN:
+		var yna: Node3D = preload("res://kodlar/ada.gd").new()
+		add_child(yna)
+		yna.kur(self)
 	if bolge == "burgaz":
 		var ada: Node3D = preload("res://kodlar/ada.gd").new()
 		add_child(ada)
@@ -1395,7 +1399,7 @@ func _dunya_kur() -> void:
 	if bolge == "tesis":
 		preload("res://kodlar/tesis.gd").zemin(self)
 		return
-	if bolge in ["burgaz", "korkuteli", "fabrika", "panematikos"]:
+	if bolge in ["burgaz", "korkuteli", "fabrika", "panematikos"] or bolge in Oturum.YAN:
 		preload("res://kodlar/ada.gd").zemin(self)
 		return
 	if bolge in ["hapishane", "sessiz_vadi"]:
@@ -2870,7 +2874,7 @@ func kaydet() -> void:
 		"qs": canta_ui.qs_kayit(), "qsg": canta_ui.qs_gordu.keys(),
 	}
 	var bs: Dictionary = Oturum.kayit_oku().get("b", {})
-	bs[bolge] = {"dugum": dg, "alinan": es0, "birakilan": yeni, "yagma": yagma_yon.durum(), "insa": insa_yon.durum(), "harita": harita_yon.durum(), "olu": zombi_yon.olu, "y2": 1, "ada2": 1, "kas2": 1, "clk2": 1, "pan2": 1, "hps2": 1, "vd4": 1}
+	bs[bolge] = {"dugum": dg, "alinan": es0, "birakilan": yeni, "yagma": yagma_yon.durum(), "insa": insa_yon.durum(), "harita": harita_yon.durum(), "olu": zombi_yon.olu, "y2": 1, "ada2": 1, "kas2": 1, "clk2": 1, "pan2": 1, "hps2": 1, "yan2": 1, "vd4": 1}
 	d["b"] = bs
 	d["gezilen"] = harita_yon.gezilen
 	var f := FileAccess.open(Oturum.KAYIT, FileAccess.WRITE)
@@ -2943,13 +2947,13 @@ func _kayit_uygula() -> void:
 		rb = _nehir_goc(rb, str(d.get("bolge", "sessiz_vadi")) == "sessiz_vadi")
 	if bolge == "sessiz_vadi" and not rb.is_empty() and not rb.has("vd4"):   # vadi yeniden çizildi
 		rb = preload("res://kodlar/vadi.gd").goc(self, rb, str(d.get("bolge", "sessiz_vadi")) == "sessiz_vadi")
-	if (bolge == "burgaz" and not rb.has("ada2")) or (bolge == "korkuteli" and not rb.has("kas2")) or (bolge == "fabrika" and not rb.has("clk2")) or (bolge == "panematikos" and not rb.has("pan2")) or (bolge == "hapishane" and not rb.has("hps2")):   # ada ve kasaba yeniden çizildi: eski haritanın kesilen ağaçları, yapıları geçersiz
+	if (bolge == "burgaz" and not rb.has("ada2")) or (bolge == "korkuteli" and not rb.has("kas2")) or (bolge == "fabrika" and not rb.has("clk2")) or (bolge == "panematikos" and not rb.has("pan2")) or (bolge == "hapishane" and not rb.has("hps2")) or (bolge in Oturum.YAN and not rb.has("yan2")):   # ada ve kasaba yeniden çizildi: eski haritanın kesilen ağaçları, yapıları geçersiz
 		if not rb.is_empty() and (bolge in ["korkuteli", "fabrika", "panematikos"] and str(d.get("bolge", "")) == bolge or bolge == "hapishane" and not _bayrak.has("kemal") and not _bayrak.has("tar") or not bos_mu(px, pz, 0.3) or denizde(px, pz)):
 			px = float(veri.start.x)
 			pz = float(veri.start.z)
 			cam_x = px
 			cam_z = pz
-		rb = {"ada2": 1, "kas2": 1, "clk2": 1, "pan2": 1, "hps2": 1}
+		rb = {"ada2": 1, "kas2": 1, "clk2": 1, "pan2": 1, "hps2": 1, "yan2": 1}
 		if _bayrak.get("ev") is Dictionary and str(_bayrak.ev.get("b", "")) == bolge:
 			_bayrak.erase("ev")
 		var od2 = _bayrak.get("olum")
@@ -3794,7 +3798,7 @@ func en_yakin_etkilesim():
 			var rod_var: bool = int(ALETLER[alet().id].get("rod", 0)) > 0
 			if not rod_var or int(envanter.get("bosKonserve", 0)) > 0:
 				var sw: Dictionary = balik_yon.su_yakin()
-				if not sw.is_empty() and str(sw.get("kind", "")) != "sea":   # deniz suyu içilmez
+				if not sw.is_empty() and (str(sw.get("kind", "")) != "sea" or veri.has("tatli")):   # deniz suyu içilmez
 					ad.append([minf(1.0, uz.call(sw.x, sw.z)), {"su": sw, "x": float(sw.x), "z": float(sw.z), "kind": "su"}])
 		for q in ix_liste:
 			var dq: float = uz.call(q.x, q.z)
@@ -4400,11 +4404,11 @@ func ana_hedef() -> Vector2:
 
 func _serbest_yer() -> void:
 	var r := 0.5
-	while r < 6.0:
+	while r < 24.0:   # yamaçlı kenarlarda en yakın düzlük uzak olabilir
 		for a in 16:
 			var xx := px + cos(a * 0.39) * r
 			var zz := pz + sin(a * 0.39) * r
-			if bos_mu(xx, zz, 0.3):
+			if bos_mu(xx, zz, 0.3) and (r < 3.0 or _acik_alan(xx, zz)):
 				px = xx
 				pz = zz
 				cam_x = xx

@@ -7,8 +7,6 @@ const FH := 1.5
 const YENI := preload("res://kodlar/yeni_bina.gd")
 const DUVAR := 0.3
 
-## Şehir dışındaki araba sıralarının altındaki karayolu (eski haritada çizilmemişti)
-const YOL := {"belediye": [[0, 106.6, 131, 110.4], [0, 123.6, 131, 127.4]], "yesilkoy": [[0, 79.6, 113, 83.4], [0, 96.6, 113, 100.4]], "sisli_koru": [[0, 92.6, 76, 96.4]], "degirmendere": [[47.6, 33, 51.4, 97]], "sarikaya": [[87.6, 4, 91.4, 63]]}
 
 var o: Node3D
 var yikik: Array = []
@@ -51,12 +49,6 @@ func kur(oyun: Node3D) -> void:
 					var m: ShaderMaterial = q.get_surface_override_material(i)
 					m.set_shader_parameter("mz_sil", tx)
 					m.set_shader_parameter("mz_silN", float(n))
-					if YOL.has(o.bolge):
-						var yl := [Vector4.ZERO, Vector4.ZERO]
-						for yi in YOL[o.bolge].size():
-							var r: Array = YOL[o.bolge][yi]
-							yl[yi] = Vector4(r[0], r[1], r[2], r[3])
-						m.set_shader_parameter("mz_yol", yl)
 	_flat = KUTU.malzeme({"mz_nokta": 0.2}, true)
 	for b in d.y:
 		if YENI.yikik_mi(o.bolge, int(b.x), int(b.z)):

@@ -91,7 +91,7 @@ def bostan(s=0):
             x = -1.65 + n * .38
             if hs(q, n, s) < .18: continue
             if s == 0: v.box(x, .2, z, x + .3, .4, z + .3, OT(q + n, '#5f8a3a')); hs(n, q, 5) > .5 and v.box(x + .1, .4, z + .1, x + .2, .5, z + .2, '#9ac05a')
-            elif s == 1: v.box(x + .1, .2, z + .1, x + .2, 1.1, z + .2, '#8a6a44'); v.box(x, .4, z, x + .3, 1.0, z + .3, lambda i, j, k: None if hs(i, j, k, n) > .6 else hexc('#4c7a34') * (.8 + .3 * hs(i, j, k))); [v.box(x + .3 * hs(n, t), .5 + .4 * hs(n, t, 2), z + .25, x + .1 + .3 * hs(n, t), .62 + .4 * hs(n, t, 2), z + .35, '#c9402c') for t in range(2)]
+            elif s == 1: v.box(x + .1, .2, z + .1, x + .2, 1.1, z + .2, '#8a6a44'); v.box(x, .4, z, x + .3, 1.0, z + .3, lambda i, j, k: None if hs(i, j // 2, k, n) > .7 else hexc('#4c7a34') * (.8 + .3 * hs(i, j // 3, k))); [v.box(x + .3 * hs(n, t), .5 + .4 * hs(n, t, 2), z + .25, x + .1 + .3 * hs(n, t), .62 + .4 * hs(n, t, 2), z + .35, '#c9402c') for t in range(2)]
             else: v.box(x + .1, .2, z + .1, x + .2, 1.3 + .3 * hs(n, q), z + .2, '#7a9a4a'); v.box(x, .6, z + .1, x + .3, .7, z + .2, '#6a8a3a'); v.box(x + .1, .9, z + .15, x + .2, 1.2, z + .3, '#e0b84a')
     return v
 
@@ -103,12 +103,12 @@ def korkuluk():
 # ------------------------------------------------------------ karanlık koru
 def devagac(s=0):
     """yüzyıllık dev ağaç: kalın gövde, yılankavi kökler, kovuk"""
-    v = Voxel(.2); K = lambda i, j, k: hexc('#4c5a34' if hs(i // 2, j // 3, k // 2, s) > .84 else '#4a3626') * (.6 if (i + k + j // 5) % 4 == 0 else .82 + .3 * hs(i, j // 4, k, s)); H = 11 + s * 2
-    for j in range(int(H / .2)): y = j * .2; r = 1.25 - y * .055 + 1.1 * max(0, 1 - y / 1.6) ** 2; sil(v, .25 * math.sin(y * .5 + s), .2 * math.cos(y * .4), r, y, y + .2, K)
+    v = Voxel(.2); K = lambda i, j, k: hexc('#4c5a34' if hs(i // 2, j // 3, k // 2, s) > .84 else '#4a3626') * (.6 if (i + k + j // 5) % 4 == 0 else .82 + .3 * hs(i // 2, j // 6, k // 2, s)); H = 6 + s * .8
+    for j in range(int(H / .2)): y = j * .2; r = 1.35 - y * .09 + 1.1 * max(0, 1 - y / 1.6) ** 2; sil(v, .25 * math.sin(y * .5 + s), .2 * math.cos(y * .4), r, y, y + .2, K)
     for q in range(6): t = q * 1.047 + s; [sil(v, math.cos(t + d * .12) * (1.2 + d * .4), math.sin(t + d * .12) * (1.2 + d * .4), .42 - d * .07, 0, .7 - d * .14, K) for d in range(5)]
-    for q in range(7): t = q * .9 + s; y = H * .5 + q * .8; v.line((0, y, 0), (math.cos(t) * 3.2, y + 1.3, math.sin(t) * 3.2), '#4a3626', 2)
-    L_ = lambda n: (lambda i, j, k: None if hs(i, j, k, n) > .84 else hexc('#24401f' if hs(i // 3, j // 2, k // 3, n) > .4 else '#1b3219') * (.72 + .5 * hs(i // 2, j, k // 2, n)))
-    for q in range(8): t = q * .9 + s; y = H * .55 + q * .85; R = 2.5 - (q > 5) * .7; cx, cz = (math.cos(t) * 2.6, math.sin(t) * 2.6) if q < 7 else (0, 0); [sil(v, cx, cz, R * math.sqrt(max(.05, 1 - (d / 1.3) ** 2)), y + 1.2 + d, y + 1.4 + d, L_(q)) for d in [-1.2 + a * .2 for a in range(13)]]
+    for q in range(5): t = q * 1.26 + s; y = H * .55 + q * .25; v.line((0, y, 0), (math.cos(t) * 2.6, y + 1.0, math.sin(t) * 2.6), '#4a3626', 2)
+    L_ = lambda n: (lambda i, j, k: hexc('#24401f' if hs(i // 4, j // 3, k // 4, n) > .4 else '#1b3219') * (.75 + .45 * hs(i // 3, j // 2, k // 3, n)))
+    for q in range(6): t = q * 1.26 + s; y = H * .62 + (q % 2) * .7 if q < 5 else H * .85; R = 2.0; cx, cz = (math.cos(t) * 2.2, math.sin(t) * 2.2) if q < 5 else (0, 0); [sil(v, cx, cz, R * math.sqrt(max(.05, 1 - (d / 1.3) ** 2)), y + 1.2 + d, y + 1.4 + d, L_(q)) for d in [-1.2 + a * .2 for a in range(13)]]
     v.box(-.5, .6, .9, .5, 2.2, 1.8, lambda i, j, k: '#120d0a' if k < 7 else None); return v
 
 
@@ -134,7 +134,7 @@ def mantarlar():
 def yaylaevi(s=0):
     """yayla evi: taş alt kat, geniş saçaklı pedavra çatı, önde boydan boya balkon"""
     v = Voxel(.1); W, D = (3.0, 2.6)[s], (4.4, 4.0)[s]; t = MOZ(('#a59c8c', '#8f887c')[s], s + 3); u = DIK(('#8a6038', '#a07848')[s], s); v.box(-W, 0, -D, W, 2.0, 0, t); v.box(-W - .3, 2.0, -D, W + .3, 3.9, 0, u); v.box(-W - .4, 1.95, -D - .05, W + .4, 2.12, 1.1, TAHTA('#5a4028', s, 9))
-    pd = lambda i, j, k: hexc('#8f8474') * (.62 if k % 5 == 0 else .8 + .34 * hs(i // 3, 0, k // 5, s)); besik(v, W + .3, D, 3.9, 1.5, pd, s, 1.1, u, 1); [v.box(-W - .3 + q * .5, 2.1, 1.0, -W - .2 + q * .5, 3.0, 1.1, '#6a4a30') for q in range(int((2 * W + .6) / .5) + 1)]; v.box(-W - .4, 3.0, .95, W + .4, 3.1, 1.12, '#5a4028'); [v.box(x, 0, .95, x + .16, 4.0, 1.12, AH) for x in (-W - .3, 0, W + .14)]
+    pd = lambda i, j, k: hexc('#7a6d5c') * (.74 if k % 5 == 0 else .84 + .22 * hs(i // 3, 0, k // 5, s)); besik(v, W + .3, D, 3.9, 1.5, pd, s, 1.1, u, 1); [v.box(-W - .3 + q * .5, 2.1, 1.0, -W - .2 + q * .5, 3.0, 1.1, '#6a4a30') for q in range(int((2 * W + .6) / .5) + 1)]; v.box(-W - .4, 3.0, .95, W + .4, 3.1, 1.12, '#5a4028'); [v.box(x, 0, .95, x + .16, 4.0, 1.12, AH) for x in (-W - .3, 0, W + .14)]
     kapi(v, -.5, 1.1, 1.7, 0, '#6a3a24'); [cam(v, x, 2.6, 0, .6, .8, kep=('#8a3a2c', '#3f6a5a')[s], cer='#e2dac6') for x in (-W + .5, -.3, W - 1.1)]; cam(v, W - 1.4, .9, 0, .6, .6, kep=None, cer=AH); baca(v, -W + .8, -D + 1.2, 4.2, 6.0); [v.box(-W - .1 + q * .45, 2.3 + .1 * (q % 2), 1.12, -W + .1 + q * .45, 2.7, 1.2, ('#c9503f', '#d8c27a', '#7a9a4a')[q % 3]) for q in range(3)]; doldur(v); return v
 
 

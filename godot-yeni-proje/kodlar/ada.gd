@@ -9,7 +9,7 @@ static func zemin(o: Node3D) -> void:
 	var n := float(o.veri.N)
 	var m := ShaderMaterial.new()
 	m.shader = MZ
-	m.set_shader_parameter("atlas", load("res://varliklar/%s_zemin.png" % ({"korkuteli": "kasaba", "fabrika": "celik", "panematikos": "sanat", "hapishane": "hapis", "sessiz_vadi": "vadi"}.get(o.bolge, "ada"))))
+	m.set_shader_parameter("atlas", load("res://varliklar/%s_zemin.png" % ({"korkuteli": "kasaba", "fabrika": "celik", "panematikos": "sanat", "hapishane": "hapis", "sessiz_vadi": "vadi", "burgaz": "ada"}.get(o.bolge, o.bolge))))
 	m.set_shader_parameter("mz_zemin", 3.0)
 	var pm := PlaneMesh.new()
 	pm.size = Vector2(n + K * 2.0, n + K * 2.0)
@@ -36,6 +36,8 @@ static func _tepeler(o: Node3D, n: int) -> void:
 	var cr: Array = o.veri.get("curuf", [])   # fabrikanın cüruf tepesi: kül rengi, yer yer kor
 	if o.veri.has("kaya"):   # hapishane burnu: çıplak kaya
 		otl = [Color(0.330, 0.335, 0.330), Color(0.285, 0.290, 0.290), Color(0.375, 0.378, 0.365), Color(0.300, 0.315, 0.250)]
+	if o.veri.has("sari"):   # bozkır: sarı toprak
+		otl = [Color(0.460, 0.375, 0.215), Color(0.415, 0.335, 0.190), Color(0.505, 0.420, 0.250), Color(0.545, 0.455, 0.280)]
 	var kaya: bool = o.veri.has("kaya")
 	var kul := [Color(0.185, 0.175, 0.172), Color(0.150, 0.145, 0.148), Color(0.225, 0.205, 0.190), Color(0.265, 0.200, 0.160)]
 	for bj in range(-kd, n + kd, 16):
@@ -86,8 +88,10 @@ func kur(oyun: Node3D) -> void:
 		gl = {"vadi": "vdBelediye", "sehir": "sh_cami"}
 	if o.bolge == "hapishane":
 		gl = {"hapis": "hpKule", "sehir": "sh_cami"}
+	if o.bolge in Oturum.YAN:
+		gl = {o.bolge + "_yan": "", "sehir": "sh_cami"}
 	for g in gl:
-		if not Modeller.var_mi(gl[g]):
+		if gl[g] == "" or not Modeller.var_mi(gl[g]):
 			Modeller.glb_ekle("res://varliklar/%s.glb" % g)
 	for y in o.veri.yer:
 		var s: float = y[4]
