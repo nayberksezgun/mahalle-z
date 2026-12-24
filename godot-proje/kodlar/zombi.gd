@@ -816,6 +816,13 @@ func kare(dt: float, tt: float) -> void:
 					vx = yl.x
 					vz = yl.y
 					q.side_t = 0.0
+		elif q.has("kasS") and o.kasaba_yon != null:   # Korkuteli sürüsü: ışığa ya da yerine yürür
+			var ky: Array = o.kasaba_yon.yon(q)
+			vx = ky[0].x
+			vz = ky[0].y
+			sp = ky[1]
+			if sp > 1.0:
+				q.side_t = 0.0
 		elif q.has("kus") and (q.snd == null or q.snd.t <= 0.0):   # yerini alır, enkazı yumruklar
 			var kx: float = q.kus.x - q.x
 			var kz: float = q.kus.y - q.z

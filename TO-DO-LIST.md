@@ -9,3 +9,9 @@
 - [ ] Ana Merkez (sarnıç, çalışanlar, izleme odası, Atlas'ı kurtarma): oyunda, kullanıcı bakacak
 - [ ] Final (Son Vapur, iki son): oyunda, kullanıcı bakacak
 - [ ] iPhone'da baştan sona deneme (kullanıcı yapacak)
+
+## Haritaları yeniden çizme (sırayla, her biri farklı oynanış; kısa sorularla ilerlenir, önce resim)
+- [ ] Korkuteli: çizildi, oyunda (ışıkla sürüyü gütmek; ödül Hasan Usta'nın elektrik krokisi), kullanıcı bakacak
+- [ ] Fabrika
+- [ ] Panematikos
+- [ ] Hapishane çevresi (yol, kıyı, iskele): elektrik krokisi burada ışıldakları söndürmenin yolunu gösterecek

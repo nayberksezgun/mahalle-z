@@ -15,6 +15,7 @@ var _t := [0.6, 1.9]
 var _is := [0, 0]
 var _rng := RandomNumberGenerator.new()
 var _tx: ImageTexture
+var _par: Array = []     # ampul ve hale çizimleri
 
 
 func kur(oyun: Node3D) -> void:
@@ -32,7 +33,7 @@ func kur(oyun: Node3D) -> void:
 		var t := Transform3D(Basis(Vector3.UP, l[2]), Vector3(l[0], 0, l[1]))
 		o._gruba(gr, "adLamba" if int(l[3]) == 4 else "lamba_%d" % int(l[3]), t, Color.WHITE)
 		o.engel[floori(l[1] * 2.0) * o.R2 + floori(l[0] * 2.0)] = 1
-		liste.append({"x": float(l[0]), "z": float(l[1]), "m": int(l[3]), "i": int(l[4]), "uc": t * (UC[int(l[3])] as Vector3), "t": t})
+		liste.append({"x": float(l[0]), "z": float(l[1]), "m": int(l[3]), "i": int(l[4]), "mh": int(l[5]) if l.size() > 5 else -1, "uc": t * (UC[int(l[3])] as Vector3), "t": t})
 	if o.bolge == "sessiz_vadi":   # köprünün iki ucundaki asılı fenerler
 		var B: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://veri/sessiz_vadi_nehir.json")).B
 		var kt := Transform3D(Basis(Vector3.UP, float(B.yaw)), Vector3(float(B.x), 0, float(B.z)))
@@ -52,7 +53,23 @@ func ekle(L: Array) -> void:
 	_isik_haritasi()
 
 
-## Korkuteli'de trafo çalıştı: sönük ve titreyen bütün lambalar yanar
+## Korkuteli panoları: bir mahallenin lambaları (yenile() ile çizilir)
+func mahalle(m: int, acik: bool) -> void:
+	for l in liste:
+		if int(l.get("mh", -1)) == m:
+			l.i = 1 if acik else 0
+
+
+func yenile() -> void:
+	for n in _par:
+		if is_instance_valid(n):
+			n.queue_free()
+	_par.clear()
+	_isik_haritasi()
+	_parilti()
+
+
+## Trafo çalıştı: sönük ve titreyen bütün lambalar yanar
 func elektrik() -> void:
 	var sonuk := liste.filter(func(l): return l.i != 1)
 	if sonuk.is_empty():
@@ -148,6 +165,7 @@ func _parilti() -> void:
 		var mi := MultiMeshInstance3D.new()
 		mi.multimesh = mm
 		o.add_child(mi)
+		_par.append(mi)
 
 
 func _exit_tree() -> void:

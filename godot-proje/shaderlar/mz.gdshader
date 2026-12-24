@@ -184,6 +184,12 @@ vec3 zemin_boya(vec3 b, vec3 vc, vec3 w) {
 		if (vno(q * 0.7 + 5.0) > 0.68 && g > 0.45) c = mix(c, vec3(0.27, 0.32, 0.16) * L * 2.4, 0.65);
 		return c;
 	}
+	if (vc.r < 0.10 && vc.b > 0.28) {   // kasaba çayı: yosunlu, akan su
+		vec3 c = mix(vec3(0.15, 0.31, 0.29), vec3(0.21, 0.40, 0.37), vno(q * vec2(0.35, 1.1) - vec2(TIME * 0.5, 0.0))) * (0.95 + 0.07 * g);
+		float ak = vno(q * vec2(0.55, 3.0) + vec2(TIME * 1.1, 0.0));
+		if (ak > 0.80 && g > 0.35) c = mix(c, vec3(0.52, 0.66, 0.62), 0.45);
+		return c;
+	}
 	if (vc.g > vc.r * 1.09 && vc.b > vc.r * 0.90 && vc.b > 0.29) {   // koy: sığ deniz suyu
 		vec3 c = mix(vec3(0.22, 0.50, 0.57), vec3(0.30, 0.60, 0.66), vno(q * 0.5 + TIME * 0.05)) * (0.96 + 0.06 * g);
 		if (vno(q * vec2(0.9, 2.6) + vec2(TIME * 0.35, 0.0)) > 0.84 && g > 0.55) c *= 1.28;   // dalga ışıltısı

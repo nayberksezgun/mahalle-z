@@ -8,7 +8,7 @@ const YENI := preload("res://kodlar/yeni_bina.gd")
 const DUVAR := 0.3
 
 ## Şehir dışındaki araba sıralarının altındaki karayolu (eski haritada çizilmemişti)
-const YOL := {"belediye": [[0, 106.6, 131, 110.4], [0, 123.6, 131, 127.4]], "yesilkoy": [[0, 79.6, 113, 83.4], [0, 96.6, 113, 100.4]], "sisli_koru": [[0, 92.6, 76, 96.4]], "degirmendere": [[47.6, 33, 51.4, 97]], "korkuteli": [[45.6, 0, 49.4, 60]], "sarikaya": [[87.6, 4, 91.4, 63]]}
+const YOL := {"belediye": [[0, 106.6, 131, 110.4], [0, 123.6, 131, 127.4]], "yesilkoy": [[0, 79.6, 113, 83.4], [0, 96.6, 113, 100.4]], "sisli_koru": [[0, 92.6, 76, 96.4]], "degirmendere": [[47.6, 33, 51.4, 97]], "sarikaya": [[87.6, 4, 91.4, 63]]}
 
 var o: Node3D
 var yikik: Array = []

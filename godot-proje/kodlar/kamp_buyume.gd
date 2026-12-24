@@ -26,12 +26,10 @@ const GELEN := {
 ## bölge -> {görev (sonundaki harf aynı görevin öbür parçası): [model, x, z, dönüş, yarı en, yarı boy, katı mı, duyuru]}
 const BOLGE := {
 	"korkuteli": {
-		"u0": ["kkBarikat", 12.6, 28.7, 1.5708, 1.25, 0.4, true, "Giriş barikatı onarıldı"],
-		"u1.1": ["kkEczane", 16.4, 39.8, 0.0, 0.85, 0.4, true, "Gülay kapısının önüne tezgâh açtı"],
-		"u1.2": ["kkBank", 16.6, 42.0, 0.0, 0.85, 0.3, true, "Alt mahalle yeniden sokağa çıkıyor"],
-		"u2.3": ["kkCorba", 33.4, 20.6, 0.0, 1.0, 0.45, true, "Sokak lambaları yandı, meydanda kazan kaynıyor"],
-		"u2.3a": ["kkLamba", 35.2, 22.6, 3.1416, 0.15, 0.15, true, ""], "u2.3b": ["kkLamba", 15.0, 41.2, 0.0, 0.15, 0.15, true, ""],
-		"u2.3c": ["kkLamba", 9.8, 28.2, 0.0, 0.15, 0.15, true, ""],
+		"u0": ["kkBarikat", 95.3, 170.8, 0.0, 1.25, 0.4, true, "Giriş barikatı onarıldı"],
+		"u1.1": ["kkEczane", 88.0, 99.3, 0.0, 0.85, 0.4, true, "Gülay kapısının önüne tezgâh açtı"],
+		"u1.2": ["kkBank", 81.2, 101.6, 0.0, 0.85, 0.3, true, "Bağlar yeniden sokağa çıkıyor"],
+		"u2.3": ["kkCorba", 91.6, 107.4, 0.0, 1.0, 0.45, true, "Meydanda kazan kaynıyor"],
 	},
 	"panematikos": {
 		"u0": ["pnOyun", 54.4, 100.7, 0.0, 0.9, 0.9, false, "Çocuklar dışarı çıktı"],
@@ -50,10 +48,7 @@ const BOLGE := {
 }
 const BASLIK := {"korkuteli": "Kasaba toparlanıyor", "panematikos": "Köy canlanıyor", "fabrika": "Fabrika güçleniyor"}
 const BOLGE_GELEN := {
-	"korkuteli": {
-		"u1.2": ["serife", "ŞERİFE NİNE", 15.6, 42.7, 0.0, "f", "npc_hatice", ["Feneri getiren sen misin? Gözün karanlık görmesin.", "İki aydır komşunun sesini duymamıştım.", "Bu atkı Salih’e. Geceleri kapıda üşüyor."]],
-		"u2.3": ["riza", "BAKKAL RIZA", 33.0, 21.6, 0.0, "m", "cif", ["Işık gelince dükkânı açasım geldi. Satacak bir şey yok ama olsun.", "Trafonun sesini duyunca ağladım, kimseye söyleme.", "Kaşığını kaybetme, yenisi yok."]],
-	},
+	"korkuteli": {},
 	"panematikos": {
 		"u0": ["ela", "ELA", 53.5, 101.7, 0.6, "f", "npc_zeynep", ["Seksek biliyor musun? Taşı ben atarım.", "Yusuf amca senin için “iyi biri” dedi.", "Bu atın adı Rüzgâr. Isırmaz."]],
 		"u0.3": ["can", "CAN", 56.4, 101.9, -0.5, "m", "npc_ali", ["Konservedeki mısırları ben yedim. Hepsini.", "Büyüyünce zil çalacağım, okulun zilini.", "Gece ses çıkarsa ona kadar sayıyoruz. Sonra geçiyor."]],
@@ -215,8 +210,6 @@ func _koy(k: Variant, yavas: bool) -> void:
 			_isiklar.append([l2.mesh.surface_get_material(0), ISIKLI[Y[0]][1]])
 		if not ISIKLI[Y[0]][1]:
 			o.lamba_yon.ekle([{"x": Y[1], "z": Y[2], "m": 2, "i": 1, "uc": t * (ISIKLI[Y[0]][0] as Vector3), "t": t}])
-	if o.bolge == "korkuteli" and str(k) == "u2.3":
-		o.lamba_yon.elektrik()
 	if gelen.has(k):
 		_gelen(gelen[k])
 	o._gorunurluk(true)

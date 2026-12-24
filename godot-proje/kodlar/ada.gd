@@ -1,5 +1,5 @@
 extends Node3D
-## Yeni Burgaz Adası: zemin planı, deniz, tepeler, binalar. Veri: uretim-araclari/ada_harita.py (gerçek plan © OpenStreetMap)
+## Yeni Burgaz Adası ve Korkuteli: zemin planı, deniz, tepeler, binalar. Veri: uretim-araclari/ada_harita.py (gerçek plan © OpenStreetMap)
 const MZ := preload("res://shaderlar/mz.gdshader")
 const K := 24.0
 var o: Node3D
@@ -9,7 +9,7 @@ static func zemin(o: Node3D) -> void:
 	var n := float(o.veri.N)
 	var m := ShaderMaterial.new()
 	m.shader = MZ
-	m.set_shader_parameter("atlas", load("res://varliklar/ada_zemin.png"))
+	m.set_shader_parameter("atlas", load("res://varliklar/%s_zemin.png" % ("kasaba" if o.bolge == "korkuteli" else "ada")))
 	m.set_shader_parameter("mz_zemin", 3.0)
 	var pm := PlaneMesh.new()
 	pm.size = Vector2(n + K * 2.0, n + K * 2.0)
@@ -69,8 +69,9 @@ static func _tepeler(o: Node3D, n: int) -> void:
 
 func kur(oyun: Node3D) -> void:
 	o = oyun
-	for g in {"ada": "adHavuz", "sehir": "sh_cami"}:
-		if not Modeller.var_mi({"ada": "adHavuz", "sehir": "sh_cami"}[g]):
+	var gl := {"kasaba": "ksHan", "sehir": "sh_cami"} if o.bolge == "korkuteli" else {"ada": "adHavuz", "sehir": "sh_cami"}
+	for g in gl:
+		if not Modeller.var_mi(gl[g]):
 			Modeller.glb_ekle("res://varliklar/%s.glb" % g)
 	for y in o.veri.yer:
 		var s: float = y[4]
@@ -85,7 +86,9 @@ func kur(oyun: Node3D) -> void:
 			continue
 		Modeller.golge_ek(mi, ad)
 		if Modeller.var_mi(ad + "L"):
-			o._tek(ad + "L", t, Color.WHITE, 0.85, true)
+			var li: MeshInstance3D = o._tek(ad + "L", t, Color.WHITE, 0.85, true)
+			if o.bolge == "korkuteli" and ad != "ksPano":   # mahallenin ışığına bağlı (kasaba.gd)
+				li.add_to_group("kasL")
 	var g2 := {}
 	for a in o.veri.yuk:   # tepelerdeki ağaçlar
 		o._gruba(g2, a[0], Transform3D(Basis(Vector3.UP, a[3]).scaled(Vector3.ONE * a[4]), Vector3(a[1], a[5] - 0.03, a[2])), Color.WHITE)

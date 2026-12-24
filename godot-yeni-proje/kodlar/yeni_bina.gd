@@ -25,10 +25,24 @@ const YER := {
 		{"id": "apart2", "x": 19.3, "z": 45.2, "en": 7.0, "boy": 4.5, "sil": [], "nm": "Daire 5", "type": "ev", "W": 10, "D": 8, "bi": 917, "tabut": 2, "loot": EV_G},
 	],
 	"korkuteli": [
-		{"id": "karakol", "x": 73.25, "z": 29.0, "en": 7.5, "boy": 5.0, "sil": [], "nm": "Karakol", "type": "ofis", "W": 10, "D": 8, "bi": 900, "tabut": 2,
+		{"id": "karakol", "x": 129.5, "z": 141.6, "en": 7.5, "boy": 5.0, "sil": [], "nm": "Karakol", "type": "ofis", "W": 10, "D": 8, "bi": 900, "tabut": 2,
 			"loot": [["silahDolap", "Silah Dolabı"], ["kanit", "Kanıt Dolabı"], ["cabinet", "Dosya Dolabı"], ["cabinet", "Dosya Dolabı"], ["drawer", "Masa Çekmecesi"], ["medkit", "İlk Yardım Dolabı"]]},
-		{"id": "eczane", "x": 23.5, "z": 45.0, "en": 5.0, "boy": 3.0, "sil": [20.7, 41.7, 26.3, 45.9], "eski": [23.5, 45.0], "nm": "Eczane", "type": "market", "W": 9, "D": 8, "tabut": 1,
+		{"id": "eczane", "x": 105.6, "z": 44.9, "en": 5.0, "boy": 3.0, "sil": [], "nm": "Eczane", "type": "market", "W": 9, "D": 8, "bi": 901, "tabut": 1,
 			"loot": [["eczaRaf", "İlaç Rafı"], ["eczaRaf", "İlaç Rafı"], ["eczaRaf", "İlaç Rafı"], ["shelf", "Raf"], ["medkit", "İlaç Dolabı"], ["bakkalBuz", "Buzdolabı"], ["bakkalKasa", "Kasa"]]},
+		{"id": "okul", "x": 126.0, "z": 44.8, "en": 5.0, "boy": 5.0, "sil": [], "nm": "İlkokul", "type": "ofis", "W": 9, "D": 8, "bi": 902, "tabut": 2,
+			"loot": [["okulDolap", "Öğretmen Masası"], ["okulDolap", "Okul Dolabı"], ["okulDolap", "Okul Dolabı"], ["okulDolap", "Okul Dolabı"], ["vending", "Otomat"], ["medkit", "İlk Yardım Dolabı"]]},
+		{"id": "benzinlik", "x": 143.0, "z": 139.4, "en": 5.0, "boy": 2.5, "sil": [], "nm": "Benzinlik", "type": "market", "W": 9, "D": 7, "bi": 903, "tabut": 1,
+			"loot": [["shelf", "Market Rafı"], ["shelf", "Market Rafı"], ["shelf", "Market Rafı"], ["toolbox", "Takım Çantası"], ["bakkalBuz", "Buzdolabı"], ["vending", "Otomat"], ["bakkalKasa", "Kasa"]],
+			"pompa": [[141.6, 143.35], [144.4, 143.35]],
+			"kati": [[141.3, 142.7, 141.95, 144.45], [144.05, 142.7, 144.7, 144.45], [140.2, 141.7, 140.6, 142.1], [145.5, 141.7, 145.9, 142.1], [140.2, 145.1, 140.6, 145.5], [145.5, 145.1, 145.9, 145.5], [139.8, 145.6, 140.2, 146.0]]},
+		{"id": "otogar", "x": 109.0, "z": 141.6, "en": 10.0, "boy": 3.5, "sil": [], "nm": "Otogar", "type": "depo", "W": 10, "D": 7, "bi": 904, "tabut": 2,
+			"loot": [["durak", "Emanet Dolabı"], ["wardrobe", "Bavul"], ["wardrobe", "Bavul"], ["durak", "Bilet Gişesi"], ["drawer", "Tezgâh"]]},
+		{"id": "firin", "x": 86.4, "z": 119.2, "en": 5.0, "boy": 4.0, "sil": [], "nm": "Fırın", "type": "market", "W": 9, "D": 7, "bi": 905, "tabut": 1,
+			"loot": [["shelf", "Ekmek Rafı"], ["bakkalRaf", "Un Rafı"], ["bakkalRaf", "Raf"], ["shelf", "Raf"], ["bakkalBuz", "Buzdolabı"], ["bakkalBuz", "Buzdolabı"], ["bakkalKasa", "Kasa"]]},
+		{"id": "kahve", "x": 72.0, "z": 119.2, "en": 6.0, "boy": 4.0, "sil": [], "nm": "Kahvehane", "type": "market", "W": 9, "D": 7, "bi": 906, "tabut": 1,
+			"loot": [["cayRaf", "Ocak"], ["cayRaf", "Çay Rafı"], ["drawer", "Masa"], ["drawer", "Masa"], ["cayBuz", "Buzdolabı"], ["cayBuz", "Buzdolabı"], ["cayKasa", "Kasa"]]},
+		{"id": "elektrik", "x": 103.2, "z": 119.2, "en": 6.0, "boy": 4.0, "sil": [], "nm": "Elektrikçi", "type": "depo", "W": 9, "D": 7, "bi": 907, "tabut": 1,
+			"loot": [["toolbox", "Kablo Makarası"], ["toolbox", "Malzeme Kolisi"], ["crate", "Koli"], ["cabinet", "Raf"], ["toolbox", "Tezgâh"]]},
 	],
 	"panematikos": [
 		{"id": "okul", "x": 63.5, "z": 103.0, "en": 5.0, "boy": 5.0, "sil": [60.7, 97.7, 66.3, 104.0], "eski": [63.5, 103.0], "nm": "İlkokul", "type": "ofis", "W": 9, "D": 8, "tabut": 2,
@@ -73,6 +87,8 @@ func kur(oyun: Node3D) -> void:
 	if L.is_empty() or not ResourceLoader.exists(dosya):
 		return
 	Modeller.glb_ekle(dosya)
+	if o.bolge == "korkuteli":
+		Modeller.glb_ekle("res://varliklar/sehir.glb")
 	for b in L:
 		var t := Transform3D(Basis.IDENTITY, Vector3(b.x, 0.0, b.z))
 		var ad: String = "yb_" + b.id

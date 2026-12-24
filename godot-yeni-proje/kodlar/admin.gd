@@ -341,6 +341,12 @@ const TESTLER := [
 		["g292", "Final, iskele: üç dalga; Bora ve Murat ateş ediyor, KAZAN çubuğu doluyor"],
 		["g293", "Final, Korur: askeri botla geliyor; iki seçenek, iki ayrı kapanış sahnesi"],
 		["g294", "Kapanış: herkesin kartı, kurtarılan sayısı, Öteki sonu gör / Dünyada kal / Ana menü"],
+		["g295", "Korkuteli yeniden çizildi: beş mahalle, Taş Han, saat kulesi, cami, Elma Hali, çay ve üç köprü (Test > “Korkuteli” düğmeleri)"],
+		["g296", "Korkuteli ışık oyunu: panodan mahalleyi yak, sürü oraya gider; aynı anda en çok iki mahalle, bir süre sonra sigorta atar"],
+		["g297", "Korkuteli: Şerife Nine, Efe ve Bakkal Rıza’yı camiden Taş Han’a yürütme; zombiye yaklaşırlarsa bağırırlar"],
+		["g298", "Korkuteli, Lojmanlar: Kara Bayrak ışığı açıp sürüyü üstüne salıyor; pano kapanınca ilaç alınıyor"],
+		["g299", "Korkuteli son gece: ana şalter, Elma Hali, sürü dolunca kepenk; Kilitli kalsınlar / Hali yak seçimi, sonra bütün lambalar yanıyor"],
+		["g300", "Hasan Usta’nın elektrik krokisi çantada (hapishane ışıldakları için, yeni ikon)"],
 		["g180", "Köprü bitince yanında artık boşuna BAK çıkmıyor; yatakta UYU, sandıkta AÇ, tezgâhta ÜRET yazıyor"],
 		["g181", "Tezgâhta silah, alet, zırh ve çanta yaparken karakter masaya geçip çekiçle dövüyor, bitince müziksiz, sessizce alıyor"],
 		["g182", "Üretim sırasında yürüyünce ya da hasar alınca iş yarım kalıyor, malzeme eksilmiyor"],
@@ -675,6 +681,16 @@ func _test_ciz() -> void:
 				if kb5[1] == "sessiz_vadi":
 					o._bayrak.merge({"cmp": 1, "elf": 3, "murF": 9, "brg": 1, "cem": 1}, true)
 				o._bolgeye_git(kb5[1], kb5[3], kb5[4], 0.0, -1.0, false))
+		for kb6 in [["Korkuteli: baştan", 0, 95.5, 161.0], ["Korkuteli: cami", 3, 82.5, 100.5], ["Korkuteli: eczane", 5, 96.0, 60.0], ["Korkuteli: Hasan Usta", 8, 91.6, 30.0], ["Korkuteli: son gece", 10, 93.0, 17.5], ["Korkuteli: hal", 11, 62.0, 151.0]]:
+			_dugme(g, kb6[0], func() -> void:
+				o._bayrak["kas"] = kb6[1]
+				o._bayrak.erase("kasSon")
+				o._bayrak.erase("korkuteli:c0_temiz")
+				for i in 5:
+					o.gorev.erase("korkuteli:u2" + ("" if i == 0 else ".%d" % i))
+					if kb6[1] >= 10 and i < 4:
+						o.gorev["korkuteli:u2" + ("" if i == 0 else ".%d" % i)] = 2
+				o._bolgeye_git("korkuteli", kb6[2], kb6[3], 0.0, -1.0, false))
 		for kb4 in [["Ana Merkez: baştan", 0, 65.6, 142.0, ""], ["Ana Merkez: çalışanlar", 2, 80.0, 110.0, ""], ["Ana Merkez: makam", 4, 66.5, 100.0, ""], ["Ana Merkez: şalter", 6, 112.5, 78.0, "tekn"], ["Ana Merkez: kaçış", 9, 80.0, 24.0, "bul"]]:
 			_dugme(g, kb4[0], func() -> void:
 				for kb in o._bayrak.keys():
