@@ -1,0 +1,33 @@
+extends SceneTree
+var t := 0.0
+var bas := false
+var n := 0
+var B := OS.get_environment("B")
+func _git():
+	var og = root.get_node("Oturum"); og.giris = false; og.bolge_ad = B; og.gorunmez = true; og.god = true
+	if B not in ["sessiz_vadi", "kurtbeli", "burgaz"]: print(ProjectSettings.load_resource_pack("/home/claude/mahalle-z/godot/%s.pck" % B, true)); og._pck_yuklu[B] = true
+	await og.bolge_hazirla(B); change_scene_to_file("res://sahneler/oyun.tscn")
+func _process(d):
+	if not bas and Engine.get_process_frames() > 2: bas = true; _git()
+	var o = current_scene
+	if o == null or o.get("arac_yon") == null: return false
+	n += 1
+	var q = OS.get_environment("Q").split(",")
+	var m := Vector3(float(q[0]), 0, float(q[1]))
+	if n == 5:
+		if B == "sessiz_vadi" and o.buyume_yon != null:
+			for kk in o.buyume_yon.bitenler(): o.buyume_yon._koy(kk, false)
+		o.isinla(m.x, m.z); o.tod = float(q[5])
+	if n == 40:
+		for x in o.dugumler: x.mi.visible = x.alive; x.g.visible = x.alive
+		for c in o.get_children():
+			if c is CanvasLayer: c.visible = false
+		var sv := SubViewport.new(); sv.size = Vector2i(384, 216); sv.render_target_update_mode = SubViewport.UPDATE_ALWAYS; sv.world_3d = o.get_world_3d(); root.add_child(sv); set_meta("sv", sv)
+		var k := Camera3D.new(); sv.add_child(k); k.fov = float(q[6]) if q.size() > 6 else 50.0; k.far = 400.0
+		k.look_at_from_position(m + Vector3(float(q[2]), float(q[3]), float(q[4])), m + Vector3(0, 0.6, 0)); k.current = true
+		o.set_process(false)
+		if o.zombi_yon: o.zombi_yon.set_process(false)
+	if n > 40:
+		RenderingServer.global_shader_parameter_set("mz_player", Vector3(-900, 0, -900)); RenderingServer.global_shader_parameter_set("mz_fog_near", 60.0); RenderingServer.global_shader_parameter_set("mz_fog_far", 160.0)
+	if n == 52: get_meta("sv").get_texture().get_image().save_png("/tmp/gz/kam_%s.png" % OS.get_environment("AD")); return true
+	return n > 400

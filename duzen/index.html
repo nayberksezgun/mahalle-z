@@ -24,7 +24,7 @@ canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:none}
 <div class="bar" id="arac"></div>
 <div class="bar" id="alt"></div>
 <script>
-const BOLGE=[["inis","İniş alanı (ilk görev)"],["sessiz_vadi","Sessiz Vadi"],["korkuteli","Korkuteli"],["panematikos","Panematikos"],["fabrika","Fabrika"],["kurtbeli","Kurtbeli Gişeleri (sürü)"],["hapishane","Hapishane"],["burgaz","Burgaz"],["belediye","Belediye"],["yesilkoy","Yeşilköy"],["camlibel","Çamlıbel"],["karanlik_koru","Karanlık Koru"],["sisli_koru","Sisli Koru"],["kurt_deresi","Kurt Deresi"],["sarikaya","Sarıkaya"],["sarnic","Sarnıç"],["yaban_tepe","Yaban Tepe"],["degirmendere","Değirmendere"]];
+const BOLGE=[["inis","İniş alanı (ilk görev)"],["sessiz_vadi","Sessiz Vadi"],["korkuteli","Korkuteli"],["panematikos","Panematikos"],["fabrika","Fabrika"],["kurtbeli","Kurtbeli Gişeleri (sürü)"],["hapishane","Hapishane"],["burgaz","Burgaz"],["tesis","Ana Merkez"],["belediye","Belediye"],["yesilkoy","Yeşilköy"],["camlibel","Çamlıbel"],["karanlik_koru","Karanlık Koru"],["sisli_koru","Sisli Koru"],["kurt_deresi","Kurt Deresi"],["sarikaya","Sarıkaya"],["sarnic","Sarnıç"],["yaban_tepe","Yaban Tepe"],["degirmendere","Değirmendere"]];
 // tür: [ad, renk, liste, kayıt tipi, model]
 const TUR={tree:["Ağaç","#2f9e44","nodes","tree","tree_8"],dead:["Kuru ağaç","#8d6e4a","nodes","dead","deadTree"],rock:["Kaya","#b9bec4","nodes","rock","rock_0"],scrap:["Hurda","#e8590c","nodes","scrap","scrap"],
 dal:["Dal","#d9a066","pickups","dal","pickDal_0"],tas:["Taş","#ffffff","pickups","tas","pickTas"],mantar:["Mantar","#ff6b6b","pickups","mantar","pickMantar_0"],zmantar:["Zehirli mantar","#e64980","pickups","zmantar","pickMantar_1"],bosKonserve:["Kutu","#74c0fc","pickups","bosKonserve","pickKutu"],
@@ -42,8 +42,8 @@ function kur(){ // özgün nesneler
   return l}
 async function yukle(a){
   const s=++yuk;ad=a;$("durum").textContent="Yükleniyor…";
-  const v=await (await fetch(a+".json?v=0224",{cache:"no-cache"})).json();
-  const im=new Image();im.src=a+".jpg?v=0224";await im.decode();
+  const v=await (await fetch(a+".json?v=0225",{cache:"no-cache"})).json();
+  const im=new Image();im.src=a+".jpg?v=0225";await im.decode();
   if(s!==yuk)return;
   veri=v;img=im;gecmis=[];sec=null;nes=kur();if(TUR[ekle][5]&&!(v.ek||[]).some(a=>a[0]===ekle))ekle="tree";
   try{const k=JSON.parse(localStorage.getItem(anahtar()));if(Array.isArray(k))nes=k}catch(e){}

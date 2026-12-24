@@ -166,7 +166,7 @@ func kare(o: Dictionary) -> void:
 	o_hedef["sea"] = float(o.sea) * 0.8 * ic
 	o_hedef["city"] = 0.0
 	var bl: String = str(o.get("bolge", ""))
-	var hapis := bl.begins_with("hapis")
+	var hapis := bl.begins_with("hapis") or bl == "tesis"
 	if hapis:
 		o_hedef["forest"] = 0.0
 		o_hedef["night"] *= 0.4

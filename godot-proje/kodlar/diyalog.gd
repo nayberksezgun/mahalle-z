@@ -108,6 +108,10 @@ func _portre(ad: String) -> Texture2D:
 		for n in ata.npc_yon.liste:
 			if str(n.ad) == ad:
 				f = str(n.get("yuz", ""))
+	if f == "" and ata != null and ata.get("tesis_yon") != null:
+		f = ata.tesis_yon.yuz(ad)
+	if f == "" and ad == "ATLAS":
+		f = "npc_atlas_e"
 	if f == "" and ad == "MURAT":
 		f = "murat_e"
 	elif ad == "ELİF":

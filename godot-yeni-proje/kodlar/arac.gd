@@ -56,7 +56,7 @@ func kur(oyun: Node3D) -> void:
 	o = oyun
 	var gelis: bool = Oturum.arac_gelis
 	Oturum.arac_gelis = false
-	if o.bolge in ["inis", "ogretici", "burgaz", "kurtbeli"] or o.bolge.begins_with("hapis_"):
+	if o.bolge in ["inis", "ogretici", "burgaz", "kurtbeli"] or Oturum.kapali(o.bolge):
 		return
 	if o.bolge != "sessiz_vadi" and not calisiyor():
 		return

@@ -327,6 +327,15 @@ const TESTLER := [
 		["g278", "Burgaz: bahçelerde buhar çıkan üç ızgara, sonra kilisenin çevresindeki zombiler"],
 		["g279", "Burgaz: kulüpten halat, kulenin dibinden çan; çan çalınca zombiler geliyor, 40 saniye dayanınca kurna açılıyor"],
 		["g280", "Deniz kenarında artık KİRLİ SU İÇ çıkmıyor (gölet ve nehirde duruyor)"],
+		["g281", "Aya Yani: çan görevi bitince SARNICA İN çıkıyor; sarnıçtan YUKARI ÇIK ile adaya dönülüyor (Test > “Ana Merkez” düğmeleri)"],
+		["g282", "Çelik kapı: tuş takımı; şifre yeni oyunda doldurulan dosyanın numarası (HR-4719). Üç yanlışta ipucu çıkıyor"],
+		["g283", "Soyunma dolabından çalışan kıyafeti; koşunca, çömelince, kıyafetsiz gezince ŞÜPHE çubuğu doluyor, dolunca sarnıca atıyorlar"],
+		["g284", "Çalışanlar: geziyor, oturuyor, yaklaşınca dönüp bakıyor, KONUŞ ile laf ediyor; Danışma numara soruyor"],
+		["g285", "İzleme odası: Tümgeneral Korur ve yaveri; ekran büyüyor, son kamerada kendini canlı görüyorsun"],
+		["g286", "Komutanın çayı > makam odası > arşivde üç raf > teknisyeni yolla > şalter"],
+		["g287", "Elektrik kesilince alarm lambaları, koğuşlar açılıyor; 7. Koğuş (7 numaralı vana kapalıysa künyeyle, değilse vana dairesinden)"],
+		["g288", "Atlas peşinden geliyor; yedek güç, deniz odalara yayılıyor, asansörde 22 saniye dayan, adaya çıkış"],
+		["g289", "Harita düzenleyicide Ana Merkez var"],
 		["g180", "Köprü bitince yanında artık boşuna BAK çıkmıyor; yatakta UYU, sandıkta AÇ, tezgâhta ÜRET yazıyor"],
 		["g181", "Tezgâhta silah, alet, zırh ve çanta yaparken karakter masaya geçip çekiçle dövüyor, bitince müziksiz, sessizce alıyor"],
 		["g182", "Üretim sırasında yürüyünce ya da hasar alınca iş yarım kalıyor, malzeme eksilmiyor"],
@@ -650,6 +659,17 @@ func _test_ciz() -> void:
 				o._bayrak["su_bitti"] = 1
 				o._bayrak["ada"] = kb3[1]
 				o._bolgeye_git("burgaz", kb3[2], kb3[3], 0.0, -1.0, false))
+		for kb4 in [["Ana Merkez: baştan", 0, 65.6, 142.0, ""], ["Ana Merkez: çalışanlar", 2, 80.0, 110.0, ""], ["Ana Merkez: makam", 4, 66.5, 100.0, ""], ["Ana Merkez: şalter", 6, 112.5, 78.0, "tekn"], ["Ana Merkez: kaçış", 9, 80.0, 24.0, "bul"]]:
+			_dugme(g, kb4[0], func() -> void:
+				for kb in o._bayrak.keys():
+					if str(kb).begins_with("tes"):
+						o._bayrak.erase(kb)
+				o._bayrak["ada"] = 7
+				o._bayrak["su_bitti"] = 1
+				o._bayrak["tes"] = kb4[1]
+				if kb4[4] != "":
+					o._bayrak["tes_" + kb4[4]] = 1
+				o._bolgeye_git("tesis", kb4[2], kb4[3], 0.0, -1.0, false))
 		_dugme(g, "Tarkan’a git", func() -> void:   # hapishane bitmiş gibi
 			for i in 8:
 				o.gorev["hapishane:kemal" + ("" if i == 0 else ".%d" % i)] = 2

@@ -171,3 +171,12 @@ Kullanıcı bu değişiklikleri toplu onayladı. Ayrıntı: `HIKAYE-parseller.md
 - Üretim: `ada_plan.py` (küçültme) > `ada_harita.py` (veri/burgaz*, zemin, lambalar, ot, çalı) ; `ada_model.py` > `nesne_hafiflet.py 30` > `varliklar/ada.glb`; sonra `golge_uret.py`. Kod: `ada.gd`, `ada_gorev.gd`. Paket `burgaz.pck` (B_burgaz), `PCK_SURUM` 15. Eski ada kayıtları `ada2` bayrağıyla sıfırlanır.
 - Görevler (`_bayrak.ada` 0-7): iskeleyi temizle > pano, posta kutusu, şadırvan > üç sıcak ızgara > Aya Yani çevresi > kulüpten halat > çan, 40 sn dayan > kurna açıldı. Sıradaki: sarnıç kapısı (şifre 4719) ve Ana Merkez.
 - Deniz suyu artık içilmiyor (KİRLİ SU İÇ yalnız gölet ve nehirde).
+
+## Ana Merkez (24.12.2026, kullanıcı onayladı, kodda)
+- Bölge `tesis` (160x160): terk edilmiş değil, normal devlet çalışanlarının çalıştığı bir yer (kullanıcı isteği). Zombiler yalnız kilitli koğuşlarda. En üst rütbeli: Tümgeneral Haşmet Korur (Ramo'nun komutanı; Ramo yine yalnız ses).
+- Görevler (`_bayrak.tes`, `kodlar/tesis_gorev.gd`): 0 şifre 4719 (oyuncunun kendi dosya numarası) > 1 çalışan kıyafeti > 2 danışmadan kart > 3 izleme odası (kampı ve kendini ekranda görür) > 4 komutanın çayı, makam > 5 arşivde üç raf (belgeler) > 6 teknisyeni yolla, şalteri indir > 7 7. Koğuş > 8 Atlas > 9 yedek güç > 10 deniz içeri, kaçış > 11 asansörde 22 sn > 12 ada (`_bayrak.ada` 8-9).
+- `vana7` varsa 7. Koğuş künyeyle açılır; yoksa vana dairesinde 7 numara elle kapatılır.
+- ŞÜPHE: koşmak, çömelmek, vurmak ya da kıyafetsiz gezmek doldurur; dolunca sarnıca atılır, ilerleme kaybolmaz.
+- Korur'un planı: bütün bölgeler ölçüm alanı, 40 gün sonra kapatılacak; sızıntı kaza değil.
+- Dosyalar: `tesis_model.py` > `nesne_hafiflet.py 14` > `tesis.glb`; `tesis_harita.py` (harita, zemin, iki ışık haritası, suyun yayılışı, çalışanlar); `tesis_boya.py` (kişiler); `tesis_kamera.py tesis_kamera_kaynak` (ekranlar); `kodlar/tesis.gd`. Paket `tesis.pck` (B_tesis): bunlar değişince yeniden yapılır.
+- Sıradaki: final (son tekne). Koğuştakiler ve kamp hâlâ kurtarılmadı.

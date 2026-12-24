@@ -31,7 +31,7 @@ var _kuru := true       # yağmurda durur (kül durmaz)
 
 func kur(oyun: Node3D) -> void:
 	o = oyun
-	_acik = not o.bolge.begins_with("hapis_")
+	_acik = not Oturum.kapali(o.bolge)
 	# lekeler
 	var pm := PlaneMesh.new()
 	pm.size = Vector2(1, 1)
@@ -205,7 +205,7 @@ func _kuslar(dt: float, tt: float) -> void:
 	_karga_t -= dt
 	if _karga_t <= 0.0:
 		_karga_t = 18.0 + randf() * 22.0
-		if gunduz and kargalar.is_empty() and not o.ic and o.hava_yon.yagis < 0.5:
+		if gunduz and kargalar.is_empty() and not o.ic and o.bolge != "tesis" and o.hava_yon.yagis < 0.5:
 			for dene in 10:
 				var a := randf() * TAU
 				var x: float = o.px + cos(a) * 14.5

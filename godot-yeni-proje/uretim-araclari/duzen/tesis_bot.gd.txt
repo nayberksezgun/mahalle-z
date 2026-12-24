@@ -1,0 +1,116 @@
+extends SceneTree
+var bas := false
+var o
+var t := 0.0
+var top := 0.0
+var ad := 0
+var foto := OS.get_environment("FOTO") != ""
+var V7 := OS.get_environment("V7") != ""
+var fn := 0
+var og
+var bek := 1.4
+func _git():
+	og = root.get_node("Oturum"); og.giris = false; og.bolge_ad = "tesis"; og.god = true
+	await og.bolge_hazirla("tesis"); change_scene_to_file("res://sahneler/oyun.tscn")
+func cek(n):
+	if foto: root.get_texture().get_image().save_png("/tmp/gz/tk_%02d_%s.png" % [fn, n]); fn += 1
+func git(x, z): print("   git ", x, ",", z, " bos ", o.bos_mu(x, z, .25), " ulasilir ", yolvar(x, z)); o.isinla(x, z)
+func yolvar(x, z):
+	var R = o.R2; var s = floori(o.pz * 2) * R + floori(o.px * 2); var h = floori(z * 2) * R + floori(x * 2)
+	var G = {s: 1}; var Q = [s]; var i = 0
+	while i < Q.size():
+		var c = Q[i]; i += 1
+		if c == h: return true
+		for k in [1, -1, R, -R]:
+			if not G.has(c + k) and o.bos_mu(((c + k) % R + .5) / 2.0, ((c + k) / R + .5) / 2.0, .22): G[c + k] = 1; Q.append(c + k)
+	return false
+func kul(id):
+	var q = o.en_yakin_etkilesim()
+	if q != null and q.has("ix") and q.ix.id == "tes_" + id: o.etkilesim(); print("%.0f OK %s" % [top, id])
+	else: print("BULAMADI ", id, " ", str(q).left(160), " yer ", o.px, ",", o.pz)
+func _process(d):
+	if not bas and Engine.get_process_frames() > 2:
+		bas = true; _git()
+	o = current_scene
+	if o == null: return false
+	if o.get("bolge") == "burgaz" and has_meta("son"):
+		t += d
+		if o.ada_yon == null: return false
+		if t > 3.0 and not has_meta("bb"): set_meta("bb", 1); print("ADA ", o.ana_gorev(), " atlas ", o.ada_yon.atlas.get("x")); cek("ada")
+		return t > 3.4
+	if o.get("tesis_yon") == null or o.tesis_yon == null or o.tesis_yon.g == null: return false
+	t += d; top += d
+	o._bayrak["su_bitti"] = 1
+	if V7 and not o._bayrak.has("vana7"): o._bayrak["vana7"] = 1; o.envanter["kunye7"] = 1
+	var g = o.tesis_yon.g
+	if t < bek: return false
+	var dl = o.npc_yon.dlg
+	if dl.kutu.visible:
+		if not has_meta("dg") : set_meta("dg", t)
+		if t - get_meta("dg") < 0.4: return false
+		remove_meta("dg")
+		if foto and (g.b() == 3 or g.b() == 8 or "Komutanım" in dl.metin_l.text): cek("d")
+		var bb = dl.dugmeler.get_children().filter(func(b): return not b.is_queued_for_deletion())
+		var i = 0
+		for k in bb.size(): if "4719" in bb[k].text: i = k
+		if bb.size() > 0: print("  · ", dl.ad_l.text, ": ", dl.metin_l.text, "  [", bb[i].text, "]"); bb[i].pressed.emit()
+		return false
+	if o.kilit: return false
+	if top > 420: print("SURE ", ad); return true
+	var y = o.tesis_yon
+	if ad < 42: print("%.0f [%d] b%d %s | %s | insan %d zombi %d" % [top, ad, g.b(), o.ana_gorev().t, o.ana_hedef(), y.insanlar.size(), o.zombi_yon.liste.size()])
+	match ad:
+		0: cek("sarnic"); git(79.2, 119.4)
+		1: kul("not"); git(82.0, 117.8)
+		2: kul("tus")
+		3:
+			cek("tus"); for r in "4719": g._tus.find_child("t" + r, true, false).pressed.emit()
+		4: git(74.6, 111.4)
+		5: kul("dolap")
+		6: git(81.6, 93.6); print("suphe ", g.suphe)
+		7: cek("danisma"); kul("danisma")
+		8: git(64.0, 108.0); 
+		9: cek("cay"); git(43, 112)
+		10: 
+			if g.b() < 4: return false
+			cek("izleme"); git(96.8, 108.6)
+		11: cek("sekreter"); kul("sekreter")
+		12: git(62.6, 107.2)
+		13: kul("cay"); git(96.8, 108.6)
+		14: kul("sekreter")
+		15: git(115, 111.2)
+		16: cek("makam"); kul("masa")
+		17: git(112.5, 34.6)
+		18: kul("arsivK"); 
+		19: git(105.7, 47.6)
+		20: cek("arsiv"); kul("raf0"); git(120.5, 54.8)
+		21: kul("raf1"); git(109, 62)
+		22: kul("raf2")
+		23: git(108.2, 76.4)
+		24: cek("jen"); kul("tekn")
+		25: git(114.6, 72)
+		26: kul("salter")
+		27:
+			if g.b() < 7: return false
+			cek("kesinti"); git(80, 60)
+		28: cek("koridor"); git(46.5, 31.6)
+		29: cek("k7"); kul("k7")
+		30:
+			if g.b() < 8:
+				git(123.2, 87.6); return next(31)
+			return next(33)
+		31: cek("vana"); kul("vana")
+		32: git(46.5, 31.6); return next(34)
+		33: git(47, 20); return next(36)
+		34: kul("k7"); return next(33)
+		36: 
+			if g.b() < 9: return false
+			cek("atlas"); git(80, 11.2)
+		37: cek("kontrol"); kul("yedek")
+		38: print("su ", y.su_r); git(114, 32); bek = 6.0
+		39: cek("su"); print("su ", y.su_r, " atlas ", g.atlas.x, ",", g.atlas.z); bek = 1.4; git(116, 18.4)
+		40: kul("asansor"); bek = 17.5
+		41: cek("dayan"); print("zombi ", o.zombi_yon.liste.size()); bek = 0.5; set_meta("son", 1)
+		42: return false
+	return next(ad + 1)
+func next(n): ad = n; t = 0.0; return false

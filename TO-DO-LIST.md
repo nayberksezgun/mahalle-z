@@ -2,9 +2,10 @@
 
 - [ ] Su altı bölümü (karşıdan görünüş): ilk hâli bitti, kullanıcı bakacak
 - [ ] Sürü bölümü (Kurtbeli Gişeleri): oyunda, kullanıcı bakacak
-- [ ] Ana Merkez: 7. Koğuş kuru kalır (su altındaki yedinci vananın karşılığı)
+- [x] Ana Merkez: 7. Koğuş kuru kalır (su altındaki yedinci vananın karşılığı)
 - [x] Tekne batışı ve su altını hikâyeye bağlama (Tarkan Kaptan, hapishane kapısı)
 - [ ] Burgaz Adası (yeni harita): kullanıcı ufak tefek değişiklikler yapacak
 - [ ] Burgaz görevleri (iskeleden kurnaya): oyunda, kullanıcı bakacak
-- [ ] Aya Yani'nin altındaki sarnıç ve Ana Merkez'e iniş: önce harita resmi
+- [ ] Ana Merkez (sarnıç, çalışanlar, izleme odası, Atlas'ı kurtarma): oyunda, kullanıcı bakacak
+- [ ] Final: Atlas'la son tekne, kampı kurtarma, Korur (önce hikâye onayı)
 - [ ] iPhone'da baştan sona deneme (kullanıcı yapacak)

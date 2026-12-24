@@ -100,7 +100,7 @@ func sk_kullan(k: String) -> void:
 
 # ---- hava ----
 func _sicak_mi() -> bool:
-	if o.ic or o.bolge.begins_with("hapis_"):
+	if o.ic or Oturum.kapali(o.bolge):
 		return false
 	for a in o.atesler():
 		if Vector2(a[0] - o.px, a[1] - o.pz).length() < 5.5:
@@ -109,7 +109,7 @@ func _sicak_mi() -> bool:
 
 
 func kare(dt: float) -> void:
-	var ic: bool = o.ic or o.bolge.begins_with("hapis_")
+	var ic: bool = o.ic or Oturum.kapali(o.bolge)
 	if o.bolge == "kurtbeli":   # burada yağmur yağmaz: sürü bölümünün ipucu yağmur
 		yagmur = false
 		t = 60.0

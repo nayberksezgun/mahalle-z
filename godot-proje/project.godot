@@ -123,6 +123,10 @@ mz_fenc={
 "type": "vec3",
 "value": Vector3(0, 0, 0)
 }
+mz_alrm={
+"type": "vec4",
+"value": Vector4(0, 0, 0, 0)
+}
 mz_gur={
 "type": "sampler2D",
 "value": "res://shaderlar/gurultu.png"

@@ -21,6 +21,7 @@ global uniform vec4 mz_hava;    // ıslaklık, yağış, rüzgâr, bulut
 global uniform vec4 mz_fen;     // el feneri: x, z, yön
 global uniform vec3 mz_fenc;
 global uniform vec4 mz_lamb;    // sokak lambaları: sabit, titreyen A, titreyen B
+global uniform vec4 mz_alrm;    // tesisteki alarm ışığının rengi (haritanın 4. kanalı)
 global uniform float mz_lambN;  // bölge boyu
 global uniform sampler2D mz_lambT : filter_linear, repeat_disable;
 global uniform sampler2D mz_gur : filter_linear, repeat_enable;   // 256x256 rastgele değerler
@@ -364,9 +365,9 @@ void fragment() {
 		lit += C[i] * a * (0.4 + 0.6 * max(dot(n, lp / max(d, 0.001)), 0.0));
 	}
 	if (mz_lamb.w > 0.01) {   // sokak lambaları
-		vec3 lt = textureLod(mz_lambT, (wpos.xz + 8.0) / (mz_lambN + 16.0), 0.0).rgb;
+		vec4 lt = textureLod(mz_lambT, (wpos.xz + 8.0) / (mz_lambN + 16.0), 0.0);
 		float ly = (0.60 + 0.40 * n.y) * clamp(1.0 - (wpos.y - 2.4) * 0.7, 0.12, 1.0);
-		lit += (vec3(1.28, 0.86, 0.46) * lt.r * mz_lamb.x + vec3(0.94, 1.08, 0.94) * (lt.g * mz_lamb.y + lt.b * mz_lamb.z)) * ly;
+		lit += (vec3(1.28, 0.86, 0.46) * lt.r * mz_lamb.x + vec3(0.94, 1.08, 0.94) * (lt.g * mz_lamb.y + lt.b * mz_lamb.z) + mz_alrm.rgb * lt.a) * ly;
 	}
 	if (mz_fenc.x > 0.01) {   // el feneri konisi
 		vec2 fv = wpos.xz - mz_fen.xy;

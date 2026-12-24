@@ -1,6 +1,6 @@
 extends Node3D
 ## Burgaz Adası görevleri (HIKAYE-parseller.md, 10. parsel): iskele > adayı tara > sıcak ızgaralar > Aya Yani > halat > çan > kurna.
-## _bayrak.ada: 0 iskeleyi temizle · 1 üç yeri ara · 2 üç ızgara · 3 kiliseyi temizle · 4 halat · 5 çan · 6 çan çaldı, dayan · 7 kurna açık
+## _bayrak.ada: 0 iskeleyi temizle · 1 üç yeri ara · 2 üç ızgara · 3 kiliseyi temizle · 4 halat · 5 çan · 6 çan çaldı, dayan · 7 kurna açık (Ana Merkez, tesis_gorev.gd) · 8 Atlas’la çıkıldı · 9 son tekne
 const EFEKT := preload("res://kodlar/efekt.gd")
 const DAYAN := 40.0        # çan çaldıktan sonra kurnanın kayma süresi
 var o: Node3D
@@ -37,6 +37,8 @@ func kur(oyun: Node3D) -> void:
 		Ses.cal("pick", 0.9)
 		_ilerle(5, "Halat alındı", "Aya Yani’nin çanına bağla."))
 	_olay("can", 5, "ÇANI ÇAL", 1.8, _can)
+	yer["kurna"] = [ya.x, ya.y + 1.9]
+	_olay("kurna", 7, "SARNICA İN", 2.0, func() -> void: o._bolgeye_git("tesis", 0.0, 0.0, 0.0, -1.0, true))
 	_olay("can", 4, "KESİK İP", 1.8, func() -> void: o.ipucu("Çanın ipi kesilmiş. Sağlam bir halat lazım."))
 
 
@@ -91,7 +93,9 @@ func gorev() -> Dictionary:
 		4: return {"t": "Çanın ipi", "h": "İp kesilmiş. Su Sporları Kulübü’nde yelken halatı olmalı.", "p": p.call(_v("halat"))}
 		5: return {"t": "Çanı çal", "h": "Halatı kulenin dibinden bağla. Sesi bütün ada duyacak, hazır ol.", "p": p.call(_v("can"))}
 		6: return {"t": "Dayan", "h": "Kurna kayıyor. %d saniye." % ceili(_bitis), "p": p.call(_v("adYani") + Vector2(0, 2.4))}
-	return {"t": "Sarnıca in", "h": "Vaftiz kurnasının altı açıldı. Aşağıdan makine kokan bir hava geliyor. (Devamı yakında)", "p": p.call(_v("adYani") + Vector2(0, 2.4))}
+		7: return {"t": "Sarnıca in", "h": "Vaftiz kurnasının altı açıldı. Aşağıdan makine kokan bir hava geliyor.", "p": p.call(_v("adYani") + Vector2(0, 2.4))}
+		8: return {"t": "Atlas", "h": "Kardeşin yanında. Onunla konuş.", "p": [atlas.get("x", o.px), atlas.get("z", o.pz)]}
+	return {"t": "Son tekne", "h": "Tarkan Kaptan rıhtımda bekliyor. (Devamı yakında)", "p": [164.2, 86.5]}
 
 
 func _sag() -> Array:
@@ -189,6 +193,52 @@ func _buhar(p: Vector2) -> void:
 	o.add_child(c)
 
 
+## Ana Merkez'den çıkan Atlas: adada oyuncuyu izler
+var atlas := {}
+
+
+func _atlas_kur() -> void:
+	var k: Node3D = load("res://kodlar/karakter.gd").new()
+	o.add_child(k)
+	k.kur("m", "siv")
+	k._yeni_yol_tak("res://varliklar/karakterler/npc_atlas_e.glb")
+	atlas = {"k": k, "x": o.px + 1.2, "z": o.pz + 0.4}
+	var q := {"id": "ada_atlas", "x": 0.0, "z": 0.0, "r": 0.0, "r0": 1.9, "lab": func() -> String: return "ATLAS" if b() == 8 else "", "fn": func() -> void:
+		_konus([["ATLAS", "Üç yıldır ilk kez rüzgâr değdi yüzüme."], ["ATLAS", "Belgeler sende. Korur bizi bırakmaz, kampı da bırakmaz."], ["SEN", "O zaman hepsini alıp gideceğiz. Tarkan’ın teknesiyle."], ["ATLAS", "Kaç kişi sığar?"], ["SEN", "Sığdırırız."]], func() -> void: _ilerle(9, "Yeni görev", "Son tekne (devamı yakında)"))}
+	o.ix_liste.append(q)
+	atlas["q"] = q
+
+
+func _atlas_kare(dt: float) -> void:
+	if atlas.is_empty() or o.ic:
+		return
+	var k: Node3D = atlas.k
+	var d := Vector2(o.px - atlas.x, o.pz - atlas.z)
+	k.move = 0.0
+	if d.length() > 2.3:
+		o.zombi_yon._yol_iste = true
+		var y: Vector2 = o.zombi_yon.yol(atlas.x, atlas.z)
+		if y == Vector2.ZERO:
+			y = d.normalized()
+		var h: Vector2 = y * (4.4 if d.length() > 5.0 else 2.8) * dt
+		if o.bos_mu(atlas.x + h.x, atlas.z, 0.2):
+			atlas.x += h.x
+		if o.bos_mu(atlas.x, atlas.z + h.y, 0.2):
+			atlas.z += h.y
+		k.walk += dt * 11.0
+		k.move = 1.0
+		k.yaw = lerp_angle(k.yaw, atan2(y.x, y.y), 1.0 - exp(-dt * 10.0))
+		if d.length() > 24.0:
+			atlas.x = o.px + 1.0
+			atlas.z = o.pz
+	else:
+		k.yaw = lerp_angle(k.yaw, atan2(d.x, d.y), 1.0 - exp(-dt * 8.0))
+	atlas.q.x = atlas.x
+	atlas.q.z = atlas.z
+	k.position = Vector3(atlas.x, 0, atlas.z)
+	k.poz()
+
+
 var _hazir := false
 
 
@@ -204,6 +254,9 @@ func _process(dt: float) -> void:
 				_dogur(Vector2(148, 89), 6, 2.0, 9.0)
 			elif b() == 3:
 				_dogur(_v("adYani") + Vector2(0, 4), 8, 1.5, 9.0)
+			elif b() >= 8:
+				_atlas_kur()
+	_atlas_kare(dt)
 	for q in o.ix_liste:
 		if str(q.id).begins_with("ada_"):
 			q["r"] = q.r0 if str(q.lab.call()) != "" else 0.0

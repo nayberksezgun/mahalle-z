@@ -110,6 +110,7 @@ var inis_yon: Node
 var bina_yon: Node
 var susler_yon: Node
 var suru_yon: Node3D
+var tesis_yon: Node3D   # Ana Merkez (tesis.gd)
 var ada_yon: Node3D          # Burgaz görevleri
 var kilit := false           # ara sahne: oyuncu yürüyemez
 var kam_hedef := Vector2.INF # ara sahne: kameranın baktığı yer
@@ -291,6 +292,13 @@ func _ready() -> void:
 		ada_yon = preload("res://kodlar/ada_gorev.gd").new()
 		add_child(ada_yon)
 		ada_yon.kur(self)
+	if bolge == "tesis":
+		tesis_yon = preload("res://kodlar/tesis.gd").new()
+		add_child(tesis_yon)
+		tesis_yon.kur(self)
+		tesis_yon.g = preload("res://kodlar/tesis_gorev.gd").new()
+		add_child(tesis_yon.g)
+		tesis_yon.g.kur(self)
 	if bolge == "kurtbeli":
 		suru_yon = preload("res://kodlar/suru.gd").new()
 		add_child(suru_yon)
@@ -1340,6 +1348,9 @@ func _dunya_kur() -> void:
 	if bolge == "kurtbeli":
 		preload("res://kodlar/suru.gd").zemin(self)
 		return
+	if bolge == "tesis":
+		preload("res://kodlar/tesis.gd").zemin(self)
+		return
 	if bolge == "burgaz":
 		preload("res://kodlar/ada.gd").zemin(self)
 		return
@@ -1421,7 +1432,7 @@ func _diger_objeler() -> void:
 	var gruplar := {}   # süs ağaçları/çalılar: 16 m'lik karelerde tek çizimle
 	for dd in (OGR_GOR.susler(self) if bolge == "ogretici" and OGR_GOR.yeni_mi() else veri.get("deco", [])):
 		_gruba(gruplar, dd[0], _tr(dd[1], 0, dd[2], dd[3], dd[4]), Color.WHITE)
-	if GORUNUM.yeni_mi() and not bolge in ["ogretici", "inis"] and not bolge.begins_with("hapis"):
+	if GORUNUM.yeni_mi() and not bolge in ["ogretici", "inis", "tesis"] and not bolge.begins_with("hapis"):
 		for dd in GORUNUM.tutamlar(self):
 			_gruba(gruplar, dd[0], _tr(dd[1], 0, dd[2], dd[3], dd[4]), Color.WHITE)
 	if GORUNUM.yeni_mi():
@@ -2289,6 +2300,8 @@ func ana_gorev() -> Dictionary:
 			return hapis_gorev()
 		"kurtbeli":
 			return suru_yon.gorev() if suru_yon != null else {}
+		"tesis":
+			return tesis_yon.gorev() if tesis_yon != null else {}
 		"burgaz":
 			return ada_yon.gorev() if ada_yon != null else {}
 		"fabrika":
@@ -3131,7 +3144,7 @@ func _yeniden_dog() -> void:
 	# yeni doğuş yeri: bölgede rastgele boş bir nokta
 	var nn := float(veri.N)
 	var ok := false
-	if not (bolge in ["hapishane", "kurtbeli"] or bolge.begins_with("hapis_")):
+	if not (bolge in ["hapishane", "kurtbeli"] or Oturum.kapali(bolge)):
 		for i in 400:
 			var mg := 26.0 if i < 300 else 8.0
 			var xx := mg + randf() * (nn - 2.0 * mg)
@@ -3301,7 +3314,7 @@ func _zemin_sesi(yuzuyor: bool) -> String:
 		return "adimSu"
 	if ic or (nehir_yon.var_mi and nehir_yon._guverte(px, pz, nehir_yon.asama())):
 		return "adimTahta"
-	if bolge.begins_with("hapis_"):
+	if Oturum.kapali(bolge):
 		return "adimTas"
 	if bolge == "hapishane" and px > 53.0 and px < 119.0 and pz > 60.0 and pz < 112.0:
 		return "adimTas"
@@ -3734,7 +3747,7 @@ func en_yakin_etkilesim():
 			var kp = _pisirme_yeri()
 			if kp != null:
 				ad.append([uz.call(kp[0], kp[1]) - 0.7, {"kaynat": kp, "x": kp[0], "z": kp[1], "kind": "kaynat"}])
-		if not ic and not balik_yon.on and not bolge.begins_with("hapis_"):
+		if not ic and not balik_yon.on and not Oturum.kapali(bolge):
 			var rod_var: bool = int(ALETLER[alet().id].get("rod", 0)) > 0
 			if not rod_var or int(envanter.get("bosKonserve", 0)) > 0:
 				var sw: Dictionary = balik_yon.su_yakin()
@@ -3998,9 +4011,9 @@ func _vurus_pozu() -> void:
 
 func _isiklar(t: float) -> void:
 	# web: meşale (gece oyuncunun önünde) + ateş varilleri, en yakın 4 ışık
-	var nt := _gece()
+	var nt: float = _gece() if tesis_yon == null else tesis_yon.gece()
 	var L: Array = []
-	var fen := nt > 0.05 and not ic and not bolge.begins_with("hapis_") and int(envanter.get("fener", 0)) > 0
+	var fen: bool = nt > 0.05 and not ic and not Oturum.kapali(bolge) and int(envanter.get("fener", 0)) > 0
 	if nt > 0.05:
 		if fen:   # el feneri varsa ışık öne toplanır, çevrede az ışık kalır
 			L.append([Vector3(px + fx * 0.6, 1.6, pz + fz * 0.6), 6.8, Vector3(0.95, 0.85, 0.68) * nt, true])
@@ -4058,7 +4071,7 @@ func _isik() -> void:
 	if ic and GORUNUM.yeni_mi():   # bina içi: duvarların dışı karanlık
 		fog = Vector3(0.05, 0.046, 0.044)
 	var hv: Dictionary = ATMOS.al(bolge)   # bölgenin kendi havası
-	var disari: bool = not ic and not bolge.begins_with("hapis_") and bolge != "inis"
+	var disari: bool = not ic and not Oturum.kapali(bolge) and bolge != "inis"
 	if disari:
 		sun *= Vector3.ONE.lerp(hv.g, 1.0 - nt * 0.6)
 		amb *= Vector3.ONE.lerp(hv.a, 1.0 - nt * 0.4)
@@ -4072,7 +4085,7 @@ func _isik() -> void:
 	var boy := lerpf(0.62 + 1.4 * pow(absf(gu - 0.45) / 0.55, 2.4), 0.8, nt)
 	var koyu := lerpf(0.42 * smoothstep(0.0, 0.03, t) * (1.0 - smoothstep(0.62, 0.70, t)), 0.20, smoothstep(0.75, 0.82, t) if t > 0.5 else 0.0)
 	koyu *= 1.0 - 0.72 * yag
-	var ici: bool = ic or bolge.begins_with("hapis_")
+	var ici: bool = ic or Oturum.kapali(bolge)
 	var yuv := 1.0 if ici else 0.0
 	RenderingServer.global_shader_parameter_set("mz_golge", Vector4(gd.x * boy, gd.y * boy, 0.0 if ici else koyu, yuv))
 	RenderingServer.global_shader_parameter_set("mz_sun_dir", Vector3(gd.x * Vector2(sd[0], sd[2]).length(), sd[1], gd.y * Vector2(sd[0], sd[2]).length()))
@@ -4099,6 +4112,8 @@ func _isik() -> void:
 	RenderingServer.global_shader_parameter_set("mz_fog_near", 16.0 - 3.5 * sis)
 	RenderingServer.global_shader_parameter_set("mz_fog_far", 34.0 - 5.0 * sis)
 	ortam.background_color = Color(fog.x, fog.y, fog.z)
+	if tesis_yon != null:
+		tesis_yon.isik(get_process_delta_time())
 
 
 # ---------------- oyun döngüsü ----------------
@@ -4263,7 +4278,7 @@ func _calida(x: float, z: float) -> bool:
 
 ## Yeni oyunda / haritaya ilk girişte: kayanın içinde ya da zombinin dibinde başlama
 func _baslangic_duzelt() -> void:
-	if bolge == "inis" or bolge.begins_with("hapis_"):
+	if bolge == "inis" or Oturum.kapali(bolge):
 		return
 	if not (bos_mu(px, pz, 0.45) and not _calida(px, pz) and _acik_alan(px, pz)):
 		for i in range(1, 25):
@@ -4293,7 +4308,7 @@ func _baslangic_duzelt() -> void:
 func ana_hedef() -> Vector2:
 	if bolge != "sessiz_vadi":
 		var yg := ana_gorev()
-		if yg.has("p") and bolge in ["hapishane", "kurtbeli", "burgaz"]:
+		if yg.has("p") and bolge in ["hapishane", "kurtbeli", "burgaz", "tesis"]:
 			return Vector2(yg.p[0], yg.p[1])
 		return arac_yon.hedef() if arac_yon != null and arac_yon.var_mi and str(yg.get("t", "")).ends_with("bölgesine git") else Vector2.INF
 	if int(_bayrak.get("murF", 0)) == 0:
@@ -4882,6 +4897,8 @@ func _process(delta: float) -> void:
 			hiz *= 1.0 - 0.14 * clampf((canta_dolu_goz() / float(maxi(1, canta_boyu())) - 0.6) / 0.4, 0.0, 1.0)
 			if can < can_max() * 0.25:
 				hiz *= 0.86
+		if tesis_yon != null:
+			hiz *= tesis_yon.hiz_carpani()
 		if Oturum.hizli:
 			hiz *= 2.0
 		var sp := hiz * m * dt
@@ -5016,7 +5033,7 @@ func _process(delta: float) -> void:
 			liste.append(["KAYNAT", Vector3(kp2[0], 1.0, kp2[1] + 0.4)])
 	if yolda:
 		liste.clear()
-	if not ic and not olu and not balik_yon.on and not bolge.begins_with("hapis_") and (int(ALETLER[alet().id].get("rod", 0)) <= 0 or int(envanter.get("bosKonserve", 0)) > 0):
+	if not ic and not olu and not balik_yon.on and not Oturum.kapali(bolge) and (int(ALETLER[alet().id].get("rod", 0)) <= 0 or int(envanter.get("bosKonserve", 0)) > 0):
 		var sw2: Dictionary = balik_yon.su_yakin()
 		if not sw2.is_empty() and str(sw2.get("kind", "")) != "sea":
 			liste.append(["KUTUYA DOLDUR" if int(envanter.get("bosKonserve", 0)) > 0 else "KİRLİ SU İÇ", Vector3(float(sw2.x), 0.5, float(sw2.z))])

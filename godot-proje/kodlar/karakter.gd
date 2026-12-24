@@ -77,6 +77,8 @@ var olcek := 1.0
 var surun := false     # yerde sürünür: kollar ileri uzanır
 var tirman := 0.0      # 0..1: halata tutunmuş (iki el yukarıda, dizler kırık)
 var otur := 0.0        # 0..1: yerde bağdaşa yakın oturuş
+var giyim_kapali := false   # kılık: zırh ve çanta görünmez
+var sandalye := false   # sandalyede oturuş
 var kol_yuk := 0.0     # 0..1: iki kolu yukarı kaldırma (kıranın vuruş hazırlığı)
 
 
@@ -249,6 +251,13 @@ func _iskelet_poz(sw: float, kol_p: float, kol_n: float, hx: float, lean: float)
 			d["LowerLeg." + e[0]] = Basis(Vector3.RIGHT, 0.75 * tirman)
 			d["Foot." + e[0]] = Basis(Vector3.RIGHT, 0.5 * tirman)
 		hx = -0.3 * tirman
+	elif sandalye:
+		for e in ["L", "R"]:
+			d["UpperLeg." + e] = Basis(Vector3.RIGHT, -1.5)
+			d["LowerLeg." + e] = Basis(Vector3.RIGHT, 0.05)
+			d["Foot." + e] = Basis.IDENTITY
+		d["UpperArm.L"] = Basis(Vector3.RIGHT, -0.75) * Basis(Vector3.FORWARD, -_kol_acik * _kol_isaret)
+		d["UpperArm.R"] = Basis(Vector3.RIGHT, -0.75) * Basis(Vector3.FORWARD, _kol_acik * _kol_isaret)
 	elif otur > 0.0:
 		for e in [["L", -0.22], ["R", 0.22]]:   # bacaklar öne uzanmış, biri kırık
 			d["UpperLeg." + e[0]] = Basis(Vector3.UP, -float(e[1])) * Basis(Vector3.RIGHT, (-1.45 if e[0] == "L" else -1.95) * otur)
@@ -562,6 +571,8 @@ func giyim_ayarla(lv: Dictionary) -> void:
 	if imza == _giy_imza:
 		return
 	_giy_imza = imza
+	if giyim_kapali:
+		return
 	for m in _giy_mi:
 		if is_instance_valid(m):
 			m.queue_free()
