@@ -181,6 +181,8 @@ func dogur(her_yerde: bool) -> bool:
 		var d := Vector2(x - o.px, z - o.pz).length()
 		if d < (16.0 if her_yerde else 13.0) or d > 30.0 or not _bos(x, z) or _kamp_yani(x, z):
 			continue
+		if o.burun_yon != null and z > 112.0 and o.burun_yon.b() < 3:   # ışıldakların altında zombi dolaşmaz
+			continue
 		if o.sanat_yon != null and z < 62.0:   # sanatoryumun bahçesinde yalnız uyuyanlar var
 			continue
 		if _bizim_yaka(z) and liste.any(func(u): return not u.has("insan") and _bizim_yaka(u.z)):

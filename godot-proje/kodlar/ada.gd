@@ -9,7 +9,7 @@ static func zemin(o: Node3D) -> void:
 	var n := float(o.veri.N)
 	var m := ShaderMaterial.new()
 	m.shader = MZ
-	m.set_shader_parameter("atlas", load("res://varliklar/%s_zemin.png" % ({"korkuteli": "kasaba", "fabrika": "celik", "panematikos": "sanat"}.get(o.bolge, "ada"))))
+	m.set_shader_parameter("atlas", load("res://varliklar/%s_zemin.png" % ({"korkuteli": "kasaba", "fabrika": "celik", "panematikos": "sanat", "hapishane": "hapis"}.get(o.bolge, "ada"))))
 	m.set_shader_parameter("mz_zemin", 3.0)
 	var pm := PlaneMesh.new()
 	pm.size = Vector2(n + K * 2.0, n + K * 2.0)
@@ -32,6 +32,9 @@ static func _tepeler(o: Node3D, n: int) -> void:
 	var r := RandomNumberGenerator.new()
 	r.seed = 12
 	var cr: Array = o.veri.get("curuf", [])   # fabrikanın cüruf tepesi: kül rengi, yer yer kor
+	if o.veri.has("kaya"):   # hapishane burnu: çıplak kaya
+		otl = [Color(0.330, 0.335, 0.330), Color(0.285, 0.290, 0.290), Color(0.375, 0.378, 0.365), Color(0.300, 0.315, 0.250)]
+	var kaya: bool = o.veri.has("kaya")
 	var kul := [Color(0.185, 0.175, 0.172), Color(0.150, 0.145, 0.148), Color(0.225, 0.205, 0.190), Color(0.265, 0.200, 0.160)]
 	for bj in range(0, n, 16):
 		for bi in range(0, n, 16):
@@ -57,7 +60,7 @@ static func _tepeler(o: Node3D, n: int) -> void:
 						while t > k + 0.01:
 							var alt := maxf(t - 0.25, k)
 							st.set_normal(Vector3(d.x, 0, d.y))
-							st.set_color(((Color(1.0, 0.36, 0.08) if r.randf() < 0.035 else Color(0.120, 0.112, 0.115)) if t == y else Color(0.215, 0.185, 0.170)) * r.randf_range(0.85, 1.1) if cu else (Color(0.235, 0.225, 0.135) if t == y else Color(0.420, 0.345, 0.265).lerp(Color(0.315, 0.260, 0.205), 0.5 + 0.5 * sin(t * 5.0 + i * 0.5 + j * 0.4))) * r.randf_range(0.90, 1.08))
+							st.set_color(((Color(1.0, 0.36, 0.08) if r.randf() < 0.035 else Color(0.120, 0.112, 0.115)) if t == y else Color(0.215, 0.185, 0.170)) * r.randf_range(0.85, 1.1) if cu else (Color(0.300, 0.305, 0.300).lerp(Color(0.200, 0.205, 0.215), 0.5 + 0.5 * sin(t * 4.0 + i * 0.7 + j * 0.5))) if kaya else (Color(0.235, 0.225, 0.135) if t == y else Color(0.420, 0.345, 0.265).lerp(Color(0.315, 0.260, 0.205), 0.5 + 0.5 * sin(t * 5.0 + i * 0.5 + j * 0.4))) * r.randf_range(0.90, 1.08))
 							var p0 := Vector3(i, 0, j + 1) if d.y == 1 else Vector3(i + (1 if d.x == 1 else 0), 0, j)
 							var p1 := p0 + (Vector3(1, 0, 0) if d.y == 1 else Vector3(0, 0, 1))
 							for q in [p0 + Vector3(0, alt, 0), p0 + Vector3(0, t, 0), p1 + Vector3(0, alt, 0), p1 + Vector3(0, alt, 0), p0 + Vector3(0, t, 0), p1 + Vector3(0, t, 0)]:
@@ -77,6 +80,8 @@ func kur(oyun: Node3D) -> void:
 		gl = {"celik": "clFirin", "sehir": "sh_cami"}
 	if o.bolge == "panematikos":
 		gl = {"sanat": "pmSan", "sehir": "sh_cami"}
+	if o.bolge == "hapishane":
+		gl = {"hapis": "hpKule", "sehir": "sh_cami"}
 	for g in gl:
 		if not Modeller.var_mi(gl[g]):
 			Modeller.glb_ekle("res://varliklar/%s.glb" % g)
@@ -95,10 +100,12 @@ func kur(oyun: Node3D) -> void:
 			continue
 		preload("res://kodlar/sehir.gd").pencere(mi)   # arkasında kalınca görüş penceresi açılır
 		Modeller.golge_ek(mi, ad)
-		if ad in ["pmKanat", "pmOt"]:
+		if ad in ["pmKanat", "pmOt", "hpBot", "adSandal0"]:
 			mi.set_meta("ad", ad)
 		if Modeller.var_mi(ad + "L"):
 			var li: MeshInstance3D = o._tek(ad + "L", t, Color.WHITE, 0.85, true)
+			if ad == "hpBot":
+				li.set_meta("ad", "hpBotL")
 			if o.bolge == "korkuteli" and ad != "ksPano":   # mahallenin ışığına bağlı (kasaba.gd)
 				li.add_to_group("kasL")
 			elif o.bolge == "fabrika":   # makineler çalışınca yanar (celik.gd)

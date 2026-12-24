@@ -312,7 +312,7 @@ const TESTLER := [
 		["g263", "Su altı: şilepte ölü dalgıcın tahtası, mağarada 3 kafes, boru salonunda 7 numaralı vana"],
 		["g264", "Su altı: vana kapanınca Pirinç Künye geliyor (çantada, arkasında KURU KALSIN)"],
 		["g265", "Su altı: HERMES kapağında çark çevrilirken zombiler geliyor, kapak açılıyor, bölüm bitiyor"],
-		["g266", "Hapishane: Kemal’in son işi bitince dış kapıda Tarkan Kaptan; 8 odun, 4 kumaş, 10 çivi istiyor, sonra gece yola çıkılıyor"],
+		["g266", "Hapishane: Kemal’in son işi bitince iskelede Tarkan Kaptan; 8 odun, 4 kumaş, 10 çivi istiyor, sonra gece yola çıkılıyor"],
 		["g267", "Tekne batıyor, ardından su altı bölümü başlıyor; bitince sabah Burgaz rıhtımındasın, Tarkan orada, geri götürüyor"],
 		["g268", "Fabrika bitince Hapishane’ye giderken yol Kurtbeli Gişeleri’nde kapanıyor (denemek için “Kurtbeli: baştan” düğmesi)"],
 		["g269", "Kurtbeli: Çaycı Niyazi, benzinlikten benzin, jeneratör, telsizden Perihan, otobüsten ilaç torbası, tel kapı açılıyor"],
@@ -360,6 +360,14 @@ const TESTLER := [
 		["g311", "Yanık 3. Koğuş ve Dr. Nevin’in itirafı: affet ya da affetme (affedilirse Burgaz’daki son savunmada yarayı sarar)"],
 		["g312", "Kaçış gecesi: çanla şapele toplama ya da merdivende köyü savunma"],
 		["g313", "Uyku ilacı: seradan kediotu, Dr. Nevin yapar (hapishanenin köpekleri için, ikon yeni)"],
+		["g314", "Hapishane burnu yeni harita: taş köprü, kayalık kıyı, deniz, fener, iskele, yeni duvarlar, bloklar ve avlu"],
+		["g315", "Işıldaklar: siperin dibinde SİPERDESİN yazar, ışıkta çubuk dolar, sirende en yakın kule ateş eder, 5 saniye saklanınca biter"],
+		["g316", "Zincirli köpekler: yaklaşınca havlar, uyku ilacı varsa İLAÇLI ET AT, köpek uyur"],
+		["g317", "Dağıtım kutusu: Hasan Usta’nın krokisi doğru kolu gösterir, kroki yoksa üç koldan biri (yanlışı siren)"],
+		["g318", "Nizamiye telsizi: 100 saniye karanlık, parola bilmecesi, askerler bota biner, kapılar açılır"],
+		["g319", "Er Cemil: bırakılırsa Ana Merkez’de arşiv koridorunda yardım eder, bağlanırsa tabanca ve 24 mermi"],
+		["g320", "Telsiz şifresi: Ana Merkez’de arınma odasının sağındaki telsizden verilince iki dakika şüphe çok yavaş artar"],
+		["g321", "Tarkan Kaptan artık hapishanenin iskelesinde bekliyor"],
 		["g180", "Köprü bitince yanında artık boşuna BAK çıkmıyor; yatakta UYU, sandıkta AÇ, tezgâhta ÜRET yazıyor"],
 		["g181", "Tezgâhta silah, alet, zırh ve çanta yaparken karakter masaya geçip çekiçle dövüyor, bitince müziksiz, sessizce alıyor"],
 		["g182", "Üretim sırasında yürüyünce ya da hasar alınca iş yarım kalıyor, malzeme eksilmiyor"],
@@ -694,6 +702,21 @@ func _test_ciz() -> void:
 				if kb5[1] == "sessiz_vadi":
 					o._bayrak.merge({"cmp": 1, "elf": 3, "murF": 9, "brg": 1, "cem": 1}, true)
 				o._bolgeye_git(kb5[1], kb5[3], kb5[4], 0.0, -1.0, false))
+		for kb9 in [["Hapishane: baştan", 0, 166.0, 134.2, 0], ["Hapishane: ilaç ve kroki", 0, 166.0, 134.2, 1], ["Hapishane: kutu", 0, 38.0, 125.0, 1], ["Hapishane: kapı açık", 3, 88.0, 128.0, 0]]:
+			_dugme(g, kb9[0], func() -> void:
+				for kb in o._bayrak.keys():
+					if str(kb).begins_with("brn"):
+						o._bayrak.erase(kb)
+				if kb9[1] == 0:
+					for kb in ["kemal", "pwr", "mavi", "bossK", "sec", "tar"]:
+						o._bayrak.erase(kb)
+					for i in 8:
+						o.gorev.erase("hapishane:kemal" + ("" if i == 0 else ".%d" % i))
+				o._bayrak["brn"] = kb9[1]
+				if kb9[4] == 1:
+					o.envanter["kroki"] = 1
+					o.envanter["uykuIlaci"] = 3
+				o._bolgeye_git("hapishane", kb9[2], kb9[3], 0.0, -1.0, false))
 		for kb8 in [["Panematikos: baştan", 0, 60.0, 121.0], ["Panematikos: değirmen", 1, 110.0, 80.0], ["Panematikos: bahçe", 3, 60.0, 60.0], ["Panematikos: koğuş", 4, 92.0, 36.0], ["Panematikos: dosyalar", 6, 62.0, 34.0], ["Panematikos: kaçış gecesi", 7, 64.0, 32.0]]:
 			_dugme(g, kb8[0], func() -> void:
 				for kb in o._bayrak.keys():
@@ -754,11 +777,12 @@ func _test_ciz() -> void:
 				o.gorev["hapishane:kemal" + ("" if i == 0 else ".%d" % i)] = 2
 			for kb in ["kemal", "pwr", "mavi", "bossK", "dnotV", "sec"]:
 				o._bayrak[kb] = 1
+			o._bayrak.merge({"brn": 3, "brnAsker": 1}, true)
 			for kb in ["tar", "su", "su_bitti", "tar_ada"]:
 				o._bayrak.erase(kb)
 			for kb in {"odun": 8, "kumas": 4, "civi": 10}:
 				o.envanter[kb] = 20
-			o._bolgeye_git("hapishane", 88.0, 124.0, 1.0, 0.0, false))
+			o._bolgeye_git("hapishane", 86.0, 155.0, 0.0, 1.0, false))
 		for sb in [["Su altı: baştan", false], ["Su altı: kaldığı yerden", true]]:
 			_dugme(g, sb[0], func() -> void:
 				var du3: bool = get_tree().paused

@@ -1,9 +1,9 @@
 extends RefCounted
-## Tarkan Kaptan: hapishanenin dış kapısında bekler, teknesini onartır, oyuncuyu gece adaya çıkarır.
+## Tarkan Kaptan: hapishanenin iskelesinde bekler, teknesini onartır, oyuncuyu gece adaya çıkarır.
 ## _bayrak.tar: 0 tanışılmadı, 1 malzeme bekliyor, 2 tekne hazır · su: su altı kaydı · su_bitti: adaya varıldı
 const GEREK := {"odun": 8, "kumas": 4, "civi": 10}
 const AD := "TARKAN KAPTAN"
-const YER := Vector2(89.5, 122.6)       # hapishane kapısı
+const YER := Vector2(87.0, 157.6)       # hapishane iskelesi
 const ADA := Vector2(160.9, 86.4)       # Burgaz rıhtımı
 
 
@@ -15,7 +15,7 @@ static func gorev(o: Node3D) -> Dictionary:
 	var p := [YER.x, YER.y]
 	match int(o._bayrak.get("tar", 0)):
 		0:
-			return {"t": "Kaptanı bul", "h": "Kemal, mahkûmları adaya taşıyan kaptandan söz etti. Hapishanenin dış kapısında bekliyor.", "p": p}
+			return {"t": "Kaptanı bul", "h": "Kemal, mahkûmları adaya taşıyan kaptandan söz etti. Hapishanenin iskelesinde bekliyor.", "p": p}
 		1:
 			var e := eksik(o)
 			return {"t": "Tarkan’ın teknesi", "h": "Tekne su alıyor. Eksik: %s." % e if e != "" else "Malzeme tamam. Tarkan Kaptan’a götür.", "p": p}

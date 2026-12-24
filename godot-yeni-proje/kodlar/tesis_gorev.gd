@@ -3,6 +3,7 @@ extends Node
 ## · 5 arşiv · 6 jeneratör · 7 7. Koğuş · 8 Atlas · 9 yedek güç · 10 deniz içeri, asansöre · 11 asansör çalışıyor · 12 bitti
 const UI := preload("res://kodlar/ui.gd")
 const HUD := preload("res://kodlar/hud.gd")
+const CEMIL := Vector2(106.0, 32.0)
 const SIFRE := "4719"
 const KOR := "TÜMGENERAL KORUR"
 const TASFIYE := 60.0
@@ -27,6 +28,7 @@ const LAF := {
 var o: Node3D
 var w: Node3D            # tesis.gd
 var suphe := 0.0
+var _cem: Node3D
 var _hazir := false
 var _bar: Control
 var _perde: ColorRect
@@ -58,6 +60,15 @@ func kur(oyun: Node3D) -> void:
 		_konus([["ATLAS’IN NOTU", "“Şifre benim numaram değil, seninki. Dosyanı doldururken görmüştün. Ben önden iniyorum, kardeşim.”"]]))
 	_ix("tus", 82.6, 117.2, 1.9, func() -> String: return "ŞİFRE GİR" if b() == 0 else "", _tus_takimi)
 	_ix("dolap", 74.6, 112.2, 1.9, func() -> String: return "KIYAFETİ GİY" if b() == 1 else "", _giyin)
+	_ix("sifre", 87.0, 111.4, 2.0, func() -> String: return "TELSİZ ŞİFRESİNİ VER" if b() in [2, 3, 4, 5, 6] and int(o.envanter.get("telsizSifre", 0)) > 0 else "", _sifre)
+	_ix("cemil", CEMIL.x, CEMIL.y + 0.8, 1.9, func() -> String: return "ER CEMİL" if _cem != null and _cem.visible and not bv("cemil") else "", _cemil)
+	if int(o._bayrak.get("brnAsker", 0)) == 1:
+		_cem = load("res://kodlar/karakter.gd").new()
+		o.add_child(_cem)
+		_cem.kur("m", "siv")
+		_cem._yeni_yol_tak("res://varliklar/karakterler/asker_e.glb")
+		_cem.position = Vector3(CEMIL.x, 0, CEMIL.y)
+		_cem.poz()
 	_ix("danisma", 81.6, 92.8, 1.9, func() -> String: return "DANIŞMA" if b() == 2 else "", _danisma)
 	_ix("sekreter", 96.8, 108.0, 2.0, func() -> String: return "SEKRETER" if b() == 4 and not bv("cayV") else "", _sekreter)
 	_ix("cay", 62.6, 106.4, 1.8, func() -> String: return "ÇAY AL" if b() == 4 and bv("cayI") and not bv("cay") else "", func() -> void:
@@ -601,7 +612,34 @@ func _kisi_konus() -> void:
 	_konus([[ad, l[q.li % l.size()]]])
 
 
+## Hapishaneden alınan telsiz şifresi: iki dakika kamera başındakiler kör
+var _kor_t := 0.0
+
+
+func _sifre() -> void:
+	o.envanter.erase("telsizSifre")
+	_kor_t = 120.0
+	suphe = 0.0
+	Ses.cal("cizir", 0.9)
+	_konus([["SEN", "“Merkez, burası kule yedi. Kod: Dümen. Hat bakımı.”"], ["HOPARLÖR", "“Dikkat. Kameralar iki dakika bakıma alınmıştır. Personel yerinde kalsın.”"], ["SEN", "Kimse ekrana bakmıyor. Şimdi rahat yürürüm."]], func() -> void: o.kaydet())
+
+
+## Hapishanede bırakılan Er Cemil arşiv koridorunda
+func _cemil() -> void:
+	o._bayrak["tes_cemil"] = 1
+	suphe = 0.0
+	_kor_t = maxf(_kor_t, 60.0)
+	_konus([["ER CEMİL", "Sen… İskeledeki. Botu kaçırdığımı kimseye söylemedim."], ["ER CEMİL", "Bir dakika arkamı dönüyorum. Al, bunu da revirden almıştım."]], func() -> void:
+		if o.ver("ilkYardim", 1) < 1:
+			o.yere_birak("ilkYardim", 1)
+		o.xp_ekle(120)
+		o.kaydet())
+
+
 func _suphe_kare(dt: float) -> void:
+	_kor_t = maxf(0.0, _kor_t - dt)
+	if _cem != null:
+		_cem.visible = b() <= 6
 	var art := 0.0
 	var neden := ""
 	for q in w.insanlar:
@@ -627,7 +665,7 @@ func _suphe_kare(dt: float) -> void:
 			q.bak = 1.2
 		art = maxf(art, a * c)
 	if art > 0.0:
-		suphe += art * dt
+		suphe += art * dt * (0.25 if _kor_t > 0.0 else 1.0)
 		_uyari -= dt
 		if _uyari <= 0.0 and neden != "" and suphe > 20.0:
 			_uyari = 14.0

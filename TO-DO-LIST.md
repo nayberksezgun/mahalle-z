@@ -14,4 +14,4 @@
 - [ ] Korkuteli: çizildi, oyunda (ışıkla sürüyü gütmek; ödül Hasan Usta'nın elektrik krokisi), kullanıcı bakacak
 - [ ] Fabrika: çizildi, oyunda (makineleri çalıştırıp silah yapmak, hain, makinelerle savunma; ödül Bora'nın işaret fişeği), kullanıcı bakacak
 - [ ] Panematikos: çizildi, oyunda (ayakta uyuyanlar, gramofon, Nevin'in itirafı; ödül uyku ilacı), kullanıcı bakacak
-- [ ] Hapishane çevresi (yol, kıyı, iskele): elektrik krokisi ışıldakları söndürür, uyku ilacı nöbetçi köpekleri uyutur
+- [ ] Hapishane çevresi: çizildi, oyunda (ışıldaklardan kaçmak, köpekler, telsiz; ödül telsiz şifresi), kullanıcı bakacak

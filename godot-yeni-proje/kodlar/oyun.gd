@@ -113,6 +113,7 @@ var suru_yon: Node3D
 var final_yon: Node3D   # son bölüm (final.gd)
 var tesis_yon: Node3D   # Ana Merkez (tesis.gd)
 var ada_yon: Node3D          # Burgaz görevleri
+var burun_yon: Node3D        # Hapishane burnu: ışıldaklar, köpekler, telsiz
 var sanat_yon: Node3D        # Panematikos: uyuyanlar, gramofon, kaçış gecesi
 var celik_yon: Node3D        # Fabrika: makineler, hain, gece savunması
 var kasaba_yon: Node3D       # Korkuteli: ışık panoları ve sürü
@@ -289,6 +290,13 @@ func _ready() -> void:
 	cit_yon.kur(self)
 	if bolge == "hapishane" or bolge.begins_with("hapis_"):
 		HAPIS.kur(self)
+	if bolge == "hapishane":
+		var hpa: Node3D = preload("res://kodlar/ada.gd").new()
+		add_child(hpa)
+		hpa.kur(self)
+		burun_yon = preload("res://kodlar/burun.gd").new()
+		add_child(burun_yon)
+		burun_yon.kur(self)
 	if bolge == "burgaz":
 		var ada: Node3D = preload("res://kodlar/ada.gd").new()
 		add_child(ada)
@@ -1383,6 +1391,8 @@ func _dunya_kur() -> void:
 	if bolge in ["burgaz", "korkuteli", "fabrika", "panematikos"]:
 		preload("res://kodlar/ada.gd").zemin(self)
 		return
+	if bolge == "hapishane":   # burun yeni, iç odalar eski paketten (hapishane_1.scn)
+		preload("res://kodlar/ada.gd").zemin(self)
 	if bolge == "ogretici":
 		if OGR_GOR.yeni_mi():
 			OGR_GOR.zemin(self)
@@ -1390,6 +1400,8 @@ func _dunya_kur() -> void:
 			_ogretici_zemin()
 		return
 	for yol in ["res://varliklar/" + bolge + "_1.glb", "res://varliklar/" + bolge + "_2.glb", "res://varliklar/" + bolge + "_3.glb"]:
+		if not ResourceLoader.exists(yol):
+			yol = yol.replace(".glb", ".scn")
 		if not ResourceLoader.exists(yol):
 			continue
 		var d: Node3D = (load(yol) as PackedScene).instantiate()
@@ -2511,6 +2523,8 @@ func _ix_bilgi(q: Dictionary) -> Array:
 ## Hapishane: kapı zincirinin neresindeyiz
 func hapis_gorev() -> Dictionary:
 	var d: bool = bolge == "hapishane"
+	if burun_yon != null and burun_yon.b() < 3:
+		return burun_yon.gorev()
 	if not _bayrak.has("kemal"):
 		return {"t": "Kemal’i kurtar", "h": "A Blok’taki gardiyan amirini indir, hücre anahtarını Kemal’e ver.", "p": [66.5, 66.6]}
 	if not _bayrak.has("pwr"):
@@ -2530,7 +2544,7 @@ func hapis_gorev() -> Dictionary:
 		if not d:
 			tg.erase("p")
 		return tg
-	return {"t": "Adaya dön", "h": "Tarkan Kaptan dış kapıda bekliyor.", "p": [89.5, 122.6]} if d else {"t": "Adaya dön", "h": "Tarkan Kaptan dış kapıda bekliyor."}
+	return {"t": "Adaya dön", "h": "Tarkan Kaptan iskelede bekliyor.", "p": [87.0, 157.6]} if d else {"t": "Adaya dön", "h": "Tarkan Kaptan iskelede bekliyor."}
 
 
 ## Bölgenin işi bittiyse kamyonetle sıradaki bölge
@@ -2848,7 +2862,7 @@ func kaydet() -> void:
 		"qs": canta_ui.qs_kayit(), "qsg": canta_ui.qs_gordu.keys(),
 	}
 	var bs: Dictionary = Oturum.kayit_oku().get("b", {})
-	bs[bolge] = {"dugum": dg, "alinan": es0, "birakilan": yeni, "yagma": yagma_yon.durum(), "insa": insa_yon.durum(), "harita": harita_yon.durum(), "olu": zombi_yon.olu, "y2": 1, "ada2": 1, "kas2": 1, "clk2": 1, "pan2": 1}
+	bs[bolge] = {"dugum": dg, "alinan": es0, "birakilan": yeni, "yagma": yagma_yon.durum(), "insa": insa_yon.durum(), "harita": harita_yon.durum(), "olu": zombi_yon.olu, "y2": 1, "ada2": 1, "kas2": 1, "clk2": 1, "pan2": 1, "hps2": 1}
 	d["b"] = bs
 	d["gezilen"] = harita_yon.gezilen
 	var f := FileAccess.open(Oturum.KAYIT, FileAccess.WRITE)
@@ -2919,13 +2933,13 @@ func _kayit_uygula() -> void:
 		rb = d   # eski kayıt biçimi
 	if bolge == "sessiz_vadi" and not rb.is_empty() and not rb.has("y2"):
 		rb = _nehir_goc(rb, str(d.get("bolge", "sessiz_vadi")) == "sessiz_vadi")
-	if (bolge == "burgaz" and not rb.has("ada2")) or (bolge == "korkuteli" and not rb.has("kas2")) or (bolge == "fabrika" and not rb.has("clk2")) or (bolge == "panematikos" and not rb.has("pan2")):   # ada ve kasaba yeniden çizildi: eski haritanın kesilen ağaçları, yapıları geçersiz
-		if not rb.is_empty() and (bolge in ["korkuteli", "fabrika", "panematikos"] and str(d.get("bolge", "")) == bolge or not bos_mu(px, pz, 0.3) or denizde(px, pz)):
+	if (bolge == "burgaz" and not rb.has("ada2")) or (bolge == "korkuteli" and not rb.has("kas2")) or (bolge == "fabrika" and not rb.has("clk2")) or (bolge == "panematikos" and not rb.has("pan2")) or (bolge == "hapishane" and not rb.has("hps2")):   # ada ve kasaba yeniden çizildi: eski haritanın kesilen ağaçları, yapıları geçersiz
+		if not rb.is_empty() and (bolge in ["korkuteli", "fabrika", "panematikos"] and str(d.get("bolge", "")) == bolge or bolge == "hapishane" and not _bayrak.has("kemal") and not _bayrak.has("tar") or not bos_mu(px, pz, 0.3) or denizde(px, pz)):
 			px = float(veri.start.x)
 			pz = float(veri.start.z)
 			cam_x = px
 			cam_z = pz
-		rb = {"ada2": 1, "kas2": 1, "clk2": 1, "pan2": 1}
+		rb = {"ada2": 1, "kas2": 1, "clk2": 1, "pan2": 1, "hps2": 1}
 		if _bayrak.get("ev") is Dictionary and str(_bayrak.ev.get("b", "")) == bolge:
 			_bayrak.erase("ev")
 		var od2 = _bayrak.get("olum")
@@ -3949,7 +3963,8 @@ func _statlar(dt: float, hareketli: bool) -> void:
 		can = maxf(0, can - dt * 1.2)
 	else:
 		var rg := 0.25 if (aclik > 60 and su > 60) else 0.0
-		can = minf(can_max(), can + rg * dt)
+		if can > 0.0:   # sıfırlanan can, ölüm denetiminden önce geri dolmasın
+			can = minf(can_max(), can + rg * dt)
 	if Oturum.god:
 		can = can_max()
 	if Oturum.sinirsiz_enerji:
