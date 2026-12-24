@@ -3,8 +3,8 @@ extends CanvasLayer
 const UI := preload("res://kodlar/ui.gd")
 const DURAK := [   # [x, z, yakınlık, yazı]
 	[39.2, 86.0, 0.75, "Köprünün öbür başında sekiz on kişi. Barikata yükleniyorlar ama geçemiyorlar."],
-	[56.0, 27.0, 1.0, "Meydan kalabalık. Saat kulesi hâlâ ayakta."],
-	[41.2, 6.2, 1.15, "Belediyenin çatısında kırmızı bir ışık yanıp sönüyor. Orada elektrik var."],
+	[54.0, 65.5, 1.0, "Meydan kalabalık. Saat kulesi hâlâ ayakta."],
+	[56.4, 53.0, 1.2, "Belediyenin çatısında kırmızı bir ışık yanıp sönüyor. Orada elektrik var."],
 ]
 var o: Node3D
 var _bitti: Callable

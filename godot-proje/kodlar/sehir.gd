@@ -1,6 +1,6 @@
 extends Node
 ## Sessiz Vadi'nin büyüyen şehri: yeni yollar, meydan, çarşı, pazar, hastane, itfaiye, otogar, karantina noktası.
-## Plan: uretim-araclari/sehir_yerlestir.py -> veri/sehir.json · modeller: uretim-araclari/sehir_model.py -> varliklar/sehir.glb
+## Plan: uretim-araclari/vadi_harita.py -> veri/sehir.json · modeller: uretim-araclari/sehir_model.py -> varliklar/sehir.glb
 ## İçine girilen binalar yeni_bina.gd listesinde.
 const GLB := "res://varliklar/sehir.glb"
 ## model -> [yarı en, arka, ön] (kökten) ya da birden çok kutu; dönük konanlar için köşeler döndürülür
@@ -29,7 +29,8 @@ func kur(oyun: Node3D) -> void:
 		return
 	d = JSON.parse_string(FileAccess.get_file_as_string("res://veri/sehir.json"))
 	Modeller.glb_ekle(GLB)
-	_zemin()
+	if not d.yol.is_empty():
+		_zemin()
 	for b in d.bina:
 		_bina(b)
 	var gr := {}
@@ -173,8 +174,8 @@ func ganimet(y: Node) -> void:
 			"full": true, "cnt": 0, "nz": false, "dyn": true, "yk": "shr%d_%d" % [int(a[1] * 10), int(a[2] * 10)]})
 
 
-const GELEN := [["elvan", "ELVAN", 71.7, 45.0, 0.2, "f", "npc_nuray", ["Perdeyi açtım, ışık girdi. Ne kadar özlemişim.", "Kadir ağabey üç gün kapının önünde uyudu.", "Umut seninle konuştu mu? Aylardır konuşmuyordu."]],
-	["umut", "UMUT", 72.6, 45.4, -0.3, "m", "npc_ali", ["Ben korkmadım. Annem korktu.", "Şoför amca kornaya basmama izin verecek.", "Konservenin kapağını sakladım. Madalya."]]]
+const GELEN := [["elvan", "ELVAN", 64.6, 87.0, 0.2, "f", "npc_nuray", ["Perdeyi açtım, ışık girdi. Ne kadar özlemişim.", "Kadir ağabey üç gün kapının önünde uyudu.", "Umut seninle konuştu mu? Aylardır konuşmuyordu."]],
+	["umut", "UMUT", 65.6, 87.4, -0.3, "m", "npc_ali", ["Ben korkmadım. Annem korktu.", "Şoför amca kornaya basmama izin verecek.", "Konservenin kapağını sakladım. Madalya."]]]
 var _bek := 0.0
 var _geldi := false
 var _can_ix := false
@@ -189,7 +190,7 @@ func _gorev_bak() -> void:
 			o.npc_yon.liste.back()["sehir"] = 1
 	if not _can_ix and int(o.gorev.get("u5.2", 0)) == 2:
 		_can_ix = true
-		o.ix_liste.append({"id": "saatCan", "x": 56.0, "z": 22.2, "r": 1.7, "fn": _can_cal, "lab": func() -> String: return "ÇANI ÇAL" if int(o._bayrak.get("scG", -1)) != o.gun else ""})
+		o.ix_liste.append({"id": "saatCan", "x": 49.4, "z": 64.8, "r": 1.8, "fn": _can_cal, "lab": func() -> String: return "ÇANI ÇAL" if int(o._bayrak.get("scG", -1)) != o.gun else ""})
 
 
 ## Çan: 45 m içindeki zombiler meydana yürür (günde bir kez)
@@ -202,13 +203,13 @@ func _can_cal() -> void:
 		get_tree().create_timer(i * 1.5).timeout.connect(func() -> void: Ses.cal("kuleCani", 1.0))
 	_alan_kur()
 	for q in o.zombi_yon.liste:
-		if not q.has("insan") and Vector2(q.x - 56.0, q.z - 23.0).length() < 45.0:
+		if not q.has("insan") and Vector2(q.x - 53.0, q.z - 65.0).length() < 45.0:
 			q.ch = false
-			q.snd = {"x": 56.0 + randf_range(-4.0, 4.0), "z": 23.5 + randf_range(-3.0, 3.0), "t": 90.0, "alan": 1}
+			q.snd = {"x": 53.5 + randf_range(-4.0, 4.0), "z": 65.6 + randf_range(-2.0, 2.0), "t": 90.0, "alan": 1}
 	o.hud.duyur("Çan çalıyor", "Çevredeki zombiler meydana geliyor. Uzaklaş.", 3.6)
 
 
-const ALAN_N := 184      # hücre (0,5 m): şehrin tamamı
+const ALAN_N := 216      # hücre (0,5 m): şehrin tamamı
 var _alan := PackedInt32Array()
 var _sira := PackedInt32Array()
 var _si := -1
@@ -217,7 +218,7 @@ var _si := -1
 func _alan_kur() -> void:
 	_alan.resize(ALAN_N * ALAN_N)
 	_alan.fill(-1)
-	_sira = PackedInt32Array([48 * ALAN_N + 112])
+	_sira = PackedInt32Array([131 * ALAN_N + 107])
 	_alan[_sira[0]] = 0
 	_si = 0
 

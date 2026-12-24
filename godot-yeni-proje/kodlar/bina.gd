@@ -30,7 +30,7 @@ func kur(oyun: Node3D) -> void:
 		liste.append(b)
 		# dükkânın ne olduğu dışarıdan okunsun
 		var tb: String = {"Kasap": "tabelaKasap", "Bakkal": "tabelaBakkal", "Berber": "tabelaBerber", "Çay Ocağı": "tabelaCay"}.get(str(b.nm), "")
-		if tb != "" and Modeller.var_mi(tb) and not (yeni_gor and YENI.yerinde(o.bolge, float(b.dx), float(b.dz))):
+		if tb != "" and o.bolge != "sessiz_vadi" and Modeller.var_mi(tb) and not (yeni_gor and YENI.yerinde(o.bolge, float(b.dx), float(b.dz))):
 			o._tek(tb, Transform3D(Basis.IDENTITY, Vector3(float(b.dx), 1.8, float(b.dz) + TABELA_Z)), Color(0.42, 0.40, 0.38) if int(b.st) == 2 else Color.WHITE, 0.0, true)
 
 

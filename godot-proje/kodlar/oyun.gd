@@ -305,6 +305,13 @@ func _ready() -> void:
 		burun_yon = preload("res://kodlar/burun.gd").new()
 		add_child(burun_yon)
 		burun_yon.kur(self)
+	if bolge == "sessiz_vadi":
+		var vda: Node3D = preload("res://kodlar/ada.gd").new()
+		add_child(vda)
+		vda.kur(self)
+		var vdh: Node3D = preload("res://kodlar/vadi.gd").new()   # şelale, sabah pusu
+		add_child(vdh)
+		vdh.kur(self)
 	if bolge == "burgaz":
 		var ada: Node3D = preload("res://kodlar/ada.gd").new()
 		add_child(ada)
@@ -1399,7 +1406,7 @@ func _dunya_kur() -> void:
 	if bolge in ["burgaz", "korkuteli", "fabrika", "panematikos"]:
 		preload("res://kodlar/ada.gd").zemin(self)
 		return
-	if bolge == "hapishane":   # burun yeni, iç odalar eski paketten (hapishane_1.scn)
+	if bolge in ["hapishane", "sessiz_vadi"]:   # burun yeni, iç odalar eski paketten (hapishane_1.scn)
 		preload("res://kodlar/ada.gd").zemin(self)
 	if bolge == "ogretici":
 		if OGR_GOR.yeni_mi():
@@ -2412,7 +2419,7 @@ func ana_gorev() -> Dictionary:
 			if not _bayrak.has("atlas"):
 				return {"t": "Radyoyu aç" if int(envanter.get("radyo", 0)) > 0 else "Bir radyo bul", "h": ("Radyoyu çantadan aç: Atlas yayın yapıyor olabilir." if int(envanter.get("radyo", 0)) > 0 else ("%s: içindeki dolapları ara. Yeri haritada işaretli." % rq_ad() if int(_bayrak.get("rq", 0)) == 1 else "Binalardaki dolap ve raflara bak."))}
 			if not _bayrak.has("rec1"):
-				return {"t": "Belediye telsiz odası", "h": "Şehirde, çatısında kırmızı ışıklı telsiz direği olan bina. İçeri gir, telsiz masasını ara."}
+				return {"t": "Belediye telsiz odası", "h": "Kasaba meydanında, çatısında kırmızı ışıklı telsiz direği olan bina. İçeri gir, telsiz masasını ara."}
 			return arac_yon.gorev()
 	return {}
 ## Duvarın / çadırın içinde kalan kişileri yanına al, çevresi kapalı kasaların erişimini uzat
@@ -2582,7 +2589,7 @@ func atlas_sahne() -> void:
 	get_tree().create_timer(L.size() * 4.5).timeout.connect(func() -> void:
 		ipucu("Bu ses… Atlas?! Kardeşim… yaşıyor! İzini bulmalıyım.")
 		xp_ekle(30)
-		hud.duyur("Yeni hedef: Atlas’ın izi", "Şehirdeki eski belediye telsiz odasını ara.", 4.2)
+		hud.duyur("Yeni hedef: Atlas’ın izi", "Kasabadaki eski belediyenin telsiz odasını ara.", 4.2)
 		dg_goster())
 
 
@@ -2877,7 +2884,7 @@ func kaydet() -> void:
 		"qs": canta_ui.qs_kayit(), "qsg": canta_ui.qs_gordu.keys(),
 	}
 	var bs: Dictionary = Oturum.kayit_oku().get("b", {})
-	bs[bolge] = {"dugum": dg, "alinan": es0, "birakilan": yeni, "yagma": yagma_yon.durum(), "insa": insa_yon.durum(), "harita": harita_yon.durum(), "olu": zombi_yon.olu, "y2": 1, "ada2": 1, "kas2": 1, "clk2": 1, "pan2": 1, "hps2": 1}
+	bs[bolge] = {"dugum": dg, "alinan": es0, "birakilan": yeni, "yagma": yagma_yon.durum(), "insa": insa_yon.durum(), "harita": harita_yon.durum(), "olu": zombi_yon.olu, "y2": 1, "ada2": 1, "kas2": 1, "clk2": 1, "pan2": 1, "hps2": 1, "vd3": 1}
 	d["b"] = bs
 	d["gezilen"] = harita_yon.gezilen
 	var f := FileAccess.open(Oturum.KAYIT, FileAccess.WRITE)
@@ -2948,6 +2955,8 @@ func _kayit_uygula() -> void:
 		rb = d   # eski kayıt biçimi
 	if bolge == "sessiz_vadi" and not rb.is_empty() and not rb.has("y2"):
 		rb = _nehir_goc(rb, str(d.get("bolge", "sessiz_vadi")) == "sessiz_vadi")
+	if bolge == "sessiz_vadi" and not rb.is_empty() and not rb.has("vd3"):   # vadi yeniden çizildi
+		rb = preload("res://kodlar/vadi.gd").goc(self, rb, str(d.get("bolge", "sessiz_vadi")) == "sessiz_vadi")
 	if (bolge == "burgaz" and not rb.has("ada2")) or (bolge == "korkuteli" and not rb.has("kas2")) or (bolge == "fabrika" and not rb.has("clk2")) or (bolge == "panematikos" and not rb.has("pan2")) or (bolge == "hapishane" and not rb.has("hps2")):   # ada ve kasaba yeniden çizildi: eski haritanın kesilen ağaçları, yapıları geçersiz
 		if not rb.is_empty() and (bolge in ["korkuteli", "fabrika", "panematikos"] and str(d.get("bolge", "")) == bolge or bolge == "hapishane" and not _bayrak.has("kemal") and not _bayrak.has("tar") or not bos_mu(px, pz, 0.3) or denizde(px, pz)):
 			px = float(veri.start.x)
@@ -3364,7 +3373,7 @@ func _zemin_sesi(yuzuyor: bool) -> String:
 		return "adimTas"
 	if bolge == "hapishane" and px > 53.0 and px < 119.0 and pz > 60.0 and pz < 112.0:
 		return "adimTas"
-	if bolge == "sessiz_vadi" and pz < 32.5 and px < 44.0 and ((px > 11.5 and px < 15.5) or (px > 28.5 and px < 32.5) or (pz > 11.5 and pz < 15.5) or pz > 28.5):
+	if bolge == "sessiz_vadi" and GORUNUM.tur(bolge, int(veri.N), px, pz) in [1, 2]:
 		return "adimTas"
 	return "adimCim"
 
@@ -4143,8 +4152,12 @@ func _isik() -> void:
 		fog = fog.lerp(Vector3(0.27, 0.30, 0.33) * (1.0 - nt) + fog * nt, yag * 0.8)
 	var sis := 0.0
 	if not ici:
+		var vp: float = preload("res://kodlar/vadi.gd").pus(t) if bolge == "sessiz_vadi" else 0.0
 		sis = maxf(smoothstep(0.0, 0.01, t) * (1.0 - smoothstep(0.05, 0.13, t)), yag * 0.55)   # sabah sisi
 		fog = fog.lerp(Vector3(0.44, 0.47, 0.48), (1.0 - nt) * sis * 0.55)
+		if vp > 0.0:   # vadinin sabah sisi
+			fog = fog.lerp(Vector3(0.62, 0.66, 0.67), vp * 0.6)
+			sis = maxf(sis, vp * 1.9)
 		if disari:
 			sis = maxf(sis, float(hv.y) * (1.0 - nt * 0.35)) + 0.25 * minf(sis, float(hv.y))
 	var sim: float = hava_yon.simsek if hava_yon != null else 0.0
@@ -4448,7 +4461,7 @@ func _kenar() -> void:
 	var kapali := ""
 	var gk: Dictionary = gorev
 	if k == 6 and nk == 7 and not _bayrak.has("rec1"):
-		kapali = "Doğu yolu şimdilik kapalı. Önce şehirdeki belediye telsiz odasını bul."
+		kapali = "Doğu yolu şimdilik kapalı. Önce kasabadaki belediye telsiz odasını bul."
 	elif k == 7 and nk == 3 and int(gk.get("korkuteli:u2.4", 0)) < 2:
 		kapali = "Kuzey yolu şimdilik kapalı. Önce Hasan Usta’yla trafoyu çalıştır, kaydı dinle."
 	elif k == 3 and nk == 2 and int(gk.get("panematikos:u1.5", 0)) < 2:

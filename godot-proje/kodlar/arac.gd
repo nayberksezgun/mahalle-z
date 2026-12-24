@@ -9,12 +9,12 @@ const HARITA := preload("res://kodlar/harita.gd")
 const YOL := preload("res://kodlar/yol.gd")
 const GEREK := {"demir": 6, "disli": 1, "bakir": 1, "kumas": 2}
 const DEPO := 5
-const VADI := Vector2(37.0, 31.0)   # şehrin güney yolu
+const VADI := Vector2(10.6, 73.6)   # Ana Cadde’nin batı ucu
 ## parça: bayrak -> [ad, düğme yazısı, x, z, nerede]
 const PARCA := {
-	"arcA": ["Akü", "AKÜYÜ SÖK", 14.59, 21.2, "batı sokaktaki hurda araba"],
-	"arcL": ["Lastik", "LASTİĞİ SÖK", 20.69, 30.05, "güney yolundaki kamyon"],
-	"arcB": ["Benzin", "BENZİN ÇEK", 13.39, 15.34, "batı sokaktaki uzun kamyon"],
+	"arcA": ["Akü", "AKÜYÜ SÖK", 23.0, 47.4, "hastanenin sokağındaki hurda araba"],
+	"arcL": ["Lastik", "LASTİĞİ SÖK", 52.4, 74.4, "meydanın önündeki tır"],
+	"arcB": ["Benzin", "BENZİN ÇEK", 23.8, 72.8, "Ana Cadde’deki uzun tır"],
 }
 const MUREKKEP := Color("#4a2f17")
 
@@ -287,7 +287,7 @@ func engel(bolge: String) -> String:
 		return ""
 	match bolge:
 		"korkuteli":
-			return "" if o._bayrak.has("rec1") else "Önce şehirdeki telsiz odasında Atlas’ın kaydını bul."
+			return "" if o._bayrak.has("rec1") else "Önce kasabadaki telsiz odasında Atlas’ın kaydını bul."
 		"hapishane":
 			return "" if int(g.get("fabrika:u0.2", 0)) >= 2 and int(g.get("fabrika:u1.2", 0)) >= 2 else "Hapishane yolunu Kara Bayrak tutuyor. Önce Fabrika’daki işini bitir."
 		"panematikos":

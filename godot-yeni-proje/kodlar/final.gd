@@ -5,7 +5,7 @@ extends Node3D
 const HUD := preload("res://kodlar/hud.gd")
 const UI := preload("res://kodlar/ui.gd")
 const VAPUR := Vector3(178.0, 0.0, 81.5)
-const KIYI := Vector2(6.0, 100.6)           # Sessiz Vadi: Tarkan'ın teknesi
+const KIYI := Vector2(7.0, 102.4)           # Sessiz Vadi: Tarkan'ın teknesi
 const KAMP := Vector2(60.5, 118.2)
 const DIREK := Vector2(69.4, 121.2)
 const TELSIZ := Vector2(63.2, 120.6)
@@ -1008,7 +1008,7 @@ func _kayittan() -> void:
 		o._bayrak["fin"] = 4
 		a = 4
 	if a >= 4 and a <= 7:
-		var t: MeshInstance3D = o._tek("vpTekne", Transform3D(Basis(Vector3.UP, 0.9), Vector3(KIYI.x - 2.6, -0.1, KIYI.y - 1.6)))
+		var t: MeshInstance3D = o._tek("vpTekne", Transform3D(Basis(Vector3.UP, 0.9), Vector3(KIYI.x - 1.4, -0.1, KIYI.y - 3.6)))
 		t.name = "FinTekne"
 		var d := Node3D.new()
 		o.add_child(d)

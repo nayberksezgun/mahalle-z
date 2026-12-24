@@ -1146,7 +1146,7 @@ func _sehir() -> void:
 	o.radyo_cal(true)
 	await _kare(30 * 16)
 	_yaz("radyo dinlendi, görev: " + str(o.ana_gorev().t))
-	await _git(40.5, 10.9, 0.8, "belediye")
+	await _git(o.veri.kapi.belediye[2], o.veri.kapi.belediye[3], 0.8, "belediye")
 	if await _bas(func(y): return y.has("bina"), "belediye kapısı"):
 		await _kare(20)
 		for l in o.yagma_yon.liste.duplicate():

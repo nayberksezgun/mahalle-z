@@ -15,3 +15,4 @@
 - [ ] Fabrika: çizildi, oyunda (makineleri çalıştırıp silah yapmak, hain, makinelerle savunma; ödül Bora'nın işaret fişeği), kullanıcı bakacak
 - [ ] Panematikos: çizildi, oyunda (ayakta uyuyanlar, gramofon, Nevin'in itirafı; ödül uyku ilacı), kullanıcı bakacak
 - [ ] Hapishane çevresi: çizildi, oyunda (ışıldaklardan kaçmak, köpekler, telsiz; ödül telsiz şifresi), kullanıcı bakacak
+- [ ] Sessiz Vadi yeniden çizildi: çamlı dağ vadisi, kasaba, şelale, tren viyadüğü (geçiş yok), sabah sisi; oyunda, kullanıcı bakacak

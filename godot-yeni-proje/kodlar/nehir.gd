@@ -144,15 +144,14 @@ func _su_kur() -> void:
 	for q in sam.size() - 1:
 		var a: Array = sam[q]
 		var b: Array = sam[q + 1]
-		if (float(a[0]) < -3 or float(a[0]) > n + 3 or float(a[1]) < -3 or float(a[1]) > n + 3) and (float(b[0]) < -3 or float(b[0]) > n + 3 or float(b[1]) < -3 or float(b[1]) > n + 3):
+		if (float(a[0]) < -26 or float(a[0]) > n + 3 or float(a[1]) < -3 or float(a[1]) > n + 3) and (float(b[0]) < -26 or float(b[0]) > n + 3 or float(b[1]) < -3 or float(b[1]) > n + 3):
 			continue
 		var ahw := float(a[4])
 		var bhw := float(b[4])
 		_kuad(st, _p(a, 0, 0.035), _p(b, 0, 0.035), _p(b, bhw, 0.035), _p(a, ahw, 0.035), wc, wc, ec, ec)
 		_kuad(st, _p(a, 0, 0.035), _p(a, -ahw, 0.035), _p(b, -bhw, 0.035), _p(b, 0, 0.035), wc, ec, ec, wc)
-		if minf(float(a[0]), float(b[0])) > 10.0:  # deniz agzinda kiyi cizgisi yok
-			_kuad(st, _p(a, ahw, 0.012), _p(b, bhw, 0.012), _p(b, bhw + 0.6, 0.012), _p(a, ahw + 0.6, 0.012), mud, mud, mud2, mud2)
-			_kuad(st, _p(a, -ahw, 0.012), _p(a, -ahw - 0.6, 0.012), _p(b, -bhw - 0.6, 0.012), _p(b, -bhw, 0.012), mud, mud2, mud2, mud)
+		_kuad(st, _p(a, ahw, 0.012), _p(b, bhw, 0.012), _p(b, bhw + 0.6, 0.012), _p(a, ahw + 0.6, 0.012), mud, mud, mud2, mud2)
+		_kuad(st, _p(a, -ahw, 0.012), _p(a, -ahw - 0.6, 0.012), _p(b, -bhw - 0.6, 0.012), _p(b, -bhw, 0.012), mud, mud2, mud2, mud)
 	su_mi = MeshInstance3D.new()
 	su_mi.mesh = st.commit()
 	su_mi.material_override = Modeller.mat(false)
@@ -325,6 +324,20 @@ func kare(dt: float) -> void:
 	_zombiler(dt)
 
 
+## Nehrin güneyi (başlangıç yakası) mı; doğuda nehir kuzeye kıvrılır
+func guneyde(x: float, z: float) -> bool:
+	if not var_mi:
+		return false
+	var a: Array = sam[0]
+	var m := 1e9
+	for q in sam:
+		var d := (float(q[0]) - x) * (float(q[0]) - x) + (float(q[1]) - z) * (float(q[1]) - z)
+		if d < m:
+			m = d
+			a = q
+	return (x - float(a[0])) * -float(a[3]) + (z - float(a[1])) * float(a[2]) < 0.0
+
+
 ## Nehre yakınlık 0..1 (web: RV_SND)
 func ses_v() -> float:
 	if not var_mi:
@@ -337,7 +350,8 @@ func ses_v() -> float:
 		if d < m:
 			m = d
 		i += 3
-	return clampf(1.0 - m / 22.0, 0.0, 1.0)
+	var se := clampf(1.0 - Vector2(o.px - 120.0, o.pz - 15.0).length() / 30.0, 0.0, 1.0)   # şelalenin gürültüsü
+	return clampf(1.0 - m / 22.0, 0.0, 1.0) + se * se * 1.1
 
 
 func _tick() -> void:

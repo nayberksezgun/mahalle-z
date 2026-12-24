@@ -6,23 +6,27 @@ const GLB := "res://varliklar/yeni_binalar.glb"
 ## x,z: kapının önü (ön cephe) · en,boy: taban · sil: haritadan kesilecek alan · eski: yerini aldığı binanın kapısı · yik: yerini aldığı yıkıntı
 const EV_G := [["bed", "Yatak"], ["cabinet", "Komodin"], ["wardrobe", "Gardırop"], ["kitchen", "Mutfak Dolabı"], ["fridge", "Buzdolabı"], ["crateI", "Kasa"]]
 const YER := {
-	"sessiz_vadi": [   # büyüyen şehir: modeller varliklar/sehir.glb (sehir.gd)
-		{"id": "hastane", "x": 56.0, "z": 9.0, "en": 11.0, "boy": 6.0, "sil": [], "nm": "Devlet Hastanesi", "type": "ofis", "W": 12, "D": 9, "bi": 910, "tabut": 4,
+	"sessiz_vadi": [   # vadi kasabası: binalar haritada (veri.yer), yalnız kapı ve içi burada; yerleri veri.kapi
+		{"id": "hastane", "sil": [], "nm": "Devlet Hastanesi", "type": "ofis", "W": 12, "D": 9, "bi": 910, "tabut": 4,
 			"loot": [["medkit", "İlk Yardım Dolabı"], ["eczaRaf", "İlaç Dolabı"], ["eczaRaf", "İlaç Dolabı"], ["cabinet", "Hasta Dosyaları"], ["cabinet", "Hasta Dosyaları"], ["drawer", "Danışma Bankosu"], ["vending", "Otomat"]]},
-		{"id": "belediye", "x": 40.5, "z": 10.0, "en": 7.0, "boy": 5.5, "sil": [36.8, 3.6, 44.2, 10.4], "yik": [38, 4], "nm": "Eski Belediye", "type": "ofis", "W": 10, "D": 8, "bi": 918, "tabut": 3,
+		{"id": "belediye", "sil": [], "nm": "Eski Belediye", "type": "ofis", "W": 10, "D": 8, "bi": 918, "tabut": 3,
 			"loot": [["telsiz", "Belediye Telsiz Odası", {"atlasKayit": 1}], ["cabinet", "Evrak Dolabı"], ["cabinet", "Evrak Dolabı"], ["cabinet", "Evrak Dolabı"], ["drawer", "Memur Masası"], ["vending", "Otomat"], ["medkit", "İlk Yardım Dolabı"]]},
-		{"id": "itfaiye", "x": 72.5, "z": 7.2, "en": 9.0, "boy": 5.0, "sil": [], "nm": "İtfaiye", "type": "depo", "W": 10, "D": 8, "bi": 911, "tabut": 2,
+		{"id": "itfaiye", "sil": [], "nm": "İtfaiye", "type": "depo", "W": 10, "D": 8, "bi": 911, "tabut": 2,
 			"loot": [["toolbox", "Takım Dolabı"], ["crate", "Malzeme Sandığı"], ["crate", "Malzeme Sandığı"], ["medkit", "İlk Yardım Dolabı"], ["toolbox", "Tezgâh"]]},
-		{"id": "otogar", "x": 73.0, "z": 37.5, "en": 10.0, "boy": 3.5, "sil": [], "nm": "Otogar", "type": "depo", "W": 10, "D": 7, "bi": 912, "tabut": 2,
+		{"id": "otogar", "sil": [], "nm": "Otogar", "type": "depo", "W": 10, "D": 7, "bi": 912, "tabut": 2,
 			"loot": [["durak", "Emanet Dolabı"], ["wardrobe", "Bavul"], ["wardrobe", "Bavul"], ["durak", "Bilet Gişesi"], ["drawer", "Tezgâh"]]},
-		{"id": "firin", "x": 34.95, "z": 45.2, "en": 5.0, "boy": 4.0, "sil": [], "nm": "Fırın", "type": "market", "W": 9, "D": 7, "bi": 913, "tabut": 1,
+		{"id": "firin", "sil": [], "nm": "Fırın", "type": "market", "W": 9, "D": 7, "bi": 913, "tabut": 1,
 			"loot": [["shelf", "Ekmek Rafı"], ["bakkalRaf", "Un Rafı"], ["bakkalRaf", "Raf"], ["shelf", "Raf"], ["bakkalBuz", "Buzdolabı"], ["bakkalBuz", "Buzdolabı"], ["bakkalKasa", "Kasa"]]},
-		{"id": "kahve", "x": 42.0, "z": 37.5, "en": 6.0, "boy": 4.0, "sil": [], "nm": "Kahvehane", "type": "market", "W": 9, "D": 7, "bi": 914, "tabut": 2,
+		{"id": "kahve", "sil": [], "nm": "Kahvehane", "type": "market", "W": 9, "D": 7, "bi": 914, "tabut": 2,
 			"loot": [["cayRaf", "Ocak"], ["cayRaf", "Çay Rafı"], ["drawer", "Masa"], ["drawer", "Masa"], ["cayBuz", "Buzdolabı"], ["cayBuz", "Buzdolabı"], ["cayKasa", "Kasa"]]},
-		{"id": "elektrik", "x": 35.6, "z": 37.5, "en": 6.0, "boy": 4.0, "sil": [], "nm": "Elektrikçi", "type": "depo", "W": 9, "D": 7, "bi": 915, "tabut": 1,
+		{"id": "elektrik", "sil": [], "nm": "Elektrikçi", "type": "depo", "W": 9, "D": 7, "bi": 915, "tabut": 1,
 			"loot": [["toolbox", "Kablo Makarası"], ["toolbox", "Malzeme Kolisi"], ["crate", "Koli"], ["cabinet", "Raf"], ["toolbox", "Tezgâh"]]},
-		{"id": "apart1", "x": 18.9, "z": 39.0, "en": 6.0, "boy": 4.5, "sil": [], "nm": "Daire 3", "type": "ev", "W": 11, "D": 8, "bi": 916, "tabut": 1, "loot": EV_G},
-		{"id": "apart2", "x": 19.3, "z": 45.2, "en": 7.0, "boy": 4.5, "sil": [], "nm": "Daire 5", "type": "ev", "W": 10, "D": 8, "bi": 917, "tabut": 2, "loot": EV_G},
+		{"id": "apart1", "sil": [], "nm": "Daire 3", "type": "ev", "W": 11, "D": 8, "bi": 916, "tabut": 1, "loot": EV_G},
+		{"id": "apart2", "sil": [], "nm": "Daire 5", "type": "ev", "W": 10, "D": 8, "bi": 917, "tabut": 2, "loot": EV_G},
+		{"id": "manav", "sil": [], "nm": "Manav", "type": "market", "W": 8, "D": 7, "bi": 919, "tabut": 1,
+			"loot": [["shelf", "Sebze Kasası"], ["shelf", "Raf"], ["bakkalRaf", "Raf"], ["bakkalKasa", "Kasa"]]},
+		{"id": "terzi", "sil": [], "nm": "Terzi", "type": "ev", "W": 9, "D": 7, "bi": 920, "tabut": 1,
+			"loot": [["wardrobe", "Kumaş Dolabı"], ["wardrobe", "Dikilmiş Elbiseler"], ["drawer", "Dikiş Masası"]]},
 	],
 	"korkuteli": [
 		{"id": "karakol", "x": 129.5, "z": 141.6, "en": 7.5, "boy": 5.0, "sil": [], "nm": "Karakol", "type": "ofis", "W": 10, "D": 8, "bi": 900, "tabut": 2,
@@ -82,8 +86,14 @@ static func yikik_mi(bolge: String, x: int, z: int) -> bool:
 
 func kur(oyun: Node3D) -> void:
 	o = oyun
+	if o.veri.has("kapi"):
+		isiklar.clear()
+		for b0 in liste(o.bolge):
+			if o.veri.kapi.has(b0.id):
+				_kapi(b0)
+		return
 	var L := liste(o.bolge)
-	var dosya: String = "res://varliklar/sehir.glb" if o.bolge == "sessiz_vadi" else GLB
+	var dosya: String = GLB
 	if L.is_empty() or not ResourceLoader.exists(dosya):
 		return
 	Modeller.glb_ekle(dosya)
@@ -126,7 +136,8 @@ func _kapi(b: Dictionary) -> void:
 			if absf(float(e.dx) - b.eski[0]) < 0.3 and absf(float(e.dz) - b.eski[1]) < 0.3:
 				q = e
 	if q.is_empty():
-		q = {"bi": b.get("bi", 950), "dx": b.x, "dz": b.z, "ex": b.x, "ez": b.z + 0.95, "lamp": 0}
+		var kp: Array = o.veri.kapi[b.id] if o.veri.has("kapi") else [b.x, b.z, b.x, b.z + 0.95]
+		q = {"bi": b.get("bi", 950), "dx": kp[0], "dz": kp[1], "ex": kp[2], "ez": kp[3], "lamp": 0}
 		o.bina_yon.liste.append(q)
 	q.merge({"type": b.type, "nm": b.nm, "st": 0, "W": b.W, "D": b.D, "S": 8, "GW": b.W * 8, "GD": b.D * 8, "sg": "", "sgb": PackedByteArray(), "ozel": b.id}, true)
 	q["loot"] = b.loot.map(func(l): return {"x": 1.0, "z": 1.0, "kind": l[0], "name": l[1], "r": 1.9, "full": not (l.size() > 2 and l[2].has("atlasKayit") and o._bayrak.has("rec1")), "cont": l[2] if l.size() > 2 else null})
@@ -145,6 +156,8 @@ func ganimet(y: Node) -> void:
 
 ## Yeni binanın yerindeki ağaç, kaya ve yerdeki eşyalar kalkar (kayıt yüklendikten sonra da çağrılır)
 func temizle() -> void:
+	if o.veri.has("kapi"):
+		return
 	for b in liste(o.bolge):
 		var pay := 1.7 if b.has("pompa") else 0.7
 		var x0: float = b.x - b.en * 0.5 - pay

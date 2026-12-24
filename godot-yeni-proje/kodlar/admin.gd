@@ -368,6 +368,13 @@ const TESTLER := [
 		["g319", "Er Cemil: bırakılırsa Ana Merkez’de arşiv koridorunda yardım eder, bağlanırsa tabanca ve 24 mermi"],
 		["g320", "Telsiz şifresi: Ana Merkez’de arınma odasının sağındaki telsizden verilince iki dakika şüphe çok yavaş artar"],
 		["g321", "Tarkan Kaptan artık hapishanenin iskelesinde bekliyor"],
+		["g322", "Sessiz Vadi: iki yanda çamlı dik yamaç, kıvrılan nehir; sol üstteki deniz yok"],
+		["g323", "Şelale: kasabanın doğusundaki patikanın sonunda, suyu dökülüyor ve sesi yaklaştıkça artıyor"],
+		["g324", "Tren viyadüğü ve üstündeki vagon (geçiş yok, manzara)"],
+		["g325", "Kasaba: meydan, belediye, hastane, itfaiye, otogar, dükkânlar; hepsine giriliyor"],
+		["g326", "Sabahları nehrin üstünde sis var, güneş yükselince dağılıyor"],
+		["g327", "Eski kayıt: barakan yeni haritada boş bir yerde duruyor, eşyaların içinde"],
+		["g328", "Bozuk kamyonet Ana Cadde’nin batı ucunda; akü, lastik ve benzin haritada bulunuyor"],
 		["g180", "Köprü bitince yanında artık boşuna BAK çıkmıyor; yatakta UYU, sandıkta AÇ, tezgâhta ÜRET yazıyor"],
 		["g181", "Tezgâhta silah, alet, zırh ve çanta yaparken karakter masaya geçip çekiçle dövüyor, bitince müziksiz, sessizce alıyor"],
 		["g182", "Üretim sırasında yürüyünce ya da hasar alınca iş yarım kalıyor, malzeme eksilmiyor"],
@@ -702,6 +709,12 @@ func _test_ciz() -> void:
 				if kb5[1] == "sessiz_vadi":
 					o._bayrak.merge({"cmp": 1, "elf": 3, "murF": 9, "brg": 1, "cem": 1}, true)
 				o._bolgeye_git(kb5[1], kb5[3], kb5[4], 0.0, -1.0, false))
+		for vb in [["Vadi: şelale", 114.8, 20.6], ["Vadi: viyadük", 106.4, 57.0], ["Vadi: meydan", 54.0, 67.0], ["Vadi: köprünün kuzeyi", 38.6, 80.0], ["Vadi: kamyonet", 10.6, 75.4]]:
+			_dugme(g, vb[0], func() -> void:
+				if o.bolge == "sessiz_vadi":
+					o.isinla(vb[1], vb[2])
+				else:
+					o._bolgeye_git("sessiz_vadi", vb[1], vb[2], 1.0, 0.0, false))
 		for kb9 in [["Hapishane: baştan", 0, 166.0, 134.2, 0], ["Hapishane: ilaç ve kroki", 0, 166.0, 134.2, 1], ["Hapishane: kutu", 0, 38.0, 125.0, 1], ["Hapishane: kapı açık", 3, 88.0, 128.0, 0]]:
 			_dugme(g, kb9[0], func() -> void:
 				for kb in o._bayrak.keys():
@@ -796,7 +809,7 @@ func _test_ciz() -> void:
 				su.queue_free()
 				get_tree().paused = du3)
 		for yb2 in load("res://kodlar/yeni_bina.gd").liste(o.bolge):
-			_dugme(g, "Bina: " + str(yb2.nm), func() -> void: o.isinla(yb2.x, yb2.z + 1.6))
+			_dugme(g, "Bina: " + str(yb2.nm), func() -> void: o.isinla(o.veri.kapi[yb2.id][2], o.veri.kapi[yb2.id][3]) if o.veri.has("kapi") else o.isinla(yb2.x, yb2.z + 1.6))
 		_dugme(g, "Bölge +1", func() -> void:   # Korkuteli, Panematikos, Fabrika: sıradaki değişiklik
 			for k in o.buyume_yon.yapi:
 				var gk: String = o.on_ek() + str(k).rstrip("abc")

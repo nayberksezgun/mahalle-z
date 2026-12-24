@@ -2,6 +2,12 @@
 
 Bu dosya oyunun parçası değil, çalışma notu. Yeni bölge yapmadan önce aynı başlıklarla doldurulur.
 
+## 24 Aralık 2026: yeni çizim (v0.2.231)
+- Çamlı dağ vadisi. Plan `uretim-araclari/vadi_harita.py`, modeller `vadi_model.py`. Güney yakası (kamplar, enkaz, gölet, köprü) eski yerinde.
+- Nehir şelaleden (120,14) iner, viyadüğün altından (114,50) geçer, köprüye (39,92.6) kıvrılıp batıdan çıkar. Deniz yok.
+- Kasaba kuzeyde: meydan (54,63), belediye (54,56), hastane (33,43), itfaiye (91,57), otogar (67,81), Ana Cadde z≈72, kamyonet (10.6,73.6).
+- Viyadük manzara, geçiş yok. Sabah sisi ve şelale köpüğü `kodlar/vadi.gd`. Aşağıdaki şehir koordinatları eski haritanındır.
+
 ## Kısa künye
 - Boyut: 136 x 136 metre. Anahtar: `START_KEY = 6` (menüde "7. Sessiz Vadi").
 - Oyuncu güneyden (72,129) doğar. Şehir kuzeybatıda (0-44 x, 0-32 z).

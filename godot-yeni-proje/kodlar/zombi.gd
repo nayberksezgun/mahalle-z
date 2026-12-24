@@ -185,7 +185,7 @@ func dogur(her_yerde: bool) -> bool:
 			continue
 		if o.sanat_yon != null and z < 62.0:   # sanatoryumun bahçesinde yalnız uyuyanlar var
 			continue
-		if _bizim_yaka(z) and liste.any(func(u): return not u.has("insan") and _bizim_yaka(u.z)):
+		if _bizim_yaka(x, z) and liste.any(func(u): return not u.has("insan") and _bizim_yaka(u.x, u.z)):
 			continue   # köprünün bizim yakası: en fazla bir zombi
 		yarat(x, z)
 		return true
@@ -204,8 +204,8 @@ func _kamp_yani(x: float, z: float) -> bool:
 
 
 ## Sessiz Vadi'de nehrin güneyi (başlangıç tarafı)
-func _bizim_yaka(z: float) -> bool:
-	return o.bolge == "sessiz_vadi" and z > 93.0
+func _bizim_yaka(x: float, z: float) -> bool:
+	return o.bolge == "sessiz_vadi" and o.nehir_yon.guneyde(x, z)
 
 
 # ---------------- gürültü ----------------
@@ -736,7 +736,7 @@ func kare(dt: float, tt: float) -> void:
 	if zsay < hedef and son_dogma <= 0.0 and not Oturum.kapali(o.bolge) and not o.bolge in ["ogretici", "inis", "kurtbeli", "tesis"]:
 		dogur(false)
 		son_dogma = 1.5 if nt > 0.5 else 4.0
-		if _bizim_yaka(o.pz):
+		if _bizim_yaka(o.px, o.pz):
 			son_dogma = 25.0
 	# duyma menzili (web: sense)
 	var gur := (0.4 if o.mv > 0.0 else 0.28) if o.egiliyor else (1.0 if o.mv > 0.0 else 0.8)

@@ -128,7 +128,7 @@ func cemal(ad: String, dlg, bitir: Callable) -> bool:
 			dlg.soyle(ad, "Selim, Dursun, Nazlı. Köprünün başındalar. Künyelerini getir, buraya gömelim.", [], bitir)
 			return true
 		4:
-			dlg.dizi([[ad, "Selim… Dursun… Nazlı… Üçü de burada artık. Sağ ol evladım."], [ad, "Sözümü tutayım. O köprü kendiliğinden yıkılmadı, biz yıktık."], [ad, "Sürü şehirden geliyordu. Usta Remzi kirişleri kesti, bu üçü de o kesene kadar yolu tuttu. Kamp o gece öyle kurtuldu."],
+			dlg.dizi([[ad, "Selim… Dursun… Nazlı… Üçü de burada artık. Sağ ol evladım."], [ad, "Sözümü tutayım. O köprü kendiliğinden yıkılmadı, biz yıktık."], [ad, "Sürü kasabadan geliyordu. Usta Remzi kirişleri kesti, bu üçü de o kesene kadar yolu tuttu. Kamp o gece öyle kurtuldu."],
 				[pn, "Peki siz niye yeniden yapmıyorsunuz?"], [ad, "Kim yapsın? Benim ayağım kırık, Murat topallıyor, gerisi çoluk çocuk. Eli çekiç tutan bir Remzi var, o da yemin etmiş."], [ad, "Bir de korku var. Köprü kalkarsa sürü de geçer diye kimse oraya yaklaşmıyor."],
 				[ad, "İzni Hatice verir. Karşıda ne var bilmeden vermez. Al şu dürbünü, köprünün başından bak, gördüğünü ona anlat."]], func() -> void:
 				_gec(5, "Görev: Karşı kıyıya bak", "Dürbün sende. Kırık köprünün başına git, BAK düğmesine bas.")
