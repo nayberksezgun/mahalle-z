@@ -938,7 +938,7 @@ func _kapanis() -> void:
 			o.get_tree().reload_current_scene()], ["Ana menü", func() -> void:
 			o.get_tree().paused = false
 			o.get_tree().change_scene_to_file("res://sahneler/menu.tscn")]]:
-		var d := UI.dugme(q[0], q[0] == "Dünyada kal", 48, 15)
+		var d := UI.tahta_dugme(q[0], q[0] == "Dünyada kal", 50, 17)
 		d.pressed.connect(q[1])
 		v.add_child(d)
 	await _solma(v, 1.0)

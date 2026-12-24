@@ -61,9 +61,8 @@ func kur(oyun: Node3D) -> void:
 	cubuk.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	cubuk.visible = false
 	kat.add_child(cubuk)
-	var fr := ColorRect.new()
-	fr.color = Color("#3a2e22")
-	fr.size = Vector2(28, BH)
+	var fr := _cerceve(Vector2(36, BH + 8))
+	fr.position = Vector2(-4, -4)
 	cubuk.add_child(fr)
 	var ic := ColorRect.new()
 	ic.color = Color("#1f3a4a")
@@ -74,11 +73,23 @@ func kur(oyun: Node3D) -> void:
 	_zone.color = Color("#6fbf6a")
 	_zone.size = Vector2(20, 40)
 	ic.add_child(_zone)
+	var ust := ColorRect.new()   # bölgenin üst kenarı açık
+	ust.color = Color("#b6e08a")
+	ust.set_anchors_preset(Control.PRESET_TOP_WIDE)
+	ust.offset_bottom = 3
+	_zone.add_child(ust)
 	_mark = ColorRect.new()
 	_mark.color = Color("#f2d27a")
 	_mark.size = Vector2(26, 8)
 	_mark.position = Vector2(-3, 0)
 	ic.add_child(_mark)
+	var bl := TextureRect.new()   # ibre: balık
+	bl.texture = preload("res://kodlar/esya.gd").ikon("balik")
+	bl.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	bl.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	bl.size = Vector2(34, 34)
+	bl.position = Vector2(-36, -13)
+	_mark.add_child(bl)
 	ilerleme_zem = Control.new()
 	ilerleme_zem.anchor_left = 1.0
 	ilerleme_zem.anchor_right = 1.0
@@ -89,13 +100,27 @@ func kur(oyun: Node3D) -> void:
 	ilerleme_zem.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	ilerleme_zem.visible = false
 	kat.add_child(ilerleme_zem)
-	var pz := ColorRect.new()
-	pz.color = Color("#3a2e22")
-	pz.size = Vector2(12, BH)
+	var pz := _cerceve(Vector2(14, BH + 8))
+	pz.position = Vector2(-1, -4)
 	ilerleme_zem.add_child(pz)
 	_pg = ColorRect.new()
 	_pg.color = Color("#d8b24a")
 	ilerleme_zem.add_child(_pg)
+
+
+## Tahta çerçeve
+func _cerceve(b: Vector2) -> Panel:
+	var p := Panel.new()
+	var sb := StyleBoxFlat.new()
+	sb.bg_color = Color("#22140a")
+	sb.border_color = Color("#8a5a2c")
+	sb.set_border_width_all(3)
+	sb.shadow_color = Color("#1c1006")
+	sb.shadow_size = 2
+	p.add_theme_stylebox_override("panel", sb)
+	p.size = b
+	p.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	return p
 
 
 func _yazi_goster(s: String) -> void:

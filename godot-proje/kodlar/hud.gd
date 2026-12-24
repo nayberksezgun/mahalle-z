@@ -266,6 +266,7 @@ func _duyuru_kur() -> void:
 	duyuru_kutu.add_theme_stylebox_override("panel", sb)
 	duyuru_kutu.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	duyuru_kutu.modulate.a = 0
+	duyuru_kutu.z_index = 5   # kişi adları duyurunun üstüne binmesin
 	kok.add_child(duyuru_kutu)
 	var v := VBoxContainer.new()
 	v.add_theme_constant_override("separation", 2)

@@ -72,7 +72,7 @@ func kur(oyun: Node3D) -> void:
 	bar.offset_top = -284
 	bar.offset_bottom = -234
 	for t in [["Döndür", "d"], ["Kur", "k"], ["İptal", "i"]]:
-		var b := UI.dugme(t[0], t[1] == "k", 50, 16)
+		var b := UI.tahta_dugme(t[0], t[1] == "k", 52, 17)
 		b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		b.pressed.connect(_dugme.bind(t[1]))
 		bar.add_child(b)
@@ -1088,18 +1088,20 @@ var s_aktif = null
 
 
 func _sandik_kur() -> void:
-	sp = UI.panel()
+	sp = UI.tahta_panel()
 	sp.anchor_right = 1.0
 	sp.offset_left = 8
 	sp.offset_right = -8
-	sp.offset_top = 66
-	sp.offset_bottom = 810
+	sp.offset_top = 112
+	sp.offset_bottom = 784
 	sp.visible = false
 	add_child(sp)
 	var vb := VBoxContainer.new()
 	vb.add_theme_constant_override("separation", 8)
 	sp.add_child(vb)
-	vb.add_child(UI.etiket("Sandık", 18, UI.KREM, 800))
+	var bs := UI.etiket("Sandık", 22, UI.AH_YAZI, 900)
+	bs.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	vb.add_child(bs)
 	var sc := ScrollContainer.new()
 	sc.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	sc.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
@@ -1108,7 +1110,7 @@ func _sandik_kur() -> void:
 	s_icerik.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	s_icerik.add_theme_constant_override("separation", 6)
 	sc.add_child(s_icerik)
-	var kp := UI.dugme("Kapat", true, 44, 14)
+	var kp := UI.tahta_dugme("Kapat", true)
 	kp.pressed.connect(_sandik_kapat)
 	vb.add_child(kp)
 
@@ -1135,26 +1137,25 @@ func _sandik_ciz() -> void:
 	for c in s_icerik.get_children():
 		c.queue_free()
 	var dep: Dictionary = s_aktif.dep
-	s_icerik.add_child(UI.etiket("Sandıkta (%d çeşit)" % dep.size(), 13, Color("#c9bfa6"), 700))
+	s_icerik.add_child(UI.etiket("Sandıkta (%d çeşit)" % dep.size(), 14, Color("#f0b04a"), 800))
+	if dep.is_empty():
+		s_icerik.add_child(UI.etiket("Boş.", 13, Color("#c9bfa6"), 600))
 	for k in dep.keys():
 		var kk: String = k
-		_satir("%s  ×%d" % [_ad(kk), dep[kk]], "Al", func() -> void: _tasi(kk, true))
-	s_icerik.add_child(UI.etiket("Çantanda", 13, Color("#c9bfa6"), 700))
+		_satir(kk, "%s  ×%d" % [_ad(kk), dep[kk]], "Al", func() -> void: _tasi(kk, true))
+	s_icerik.add_child(UI.etiket("Çantanda", 14, Color("#f0b04a"), 800))
 	for k in o.envanter.keys():
 		var kk2: String = k
-		_satir("%s  ×%d" % [_ad(kk2), o.envanter[kk2]], "Koy", func() -> void: _tasi(kk2, false))
+		_satir(kk2, "%s  ×%d" % [_ad(kk2), o.envanter[kk2]], "Koy", func() -> void: _tasi(kk2, false))
 
 
-func _satir(yazi: String, dug: String, f: Callable) -> void:
-	var h := HBoxContainer.new()
-	var e := UI.etiket(yazi, 15, UI.KREM, 700)
-	e.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	h.add_child(e)
-	var b := UI.dugme(dug, false, 34, 13)
-	b.custom_minimum_size.x = 70
+func _satir(k: String, yazi: String, dug: String, f: Callable) -> void:
+	var st := UI.esya_satiri(preload("res://kodlar/esya.gd").ikon(k), yazi, 15)
+	var b := UI.kucuk(dug, 38, 14, dug == "Al")
+	b.custom_minimum_size.x = 66
 	b.pressed.connect(f)
-	h.add_child(b)
-	s_icerik.add_child(h)
+	st[1].add_child(b)
+	s_icerik.add_child(st[0])
 
 
 func _tasi(k: String, al: bool) -> void:

@@ -425,7 +425,7 @@ func _zombiler(dt: float) -> void:
 
 # ------------------------------------------------------------ köprü paneli
 func _panel_kur() -> void:
-	panel = UI.panel(Color(0.09, 0.08, 0.06, 0.98))
+	panel = UI.tahta_panel()
 	panel.visible = false
 	panel.anchor_left = 0.5
 	panel.anchor_right = 0.5
@@ -464,21 +464,19 @@ func _ciz() -> void:
 		c.queue_free()
 	var st := asama()
 	var yuzde := roundi(toplam() / float(_toplam_sayi()) * 100.0)
-	icerik.add_child(UI.etiket("KÖPRÜ İNŞAATI · %d/%d. bölüm" % [mini(ASAMA, st + 1), ASAMA], 17, Color("#f0d9a0"), 800))
-	var ds := UI.etiket("Köprü %d bölümde yapılır. Malzeme tamamlanınca inşaat başlar: o bölümün nöbetini tutarsan hemen, tutmazsan 1 oyun gününde biter. Bırakılan malzeme geri alınmaz. Toplam %%%d" % [ASAMA, yuzde], 12, Color("#9a927e"), 500)
+	var bas := UI.etiket("Köprü inşaatı · %d/%d" % [mini(ASAMA, st + 1), ASAMA], 21, UI.AH_YAZI, 900)
+	bas.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	icerik.add_child(bas)
+	var ds := UI.etiket("Köprü %d bölümde yapılır. Malzeme tamamlanınca inşaat başlar: o bölümün nöbetini tutarsan hemen, tutmazsan 1 oyun gününde biter. Bırakılan malzeme geri alınmaz. Toplam %%%d" % [ASAMA, yuzde], 12, Color("#e6d2ae"), 600)
 	ds.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	icerik.add_child(ds)
 	if yapiliyor():
 		var el := clampf(gunsaat() - float(o._bayrak.brgB), 0.0, 1.0)
 		icerik.add_child(UI.etiket("%d. bölüm inşa ediliyor…" % (st + 1), 14, Color("#f0d9a0"), 700))
-		var pb := ProgressBar.new()
-		pb.max_value = 1.0
-		pb.value = el
-		pb.show_percentage = false
-		pb.custom_minimum_size.y = 14
+		var pb := UI.cubuk(el, 1.0, 16)
 		icerik.add_child(pb)
 		var sa := maxi(1, ceili((1.0 - el) * 24.0))
-		var t := UI.etiket("Yaklaşık %d oyun saati kaldı. Köprü nöbetini tutarsan hemen biter." % sa, 12, Color("#9a927e"), 500)
+		var t := UI.etiket("Yaklaşık %d oyun saati kaldı. Köprü nöbetini tutarsan hemen biter." % sa, 12, Color("#e6d2ae"), 600)
 		t.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 		icerik.add_child(t)
 	else:
@@ -487,40 +485,31 @@ func _ciz() -> void:
 			var g := mini(n, int(bd().get(k, 0)))
 			var has := int(o.envanter.get(k, 0))
 			var left := n - g
-			var satir := HBoxContainer.new()
-			satir.add_theme_constant_override("separation", 6)
-			var ik := ESYA.ikon(k)
-			if ik != null:
-				var tr := TextureRect.new()
-				tr.texture = ik
-				tr.custom_minimum_size = Vector2(30, 30)
-				tr.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-				tr.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
-				satir.add_child(tr)
-			var ad := UI.etiket("%s  %d / %d  ·  çantada %d" % [ESYA.ESYA[k][0], g, n, has], 13, UI.KREM, 700)
-			ad.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-			satir.add_child(ad)
-			icerik.add_child(satir)
-			var pb2 := ProgressBar.new()
-			pb2.max_value = float(n)
-			pb2.value = float(g)
-			pb2.show_percentage = false
-			pb2.custom_minimum_size.y = 8
-			icerik.add_child(pb2)
+			var kt := UI.esya_satiri(ESYA.ikon(k), "%s  %d / %d  ·  çantada %d" % [ESYA.ESYA[k][0], g, n, has], 13)
+			icerik.add_child(kt[0])
+			var ic: HBoxContainer = kt[1]
+			var yz: Control = ic.get_child(1)
+			ic.remove_child(yz)
+			var dk := VBoxContainer.new()
+			dk.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+			dk.add_theme_constant_override("separation", 5)
+			dk.add_child(yz)
+			dk.add_child(UI.cubuk(float(g), float(n), 10))
+			ic.add_child(dk)
 			var bt := HBoxContainer.new()
 			bt.add_theme_constant_override("separation", 6)
 			var kk: String = k
 			for e in [["+1", 1], ["+10", 10], ["Hepsini bırak", -1]]:
-				var b := UI.dugme(e[0], false, 34, 12)
+				var b := UI.kucuk(e[0], 34, 12, int(e[1]) < 0)
 				b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 				b.disabled = left <= 0 or has <= 0 or calisma > 0.0
 				var a: int = e[1]
 				b.pressed.connect(func() -> void: _birak(kk, a))
 				bt.add_child(b)
-			icerik.add_child(bt)
+			dk.add_child(bt)
 		if calisma > 0.0:
 			icerik.add_child(UI.etiket("Malzeme tamam, inşaat başlıyor…", 13, Color("#f0d9a0"), 700))
-	var kp := UI.dugme("Kapat", false, 44, 14)
+	var kp := UI.tahta_dugme("Kapat")
 	kp.disabled = calisma > 0.0
 	kp.pressed.connect(kapat)
 	icerik.add_child(kp)

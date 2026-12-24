@@ -65,7 +65,7 @@ func kur(oyun: Node3D) -> void:
 			l["cont"] = null
 		l["cont0"] = (l.cont as Dictionary).duplicate() if l.cont != null else {}
 		liste.append(l)
-	panel = UI.panel(Color(0.1, 0.09, 0.07, 0.97))
+	panel = UI.tahta_panel()
 	panel.visible = false
 	panel.anchor_left = 0.5
 	panel.anchor_right = 0.5
@@ -79,7 +79,8 @@ func kur(oyun: Node3D) -> void:
 	var vb := VBoxContainer.new()
 	vb.add_theme_constant_override("separation", 8)
 	panel.add_child(vb)
-	baslik = UI.etiket("", 18, UI.KREM, 800)
+	baslik = UI.etiket("", 21, UI.AH_YAZI, 900)
+	baslik.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	vb.add_child(baslik)
 	vb.add_child(UI.etiket("Almak istediğine dokun", 12, Color("#c9bfa6"), 700))
 	var sc := ScrollContainer.new()
@@ -95,11 +96,11 @@ func kur(oyun: Node3D) -> void:
 	vb.add_child(mesaj)
 	var alt := HBoxContainer.new()
 	alt.add_theme_constant_override("separation", 8)
-	var hepsi := UI.dugme("Hepsini al", true, 44, 14)
+	var hepsi := UI.tahta_dugme("Hepsini al", true, 48, 16)
 	hepsi.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	hepsi.pressed.connect(hepsini_al)
 	alt.add_child(hepsi)
-	var kp := UI.dugme("Kapat", false, 44, 14)
+	var kp := UI.tahta_dugme("Kapat", false, 48, 16)
 	kp.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	kp.pressed.connect(kapat)
 	alt.add_child(kp)
@@ -231,30 +232,19 @@ func _ciz() -> void:
 		ch.queue_free()
 	var c: Dictionary = aktif.cont
 	for k in c.keys():
-		var h := HBoxContainer.new()
-		h.add_theme_constant_override("separation", 8)
 		var ikid: String = str(c[k]) if k.begins_with("__tool") else k
 		if k.begins_with("__gear_"):
 			ikid = "g_%s%d" % [k.substr(7), int(c[k].l)]
-		var ik := ESYA.ikon(ikid)
-		if ik != null:
-			var tr := TextureRect.new()
-			tr.texture = ik
-			tr.custom_minimum_size = Vector2(34, 34)
-			tr.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-			tr.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
-			h.add_child(tr)
-		var e := UI.etiket(_ad(k, c), 15, UI.KREM, 700)
-		e.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		h.add_child(e)
-		var b := UI.dugme("Al", false, 36, 13)
-		b.custom_minimum_size.x = 70
+		var st := UI.esya_satiri(ESYA.ikon(ikid), _ad(k, c), 15)
+		var h: HBoxContainer = st[1]
+		var b := UI.kucuk("Al", 38, 14, true)
+		b.custom_minimum_size.x = 66
 		var kk: String = k
 		b.pressed.connect(func() -> void:
 			_al(kk)
 			_sonra())
 		h.add_child(b)
-		icerik.add_child(h)
+		icerik.add_child(st[0])
 
 
 func _al(k: String) -> void:

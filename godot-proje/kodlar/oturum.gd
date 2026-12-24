@@ -75,6 +75,7 @@ func titre(ms: int, guc := 0.6) -> void:
 
 
 func _ready() -> void:
+	ThemeDB.fallback_font = load("res://kodlar/hud.gd").yazi_tipi(700)   # yazı tipi verilmeyen yazı da oyunun yazısıyla çıksın
 	yukle()
 	get_tree().root.size_changed.connect(_pencere_oran)
 	_pencere_oran()

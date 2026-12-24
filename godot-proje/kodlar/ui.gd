@@ -95,6 +95,8 @@ static func _ahsap_dugme(b: Button, birincil: bool) -> void:
 		b.add_theme_stylebox_override("pressed", _tahta_kutu(t.darkened(0.25)))
 		b.add_theme_stylebox_override("focus", _tahta_kutu(t))
 		# oyma yazı: koyu çukur renk + alt kenarda ince açık vurgu
+		b.add_theme_stylebox_override("disabled", _tahta_kutu(Color(0.42, 0.38, 0.34, 0.85)))
+		b.add_theme_color_override("font_disabled_color", Color("#1c120a"))
 		for k in ["font_color", "font_hover_color", "font_pressed_color"]:
 			b.add_theme_color_override(k, Color("#2a1608"))
 		b.add_theme_color_override("font_color", Color("#170a03"))
@@ -131,6 +133,78 @@ static func dugme(yazi: String, birincil := false, boy := 52, punto := 16) -> Bu
 		return b
 	stil(b, TURUNCU if birincil else KAHVE, Color("#2a1a08") if birincil else KREM)
 	return b
+
+
+## Çivili tahta pano (panel) ve oyma yazılı tahta düğme: ahsap bayrağını açıp kapatmaya gerek kalmadan
+static func tahta_panel() -> PanelContainer:
+	var eski := ahsap
+	ahsap = true
+	var p := panel()
+	ahsap = eski
+	return p
+
+
+static func tahta_dugme(yazi: String, birincil := false, boy := 50, punto := 18) -> Button:
+	var eski := ahsap
+	ahsap = true
+	var b := dugme(yazi, birincil, boy)
+	ahsap = eski
+	b.add_theme_font_size_override("font_size", punto)
+	return b
+
+
+## Satır içindeki küçük düğme (Al, Koy, +1…)
+static func kucuk(yazi: String, boy := 38, punto := 13, birincil := false) -> Button:
+	var b := Button.new()
+	b.text = yazi
+	b.custom_minimum_size = Vector2(0, boy)
+	b.add_theme_font_size_override("font_size", punto)
+	var z := Color("#c9812c") if birincil else Color("#6b431e")
+	stil(b, z, Color("#231204") if birincil else Color("#ffe6b8"))
+	for q in [["normal", z], ["hover", z.lightened(0.08)], ["pressed", z.darkened(0.25)], ["focus", z], ["disabled", Color("#2f1e10")]]:
+		var sb := kutu(q[1], Color("#1c1006"), 2)
+		sb.border_width_bottom = 4 if q[0] != "pressed" else 2
+		b.add_theme_stylebox_override(q[0], sb)
+	b.add_theme_color_override("font_disabled_color", Color("#7a6248"))
+	return b
+
+
+## Koyu tahta satır: solda resim, ortada yazı; düğme çağıranca eklenir
+static func esya_satiri(ikon: Texture2D, yazi: String, punto := 14) -> Array:
+	var kt := PanelContainer.new()
+	var sb := kutu(Color("#22140a"), Color("#7a4d22"), 2)
+	sb.set_content_margin_all(5)
+	kt.add_theme_stylebox_override("panel", sb)
+	var h := HBoxContainer.new()
+	h.add_theme_constant_override("separation", 8)
+	kt.add_child(h)
+	var tr := TextureRect.new()
+	tr.texture = ikon
+	tr.custom_minimum_size = Vector2(36, 36)
+	tr.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	tr.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	h.add_child(tr)
+	var e := etiket(yazi, punto, KREM, 700)
+	e.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	e.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	e.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	h.add_child(e)
+	return [kt, h]
+
+
+static func cubuk(deger: float, en_cok: float, boy := 12) -> ProgressBar:
+	var pb := ProgressBar.new()
+	pb.max_value = en_cok
+	pb.value = deger
+	pb.show_percentage = false
+	pb.custom_minimum_size.y = boy
+	var a := kutu(Color("#160c05"), Color("#1c1006"), 2)
+	var d := kutu(Color("#d9822b"), Color("#1c1006"), 2)
+	for s in [a, d]:
+		s.set_content_margin_all(0)
+	pb.add_theme_stylebox_override("background", a)
+	pb.add_theme_stylebox_override("fill", d)
+	return pb
 
 
 static func etiket(yazi: String, punto := 14, renk := KREM, kalin := 700) -> Label:
@@ -414,24 +488,40 @@ static func emegi_gecenler(kaynak: Node) -> void:
 	zemin.color = Color(0.04, 0.04, 0.04, 0.95)
 	zemin.set_anchors_preset(Control.PRESET_FULL_RECT)
 	cl.add_child(zemin)
+	zemin.color = Color(0.07, 0.047, 0.024, 0.8)
+	var m := MarginContainer.new()
+	m.set_anchors_preset(Control.PRESET_FULL_RECT)
+	for q in ["left", "right"]:
+		m.add_theme_constant_override("margin_" + q, 14)
+	for q in ["top", "bottom"]:
+		m.add_theme_constant_override("margin_" + q, 40)
+	cl.add_child(m)
+	var pn := tahta_panel()
+	pn.custom_minimum_size.x = 344
+	pn.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+	m.add_child(pn)
+	var dis := VBoxContainer.new()
+	dis.add_theme_constant_override("separation", 10)
+	pn.add_child(dis)
+	var sc := ScrollContainer.new()
+	sc.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	sc.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	dis.add_child(sc)
 	var vb := VBoxContainer.new()
-	vb.set_anchors_preset(Control.PRESET_CENTER)
-	vb.custom_minimum_size = Vector2(320, 0)
-	vb.grow_horizontal = Control.GROW_DIRECTION_BOTH
-	vb.grow_vertical = Control.GROW_DIRECTION_BOTH
+	vb.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	vb.add_theme_constant_override("separation", 4)
+	sc.add_child(vb)
 	var satirlar := [["Emeği Geçenler", 22, 1], ["MAHALLE Z", 20, 1], ["", 6, 0], ["GELİŞTİRİCİ", 11, 2], ["Sezgun Creative", 14, 1], ["", 6, 0],
 		["TASARIM", 11, 2], ["Yiğit Derdiyok", 14, 1], ["", 6, 0], ["KOD / YAZILIM", 11, 2], ["Claude (Anthropic) ile geliştirilmiştir", 14, 1], ["", 6, 0],
 		["GAME TESTER", 11, 2], ["Tuba Sezgün\nSamet Duman\nMehmet Çam\nRüzgar Boyar\nYağız Alabaş", 14, 1], ["", 6, 0],
 		["TEŞEKKÜRLER", 11, 2], ["Umut Efkan\nBilal Mermer\nTunahan & Furkan Aktı", 14, 1], ["", 6, 0],
 		["ATIF", 11, 2], ["Oculus Audio Pack (Oculus VR, CC BY 4.0)\nKenney.nl (CC0)\nBurgaz adası haritası: © OpenStreetMap katkıcıları (ODbL)", 12, 1]]
 	for r in satirlar:
-		var l := etiket(str(r[0]), int(r[1]), KREM if int(r[2]) != 2 else Color("#9a9078"), 800 if int(r[2]) == 1 else 600)
+		var l := etiket(str(r[0]), int(r[1]), (AH_YAZI if int(r[1]) >= 20 else KREM) if int(r[2]) != 2 else Color("#d9a55c"), 800 if int(r[2]) == 1 else 600)
 		l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 		l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 		vb.add_child(l)
-	var kp := dugme("Kapat", true)
+	var kp := tahta_dugme("Kapat", true)
 	kp.pressed.connect(cl.queue_free)
-	vb.add_child(kp)
-	cl.add_child(vb)
+	dis.add_child(kp)
 	kaynak.get_tree().root.add_child(cl)

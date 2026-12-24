@@ -375,6 +375,8 @@ const TESTLER := [
 		["g326", "Sabahları nehrin üstünde sis var, güneş yükselince dağılıyor"],
 		["g327", "Eski kayıt: barakan yeni haritada boş bir yerde duruyor, eşyaların içinde"],
 		["g328", "Bozuk kamyonet Ana Cadde’nin batı ucunda; akü, lastik ve benzin haritada bulunuyor"],
+		["g329", "Yeni tahta pencereler: kasa, sandık (artık resimli), köprü inşaatı, Emeği Geçenler; inşada Döndür / Kur / İptal"],
+		["g330", "Balık tutma çubuğu tahta çerçeveli, ibre balık resmi; duyurunun üstüne kişi adları binmiyor"],
 		["g180", "Köprü bitince yanında artık boşuna BAK çıkmıyor; yatakta UYU, sandıkta AÇ, tezgâhta ÜRET yazıyor"],
 		["g181", "Tezgâhta silah, alet, zırh ve çanta yaparken karakter masaya geçip çekiçle dövüyor, bitince müziksiz, sessizce alıyor"],
 		["g182", "Üretim sırasında yürüyünce ya da hasar alınca iş yarım kalıyor, malzeme eksilmiyor"],
