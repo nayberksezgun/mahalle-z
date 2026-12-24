@@ -32,7 +32,6 @@ uniform bool occ = false;
 uniform vec3 tint = vec3(1.0);
 uniform float emit = 0.0;
 uniform float sal = 0.0;         // rüzgârda sallanma (ağaç, çalı, ot)
-uniform float mz_hapis = 0.0;   // 0 kapalı, 1 avlu, 2 mutfak/bodrum, 3 B Blok, 4 müdür katı (yeni hapishane görünümü)
 
 uniform float mz_pencere = 0.0;  // 1: yüksek bina, oyuncu arkasında kalınca görüş penceresi açılır
 uniform float mz_zemin = 0.0;    // 1: bölge zemini (piksel çimen, asfalt, kaldırım) ve düz yüzeylere piksel doku
@@ -61,63 +60,6 @@ bool kutuda(vec2 p, vec4 r) {
 }
 
 // Hapishane boyası: duvar alt yarısı yeşil yağlı boya, üstü kirli krem; zemin karo; avlu beton
-vec3 hapis_boya(vec3 b, vec3 w, vec3 n) {
-	vec2 q = w.xz;
-	bool ic = mz_hapis > 1.5;
-	if (!ic) {
-		if (!kutuda(q, vec4(51.6, 59.6, 120.4, 112.4))) return b;
-		ic = kutuda(q, vec4(54.8, 60.2, 69.2, 90.2)) || kutuda(q, vec4(71.8, 63.8, 90.2, 78.2)) || kutuda(q, vec4(71.8, 101.8, 80.2, 109.2)) || kutuda(q, vec4(91.8, 98.8, 106.2, 108.2));
-	}
-	bool yatakli = mz_hapis > 2.5 && mz_hapis < 3.5;
-	if (mz_hapis < 1.5) yatakli = kutuda(q, vec4(54.8, 60.2, 69.2, 90.2)) && !kutuda(q, vec4(60.2, 60.2, 63.8, 90.2));
-	bool celik = !yatakli && mz_hapis < 2.5;
-	bool ahsap = b.r > b.b * 1.75 && b.r > 0.2;
-	if (abs(n.y) < 0.4) {
-		if (!ic) return b;
-		vec2 u = vec2(abs(n.x) > 0.5 ? w.z : w.x, w.y);
-		float g = hsh(floor(u * 10.0));
-		float g2 = hsh(floor(u * vec2(1.6, 2.2)) + 7.0);
-		if (ahsap && w.y < 0.95 && (yatakli || celik)) return vec3(0.25, 0.27, 0.29) * (0.85 + 0.3 * g);
-		if (ahsap) return b;
-		vec3 c;
-		if (w.y < 0.14) c = vec3(0.13, 0.13, 0.12);
-		else if (w.y < 1.15) c = mix(vec3(0.25, 0.37, 0.31), vec3(0.20, 0.30, 0.26), g2);
-		else if (w.y < 1.24) c = vec3(0.14, 0.20, 0.17);
-		else c = mix(vec3(0.60, 0.58, 0.49), vec3(0.50, 0.48, 0.40), g2);
-		if (g2 > 0.86 && g > 0.45) c = vec3(0.40, 0.38, 0.34);   // dökülmüş boya
-		return c * (0.9 + 0.16 * g);
-	}
-	if (n.y > 0.4) {
-		float g = hsh(floor(q * 10.0));
-		if (w.y > 1.6 || (w.y > 0.95 && !ahsap)) return ic ? vec3(0.44, 0.43, 0.38) * (0.92 + 0.14 * g) : b;
-		if (w.y > 0.12) {
-			if (ic && ahsap && celik) return vec3(0.46, 0.49, 0.50) * (0.9 + 0.14 * g);   // paslanmaz tezgâh
-			if (ic && ahsap && yatakli && w.y < 0.95) {   // ranza: battaniye
-				float s = mod(floor(q.y * 5.0), 6.0);
-				return (s < 1.0 ? vec3(0.62, 0.60, 0.54) : vec3(0.23, 0.29, 0.37)) * (0.9 + 0.16 * g);
-			}
-			return b;
-		}
-		if (ic) {
-			vec2 k = floor(q);
-			vec2 f = fract(q);
-			float cek = mod(k.x + k.y, 2.0);
-			vec3 c = mix(vec3(0.40, 0.41, 0.37), vec3(0.30, 0.32, 0.30), cek);
-			if (f.x < 0.07 || f.y < 0.07) c *= 0.66;
-			float kir = hsh(floor(q * 0.5) + 3.0);
-			if (hsh(k + 11.0) > 0.93 && hsh(floor(q * 5.0)) > 0.72) c = vec3(0.24, 0.23, 0.20);   // kırık karo
-			return c * (0.86 + 0.14 * g) * (0.88 + 0.16 * kir);
-		}
-		// avlu betonu: 4 metrelik dökme plakalar, derz ve sarı çizgi
-		vec2 f = mod(q, 4.0);
-		vec3 c = vec3(0.41, 0.40, 0.37) * (0.92 + 0.12 * hsh(floor(q / 4.0)));
-		if (f.x < 0.1 || f.y < 0.1) c *= 0.7;
-		if (hsh(floor(q * 5.0)) > 0.965) c *= 0.8;
-		return c * (0.92 + 0.12 * g);
-	}
-	return b;
-}
-
 float vno(vec2 p) {
 	vec2 i = floor(p);
 	vec2 f = fract(p);
@@ -427,7 +369,6 @@ void fragment() {
 		base = mix(base, sig, smoothstep(0.24, 0.42, vc.r)) * (0.96 + 0.06 * hsh(q * 10.0));
 		if (vno(q * vec2(0.9, 2.6) + vec2(TIME * 0.35, 0.0)) > 0.84 && hsh(q * 10.0) > 0.55) base *= 1.22;
 	}
-	if (mz_hapis > 0.5 && use_tex) base = hapis_boya(base, wpos, n);
 	if (mz_desen > 0) base = ic_desen(wpos + n * 0.002, n);
 	if (mz_nokta > 0.0) base *= 1.0 + mz_nokta * (hsh(floor(yuzey(wpos, n) * 16.0 + 0.01) + 0.5) - 0.5);
 	vec3 col = mix(base * lit, base, emit);

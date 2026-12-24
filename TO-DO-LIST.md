@@ -18,7 +18,7 @@
 - [ ] Sessiz Vadi yeniden çizildi: çamlı dağ vadisi, kasaba, şelale, tren viyadüğü (geçiş yok), sabah sisi; oyunda, kullanıcı bakacak
 
 ## Eski kalan görseller (24 Aralık taraması)
-- [ ] Sessiz Vadi'nin güneyindeki kamp barakaları, kütük oturaklar ve devrik "ŞEHİR MERKEZİ" tabelası
-- [ ] Hapishanenin iç odaları (A Blok, B Blok, mutfak, Müdür Katı, Atölye)
-- [ ] Eldeki oltalar ve çivili tuzak (3 boyutlu model)
+- [x] Sessiz Vadi'nin güneyindeki kamp barakaları, kütük oturaklar ve devrik "ŞEHİR MERKEZİ" tabelası
+- [x] Hapishanenin iç odaları (A Blok, B Blok, mutfak, Müdür Katı, Atölye)
+- [x] Eldeki oltalar ve çivili tuzak (3 boyutlu model)
 - [ ] Hikâyede geçmeyen 10 yan bölgenin haritası ve tekneleri

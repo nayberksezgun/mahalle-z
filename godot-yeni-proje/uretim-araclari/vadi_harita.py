@@ -92,6 +92,21 @@ for tur in range(3):
             ad = r.choice(('vdEv0', 'vdEv1', 'vdEv2', 'vdEv3', 'vdEv0', 'vdEv1', 'vdEv2', 'vdEv3', 'vdEvY', 'vdApart0', 'vdApart1')); g = w / 2 + .9 + r.random() * .6; X, Z = [(x, z - g), (x - g, z), 0, (x + g, z)][yon]
             if bina(ad, X, Z, yon, 'x', False, (.7, .5, .3)[tur]): ev += 1; break
 print('ev', ev)
+# --- güney yakasının kampları
+OL.update(vdBaraka0=(4, 2.8), vdBaraka1=(3.6, 2.6), vdBaraka2=(4.4, 3.0))
+for n, x, z in ((2, 25.6, 111.6), (0, 52.2, 112.6), (1, 70.8, 114.2), (2, 77.2, 115.0), (0, 118.0, 111.4), (1, 94.4, 121.4), (2, 103.6, 122.4), (0, 108.4, 128.0)): bina('vdBaraka%d' % n, x, z, 0, 'x')
+for n, x, z, y in ((0, 22.4, 118.6, .15), (1, 53.0, 123.6, -.1), (2, 57.8, 125.2, .08), (0, 70.6, 125.0, -.12), (1, 108.8, 118.4, .2), (2, 94.6, 127.6, .1)): koy('vdCadir%d' % n, x, z, y, 3.0, 3.2)
+koy('vdKule', 35.4, 113.6, 0, 2.2, 2.2, nm='kule'); koy('vdHurda', 87.4, 113.0, 0, 3.6, 1.2, nm='hurda'); koy('vdSiper', 107.8, 112.8, .5, 2.6, 1.0); koy('vdSiper', 114.4, 106.6, -.25, 3.4, .7); koy('vdYon', 54.0, 104.6, 0, .3, .3, nm='tabela')
+for a, b in ((31.79, 111.44), (81.14, 110.85), (111.52, 111.49), (60, 115), (101, 127.3)): koy('fire', a, b, a, .8, .8)
+for q in json.load(open(BD + '/vadi_eski.json'))['yagma']['yerler']:
+    if q['z'] > 97 and q['kind'] == 'crate': koy('adKasa', q['x'], q['z'], (q['x'] * 7) % 1 - .5, .9, .8)
+koy('adMasa', 57.0, 116.9, .1, 1.9, 1.0)
+for a, b in ((31.79, 111.44), (81.14, 110.85), (111.52, 111.49), (101, 127.3)):
+    for q in (.4, 2.0, 3.7, 5.2): koy('vdKutuk', a + math.cos(q) * 1.75, b + math.sin(q) * 1.6, math.pi / 2 - q, .9, .6)
+for x, z, y in ((57.6, 113.0, .5), (62.4, 113.4, -.5)): koy('vdKutuk', x, z, y, .9, .6)
+for x in range(94, 110, 2):
+    if x not in (100, 102): koy('vdKazik%d' % (x // 2 % 2), x, 117.6, 0, 2, .3)
+for z in range(123, 132, 2): koy('vdKazik%d' % (z // 2 % 2), 91.4, z, math.pi / 2, .3, 2); koy('vdKazik%d' % (z // 2 % 2), 111.6, z, math.pi / 2, .3, 2)
 def uygun(x, z, w=.6): return not (yolm[alan(x - w, z - w, x + w, z + w)].any() or DOLU[alan(x - w, z - w, x + w, z + w)].any())
 for x, z, yon in ON:      # kapı önleri açık kalsın
     ux, uz = [(0, 1), (1, 0), 0, (-1, 0)][yon]; cx, cz = x + ux * 1.4, z + uz * 1.4; DOLU[alan(cx - 1.4, cz - 1.4, cx + 1.4, cz + 1.4)] = True
@@ -279,5 +294,5 @@ for t in range(5200):
     if t < 700: CAL.append([round(x, 2), round(z, 2), round(r.random() * 6.28, 2), round(r.uniform(.75, 1.25), 2), round(r.uniform(.88, 1.06), 2), r.randrange(3)])
     else: OT += int(x * 100).to_bytes(2, 'little') + int(z * 100).to_bytes(2, 'little') + bytes([r.randrange(70, 190), r.randrange(110, 180), r.randrange(3), 0])
 json.dump(CAL, open(W('sessiz_vadi_cali.json'), 'w'), separators=(',', ':')); open(W('ot/sessiz_vadi.bin'), 'wb').write(OT)
-d = dict(ESK); d.update(nodes=NODES, pickups=PIC, deco=[], signs=[['signA', 67, 115, .8]], fires=[], boats=[dict(x=8.4, z=102.6, dock=False, start=True, sea=True)], kapi=KAPI, yer=YER, yuk=YUK, adlar=ADLAR, vadi=KD)
+d = dict(ESK); d.update(nodes=NODES, pickups=PIC, deco=[], signs=[], fires=[], boats=[dict(x=8.4, z=102.6, dock=False, start=True, sea=True)], kapi=KAPI, yer=YER, yuk=YUK, adlar=ADLAR, vadi=KD)
 json.dump(d, open(W('sessiz_vadi.json'), 'w'), separators=(',', ':'), ensure_ascii=False, default=float); E.tofile(W('sessiz_vadi_engel.bin')); np.zeros((R2, R2), 'u1').tofile(W('sessiz_vadi_deniz.bin')); (HD * 2).astype('u1').tofile(W('sessiz_vadi_yukselti.bin'))

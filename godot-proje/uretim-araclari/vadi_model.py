@@ -141,6 +141,63 @@ def selale():
     return v, S
 
 
+OLUK = lambda c='#6a7078', s=0, e='x': (lambda i, j, k: hexc('#7a4a2e' if hs((i if e == 'x' else k) // 5, (k if e == 'x' else i) // 4, 3, s) > .86 else c) * (.74 if ((i if e == 'x' else k) % 3 == 0) else .96 + .1 * hs(i // 6, j, k // 6, s)))      # oluklu sac, yer yer pas
+
+
+def baraka(s=0):
+    """derme çatma kamp barakası: dik tahta duvar, tek yana eğik oluklu sac çatı, yamalar, soba borusu"""
+    v, L = Voxel(.1), Voxel(.1); W, D = (1.9, 1.7, 2.1)[s], (2.6, 2.4, 2.8)[s]; d = DIK(('#7a5636', '#6e5a42', '#84603c')[s], s); ah = '#3f2c1c'; sc = ('#6a7078', '#7d5b46', '#5f6e62')[s]
+    v.box(-W, 0, -D, W, .15, 0, '#4b4238')
+    for k in range(int(D / .1)):
+        z = -D + k * .1; h = 1.95 + .55 * k / (D / .1); v.box(-W, .1, z, -W + .1, h, z + .1, d); v.box(W - .1, .1, z, W, h, z + .1, d)
+    v.box(-W, .1, -D, W, 1.95, -D + .1, d); v.box(-W, .1, -.1, W, 2.5, 0, d); [v.box(x, 0, z, x + .14, 2.5 if z > -1 else 1.95, z + .14, ah) for x in (-W - .04, W - .1) for z in (-D - .04, -.1)]
+    for k in range(int((D + .9) / .1)): z = -D - .3 + k * .1; y = 1.92 + .55 * (z + D) / D; v.box(-W - .3, y, z, W + .3, y + .1, z + .1, OLUK(sc, s))
+    v.box(-W + .2, 2.0, -D + .5, -W + 1.1, 2.3, -D + 1.3, OLUK('#8a8f94', 9, 'z')) if s != 1 else None
+    [v.box(x, 2.62, z, x + .35, 2.9, z + .3, MOZ('#7d786c', 7)) for x, z in ((-W + .2, -.3), (W - .7, -.6), (-.3, -.2))]      # çatıyı tutan taşlar
+    px = (.3, -.9, -.2)[s]; v.box(px - .05, .1, 0, px + .95, 2.0, .06, ah); v.box(px, .15, .02, px + .9, 1.9, .1, TAHTA(('#5f7f8a', '#8a4a34', '#7a6a3a')[s], s, 4)); v.box(px + .1, .5, .1, px + .8, .6, .14, ah); v.box(px + .1, 1.5, .1, px + .8, 1.6, .14, ah); v.box(px + .72, 1.0, .1, px + .8, 1.1, .18, '#c9a24a')
+    a = (-1.5, .6, 1.1)[s]; v.box(a - .08, .95, 0, a + .68, 1.65, .08, ah); v.box(a, 1.02, .02, a + .6, 1.58, .1, lambda i, j, k: '#e0b566' if (i // 3 + j // 3) % 2 else '#b98a44'); L.box(a, 1.02, .1, a + .6, 1.58, .11, '#ffd28a')
+    v.box(-W - .04, .9, -1.5, -W, 1.5, -.8, OLUK('#7d8a94', 3, 'z')); boru(v, (W - .5, 1.9, -D + .6), (W - .5, 3.3, -D + .6), .1, '#3a3836'); v.box(W - .66, 3.3, -D + .44, W - .34, 3.4, -D + .76, '#2c2a28')
+    if s == 0: odun(v, -W + .1, -W + .9, .1, .7)
+    if s == 1: v.box(W + .05, 0, -1.4, W + .65, .8, -.8, lambda i, j, k: hexc('#4a6a8a') * (.7 if j % 4 == 0 else 1)); v.box(W + .1, .75, -1.35, W + .6, .8, -.85, '#7fb6c8')
+    if s == 2: v.box(-W, 2.0, .05, W, 2.1, 1.1, bez_('#8a8a62')); [v.box(x, 0, 1.0, x + .1, 2.0, 1.1, ah) for x in (-W, W - .1)]
+    return v, L
+
+
+bez_ = lambda c, s=0: (lambda i, j, k: hexc(c) * (.84 + .2 * hs(i // 4, j // 4, k // 4, s)) * (.9 if (i + k) % 9 == 0 else 1))
+
+
+def cadir(s=0):
+    """branda kamp çadırı: beşik örtü, önü aralık, gergi ipleri, içeride yatak"""
+    v = Voxel(.1); X, D, H = 1.5, 1.6, 1.9; c = ('#7d8558', '#8a6a44', '#5a6a72')[s]; n = int(X / .1)
+    for a in range(n + 1): y = .1 + (H - .1) * a / n; x = X - a * .1; [v.box(q * x - .05, y - .08, -D, q * x + .08, y + .12, D, bez_(c, s)) for q in (-1, 1)]
+    for a in range(n): y = .1 + (H - .1) * a / n; x = X - a * .1; v.box(-x, y, -D, x, y + .13, -D + .1, bez_(c, s + 1)); [v.box(*sorted((q * x, q * max(x * .45, x - .5)))[:1], y, D - .1, sorted((q * x, q * max(x * .45, x - .5)))[1], y + .13, D, bez_(c, s + 2)) for q in (-1, 1)]
+    v.box(-.05, 0, D, .05, H + .15, D + .1, '#4a3626'); v.box(-.05, H, -D - .1, .05, H + .1, D + .1, '#4a3626'); [v.line((q * X * .6, 1.1, z), (q * (X + .7), 0, z * 1.15), '#b09468', 1) for q in (-1, 1) for z in (-D, D)]; [v.box(q * (X + .7) - .05, 0, z - .05, q * (X + .7) + .05, .2, z + .05, '#3f2c1c') for q in (-1, 1) for z in (-D * 1.15, D * 1.15)]
+    v.box(-1.2, 0, -1.4, 1.2, .08, 1.3, '#6a6048'); v.box(-1.0, .08, -1.2, -.3, .3, .6, ('#7a3a34', '#4a6a5a', '#6a5a7a')[s]); v.box(-1.0, .3, -1.2, -.3, .42, -.8, '#d8d0b8'); return v
+
+
+def kamp_kucuk():
+    M = {}
+    v = Voxel(.1); boru(v, (-.8, .22, 0), (.8, .22, 0), .24, '#6a4a30'); [boru(v, (a, .22, 0), (a + (.06 if a > 0 else -.06), .22, 0), .2, '#c49a66') for a in (-.78, .74)]; v.box(-.4, .42, -.12, .5, .48, .14, '#7f8a5a'); M['vdKutuk'] = v
+    v = Voxel(.1); v.box(-.1, 0, -.1, .1, 2.7, .1, ONB('#5a4030', 3)); v.box(-.14, 2.7, -.14, .14, 2.8, .14, '#3f2c1c'); v.box(-1.4, 1.8, .1, 1.4, 2.6, .2, TAHTA('#8a6440', 4, 6)); [v.box(-1.5 - q * .1, 1.9 + q * .1, .1, -1.4 - q * .1, 2.5 - q * .1, .2, '#8a6440') for q in range(3)]; yazi(v, 'KASABA', .1, 2.0, .2, '#f6e6be', .1); M['vdYon'] = v
+    for n in range(2):      # sivri kazıklı kamp çiti
+        v = Voxel(.1); [v.box(-1 + q * .2, 0, -.05, -.84 + q * .2, 1.25 + .3 * hs(q, n), .1, ONB(('#6a4a30', '#7a5638', '#5c4028')[q % 3], q)) for q in range(10)]; [v.box(-1, y, -.12, 1, y + .1, -.05, '#4a3424') for y in (.4, .95)]; [v.box(-.95 + q * .2, 1.25 + .3 * hs(q, n), 0, -.89 + q * .2, 1.4 + .3 * hs(q, n), .06, '#8a6440') for q in range(10)]; M['vdKazik%d' % n] = v
+    v = Voxel(.1)      # hurdacı tezgâhı: sac tente, parça dolu tabla
+    v.box(-1.4, .7, -.5, 1.4, .82, .5, TAHTA('#7a5636', 2)); [v.box(x, 0, z, x + .12, .7, z + .12, '#4a3424') for x in (-1.35, 1.23) for z in (-.45, .35)]; [v.box(x, .8, -.6, x + .1, 2.3, -.5, '#4a3424') for x in (-1.45, 1.35)]
+    for q in range(14): v.box(-1.7, 2.2 + q * .03, -.8 + q * .12, 1.7, 2.3 + q * .03, -.68 + q * .12, OLUK('#6e7a80', 4))
+    for q in range(18): x, z = -1.3 + hs(q, 1, 5) * 2.4, -.4 + hs(q, 2, 5) * .7; v.box(x, .82, z, x + .1 + .2 * hs(q, 3), .92 + .25 * hs(q, 4), z + .16, ('#7a4a2e', '#8d9296', '#b06a34', '#55606a', '#c9a24a')[q % 5])
+    v.box(-1.9, 0, .1, -1.5, .8, .5, OLUK('#5f7a8a', 2)); [boru(v, (1.7, .12 + q * .24, .1), (1.7, .3 + q * .24, .1), .34, '#26241f') for q in range(3)]; M['vdHurda'] = v
+    v = Voxel(.1)      # nöbetçi kulesi
+    for x in (-1.0, .86):
+        for z in (-1.0, .86): v.box(x, 0, z, x + .14, 4.0, z + .14, ONB('#5a4030', 2))
+    v.box(-1.2, 2.4, -1.2, 1.2, 2.52, 1.2, TAHTA('#7a5636', 5)); [v.box(*q, ONB('#6a4a30', 4)) for q in ((-1.2, 2.5, 1.08, 1.2, 3.2, 1.2), (-1.2, 2.5, -1.2, -1.08, 3.2, 1.2), (1.08, 2.5, -1.2, 1.2, 3.2, 1.2))]
+    for q in range(12): v.box(-1.5 + q * .12, 4.0 + q * .08, -1.5 + q * .12, 1.5 - q * .12, 4.1 + q * .08, 1.5 - q * .12, CA['m'](6))
+    [v.line((x, .2, 1.0), (-x, 2.3, 1.0), '#4a3424', 1) for x in (-.9, .9)]; [v.box(-.25, .2 + q * .32, 1.12, .25, .28 + q * .32, 1.2, '#8a6440') for q in range(7)]; [v.box(x, 0, 1.12, x + .08, 2.5, 1.2, '#5a4030') for x in (-.32, .24)]; v.box(.6, 2.9, .7, .9, 3.2, 1.0, '#c9b26a'); M['vdKule'] = v
+    v = Voxel(.1)      # haydut siperi: kum torbası, devrik araç kapısı, kara bayrak
+    for r_ in range(3): [v.box(-1.6 + q * .5 + (r_ % 2) * .25, r_ * .24, -.25, -1.14 + q * .5 + (r_ % 2) * .25, .22 + r_ * .24, .25, bez_('#8f8258', q + r_ * 7)) for q in range(6 - r_)]
+    v.box(1.3, 0, -.2, 2.3, 1.1, 0, OLUK('#7a2e28', 5)); v.box(-1.7, 0, -.5, -1.6, 3.4, -.4, '#3f2c1c'); [v.box(-1.6, 2.5 + (q % 3) * .02, -.48, -.6 - (q % 2) * .12, 2.6 + q * .1, -.42, '#17161a') for q in range(8)]; [v.box(-1.3 + a, 2.75 + b, -.42, -1.2 + a, 2.85 + b, -.38, '#c8c2b0') for a, b in ((0, 0), (.1, .1), (.2, .2), (.2, 0), (0, .2), (.1, .3))]; M['vdSiper'] = v
+    return M
+
+
 def kucuk():
     M = {}
     v = Voxel(.1); [v.box(-1 + a, 0, -.05, -.88 + a, 1.0, .07, '#6a4c36') for a in (0, 1.0, 1.88)]; [v.box(-1, y, -.03, 1, y + .14, .03, ONB('#7a5a3c', 3)) for y in (.35, .75)]; M['vdCit'] = v
@@ -156,4 +213,6 @@ if __name__ == '__main__':
     M = kucuk(); AD = kucukler(); KK = KS.kucuk(); PM = SM.kucuk(); HK = HM.kayalar(); M.update({k: AD[k] for k in ('adBank', 'adKonteyner', 'adBisiklet', 'adLamba', 'adLambaL', 'adKasa', 'adMasa')}); M.update({k: KK[k] for k in ('ksMezar', 'ksDirek', 'ksCesme') if k in KK}); M.update({k: PM[k] for k in ('pmMerdiven', 'pmCamasir')}); M.update({'vdKaya%d' % n: HK['hpKaya%d' % n] for n in range(4)})
     M.update({'vdEv%d' % s: ev(s) for s in range(4)}); M['vdEvY'] = ev_yikik(); M['vdApart0'], M['vdApart1'] = apart(0), apart(1); M['vdViya'], M['vdViyaK'], M['vdVagon'] = viyaduk(), viyaduk(True), vagon(); M['vdSelale'], M['vdSelaleL'] = selale()
     for ad, r in (('vdHastane', kamu(6.6, 6.0, 5.0, 'HASTANE', 0)), ('vdBelediye', kamu(4.4, 5.6, 5.0, 'BELEDİYE', 1, 's', 2, True)), ('vdItfaiye', kamu(5.2, 5.4, 4.4, 'İTFAİYE', 2, 'k', 2, True, (-3.4, 0, 3.4))), ('vdOtogar', kamu(5.0, 4.4, 3.4, 'OTOGAR', 3, 'm', 1)), ('vdFirin', dukkan('FIRIN', 0)), ('vdKahve', dukkan('KAHVE', 1, 2.8)), ('vdElektrik', dukkan('ELEKTRİK', 2, 2.6)), ('vdManav', dukkan('MANAV', 3)), ('vdTerzi', dukkan('TERZİ', 4)), ('vdKirtasiye', dukkan('KIRTASİYE', 5, 2.6)), ('vdBakkal', dukkan('BAKKAL', 6)), ('vdKasap', dukkan('KASAP', 7)), ('vdBerber', dukkan('BERBER', 8)), ('vdCay', dukkan('ÇAY EVİ', 9))): M[ad], M[ad + 'L'] = r
+    M.update(kamp_kucuk()); M.update({'vdCadir%d' % s: cadir(s) for s in range(3)})
+    for s in range(3): M['vdBaraka%d' % s], M['vdBaraka%dL' % s] = baraka(s)
     yaz_glb({k: m for k, m in M.items() if m.v}, sys.argv[1])

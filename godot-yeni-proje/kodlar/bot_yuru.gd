@@ -15,6 +15,9 @@ var zincir := false
 func kur(oyun: Node3D) -> void:
 	o = oyun
 	process_mode = Node.PROCESS_MODE_ALWAYS
+	if o.bolge == "hapishane" and int(o._bayrak.get("brn", 0)) < 3:   # ışıldak bölümünü hapb botu dener
+		o._bayrak["brn"] = 3
+		o._bayrak["brnAsker"] = 1
 	hayat = "--hayat" in OS.get_cmdline_user_args()
 	if "--zor" in OS.get_cmdline_user_args():
 		Oturum.ayar.zor = true

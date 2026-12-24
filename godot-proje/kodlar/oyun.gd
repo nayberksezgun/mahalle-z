@@ -1406,8 +1406,13 @@ func _dunya_kur() -> void:
 	if bolge in ["burgaz", "korkuteli", "fabrika", "panematikos"]:
 		preload("res://kodlar/ada.gd").zemin(self)
 		return
-	if bolge in ["hapishane", "sessiz_vadi"]:   # burun yeni, iç odalar eski paketten (hapishane_1.scn)
+	if bolge in ["hapishane", "sessiz_vadi"]:
 		preload("res://kodlar/ada.gd").zemin(self)
+	if bolge.begins_with("hapis"):
+		HAPIS.ic_gor(self)
+		return
+	if bolge == "sessiz_vadi":
+		return
 	if bolge == "ogretici":
 		if OGR_GOR.yeni_mi():
 			OGR_GOR.zemin(self)
@@ -1423,18 +1428,14 @@ func _dunya_kur() -> void:
 		add_child(d)
 		for c in d.get_children():
 			if c is MeshInstance3D:
-				if c.name == "kafes":
-					kafes = c
 				if c.name == "sea":
 					Modeller.boya(c, false, Color(0.92, 0.97, 1.02))
 					for si in c.mesh.get_surface_count():
 						(c.get_surface_override_material(si) as ShaderMaterial).set_shader_parameter("mz_deniz", 1.0)
 				else:
 					Modeller.boya(c, false, Color(1.07, 0.98, 0.86))
-					if GORUNUM.yeni_mi() and not bolge.begins_with("hapis_"):
+					if GORUNUM.yeni_mi():
 						GORUNUM.boya(c)
-					if bolge.begins_with("hapis"):
-						HAPIS.boya(c, bolge)
 
 
 static func _tr(x: float, y: float, z: float, yaw := 0.0, s := 1.0) -> Transform3D:
@@ -2884,7 +2885,7 @@ func kaydet() -> void:
 		"qs": canta_ui.qs_kayit(), "qsg": canta_ui.qs_gordu.keys(),
 	}
 	var bs: Dictionary = Oturum.kayit_oku().get("b", {})
-	bs[bolge] = {"dugum": dg, "alinan": es0, "birakilan": yeni, "yagma": yagma_yon.durum(), "insa": insa_yon.durum(), "harita": harita_yon.durum(), "olu": zombi_yon.olu, "y2": 1, "ada2": 1, "kas2": 1, "clk2": 1, "pan2": 1, "hps2": 1, "vd3": 1}
+	bs[bolge] = {"dugum": dg, "alinan": es0, "birakilan": yeni, "yagma": yagma_yon.durum(), "insa": insa_yon.durum(), "harita": harita_yon.durum(), "olu": zombi_yon.olu, "y2": 1, "ada2": 1, "kas2": 1, "clk2": 1, "pan2": 1, "hps2": 1, "vd4": 1}
 	d["b"] = bs
 	d["gezilen"] = harita_yon.gezilen
 	var f := FileAccess.open(Oturum.KAYIT, FileAccess.WRITE)
@@ -2955,7 +2956,7 @@ func _kayit_uygula() -> void:
 		rb = d   # eski kayıt biçimi
 	if bolge == "sessiz_vadi" and not rb.is_empty() and not rb.has("y2"):
 		rb = _nehir_goc(rb, str(d.get("bolge", "sessiz_vadi")) == "sessiz_vadi")
-	if bolge == "sessiz_vadi" and not rb.is_empty() and not rb.has("vd3"):   # vadi yeniden çizildi
+	if bolge == "sessiz_vadi" and not rb.is_empty() and not rb.has("vd4"):   # vadi yeniden çizildi
 		rb = preload("res://kodlar/vadi.gd").goc(self, rb, str(d.get("bolge", "sessiz_vadi")) == "sessiz_vadi")
 	if (bolge == "burgaz" and not rb.has("ada2")) or (bolge == "korkuteli" and not rb.has("kas2")) or (bolge == "fabrika" and not rb.has("clk2")) or (bolge == "panematikos" and not rb.has("pan2")) or (bolge == "hapishane" and not rb.has("hps2")):   # ada ve kasaba yeniden çizildi: eski haritanın kesilen ağaçları, yapıları geçersiz
 		if not rb.is_empty() and (bolge in ["korkuteli", "fabrika", "panematikos"] and str(d.get("bolge", "")) == bolge or bolge == "hapishane" and not _bayrak.has("kemal") and not _bayrak.has("tar") or not bos_mu(px, pz, 0.3) or denizde(px, pz)):

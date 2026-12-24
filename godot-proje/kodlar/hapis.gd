@@ -11,13 +11,25 @@ static func yeni_mi() -> bool:
 	return YENI_GORUNUM or "--yenihapis" in OS.get_cmdline_user_args()
 
 
-static func boya(c: MeshInstance3D, bolge: String) -> void:
-	if not yeni_mi():
-		return
-	for i in c.mesh.get_surface_count():
-		var m: ShaderMaterial = c.get_surface_override_material(i).duplicate()
-		m.set_shader_parameter("mz_hapis", {"hapishane": 1.0, "hapis_b": 3.0, "hapis_m": 4.0}.get(bolge, 2.0))
-		c.set_surface_override_material(i, m)
+## Yeni iç odalar: duvarlar, zemin ve eşyalar (uretim-araclari/hapis_ic_model.py -> hapis_ic.glb + veri/hapis_ic.json)
+static func ic_gor(o: Node3D) -> void:
+	if not Modeller.var_mi("icMasa0"):
+		Modeller.glb_ekle("res://varliklar/hapis_ic.glb")
+	var v: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://veri/hapis_ic.json"))
+	for y in v.get(o.bolge, []):
+		var mi: MeshInstance3D = o._tek(y[0], Transform3D(Basis(Vector3.UP, y[3]), Vector3(y[1], 0.0, y[2])), Color.WHITE, 0.0, true)
+		if mi == null:
+			push_warning("model yok " + y[0])
+			continue
+		if Modeller.var_mi(y[0] + "L"):
+			o._tek(y[0] + "L", Transform3D(Basis(Vector3.UP, y[3]), Vector3(y[1], 0.0, y[2])), Color.WHITE, 0.85, true)
+		if y[0] == "icKafes":
+			o.kafes = mi
+		if (y[0] == "icKlozet" and o.bolge == "hapis_b") or (y[0] in ["icDolap", "icRaf"] and o.bolge == "hapishane"):   # eski haritada olmayan eşya
+			var w := 0.4 if y[0] == "icKlozet" else 1.4
+			for j in range(floori(y[2] * 2.0 - 0.6), ceili(y[2] * 2.0 + 0.6)):
+				for i in range(floori(y[1] * 2.0 - w), ceili(y[1] * 2.0 + w)):
+					o.engel[j * o.R2 + i] = 1
 
 
 ## Kaydırılıp açılmış parmaklıklar, tuvaletler (yalnızca görüntü, yürümeyi engellemez)
@@ -36,13 +48,6 @@ static func _yeni_esya(o: Node3D) -> void:
 			for i in n + 1:
 				_kutu(o, "park", x, 1.1, z0 + g * i / n, 0.045, 2.0, 0.045, Color("#6a7078"))
 			_kutu(o, "kilit", x + (0.05 if sol else -0.05), 1.05, z0 + 0.12, 0.08, 0.22, 0.16, Color("#8a7a3a"))
-			# tuvalet ve lavabo hücrenin dip köşesinde
-			var tx := 55.7 if sol else 68.4
-			var tz: float = ara[1] + 1.6
-			if tz < 89.4:
-				_kutu(o, "klozet", tx, 0.2, tz, 0.4, 0.4, 0.5, Color("#c8ccc6"))
-				_kutu(o, "klozetSu", tx, 0.405, tz, 0.24, 0.02, 0.3, Color("#5a6a70"))
-				_kutu(o, "rezervuar", tx - (0.26 if sol else -0.26), 0.5, tz, 0.16, 0.5, 0.46, Color("#b4b8b2"))
 
 
 static func kur(o: Node3D) -> void:
@@ -153,12 +158,9 @@ static func _dolap_kur(o: Node3D) -> void:
 	d.name = "GizliDolap"
 	o.add_child(d)
 	d.position = Vector3(c - 24.0, 0.0, c - 21.6)
-	var gv := Color("#5a4630")
-	_kutu(d, "g", 0, 1.3, 0, 2.0, 2.6, 0.8, gv)
-	for sx in [-0.5, 0.5]:
-		_kutu(d, "kapak", sx, 1.3, 0.41, 0.9, 2.3, 0.04, Color("#6e5638"))
-		_kutu(d, "tutacak", sx * 0.2, 1.25, 0.46, 0.05, 0.3, 0.05, Color("#c8b060"))
-	_kutu(d, "ust", 0, 2.62, 0, 2.1, 0.06, 0.9, Color("#3e2e1c"))
+	var m: MeshInstance3D = o._tek("icGizli", d.transform, Color.WHITE, 0.0, true)
+	if m != null:
+		m.reparent(d)
 
 
 static func _dolap_it(o: Node3D, sessiz := false) -> void:

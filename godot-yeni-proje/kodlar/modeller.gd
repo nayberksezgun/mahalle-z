@@ -80,7 +80,7 @@ static func _tabanca_mesh() -> ArrayMesh:
 
 const ALET_ES := {
 	"tabanca": "tabanca", "zipkinAtici": "zipkinAtici", "tasBalta": "tasBalta", "tasKazma": "tasKazma",
-	"civili": "civili", "sopa": "sopa", "yanginBalta": "yanginBalta", "balyoz": "balyoz", "ocakBalyoz": "ocakBalyoz", "cop": "cop", "civiAtar": "civiAtar", "alevAtar": "alevAtar", "arbalet2": "arbalet2", "arbalet3": "arbalet3", "sapan": "sapan", "ag": "ag", "corap": "corap", "topuz": "topuz", "kiymik": "kiymik", "tirpan": "tirpan", "kalkan": "kalkan", "satir": "satir", "nester": "nester", "sungu": "sungu", "tahtaOlta": "tasOlta", "tasOlta": "tasOlta", "demirOlta": "tasOlta", "celikOlta": "tasOlta",
+	"civili": "civili", "sopa": "sopa", "yanginBalta": "yanginBalta", "balyoz": "balyoz", "ocakBalyoz": "ocakBalyoz", "cop": "cop", "civiAtar": "civiAtar", "alevAtar": "alevAtar", "arbalet2": "arbalet2", "arbalet3": "arbalet3", "sapan": "sapan", "ag": "ag", "corap": "corap", "topuz": "topuz", "kiymik": "kiymik", "tirpan": "tirpan", "kalkan": "kalkan", "satir": "satir", "nester": "nester", "sungu": "sungu", "tahtaOlta": "tahtaOlta", "tasOlta": "tasOlta", "demirOlta": "demirOlta", "celikOlta": "celikOlta",
 	"cekic": "cekic", "zipkinSu": "zipkin", "bicak": "bicak", "mizrak": "mizrak", "levye": "levye", "beysbol": "beysbol",
 	"demirBalta": "demirBalta", "demirKazma": "demirKazma",
 }

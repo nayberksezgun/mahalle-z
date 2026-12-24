@@ -2,19 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://csqp0m6wb0a5l"
-path="res://.godot/imported/hapis_k_1_atlas.png-0eaece9c0d07f809315fe32068c8623c.ctex"
+uid="uid://d1f5tdvk7kx0t"
+path="res://.godot/imported/tahtaOlta.png-483191d70bfe5a68e30dcb14859c7572.ctex"
 metadata={
 "vram_texture": false
-}
-generator_parameters={
-"md5": "917a0fc554fb38011b2555384f850d3d"
 }
 
 [deps]
 
-source_file="res://varliklar/hapis_k_1_atlas.png"
-dest_files=["res://.godot/imported/hapis_k_1_atlas.png-0eaece9c0d07f809315fe32068c8623c.ctex"]
+source_file="res://varliklar/aletler/tahtaOlta.png"
+dest_files=["res://.godot/imported/tahtaOlta.png-483191d70bfe5a68e30dcb14859c7572.ctex"]
 
 [params]
 
@@ -27,7 +24,7 @@ compress/rdo_quality_loss=0.0
 compress/hdr_compression=1
 compress/normal_map=0
 compress/channel_pack=0
-mipmaps/generate=true
+mipmaps/generate=false
 mipmaps/limit=-1
 mipmaps/preserve_alpha_test_coverage=false
 mipmaps/alpha_test_threshold=0.5

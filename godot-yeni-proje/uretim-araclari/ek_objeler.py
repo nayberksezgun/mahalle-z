@@ -358,11 +358,24 @@ def berber_direk(v, x0, x1):
     v.box(x1, .0, .1, x1 + .1, .1, .2, '#5b4a38')
 
 
+def tuzak():
+    """çivili tuzak: ipe bağlı üç kalas, uçları yukarı bakan paslı çiviler, yer yer kan"""
+    v = Voxel(.025); T = ('#8a6238', '#74502c', '#94703f')
+    for q in range(3):
+        z = -.3 + q * .205; o = (.02, -.03, .01)[q]; v.box(-.46 + o, .03, z, .46 + o, .1, z + .19, lambda i, j, k, q=q: hexc(T[q]) * (.74 if k % 8 == 4 and hs(i // 12, k, q) > .4 else (.9, .97, 1.05)[int(hs(i // 12, k // 3, q) * 2.99)]))
+    [v.box(x, 0, -.31, x + .09, .04, .31, '#5a3e24') for x in (-.36, .27)]; [v.box(x, .1, -.31, x + .05, .125, .31, lambda i, j, k: hexc('#b9a06a') * (.75 if k % 3 == 0 else 1)) for x in (-.4, .35)]
+    for q in range(3):
+        for n in range(6):
+            x = -.3 + n * .115 + (.05 if q % 2 else 0); z = -.215 + q * .205; h = .13 + .07 * hs(n, q, 3); c = PAS_H[1] if hs(n, q, 5) > .6 else '#b9c0c4'
+            v.box(x - .025, .1, z - .025, x + .025, .1 + h * .6, z + .025, c); v.box(x, .1 + h * .6, z, x + .025, .1 + h + .03, z + .025, '#9a2f26' if hs(n, q, 8) > .7 else '#e2e6e8')
+    return v
+
+
 if __name__ == '__main__':
     m = {'yeniKaya_%d' % i: t for i, t in enumerate(kaya())}
     m['pickTas'] = tas()
     m['lamba_0'], m['lamba_1'], m['lamba_2'], m['lamba_3'] = sokak(0), sokak(1), ahsap(0), ahsap(1)
-    m['ucak'] = ucak()
+    m['ucak'] = ucak(); m['tuzak'] = tuzak()
     m.update(mutfak()); m.update(elif_())
     m['kampKapi'] = kamp_kapi(); m['hedefKutuk'], m['hedefTeneke'] = hedef()
     m['tabelaKasap'] = tabela('KASAP', '#8f2f28', '#f0e6cc', 1); m['tabelaBakkal'] = tabela('BAKKAL', '#2f5a3c', '#f0e6cc', 2); m['tabelaBerber'] = tabela('BERBER', '#31526e', '#f0e6cc', 3, berber_direk); m['tabelaCay'] = tabela('KAHVE', '#5a3620', '#ecd070', 4)
