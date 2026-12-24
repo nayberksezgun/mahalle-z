@@ -9,7 +9,7 @@ static func zemin(o: Node3D) -> void:
 	var n := float(o.veri.N)
 	var m := ShaderMaterial.new()
 	m.shader = MZ
-	m.set_shader_parameter("atlas", load("res://varliklar/%s_zemin.png" % ({"korkuteli": "kasaba", "fabrika": "celik"}.get(o.bolge, "ada"))))
+	m.set_shader_parameter("atlas", load("res://varliklar/%s_zemin.png" % ({"korkuteli": "kasaba", "fabrika": "celik", "panematikos": "sanat"}.get(o.bolge, "ada"))))
 	m.set_shader_parameter("mz_zemin", 3.0)
 	var pm := PlaneMesh.new()
 	pm.size = Vector2(n + K * 2.0, n + K * 2.0)
@@ -75,6 +75,8 @@ func kur(oyun: Node3D) -> void:
 	var gl := {"kasaba": "ksHan", "sehir": "sh_cami"} if o.bolge == "korkuteli" else {"ada": "adHavuz", "sehir": "sh_cami"}
 	if o.bolge == "fabrika":
 		gl = {"celik": "clFirin", "sehir": "sh_cami"}
+	if o.bolge == "panematikos":
+		gl = {"sanat": "pmSan", "sehir": "sh_cami"}
 	for g in gl:
 		if not Modeller.var_mi(gl[g]):
 			Modeller.glb_ekle("res://varliklar/%s.glb" % g)
@@ -84,6 +86,8 @@ func kur(oyun: Node3D) -> void:
 		var ad: String = y[0]
 		if ad in ["adSandal0", "adSandal1", "adSandal2", "adYelkenli"]:
 			t.origin.y = -0.12
+		if ad == "pmKanat":   # değirmenin kanadı (sanat.gd döndürür)
+			t.origin.y = 4.85
 		var tn := Color(y[5][0], y[5][1], y[5][2]) if y.size() > 5 else Color.WHITE
 		var mi: MeshInstance3D = o._tek(ad, t, tn, 0.0, true)
 		if mi == null:
@@ -91,6 +95,8 @@ func kur(oyun: Node3D) -> void:
 			continue
 		preload("res://kodlar/sehir.gd").pencere(mi)   # arkasında kalınca görüş penceresi açılır
 		Modeller.golge_ek(mi, ad)
+		if ad in ["pmKanat", "pmOt"]:
+			mi.set_meta("ad", ad)
 		if Modeller.var_mi(ad + "L"):
 			var li: MeshInstance3D = o._tek(ad + "L", t, Color.WHITE, 0.85, true)
 			if o.bolge == "korkuteli" and ad != "ksPano":   # mahallenin ışığına bağlı (kasaba.gd)

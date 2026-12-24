@@ -45,7 +45,7 @@ const YER := {
 			"loot": [["toolbox", "Kablo Makarası"], ["toolbox", "Malzeme Kolisi"], ["crate", "Koli"], ["cabinet", "Raf"], ["toolbox", "Tezgâh"]]},
 	],
 	"panematikos": [
-		{"id": "okul", "x": 63.5, "z": 103.0, "en": 5.0, "boy": 5.0, "sil": [60.7, 97.7, 66.3, 104.0], "eski": [63.5, 103.0], "nm": "İlkokul", "type": "ofis", "W": 9, "D": 8, "tabut": 2,
+		{"id": "okul", "x": 84.2, "z": 101.4, "en": 5.0, "boy": 5.0, "sil": [], "nm": "İlkokul", "type": "ofis", "W": 9, "D": 8, "tabut": 2,
 			"loot": [["okulDolap", "Öğretmen Masası"], ["okulDolap", "Okul Dolabı"], ["okulDolap", "Okul Dolabı"], ["okulDolap", "Okul Dolabı"], ["vending", "Otomat"], ["medkit", "İlk Yardım Dolabı"]]},
 	],
 	"fabrika": [

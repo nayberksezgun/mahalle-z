@@ -59,7 +59,7 @@ func geldi(k: String) -> bool:
 	match k:
 		"gulay": return _bitti("korkuteli:u1")
 		"hasan": return _bitti("korkuteli:u2")
-		"nevin": return _bitti("panematikos:u1")
+		"nevin": return _bitti("panematikos:u1") and int(o._bayrak.get("pnNevin", 1)) != 2   # affedilmediyse köyde kalır
 		"yusuf": return _bitti("panematikos:u0")
 		"bora": return _bitti("fabrika:u1")
 		"niyazi": return o._bayrak.has("krt_bitti") or Oturum.hizli or bv("herkes")
@@ -89,6 +89,7 @@ func kur(oyun: Node3D) -> void:
 		_esya("parca", "vpParca", ha[0], ha[1], "DİŞLİYİ AL", "Dişli tamam. Ağır ama taşınır.")
 		_ix("anahtar", 154.2, 85.0, 1.7, func() -> String: return "GİŞEYE BAK" if b() == 2 and not bv("anahtar") else "", func() -> void: _al("anahtar", "Dümen anahtarı biletlerin altındaymış."))
 		_ix("makine", 177.4, 86.0, 2.2, func() -> String: return ("MAKİNEYİ ÇALIŞTIR" if _parca_n() == 3 else "VAPUR") if b() == 2 else "", _makine)
+		_ix("doktor", 169.8, 86.6, 2.2, func() -> String: return "DR. NEVİN: YARAYI SAR" if b() == 9 and geldi("nevin") and o._bayrak.has("pnNevin") and _dok_bek <= Time.get_ticks_msec() and o.can < o.can_max() * 0.8 else "", _doktor)
 		_ix("fisek", 160.9, 86.8, 2.4, func() -> String: return "İŞARET FİŞEĞİNİ ATEŞLE" if b() == 9 and int(o.envanter.get("fisek", 0)) > 0 else "", _fisek)
 	else:
 		_ix("tekne", KIYI.x + 0.6, KIYI.y, 2.4, func() -> String: return "TEKNEYLE ADAYA DÖN" if b() >= 3 and b() <= 6 else "", func() -> void: o._bolgeye_git("burgaz", 162.0, 86.0, 1.0, 0.0, false))
@@ -497,6 +498,19 @@ func _dalga_basla() -> void:
 	_ilerle(9, "Vapuru koru", "Kazan ısınana kadar üç dalga.", 0)
 
 
+var _dok_bek := 0
+
+
+## Panematikos'ta affedilen Dr. Nevin savunma sırasında iyileştirir
+func _doktor() -> void:
+	_dok_bek = Time.get_ticks_msec() + 35000
+	o.can = minf(o.can_max(), o.can + 45.0)
+	o.kanama = 0.0
+	o.zehir = 0.0
+	Ses.cal("craft", 0.8)
+	o.hud.yukselen(o.px, o.pz, "+45 CAN", Color("#8fe06a"), 2.2)
+
+
 ## Fabrika'da Bora'nın verdiği işaret fişeği: Kara Bayrak yardıma gelir (bir kez)
 func _fisek() -> void:
 	o.envanter.erase("fisek")
@@ -839,6 +853,7 @@ func kartlar() -> Array:
 	if geldi("gulay"): L.append(["npc_gulay_k", "GÜLAY", "Korkuteli’nden gelenlerle aynı sokakta oturuyor. Vitrini yine çirkin."])
 	if geldi("hasan"): L.append(["npc_hasan_e", "HASAN USTA", "Yalıçam’ın elektriğini tek başına düzeltti. Kimseye teşekkür ettirmiyor."])
 	if geldi("nevin"): L.append(["npc_nevin_k", "DR. NEVİN", "Belgelerle birlikte mahkemeye çıktı. Hiçbir şeyi inkâr etmedi." if s2 else "İlaç çalışmasını gizlice sürdürüyor. İlk deneği kendisi."])
+	elif int(o._bayrak.get("pnNevin", 0)) == 2: L.append(["npc_nevin_k", "DR. NEVİN", "Panematikos’ta kaldı. Yirmi üç ismi her sabah yüksek sesle okuyor."])
 	if geldi("bora"): L.append(["npc_bora_e", "REİS BORA", "İskelenin son nöbetini tuttu. “Borçlu kalmam,” dedi ve vapurdan ilk inen o oldu."])
 	if geldi("niyazi"): L.append(["npc_perihan_k", "NİYAZİ İLE PERİHAN", "Çay ocağı açtılar. Camı yok, yalnız masaları var."])
 	if geldi("kemal"): L.append(["npc_kemal_e", "KEMAL", "On iki kişiyi asansörle çıkardı. Hepsinin adını ezbere biliyor."])

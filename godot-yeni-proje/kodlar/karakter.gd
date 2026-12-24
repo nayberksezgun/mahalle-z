@@ -305,6 +305,7 @@ static func meslek_dosya(meslek: String) -> String:
 
 var _adlar := {}
 var _flash := 0.0
+var uykuda := false   # ayakta uyur: başı öne düşük (Panematikos)
 var lunge := 0.0   # zombi saldırı atılımı 0..1
 
 
@@ -471,7 +472,7 @@ func poz() -> void:
 	var ay := atk_y if atk_var else 0.0
 	var az := (0.05 + atk_z) if atk_var else 0.1
 	arm_r.transform = bb * T(ox, 1.44 + bob, 0) * RY(ay) * RX(ra) * RZ(az)
-	var hx: float = (-1.5 if surun else 0.35 + 0.3 * lunge) if zombi else (-0.9 if sm else (-c.lean * 0.55 if cr else 0.0))
+	var hx: float = 0.62 if uykuda else (-1.5 if surun else 0.35 + 0.3 * lunge) if zombi else (-0.9 if sm else (-c.lean * 0.55 if cr else 0.0))
 	head.transform = bb * T(0, 1.5 + bob, 0) * RX(hx)
 	if _yeni != null:
 		var su := Time.get_ticks_msec()

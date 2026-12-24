@@ -32,11 +32,10 @@ const BOLGE := {
 		"u2.3": ["kkCorba", 91.6, 107.4, 0.0, 1.0, 0.45, true, "Meydanda kazan kaynıyor"],
 	},
 	"panematikos": {
-		"u0": ["pnOyun", 54.4, 100.7, 0.0, 0.9, 0.9, false, "Çocuklar dışarı çıktı"],
-		"u0.1": ["pnKuyu", 56.1, 93.9, 0.0, 0.7, 0.65, true, "Köyün kuyusu yeniden çalışıyor"],
-		"u0.3": ["pnCamasir", 58.7, 101.6, 0.0, 1.3, 0.15, true, "Yeni battaniyeler ipte"],
-		"u1.2": ["pnJen", 88.0, 73.9, 0.0, 0.75, 0.45, true, "Revire elektrik geldi"],
-		"u1.2a": ["kkLamba", 93.8, 73.4, 0.0, 0.15, 0.15, true, ""], "u1.2b": ["kkLamba", 89.8, 75.4, 0.0, 0.15, 0.15, true, ""],
+		"u0": ["pnOyun", 34.8, 102.6, 0.0, 0.9, 0.9, false, "Çocuklar dışarı çıktı"],
+		"u0.3": ["pnCamasir", 34.4, 100.4, 0.0, 1.3, 0.15, true, "Yeni battaniyeler ipte"],
+		"u1.2": ["pnJen", 42.0, 30.0, 0.0, 0.75, 0.45, true, "Sanatoryuma elektrik geldi"],
+		"u1.2a": ["kkLamba", 56.2, 29.6, 0.0, 0.15, 0.15, true, ""], "u1.2b": ["kkLamba", 67.4, 29.6, 0.0, 0.15, 0.15, true, ""],
 	},
 	"fabrika": {
 		"u0": ["fbAnten", 109.6, 41.6, 0.0, 0.5, 0.5, true, "Deniz’in anteni ayakta"],
@@ -50,8 +49,8 @@ const BASLIK := {"korkuteli": "Kasaba toparlanıyor", "panematikos": "Köy canla
 const BOLGE_GELEN := {
 	"korkuteli": {},
 	"panematikos": {
-		"u0": ["ela", "ELA", 53.5, 101.7, 0.6, "f", "npc_zeynep", ["Seksek biliyor musun? Taşı ben atarım.", "Yusuf amca senin için “iyi biri” dedi.", "Bu atın adı Rüzgâr. Isırmaz."]],
-		"u0.3": ["can", "CAN", 56.4, 101.9, -0.5, "m", "npc_ali", ["Konservedeki mısırları ben yedim. Hepsini.", "Büyüyünce zil çalacağım, okulun zilini.", "Gece ses çıkarsa ona kadar sayıyoruz. Sonra geçiyor."]],
+		"u0": ["ela", "ELA", 33.9, 103.7, 0.6, "f", "npc_zeynep", ["Seksek biliyor musun? Taşı ben atarım.", "Yusuf amca senin için “iyi biri” dedi.", "Bu atın adı Rüzgâr. Isırmaz."]],
+		"u0.3": ["can", "CAN", 35.8, 103.9, -0.5, "m", "npc_ali", ["Konservedeki mısırları ben yedim. Hepsini.", "Büyüyünce zil çalacağım, okulun zilini.", "Gece ses çıkarsa ona kadar sayıyoruz. Sonra geçiyor."]],
 	},
 	"fabrika": {},
 }

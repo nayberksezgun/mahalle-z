@@ -353,6 +353,13 @@ const TESTLER := [
 		["g304", "Yeni silah: Ocak Balyozu (ikon, eldeki görünüş, önündeki beş zombiye kadar vurur)"],
 		["g305", "Fabrika gece savunması: pres, bant ve ergimiş çelik tuzakları, üç dalga, Kara Bayrak’ın ateşi"],
 		["g306", "İşaret fişeği: Bora verir, Burgaz’daki son savunmada iskelede ateşlenince Kara Bayrak yardıma gelir"],
+		["g307", "Panematikos yeni harita: tepede sanatoryum, taş köy, teraslar, yel değirmeni, sera, şapel"],
+		["g308", "Panematikos ses çubuğu: eğilince sessiz, koşunca gürültülü, cam ve yaprak ses çıkarır, dolunca yakındaki hastalar uyanır"],
+		["g309", "Gramofon: köydeki üç plak, kurulunca halkanın içinde sesin duyulmaz, müzik çalar"],
+		["g310", "Değirmen ve kuyu: sarmaşığı kes, freni boşalt, kanat döner, su gelir"],
+		["g311", "Yanık 3. Koğuş ve Dr. Nevin’in itirafı: affet ya da affetme (affedilirse Burgaz’daki son savunmada yarayı sarar)"],
+		["g312", "Kaçış gecesi: çanla şapele toplama ya da merdivende köyü savunma"],
+		["g313", "Uyku ilacı: seradan kediotu, Dr. Nevin yapar (hapishanenin köpekleri için, ikon yeni)"],
 		["g180", "Köprü bitince yanında artık boşuna BAK çıkmıyor; yatakta UYU, sandıkta AÇ, tezgâhta ÜRET yazıyor"],
 		["g181", "Tezgâhta silah, alet, zırh ve çanta yaparken karakter masaya geçip çekiçle dövüyor, bitince müziksiz, sessizce alıyor"],
 		["g182", "Üretim sırasında yürüyünce ya da hasar alınca iş yarım kalıyor, malzeme eksilmiyor"],
@@ -687,6 +694,24 @@ func _test_ciz() -> void:
 				if kb5[1] == "sessiz_vadi":
 					o._bayrak.merge({"cmp": 1, "elf": 3, "murF": 9, "brg": 1, "cem": 1}, true)
 				o._bolgeye_git(kb5[1], kb5[3], kb5[4], 0.0, -1.0, false))
+		for kb8 in [["Panematikos: baştan", 0, 60.0, 121.0], ["Panematikos: değirmen", 1, 110.0, 80.0], ["Panematikos: bahçe", 3, 60.0, 60.0], ["Panematikos: koğuş", 4, 92.0, 36.0], ["Panematikos: dosyalar", 6, 62.0, 34.0], ["Panematikos: kaçış gecesi", 7, 64.0, 32.0]]:
+			_dugme(g, kb8[0], func() -> void:
+				for kb in o._bayrak.keys():
+					if str(kb).begins_with("pn") or str(kb) in ["panematikos:c0_temiz", "panematikos:c1_temiz", "panematikos:pnPusu"]:
+						o._bayrak.erase(kb)
+				var sr := ["u0", "u0.1", "u0.2", "u1", "u1.1", "u1.2", "u1.3", "u1.4", "u1.5"]
+				for i in sr.size():
+					o.gorev.erase("panematikos:" + sr[i])
+					if i < kb8[1]:
+						o.gorev["panematikos:" + sr[i]] = 2
+				o._bayrak["pn"] = 0
+				if kb8[1] in [1, 4, 6]:   # sıradaki iş alınmış olsun
+					o.gorev["panematikos:" + sr[kb8[1]]] = 1
+				if kb8[1] >= 2:
+					o._bayrak.merge({"pn_deg": 3, "panematikos:pnPusu": 1, "pn_p0": 1, "pn_p1": 1, "pn_p2": 1}, true)
+				if kb8[1] >= 5:
+					o._bayrak["pnNevin"] = 1
+				o._bolgeye_git("panematikos", kb8[2], kb8[3], 0.0, -1.0, false))
 		for kb7 in [["Fabrika: baştan", 0, 74.0, 137.0], ["Fabrika: kazan", 2, 40.4, 53.0], ["Fabrika: vinç", 3, 117.8, 78.0], ["Fabrika: fırın", 4, 73.6, 49.0], ["Fabrika: döküm", 5, 56.4, 68.0], ["Fabrika: hain", 6, 82.2, 77.6], ["Fabrika: pres", 7, 82.2, 77.6], ["Fabrika: gece", 8, 87.6, 117.0]]:
 			_dugme(g, kb7[0], func() -> void:
 				for kb in o._bayrak.keys():

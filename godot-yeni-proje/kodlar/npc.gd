@@ -289,7 +289,7 @@ func _izle() -> void:
 			yazi = "GÖREV · %s\n%s" % [q.n, ek]
 			break
 	izleyici.visible = yazi != ""
-	izleyici.position.y = 114.0 if o.bolge in ["korkuteli", "fabrika"] else 70.0   # ana görev yazısının altına
+	izleyici.position.y = 114.0 if o.bolge in ["korkuteli", "fabrika", "panematikos"] else 70.0   # ana görev yazısının altına
 	izleyici.text = yazi
 
 
@@ -310,6 +310,8 @@ func konus(n: Dictionary) -> void:
 	if o.kasaba_yon != null and o.kasaba_yon.konus(n):
 		return
 	if o.celik_yon != null and o.celik_yon.konus(n):
+		return
+	if o.sanat_yon != null and o.sanat_yon.konus(n):
 		return
 	if o.suru_yon != null:
 		o.suru_yon.konus(n, dlg, _son)

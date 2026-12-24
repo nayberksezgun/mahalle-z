@@ -181,6 +181,8 @@ func dogur(her_yerde: bool) -> bool:
 		var d := Vector2(x - o.px, z - o.pz).length()
 		if d < (16.0 if her_yerde else 13.0) or d > 30.0 or not _bos(x, z) or _kamp_yani(x, z):
 			continue
+		if o.sanat_yon != null and z < 62.0:   # sanatoryumun bahçesinde yalnız uyuyanlar var
+			continue
 		if _bizim_yaka(z) and liste.any(func(u): return not u.has("insan") and _bizim_yaka(u.z)):
 			continue   # köprünün bizim yakası: en fazla bir zombi
 		yarat(x, z)
@@ -767,6 +769,8 @@ func kare(dt: float, tt: float) -> void:
 			q.golge.queue_free()
 			liste.erase(q)
 			continue
+		if q.has("uyu") and o.sanat_yon != null and o.sanat_yon.uyur(q, dt, d):   # Panematikos: ayakta uyuyan hasta
+			continue
 		if q.has("uyku") and q.uyku:
 			if d < 3.4 or q.hit > 0.0 or o.gurultu_t > 0.0 and d < 7.0:
 				q.uyku = false
@@ -775,7 +779,7 @@ func kare(dt: float, tt: float) -> void:
 				continue
 		if q.has("insan"):
 			pass
-		elif d < sense * (0.6 if q.has("kus") and not q.ch else 1.0):   # kuşatmadaki zombi avına bakar, seni geç fark eder
+		elif d < sense * (0.6 if q.has("kus") and not q.ch else float(q.get("dyz", 1.0))):   # kuşatmadaki zombi avına bakar, seni geç fark eder
 			if not q.ch:
 				Ses.zombi_fark()
 			q.ch = true
@@ -822,6 +826,13 @@ func kare(dt: float, tt: float) -> void:
 			vz = ky[0].y
 			sp = ky[1]
 			if sp > 1.0:
+				q.side_t = 0.0
+		elif q.has("hst") and o.sanat_yon != null:   # uyanan hasta: çana, köye ya da yatağına
+			var hy: Array = o.sanat_yon.yon(q)
+			vx = hy[0].x
+			vz = hy[0].y
+			sp = hy[1]
+			if sp > 1.4:
 				q.side_t = 0.0
 		elif q.has("kus") and (q.snd == null or q.snd.t <= 0.0):   # yerini alır, enkazı yumruklar
 			var kx: float = q.kus.x - q.x
