@@ -336,6 +336,11 @@ const TESTLER := [
 		["g287", "Elektrik kesilince alarm lambaları, koğuşlar açılıyor; 7. Koğuş (7 numaralı vana kapalıysa künyeyle, değilse vana dairesinden)"],
 		["g288", "Atlas peşinden geliyor; yedek güç, deniz odalara yayılıyor, asansörde 22 saniye dayan, adaya çıkış"],
 		["g289", "Harita düzenleyicide Ana Merkez var"],
+		["g290", "Final: Atlas’la konuşunca adada anons; Tarkan > yakıt, dişli, dümen anahtarı > Umut vapurunun ışıkları yanıyor (Test > “Final” düğmeleri)"],
+		["g291", "Final, kamp: Hatice, KAM 01 direğini sökme, Cemal’i ikna, telsizden herkesi çağırma, kafileyi kıyıya götürme (meşaleli ya da sessiz)"],
+		["g292", "Final, iskele: üç dalga; Bora ve Murat ateş ediyor, KAZAN çubuğu doluyor"],
+		["g293", "Final, Korur: askeri botla geliyor; iki seçenek, iki ayrı kapanış sahnesi"],
+		["g294", "Kapanış: herkesin kartı, kurtarılan sayısı, Öteki sonu gör / Dünyada kal / Ana menü"],
 		["g180", "Köprü bitince yanında artık boşuna BAK çıkmıyor; yatakta UYU, sandıkta AÇ, tezgâhta ÜRET yazıyor"],
 		["g181", "Tezgâhta silah, alet, zırh ve çanta yaparken karakter masaya geçip çekiçle dövüyor, bitince müziksiz, sessizce alıyor"],
 		["g182", "Üretim sırasında yürüyünce ya da hasar alınca iş yarım kalıyor, malzeme eksilmiyor"],
@@ -659,6 +664,17 @@ func _test_ciz() -> void:
 				o._bayrak["su_bitti"] = 1
 				o._bayrak["ada"] = kb3[1]
 				o._bolgeye_git("burgaz", kb3[2], kb3[3], 0.0, -1.0, false))
+		for kb5 in [["Final: baştan", "burgaz", 1, 160.9, 86.0], ["Final: kamp", "sessiz_vadi", 4, 58.0, 121.0], ["Final: iskele", "burgaz", 8, 162.0, 86.0], ["Final: Korur", "burgaz", 10, 166.0, 86.0]]:
+			_dugme(g, kb5[0], func() -> void:
+				for kb in o._bayrak.keys():
+					if str(kb).begins_with("fin") or kb == "bitti":
+						o._bayrak.erase(kb)
+				o._bayrak.merge({"su_bitti": 1, "ada": 9, "tes": 12, "fin": kb5[2], "fin_herkes": 1}, true)
+				if kb5[2] > 4:
+					o._bayrak["fin_cemal"] = 1
+				if kb5[1] == "sessiz_vadi":
+					o._bayrak.merge({"cmp": 1, "elf": 3, "murF": 9, "brg": 1, "cem": 1}, true)
+				o._bolgeye_git(kb5[1], kb5[3], kb5[4], 0.0, -1.0, false))
 		for kb4 in [["Ana Merkez: baştan", 0, 65.6, 142.0, ""], ["Ana Merkez: çalışanlar", 2, 80.0, 110.0, ""], ["Ana Merkez: makam", 4, 66.5, 100.0, ""], ["Ana Merkez: şalter", 6, 112.5, 78.0, "tekn"], ["Ana Merkez: kaçış", 9, 80.0, 24.0, "bul"]]:
 			_dugme(g, kb4[0], func() -> void:
 				for kb in o._bayrak.keys():

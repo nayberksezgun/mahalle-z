@@ -7,5 +7,5 @@
 - [ ] Burgaz Adası (yeni harita): kullanıcı ufak tefek değişiklikler yapacak
 - [ ] Burgaz görevleri (iskeleden kurnaya): oyunda, kullanıcı bakacak
 - [ ] Ana Merkez (sarnıç, çalışanlar, izleme odası, Atlas'ı kurtarma): oyunda, kullanıcı bakacak
-- [ ] Final: Atlas'la son tekne, kampı kurtarma, Korur (önce hikâye onayı)
+- [ ] Final (Son Vapur, iki son): oyunda, kullanıcı bakacak
 - [ ] iPhone'da baştan sona deneme (kullanıcı yapacak)

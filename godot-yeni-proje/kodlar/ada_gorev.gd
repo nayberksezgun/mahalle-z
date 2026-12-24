@@ -1,6 +1,6 @@
 extends Node3D
 ## Burgaz Adası görevleri (HIKAYE-parseller.md, 10. parsel): iskele > adayı tara > sıcak ızgaralar > Aya Yani > halat > çan > kurna.
-## _bayrak.ada: 0 iskeleyi temizle · 1 üç yeri ara · 2 üç ızgara · 3 kiliseyi temizle · 4 halat · 5 çan · 6 çan çaldı, dayan · 7 kurna açık (Ana Merkez, tesis_gorev.gd) · 8 Atlas’la çıkıldı · 9 son tekne
+## _bayrak.ada: 0 iskeleyi temizle · 1 üç yeri ara · 2 üç ızgara · 3 kiliseyi temizle · 4 halat · 5 çan · 6 çan çaldı, dayan · 7 kurna açık (Ana Merkez, tesis_gorev.gd) · 8 Atlas’la çıkıldı · 9 final (final.gd)
 const EFEKT := preload("res://kodlar/efekt.gd")
 const DAYAN := 40.0        # çan çaldıktan sonra kurnanın kayma süresi
 var o: Node3D
@@ -95,7 +95,7 @@ func gorev() -> Dictionary:
 		6: return {"t": "Dayan", "h": "Kurna kayıyor. %d saniye." % ceili(_bitis), "p": p.call(_v("adYani") + Vector2(0, 2.4))}
 		7: return {"t": "Sarnıca in", "h": "Vaftiz kurnasının altı açıldı. Aşağıdan makine kokan bir hava geliyor.", "p": p.call(_v("adYani") + Vector2(0, 2.4))}
 		8: return {"t": "Atlas", "h": "Kardeşin yanında. Onunla konuş.", "p": [atlas.get("x", o.px), atlas.get("z", o.pz)]}
-	return {"t": "Son tekne", "h": "Tarkan Kaptan rıhtımda bekliyor. (Devamı yakında)", "p": [164.2, 86.5]}
+	return {"t": "Son tekne", "h": "Tarkan Kaptan rıhtımda bekliyor.", "p": [164.2, 86.5]}
 
 
 func _sag() -> Array:
@@ -204,7 +204,7 @@ func _atlas_kur() -> void:
 	k._yeni_yol_tak("res://varliklar/karakterler/npc_atlas_e.glb")
 	atlas = {"k": k, "x": o.px + 1.2, "z": o.pz + 0.4}
 	var q := {"id": "ada_atlas", "x": 0.0, "z": 0.0, "r": 0.0, "r0": 1.9, "lab": func() -> String: return "ATLAS" if b() == 8 else "", "fn": func() -> void:
-		_konus([["ATLAS", "Üç yıldır ilk kez rüzgâr değdi yüzüme."], ["ATLAS", "Belgeler sende. Korur bizi bırakmaz, kampı da bırakmaz."], ["SEN", "O zaman hepsini alıp gideceğiz. Tarkan’ın teknesiyle."], ["ATLAS", "Kaç kişi sığar?"], ["SEN", "Sığdırırız."]], func() -> void: _ilerle(9, "Yeni görev", "Son tekne (devamı yakında)"))}
+		_konus([["ATLAS", "Üç yıldır ilk kez rüzgâr değdi yüzüme."], ["ATLAS", "Belgeler sende. Korur bizi bırakmaz, kampı da bırakmaz."], ["SEN", "O zaman hepsini alıp gideceğiz. Tarkan’ın teknesiyle."], ["ATLAS", "Kaç kişi sığar?"], ["SEN", "Sığdırırız."]], func() -> void: _ilerle(9, "Rıhtıma in", "Tarkan Kaptan bekliyor."))}
 	o.ix_liste.append(q)
 	atlas["q"] = q
 

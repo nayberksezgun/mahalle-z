@@ -180,3 +180,9 @@ Kullanıcı bu değişiklikleri toplu onayladı. Ayrıntı: `HIKAYE-parseller.md
 - Korur'un planı: bütün bölgeler ölçüm alanı, 40 gün sonra kapatılacak; sızıntı kaza değil.
 - Dosyalar: `tesis_model.py` > `nesne_hafiflet.py 14` > `tesis.glb`; `tesis_harita.py` (harita, zemin, iki ışık haritası, suyun yayılışı, çalışanlar); `tesis_boya.py` (kişiler); `tesis_kamera.py tesis_kamera_kaynak` (ekranlar); `kodlar/tesis.gd`. Paket `tesis.pck` (B_tesis): bunlar değişince yeniden yapılır.
 - Sıradaki: final (son tekne). Koğuştakiler ve kamp hâlâ kurtarılmadı.
+
+## Final: Son Vapur (24.12.2026, kullanıcı onayladı, kodda)
+- Hikâye `HIKAYE-final.md`. Kod `kodlar/final.gd` (Burgaz ve Sessiz Vadi'de çalışır), durum `_bayrak.fin` 1-12, `fin_son` 1 belgeler verildi / 2 yayınlandı, `bitti`.
+- Vapurun adı Umut. Modeller `uretim-araclari/vapur_model.py` > `nesne_hafiflet.py 14` > `varliklar/vapur.glb` (ana pakette). Son görüntü `varliklar/arayuz/kam13.png` (`tesis_kamera.py tesis_kamera_kaynak tek`).
+- Kurtarılan sayısı en çok 60: yardım edilen kişiler ve Cemal'in iknası belirler. Geri sayım ve beş sefer yerine tek gece ve vapur (eski beş sefer kararı kalktı).
+- Kapanıştan sonra dünya açık kalır; "Öteki sonu gör" Korur'un karşısına döndürür.

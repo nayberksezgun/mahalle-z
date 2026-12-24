@@ -110,6 +110,7 @@ var inis_yon: Node
 var bina_yon: Node
 var susler_yon: Node
 var suru_yon: Node3D
+var final_yon: Node3D   # son bölüm (final.gd)
 var tesis_yon: Node3D   # Ana Merkez (tesis.gd)
 var ada_yon: Node3D          # Burgaz görevleri
 var kilit := false           # ara sahne: oyuncu yürüyemez
@@ -292,6 +293,10 @@ func _ready() -> void:
 		ada_yon = preload("res://kodlar/ada_gorev.gd").new()
 		add_child(ada_yon)
 		ada_yon.kur(self)
+	if bolge in ["burgaz", "sessiz_vadi"]:
+		final_yon = preload("res://kodlar/final.gd").new()
+		add_child(final_yon)
+		final_yon.kur(self)
 	if bolge == "tesis":
 		tesis_yon = preload("res://kodlar/tesis.gd").new()
 		add_child(tesis_yon)
@@ -2292,6 +2297,8 @@ func _dg_kur() -> void:
 
 ## Ana görev çipi (web: mainQ). Yalnız Godot'a taşınmış hikâye parçaları.
 func ana_gorev() -> Dictionary:
+	if final_yon != null and final_yon.aktif():
+		return final_yon.gorev()
 	var kk := func(x: String) -> bool: return int(gorev.get(on_ek() + x, 0)) >= 2
 	match bolge:
 		"inis":
@@ -4306,6 +4313,9 @@ func _baslangic_duzelt() -> void:
 
 ## Ana görevin haritadaki yeri (yoksa INF)
 func ana_hedef() -> Vector2:
+	if final_yon != null and final_yon.aktif():
+		var fg: Dictionary = final_yon.gorev()
+		return Vector2(fg.p[0], fg.p[1]) if fg.has("p") else Vector2.INF
 	if bolge != "sessiz_vadi":
 		var yg := ana_gorev()
 		if yg.has("p") and bolge in ["hapishane", "kurtbeli", "burgaz", "tesis"]:

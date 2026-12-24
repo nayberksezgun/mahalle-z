@@ -1,0 +1,107 @@
+extends SceneTree
+var bas := false
+var o
+var t := 0.0
+var top := 0.0
+var ad := 0
+var foto := OS.get_environment("FOTO") != ""
+var SON := int(OS.get_environment("SON"))
+var fn := 0
+var og
+var ss := 0.0
+func _git():
+	og = root.get_node("Oturum"); og.giris = false; og.bolge_ad = "burgaz"; og.god = true
+	await og.bolge_hazirla("burgaz"); change_scene_to_file("res://sahneler/oyun.tscn")
+func cek(n):
+	if foto: root.get_texture().get_image().save_png("/tmp/gz/tk_%02d_%s.png" % [fn, n]); fn += 1
+func git(x, z): print("   git ", x, ",", z, " bos ", o.bos_mu(x, z, .25)); o.isinla(x, z)
+func kul(id):
+	var q = o.en_yakin_etkilesim()
+	if q != null and q.has("ix") and q.ix.id == "fin_" + id: o.etkilesim(); print("%.0f OK %s" % [top, id])
+	else: print("BULAMADI ", id, " ", str(q).left(160), " yer ", o.px, ",", o.pz)
+func npc(id):
+	for n in o.npc_yon.liste: if n.id == id: o.isinla(n.x, n.z + 1.0); o.npc_yon.konus(n); print("%.0f KONUS %s" % [top, id]); return
+	print("NPC YOK ", id)
+func _process(d):
+	if not bas and Engine.get_process_frames() > 2:
+		bas = true; _git()
+	o = current_scene
+	if o == null or o.get("final_yon") == null or o.get("arac_yon") == null: return false
+	t += d; top += d
+	var f = o.final_yon
+	if ad == 0 and not o._bayrak.has("ada"): o._bayrak["su_bitti"] = 1; o._bayrak["ada"] = 9; o._bayrak["fin_herkes"] = 1; o._bayrak.merge({"cmp": 1, "elf": 3, "murF": 9, "brg": 1, "cem": 1})
+	if OS.get_environment("BAS") != "" and not has_meta("bs"):
+		set_meta("bs", 1); o._bayrak["fin"] = 10; o._bayrak["fin_cemal"] = 1; ad = 20; o._bolgeye_git("burgaz", 166.0, 86.0, 0.0, 1.0, false); return false
+	var dl = o.npc_yon.dlg
+	if dl.kutu.visible:
+		ss += d
+		if ss < 0.5: return false
+		ss = 0.0
+		if foto and ("Saydım" in dl.metin_l.text or "Kahve" in dl.metin_l.text or "el sallıyor" in dl.metin_l.text or "Bitti mi" in dl.metin_l.text or "İkinci kez" in dl.metin_l.text or "Yeni bölge" in dl.metin_l.text or "saydım" in dl.metin_l.text or "Hayır komutanım" in dl.metin_l.text or "Benim, Hatice" in dl.metin_l.text): cek("d")
+		var bb = dl.dugmeler.get_children().filter(func(b): return not b.is_queued_for_deletion())
+		var i = 0
+		if SON == 2: for k in bb.size(): if "yayınla" in bb[k].text: i = k
+		if bb.size() > 0: print("  · ", dl.ad_l.text, ": ", dl.metin_l.text, "  [", bb[i].text, "]"); bb[i].pressed.emit()
+		return false
+	if top > 700: print("SURE ", ad); return true
+	if f.b() == 12:
+		if t > 3.0: t = 0; f._dokun = true; ad += 1; if ad % 5 == 0: cek("kart")
+		if ad > 140 or (foto and ad > 40): print("KAPANIS ", f.sayi(), " kart ", f.kartlar().size()); return true
+		return false
+	if o.kilit:
+		if foto and f._sahne and t > 1.6: t = 0.0; cek("sahne")
+		return false
+	if t < 1.6: return false
+	if ad < 100 and ad != 15 and ad != 19: print("%.0f [%d] %s b%d %s | %s" % [top, ad, o.bolge, f.b(), o.ana_gorev().t, o.ana_hedef()])
+	match ad:
+		0: if f.b() < 1: return false
+		1: cek("anons"); npc("tarkan")
+		2: git(150.6, 102.4)
+		3: cek("yakit"); kul("yakit"); git(o.veri.adlar.adKulup[0] - 3.4, o.veri.adlar.adKulup[1] + 2.4)
+		4: cek("parca"); kul("parca"); git(154.2, 85.6)
+		5: kul("anahtar"); git(177.4, 86.2)
+		6: cek("vapur"); kul("makine")
+		7: cek("yandi"); npc("tarkan")
+		8:
+			if o.bolge != "sessiz_vadi": return false
+			t = -2.0
+		9: cek("kiyi"); npc("hatice")
+		10: npc("cemal"); git(69.4, 121.8)
+		11: cek("direk"); kul("direk")
+		12: git(63.2, 121.2)
+		13: kul("telsiz")
+		14: cek("kafile"); print("kafile ", f.kafile.size()); set_meta("yol", 1)
+		15:
+			var hd = Vector2(6.6, 100.6); var p = Vector2(o.px, o.pz)
+			if p.distance_to(hd) > 1.0:
+				var adim = yolbul(p, hd); o.isinla(adim.x, adim.y); t = 1.35
+				if o.zombi_yon.liste.size() > 6: for z in o.zombi_yon.liste.duplicate().slice(0, 3): o.zombi_yon.hasar_ver(z, 99)
+				if foto and p.x < 34 and not has_meta("yf"): set_meta("yf", 1); cek("yol")
+				return false
+		16: if o.bolge != "burgaz": return false
+		17: t = 0; cek("rihtim"); print("ahali ", f.ahali.size()); git(160, 85.4)
+		18: cek("toplandi"); npc("tarkan")
+		19:
+			if f.b() == 9:
+				if not has_meta("d%d" % f._no) and f._no > 0: set_meta("d%d" % f._no, 1); print("dalga ", f._no, " zombi ", f._finz().size())
+				if f._no == 2 and f._isi > .4 and not has_meta("df"): set_meta("df", 1); cek("dalga")
+				if t > 6.0: t = 1.7; for z in f._finz().slice(0, 4): o.zombi_yon.hasar_ver(z, 99)
+				return false
+		20: return false
+	ad += 1; t = 0.0
+	if ad == 9: t = -2.0
+	return false
+var _yl := {}
+func yolbul(a, h):
+	var R = o.R2; var s = floori(h.y * 2) * R + floori(h.x * 2)
+	if _yl.is_empty():
+		_yl = {s: 0}; var Q = [s]; var i = 0
+		while i < Q.size():
+			var c = Q[i]; i += 1
+			for k in [1, -1, R, -R]:
+				if not _yl.has(c + k) and o.bos_mu(((c + k) % R + .5) / 2.0, ((c + k) / R + .5) / 2.0, .22): _yl[c + k] = _yl[c] + 1; Q.append(c + k)
+	var c = floori(a.y * 2) * R + floori(a.x * 2)
+	for n in 2:
+		for k in [1, -1, R, -R]:
+			if _yl.get(c + k, 9999) < _yl.get(c, 9999): c = c + k; break
+	return Vector2((c % R + .5) / 2.0, (c / R + .5) / 2.0)

@@ -42,8 +42,8 @@ function kur(){ // özgün nesneler
   return l}
 async function yukle(a){
   const s=++yuk;ad=a;$("durum").textContent="Yükleniyor…";
-  const v=await (await fetch(a+".json?v=0225",{cache:"no-cache"})).json();
-  const im=new Image();im.src=a+".jpg?v=0225";await im.decode();
+  const v=await (await fetch(a+".json?v=0226",{cache:"no-cache"})).json();
+  const im=new Image();im.src=a+".jpg?v=0226";await im.decode();
   if(s!==yuk)return;
   veri=v;img=im;gecmis=[];sec=null;nes=kur();if(TUR[ekle][5]&&!(v.ek||[]).some(a=>a[0]===ekle))ekle="tree";
   try{const k=JSON.parse(localStorage.getItem(anahtar()));if(Array.isArray(k))nes=k}catch(e){}
