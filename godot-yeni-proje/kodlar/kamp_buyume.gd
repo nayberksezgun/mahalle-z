@@ -39,11 +39,11 @@ const BOLGE := {
 		"u1.2a": ["kkLamba", 93.8, 73.4, 0.0, 0.15, 0.15, true, ""], "u1.2b": ["kkLamba", 89.8, 75.4, 0.0, 0.15, 0.15, true, ""],
 	},
 	"fabrika": {
-		"u0": ["fbAnten", 134.6, 44.4, 0.0, 0.5, 0.5, true, "Deniz’in anteni ayakta"],
-		"u1": ["fbVaril", 113.2, 58.3, 0.0, 0.85, 0.5, true, "Yakıt varilleri doldu"],
-		"u1.1": ["fbSandik", 122.4, 57.6, 0.0, 0.9, 0.55, true, "Depo malları geri geldi"],
-		"u1.2": ["fbSiper", 116.4, 64.0, 0.0, 1.4, 0.35, true, "Avluya siper kuruldu"],
-		"u1.3": ["fbAraba", 123.6, 59.7, 1.5708, 0.85, 0.45, true, "Yol arabası hazır"],
+		"u0": ["fbAnten", 109.6, 41.6, 0.0, 0.5, 0.5, true, "Deniz’in anteni ayakta"],
+		"u1": ["fbVaril", 42.6, 50.6, 0.0, 0.85, 0.5, true, "Yakıt varilleri doldu"],
+		"u1.1": ["fbSandik", 91.8, 114.0, 0.0, 0.9, 0.55, true, "Depo malları geri geldi"],
+		"u1.2": ["fbSiper", 80.0, 116.8, 0.0, 1.4, 0.35, true, "Avluya siper kuruldu"],
+		"u1.3": ["fbAraba", 94.6, 116.4, 1.5708, 0.85, 0.45, true, "Yol arabası hazır"],
 	},
 }
 const BASLIK := {"korkuteli": "Kasaba toparlanıyor", "panematikos": "Köy canlanıyor", "fabrika": "Fabrika güçleniyor"}
@@ -53,9 +53,7 @@ const BOLGE_GELEN := {
 		"u0": ["ela", "ELA", 53.5, 101.7, 0.6, "f", "npc_zeynep", ["Seksek biliyor musun? Taşı ben atarım.", "Yusuf amca senin için “iyi biri” dedi.", "Bu atın adı Rüzgâr. Isırmaz."]],
 		"u0.3": ["can", "CAN", 56.4, 101.9, -0.5, "m", "npc_ali", ["Konservedeki mısırları ben yedim. Hepsini.", "Büyüyünce zil çalacağım, okulun zilini.", "Gece ses çıkarsa ona kadar sayıyoruz. Sonra geçiyor."]],
 	},
-	"fabrika": {
-		"u1.2": ["nuri", "KAYNAKÇI NURİ", 115.0, 62.9, 0.0, "m", "ins", ["O gece kapıdaydım. Sen olmasan şimdi buralar sessizdi.", "Projektörü ben kaynattım. Yanıyor mu, yanıyor.", "Bora iyi adam değil. Ama sözünü tutar."]],
-	},
+	"fabrika": {},
 }
 const COCUK := ["ela", "can", "umut"]
 ## ışıklı ikiz model -> [ampulün yeri, hep yanar mı]

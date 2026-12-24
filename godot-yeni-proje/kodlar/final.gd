@@ -89,6 +89,7 @@ func kur(oyun: Node3D) -> void:
 		_esya("parca", "vpParca", ha[0], ha[1], "DİŞLİYİ AL", "Dişli tamam. Ağır ama taşınır.")
 		_ix("anahtar", 154.2, 85.0, 1.7, func() -> String: return "GİŞEYE BAK" if b() == 2 and not bv("anahtar") else "", func() -> void: _al("anahtar", "Dümen anahtarı biletlerin altındaymış."))
 		_ix("makine", 177.4, 86.0, 2.2, func() -> String: return ("MAKİNEYİ ÇALIŞTIR" if _parca_n() == 3 else "VAPUR") if b() == 2 else "", _makine)
+		_ix("fisek", 160.9, 86.8, 2.4, func() -> String: return "İŞARET FİŞEĞİNİ ATEŞLE" if b() == 9 and int(o.envanter.get("fisek", 0)) > 0 else "", _fisek)
 	else:
 		_ix("tekne", KIYI.x + 0.6, KIYI.y, 2.4, func() -> String: return "TEKNEYLE ADAYA DÖN" if b() >= 3 and b() <= 6 else "", func() -> void: o._bolgeye_git("burgaz", 162.0, 86.0, 1.0, 0.0, false))
 		_ix("direk", DIREK.x, DIREK.y, 1.9, func() -> String: return "KAMERAYI SÖK" if b() == 5 else "", _kamera)
@@ -167,7 +168,7 @@ func gorev() -> Dictionary:
 			return {"t": "Vapuru uyandır (%d/3)" % _parca_n(), "h": "Kalan: " + ", ".join(y.map(func(q): return q[1])) + ".", "p": [y[0][2], y[0][3]]}
 		3, 4, 5, 6, 7: return {"t": "Kampa geç", "h": "Tarkan Kaptan’la konuş, seni kampa götürsün.", "p": [164.2, 86.5]}
 		8: return {"t": "Rıhtım", "h": "Herkes burada. Hazır olunca Tarkan Kaptan’a söyle.", "p": [164.2, 86.5]}
-		9: return {"t": "Vapur ısınana kadar dayan", "h": "Zombiler ışığa geliyor. Dalga %d/3, makine %d%%." % [mini(_no, 3), roundi(_isi * 100.0)], "p": [159.0, 85.5]}
+		9: return {"t": "Vapur ısınana kadar dayan", "h": "Zombiler ışığa geliyor. Dalga %d/3, makine %d%%.%s" % [mini(_no, 3), roundi(_isi * 100.0), " İşaret fişeğin var: iskelede ateşle." if int(o.envanter.get("fisek", 0)) > 0 else ""], "p": [159.0, 85.5]}
 		10: return {"t": "Korur", "h": "İskelenin ucunda.", "p": [174.0, 86.2]}
 	return {"t": "Mahalle Z", "h": "Hikâye bitti. Dünya hâlâ açık."}
 
@@ -494,6 +495,32 @@ func _dalga_basla() -> void:
 	_bek = 2.0
 	_isi = 0.0
 	_ilerle(9, "Vapuru koru", "Kazan ısınana kadar üç dalga.", 0)
+
+
+## Fabrika'da Bora'nın verdiği işaret fişeği: Kara Bayrak yardıma gelir (bir kez)
+func _fisek() -> void:
+	o.envanter.erase("fisek")
+	o._bayrak["fin_fisek"] = 1
+	Ses.cal("shot", 0.9, 0.7)
+	for i in 5:
+		load("res://kodlar/efekt.gd").patla(o, 161.4, 87.4, Color("#ff5a3a"), 14, 2.0 + i * 1.6, 2.6, 0.12, 0.9, 40.0)
+	o.hud.duyur("Fişek göğe yükseldi", "Kara Bayrak seni gördü.", 3.2)
+	await get_tree().create_timer(3.0, false).timeout
+	if not is_inside_tree() or b() != 9:
+		return
+	var L := [["asker_e", 157.4, 88.6], ["asker_e", 158.0, 83.2], ["asker_e", 163.4, 88.8]]
+	if int(o._bayrak.get("clkSon", 0)) == 1:
+		L.append(["ciftci_e", 156.4, 86.0])
+	for q in L:
+		var k := _kisi(q[0])
+		k.tool_id = "tabanca"
+		k.gun_a = 0.75
+		k.position = Vector3(q[1], 0, q[2])
+		var s := {"k": k, "m": q[0], "x": q[1], "z": q[2], "yaw": -1.6, "ates": 0.8}
+		ahali.append(s)
+		_silahli.append(s)
+	Ses.cal("gorevYeni", 0.8)
+	o.hud.duyur("Kara Bayrak geldi", "DEPOCU KASIM: “Sözüm sözdü.”" if L.size() > 3 else "Bora’nın adamları iskelede.", 3.4)
 
 
 func _finz() -> Array:

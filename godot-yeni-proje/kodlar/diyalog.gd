@@ -112,6 +112,8 @@ func _portre(ad: String) -> Texture2D:
 		f = ata.tesis_yon.yuz(ad)
 	if f == "" and ata != null and ata.get("kasaba_yon") != null:
 		f = ata.kasaba_yon.yuz(ad)
+	if f == "" and ata != null and ata.get("celik_yon") != null:
+		f = ata.celik_yon.yuz(ad)
 	if f == "" and ata != null and ata.get("final_yon") != null:
 		f = ata.final_yon.yuz(ad)
 	if f == "" and ad == "ATLAS":

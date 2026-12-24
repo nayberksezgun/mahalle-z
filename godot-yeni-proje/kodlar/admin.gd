@@ -347,6 +347,12 @@ const TESTLER := [
 		["g298", "Korkuteli, Lojmanlar: Kara Bayrak ışığı açıp sürüyü üstüne salıyor; pano kapanınca ilaç alınıyor"],
 		["g299", "Korkuteli son gece: ana şalter, Elma Hali, sürü dolunca kepenk; Kilitli kalsınlar / Hali yak seçimi, sonra bütün lambalar yanıyor"],
 		["g300", "Hasan Usta’nın elektrik krokisi çantada (hapishane ışıldakları için, yeni ikon)"],
+		["g301", "Fabrika yeniden çizildi: demir çelik, yüksek fırın, üretim holü, mıknatıslı vinç, hurda treni, cüruf tepesi (Test > “Fabrika” düğmeleri)"],
+		["g302", "Fabrika makineleri: kazan (basılı tut), vinç (yığının üstünde bas), fırın (vana sırası), döküm (çizgide bırak), pres (yeşilde vur)"],
+		["g303", "Fabrika: hain kim? Üç ipucu, üç şüpheli, Bora’ya söyleme; Kasım kalsın / kapı dışarı"],
+		["g304", "Yeni silah: Ocak Balyozu (ikon, eldeki görünüş, önündeki beş zombiye kadar vurur)"],
+		["g305", "Fabrika gece savunması: pres, bant ve ergimiş çelik tuzakları, üç dalga, Kara Bayrak’ın ateşi"],
+		["g306", "İşaret fişeği: Bora verir, Burgaz’daki son savunmada iskelede ateşlenince Kara Bayrak yardıma gelir"],
 		["g180", "Köprü bitince yanında artık boşuna BAK çıkmıyor; yatakta UYU, sandıkta AÇ, tezgâhta ÜRET yazıyor"],
 		["g181", "Tezgâhta silah, alet, zırh ve çanta yaparken karakter masaya geçip çekiçle dövüyor, bitince müziksiz, sessizce alıyor"],
 		["g182", "Üretim sırasında yürüyünce ya da hasar alınca iş yarım kalıyor, malzeme eksilmiyor"],
@@ -681,6 +687,22 @@ func _test_ciz() -> void:
 				if kb5[1] == "sessiz_vadi":
 					o._bayrak.merge({"cmp": 1, "elf": 3, "murF": 9, "brg": 1, "cem": 1}, true)
 				o._bolgeye_git(kb5[1], kb5[3], kb5[4], 0.0, -1.0, false))
+		for kb7 in [["Fabrika: baştan", 0, 74.0, 137.0], ["Fabrika: kazan", 2, 40.4, 53.0], ["Fabrika: vinç", 3, 117.8, 78.0], ["Fabrika: fırın", 4, 73.6, 49.0], ["Fabrika: döküm", 5, 56.4, 68.0], ["Fabrika: hain", 6, 82.2, 77.6], ["Fabrika: pres", 7, 82.2, 77.6], ["Fabrika: gece", 8, 87.6, 117.0]]:
+			_dugme(g, kb7[0], func() -> void:
+				for kb in o._bayrak.keys():
+					if str(kb).begins_with("clk"):
+						o._bayrak.erase(kb)
+				for i in 4:
+					o.gorev.erase("fabrika:u1" + ("" if i == 0 else ".%d" % i))
+				o._bayrak["clk"] = kb7[1]
+				if kb7[1] >= 2:
+					o.gorev["fabrika:u1"] = 2
+				if kb7[1] >= 7:
+					o._bayrak["clkSon"] = 1
+				if kb7[1] == 8:
+					o.gorev["fabrika:u1.1"] = 2
+					o.aletler.append({"id": "ocakBalyoz", "dur": 180.0})
+				o._bolgeye_git("fabrika", kb7[2], kb7[3], 0.0, -1.0, false))
 		for kb6 in [["Korkuteli: baştan", 0, 95.5, 161.0], ["Korkuteli: cami", 3, 82.5, 100.5], ["Korkuteli: eczane", 5, 96.0, 60.0], ["Korkuteli: Hasan Usta", 8, 91.6, 30.0], ["Korkuteli: son gece", 10, 93.0, 17.5], ["Korkuteli: hal", 11, 62.0, 151.0]]:
 			_dugme(g, kb6[0], func() -> void:
 				o._bayrak["kas"] = kb6[1]

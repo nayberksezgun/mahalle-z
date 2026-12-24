@@ -113,6 +113,7 @@ var suru_yon: Node3D
 var final_yon: Node3D   # son bölüm (final.gd)
 var tesis_yon: Node3D   # Ana Merkez (tesis.gd)
 var ada_yon: Node3D          # Burgaz görevleri
+var celik_yon: Node3D        # Fabrika: makineler, hain, gece savunması
 var kasaba_yon: Node3D       # Korkuteli: ışık panoları ve sürü
 var kilit := false           # ara sahne: oyuncu yürüyemez
 var kam_hedef := Vector2.INF # ara sahne: kameranın baktığı yer
@@ -302,6 +303,13 @@ func _ready() -> void:
 		ada_yon = preload("res://kodlar/ada_gorev.gd").new()
 		add_child(ada_yon)
 		ada_yon.kur(self)
+	if bolge == "fabrika":
+		var cel: Node3D = preload("res://kodlar/ada.gd").new()
+		add_child(cel)
+		cel.kur(self)
+		celik_yon = preload("res://kodlar/celik.gd").new()
+		add_child(celik_yon)
+		celik_yon.kur(self)
 	if bolge == "korkuteli":
 		var kas: Node3D = preload("res://kodlar/ada.gd").new()
 		add_child(kas)
@@ -1372,7 +1380,7 @@ func _dunya_kur() -> void:
 	if bolge == "tesis":
 		preload("res://kodlar/tesis.gd").zemin(self)
 		return
-	if bolge in ["burgaz", "korkuteli"]:
+	if bolge in ["burgaz", "korkuteli", "fabrika"]:
 		preload("res://kodlar/ada.gd").zemin(self)
 		return
 	if bolge == "ogretici":
@@ -2335,12 +2343,8 @@ func ana_gorev() -> Dictionary:
 		"burgaz":
 			return ada_yon.gorev() if ada_yon != null else {}
 		"fabrika":
-			if not kk.call("u1"):
-				return {"t": "Fabrika: işe yarar mısın?", "h": "Reis Bora’yla konuş. Sınavı geç: yakıt, depo, gece savunması."}
-			if not kk.call("u1.2"):
-				return {"t": "Fabrika: Bora’nın sınavı", "h": "Depoyu temizle, geceyi savun."}
-			if not kk.call("u0.2"):
-				return {"t": "Fabrika: Deniz’in telsizi", "h": "Deniz’le antenı onar, yayın kayıtlarını dinle."}
+			if celik_yon != null and celik_yon.b() < 12:
+				return celik_yon.gorev()
 			return _yol_gorevi({"t": "Fabrika tamam", "h": "Kurt Deresi’nin yolu çökmüş. Deniz, Atlas’ın hapishaneden de geçtiğini söylüyor."})
 		"panematikos":
 			if not kk.call("u0.2"):
@@ -2857,7 +2861,7 @@ func kaydet() -> void:
 		"qs": canta_ui.qs_kayit(), "qsg": canta_ui.qs_gordu.keys(),
 	}
 	var bs: Dictionary = Oturum.kayit_oku().get("b", {})
-	bs[bolge] = {"dugum": dg, "alinan": es0, "birakilan": yeni, "yagma": yagma_yon.durum(), "insa": insa_yon.durum(), "harita": harita_yon.durum(), "olu": zombi_yon.olu, "y2": 1, "ada2": 1, "kas2": 1}
+	bs[bolge] = {"dugum": dg, "alinan": es0, "birakilan": yeni, "yagma": yagma_yon.durum(), "insa": insa_yon.durum(), "harita": harita_yon.durum(), "olu": zombi_yon.olu, "y2": 1, "ada2": 1, "kas2": 1, "clk2": 1}
 	d["b"] = bs
 	d["gezilen"] = harita_yon.gezilen
 	var f := FileAccess.open(Oturum.KAYIT, FileAccess.WRITE)
@@ -2928,13 +2932,13 @@ func _kayit_uygula() -> void:
 		rb = d   # eski kayıt biçimi
 	if bolge == "sessiz_vadi" and not rb.is_empty() and not rb.has("y2"):
 		rb = _nehir_goc(rb, str(d.get("bolge", "sessiz_vadi")) == "sessiz_vadi")
-	if (bolge == "burgaz" and not rb.has("ada2")) or (bolge == "korkuteli" and not rb.has("kas2")):   # ada ve kasaba yeniden çizildi: eski haritanın kesilen ağaçları, yapıları geçersiz
-		if not rb.is_empty() and (bolge == "korkuteli" and str(d.get("bolge", "")) == bolge or not bos_mu(px, pz, 0.3) or denizde(px, pz)):
+	if (bolge == "burgaz" and not rb.has("ada2")) or (bolge == "korkuteli" and not rb.has("kas2")) or (bolge == "fabrika" and not rb.has("clk2")):   # ada ve kasaba yeniden çizildi: eski haritanın kesilen ağaçları, yapıları geçersiz
+		if not rb.is_empty() and (bolge in ["korkuteli", "fabrika"] and str(d.get("bolge", "")) == bolge or not bos_mu(px, pz, 0.3) or denizde(px, pz)):
 			px = float(veri.start.x)
 			pz = float(veri.start.z)
 			cam_x = px
 			cam_z = pz
-		rb = {"ada2": 1, "kas2": 1}
+		rb = {"ada2": 1, "kas2": 1, "clk2": 1}
 		if _bayrak.get("ev") is Dictionary and str(_bayrak.ev.get("b", "")) == bolge:
 			_bayrak.erase("ev")
 		var od2 = _bayrak.get("olum")
@@ -4337,7 +4341,7 @@ func ana_hedef() -> Vector2:
 		return Vector2(fg.p[0], fg.p[1]) if fg.has("p") else Vector2.INF
 	if bolge != "sessiz_vadi":
 		var yg := ana_gorev()
-		if yg.has("p") and bolge in ["hapishane", "kurtbeli", "burgaz", "tesis", "korkuteli"]:
+		if yg.has("p") and bolge in ["hapishane", "kurtbeli", "burgaz", "tesis", "korkuteli", "fabrika"]:
 			return Vector2(yg.p[0], yg.p[1])
 		return arac_yon.hedef() if arac_yon != null and arac_yon.var_mi and str(yg.get("t", "")).ends_with("bölgesine git") else Vector2.INF
 	if int(_bayrak.get("murF", 0)) == 0:

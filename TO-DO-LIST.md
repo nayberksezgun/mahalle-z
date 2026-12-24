@@ -12,6 +12,6 @@
 
 ## Haritaları yeniden çizme (sırayla, her biri farklı oynanış; kısa sorularla ilerlenir, önce resim)
 - [ ] Korkuteli: çizildi, oyunda (ışıkla sürüyü gütmek; ödül Hasan Usta'nın elektrik krokisi), kullanıcı bakacak
-- [ ] Fabrika
+- [ ] Fabrika: çizildi, oyunda (makineleri çalıştırıp silah yapmak, hain, makinelerle savunma; ödül Bora'nın işaret fişeği), kullanıcı bakacak
 - [ ] Panematikos
 - [ ] Hapishane çevresi (yol, kıyı, iskele): elektrik krokisi burada ışıldakları söndürmenin yolunu gösterecek

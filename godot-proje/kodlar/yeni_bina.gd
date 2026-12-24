@@ -49,10 +49,10 @@ const YER := {
 			"loot": [["okulDolap", "Öğretmen Masası"], ["okulDolap", "Okul Dolabı"], ["okulDolap", "Okul Dolabı"], ["okulDolap", "Okul Dolabı"], ["vending", "Otomat"], ["medkit", "İlk Yardım Dolabı"]]},
 	],
 	"fabrika": [
-		{"id": "benzinlik", "x": 80.5, "z": 37.5, "en": 5.0, "boy": 2.5, "sil": [77.7, 34.7, 83.3, 39.3], "yik": [78, 35], "nm": "Benzinlik", "type": "market", "W": 9, "D": 7, "bi": 901, "tabut": 1,
+		{"id": "benzinlik", "x": 92.0, "z": 131.0, "en": 5.0, "boy": 2.5, "sil": [], "nm": "Benzinlik", "type": "market", "W": 9, "D": 7, "bi": 901, "tabut": 1,
 			"loot": [["shelf", "Market Rafı"], ["shelf", "Market Rafı"], ["shelf", "Market Rafı"], ["toolbox", "Takım Çantası"], ["bakkalBuz", "Buzdolabı"], ["vending", "Otomat"], ["bakkalKasa", "Kasa"]],
-			"pompa": [[79.1, 41.45], [81.9, 41.45]],
-			"kati": [[78.8, 40.8, 79.45, 42.55], [81.55, 40.8, 82.2, 42.55], [77.7, 39.8, 78.1, 40.2], [83.0, 39.8, 83.4, 40.2], [77.7, 43.2, 78.1, 43.6], [83.0, 43.2, 83.4, 43.6], [77.3, 43.7, 77.7, 44.1]]},
+			"pompa": [[90.6, 134.95], [93.4, 134.95]],
+			"kati": [[90.3, 134.3, 90.95, 136.05], [93.05, 134.3, 93.7, 136.05], [89.2, 133.3, 89.6, 133.7], [94.5, 133.3, 94.9, 133.7], [89.2, 136.7, 89.6, 137.1], [94.5, 136.7, 94.9, 137.1], [88.8, 137.2, 89.2, 137.6]]},
 	],
 }
 
