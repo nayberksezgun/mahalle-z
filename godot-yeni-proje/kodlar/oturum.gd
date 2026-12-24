@@ -177,7 +177,7 @@ var indirme: HTTPRequest    # süren bölge indirmesi (yüzde göstermek için)
 
 ## Bölge paketi yüklü mü? (Sessiz Vadi ana pakette)
 func bolge_hazir(ad: String) -> bool:
-	return ad == "sessiz_vadi" or ad == "inis" or _pck_yuklu.has(ad) or (ResourceLoader.exists("res://varliklar/" + ad + "_1.glb") and OS.get_environment("MZ_PCKTEST") == "")
+	return ad == "sessiz_vadi" or ad == "inis" or (ad == "kurtbeli" and FileAccess.file_exists("res://veri/kurtbeli.json")) or _pck_yuklu.has(ad) or (ResourceLoader.exists("res://varliklar/" + ad + "_1.glb") and OS.get_environment("MZ_PCKTEST") == "")
 
 
 ## Bölge paketini indirip yükler. Başarılıysa true.
@@ -209,6 +209,8 @@ func bolge_baslik(ad0: String) -> String:
 	for k in BOLGELER:
 		if BOLGELER[k][0] == ad0:
 			return load("res://kodlar/harita.gd").AD[int(k)]
+	if ad0 == "kurtbeli":
+		return "Kurtbeli Gişeleri"
 	return ad0.capitalize()
 
 

@@ -21,7 +21,7 @@ var pet: Dictionary = {}
 
 func kur(oyun: Node3D) -> void:
 	o = oyun
-	if o.bolge == "inis":
+	if o.bolge in ["inis", "kurtbeli"]:
 		return
 	var sv: Dictionary = o._bayrak.get("kopek", {})
 	if not sv.is_empty():

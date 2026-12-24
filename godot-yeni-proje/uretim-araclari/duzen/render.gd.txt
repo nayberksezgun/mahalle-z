@@ -1,0 +1,77 @@
+extends SceneTree
+var ad := ""
+var t := 0.0
+var adim := 0
+var vp: SubViewport
+
+func _initialize() -> void:
+	ad = OS.get_cmdline_user_args()[0]
+	var og = root.get_node("Oturum")
+	og.giris = false
+	og.bolge_ad = ad
+	og.gorunmez = true
+	var pk := "/home/claude/mahalle-z/godot/" + ad + ".pck"
+	if FileAccess.file_exists(pk):
+		print("PCK ", ProjectSettings.load_resource_pack(pk))
+	change_scene_to_file("res://sahneler/oyun.tscn")
+
+func _process(d: float) -> bool:
+	t += d
+	var o = current_scene
+	if o == null or o.get("insa_yon") == null:
+		return t > 60.0
+	if adim == 0 and t > 1.5:
+		o.process_mode = Node.PROCESS_MODE_DISABLED
+		for n in o.dugumler:
+			n.mi.visible = false
+			n.g.visible = false
+			if n.kutuk:
+				n.kutuk.visible = false
+		for p in o.toplananlar:
+			p.mi.visible = false
+		for l in [o.zombi_yon.liste, o.npc_yon.liste]:
+			for q in l:
+				if q.has("node"): q.node.visible = false
+				if q.has("golge"): q.golge.visible = false
+		if o.get("suru_yon") != null:
+			o.suru_yon.visible = false
+		if o.kopek_yon != null and o.kopek_yon.get("k") is Node3D:
+			o.kopek_yon.k.visible = false
+		o.oyuncu.visible = false
+		o.golge.visible = false
+		RenderingServer.global_shader_parameter_set("mz_fog_near", 900.0)
+		RenderingServer.global_shader_parameter_set("mz_fog_far", 1000.0)
+		var n: float = float(o.veri.N)
+		vp = SubViewport.new()
+		var px := int(clampf(n * 10.0, 800.0, 1440.0))
+		vp.size = Vector2i(px, px)
+		vp.world_3d = o.get_world_3d()
+		vp.render_target_update_mode = SubViewport.UPDATE_ALWAYS
+		root.add_child(vp)
+		var c := Camera3D.new()
+		c.projection = Camera3D.PROJECTION_ORTHOGONAL
+		c.size = n
+		c.position = Vector3(n / 2.0, 200.0, n / 2.0)
+		c.rotation_degrees = Vector3(-90, 0, 0)
+		c.far = 500.0
+		vp.add_child(c)
+		c.current = true
+		adim = 1
+		t = 0.0
+	elif adim == 1 and t > 0.8:
+		vp.get_texture().get_image().save_jpg("/tmp/duzen/" + ad + ".jpg", 0.82)
+		var v: Dictionary = o.veri
+		var npc: Array = []
+		for q in o.npc_yon.liste:
+			npc.append([str(q.get("ad", "")), float(q.x), float(q.z)])
+		var ek: Array = []
+		for y in ["yer", "araba", "ceset"]:
+			var l: Array = v.get(y, [])
+			for i in l.size():
+				var a: Array = l[i]
+				ek.append([y, i] + ([a[0], a[1], a[2]] if y == "yer" else [["araba", a[0], a[1]], ["ceset", a[0], a[1]]][0 if y == "araba" else 1]))
+		var f := FileAccess.open("/tmp/duzen/" + ad + ".json", FileAccess.WRITE)
+		f.store_string(JSON.stringify({"N": v.N, "nodes": v.nodes.map(func(a): return [a[0], a[1], a[2], a[3]]), "pickups": v.pickups.map(func(a): return [a[0], a[1], a[2], a[3]]), "signs": v.signs.map(func(a): return [a[0], a[1], a[2]]), "npc": npc, "ek": ek}))
+		print("RENDER ok ", ad)
+		return true
+	return t > 60.0

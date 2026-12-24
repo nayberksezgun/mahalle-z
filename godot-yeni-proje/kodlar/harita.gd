@@ -124,7 +124,7 @@ func kur(oyun: Node3D) -> void:
 	kagit.offset_bottom = 342
 	kagit.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	tam.add_child(kagit)
-	izgara_l = _murekkep("Öğretici Alanı" if o.bolge == "ogretici" else AD[k0], 25, 900)
+	izgara_l = _murekkep("Öğretici Alanı" if o.bolge == "ogretici" else ("Kurtbeli Gişeleri" if o.bolge == "kurtbeli" else AD[k0]), 25, 900)
 	izgara_l.position = Vector2(20, 22)
 	izgara_l.size = Vector2(334, 32)
 	izgara_l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER

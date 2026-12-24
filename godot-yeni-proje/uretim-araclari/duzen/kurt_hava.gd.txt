@@ -1,0 +1,28 @@
+extends SceneTree
+# havadan şehir: 3x2 döşeme yerine tek geniş kamera
+var t := 0.0
+var bas := false
+var n := 0
+func _git():
+	var og = root.get_node("Oturum"); og.giris = false; og.bolge_ad = "kurtbeli"; og.gorunmez = true; og.god = true
+	await og.bolge_hazirla("kurtbeli"); change_scene_to_file("res://sahneler/oyun.tscn")
+func _process(d):
+	if not bas and Engine.get_process_frames() > 2: bas = true; _git()
+	var o = current_scene
+	if o == null or o.get("arac_yon") == null: return false
+	t += d; n += 1
+	if n == 5:
+		o.isinla(80, 139); o.tod = 0.5
+	if n == 40:
+		for x in o.dugumler: x.mi.visible = x.alive; x.g.visible = x.alive
+		for c in o.get_children():
+			if c is CanvasLayer: c.visible = false
+		var sv := SubViewport.new(); sv.size = Vector2i(int(OS.get_environment("GW")), int(OS.get_environment("GH"))); sv.render_target_update_mode = SubViewport.UPDATE_ALWAYS; sv.world_3d = o.get_world_3d(); root.add_child(sv); set_meta("sv", sv)
+		var k := Camera3D.new(); sv.add_child(k); k.projection = Camera3D.PROJECTION_ORTHOGONAL; k.size = float(OS.get_environment("BOY")); k.far = 400.0
+		var m := Vector3(float(OS.get_environment("MX")), 0, float(OS.get_environment("MZ")))
+		k.look_at_from_position(m + Vector3(0, 100, float(OS.get_environment("EG"))), m); k.current = true
+		o.set_process(false); o.tod = 0.5
+	if n > 40:
+		RenderingServer.global_shader_parameter_set("mz_fog_near", 900.0); RenderingServer.global_shader_parameter_set("mz_fog_far", 1000.0)
+	if n == 50: get_meta("sv").get_texture().get_image().save_png(OS.get_environment("CIK")); return true
+	return false

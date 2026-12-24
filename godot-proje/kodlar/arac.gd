@@ -56,7 +56,7 @@ func kur(oyun: Node3D) -> void:
 	o = oyun
 	var gelis: bool = Oturum.arac_gelis
 	Oturum.arac_gelis = false
-	if o.bolge in ["inis", "ogretici", "burgaz"] or o.bolge.begins_with("hapis_"):
+	if o.bolge in ["inis", "ogretici", "burgaz", "kurtbeli"] or o.bolge.begins_with("hapis_"):
 		return
 	if o.bolge != "sessiz_vadi" and not calisiyor():
 		return
@@ -612,12 +612,15 @@ func _yola_cik() -> void:
 	tw.parallel().tween_property(_ses, "pitch_scale", 1.7, 2.0)
 	await tw.finished
 	o.kaydet()   # konum eski bölgede kalsın: indirme başarısızsa bir şey kaybolmaz
+	var gercek := ad0
+	if ad0 == "hapishane" and not o._bayrak.has("krt_bitti") and int(o.gorev.get("hapishane:kemal", 0)) == 0 and not o._bayrak.has("kemal"):
+		gercek = "kurtbeli"   # yolun ortasında Kurtbeli Gişeleri: sürü
 	var ok := false
 	if YOL.var_mi(ad0) and b("yol_" + ad0) == 0 and DisplayServer.get_name() != "headless":
-		ok = await _yol_sahnesi(ad0)
+		ok = await _yol_sahnesi(ad0, gercek)
 	else:
 		perde_l.text = "%s yolunda…" % HARITA.AD[secili]
-		ok = await Oturum.bolge_hazirla(ad0)
+		ok = await Oturum.bolge_hazirla(gercek)
 	if not ok:
 		perde_l.text = "Bölge indirilemedi.\nİnternetini kontrol et."
 		_ses.stop()
@@ -637,21 +640,22 @@ func _yola_cik() -> void:
 	var tw2 := create_tween()
 	tw2.tween_property(_ses, "volume_db", -40.0, 0.5)
 	await tw2.finished
-	var j = JSON.parse_string(FileAccess.get_file_as_string("res://veri/" + ad0 + ".json"))
+	var j = JSON.parse_string(FileAccess.get_file_as_string("res://veri/" + gercek + ".json"))
+	ad0 = gercek
 	Oturum.arac_gelis = true
 	get_tree().paused = false
 	o._bolge_yukle(ad0, float(j.start.x), float(j.start.z), 0.0, 1.0)
 
 
 ## İlk gidişte yol sahnesi; bölge o oynarken iner
-func _yol_sahnesi(ad0: String) -> bool:
+func _yol_sahnesi(ad0: String, inecek: String) -> bool:
 	_ses.stop()
 	perde_l.text = ""
 	var y := YOL.new()
 	y.kur(o, ad0)
 	var son := [false]
 	var indir := func() -> void:
-		son[0] = await Oturum.bolge_hazirla(ad0)
+		son[0] = await Oturum.bolge_hazirla(inecek)
 		y.hazir = true
 	indir.call()
 	await y.bitti

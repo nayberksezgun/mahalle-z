@@ -95,7 +95,7 @@ func kare(dt: float) -> void:
 			asama = 2
 			o.hud.duyur("Saldırıyorlar!", "", 1.2)
 	# yeni baskın zamanlayıcısı
-	if not grp.is_empty() or o.ic or o.bolge.begins_with("hapis_") or o.bolge == "hapishane" or o.bolge == "inis":
+	if not grp.is_empty() or o.ic or o.bolge.begins_with("hapis_") or o.bolge == "hapishane" or o.bolge in ["inis", "kurtbeli"]:
 		return
 	if o.bolge == "sessiz_vadi" and Vector2(60.0 - o.px, 115.0 - o.pz).length() < 38.0:
 		t = maxf(t, 30.0)

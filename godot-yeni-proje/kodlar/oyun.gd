@@ -109,6 +109,7 @@ var pusu_yon: Node
 var inis_yon: Node
 var bina_yon: Node
 var susler_yon: Node
+var suru_yon: Node3D
 var buyume_yon: Node     # kampın büyümesi
 var sehir_yon: Node      # Sessiz Vadi'nin büyüyen şehri
 var yeni_bina_yon: Node  # karakol, eczane, okul, benzinlik
@@ -280,6 +281,10 @@ func _ready() -> void:
 	cit_yon.kur(self)
 	if bolge == "hapishane" or bolge.begins_with("hapis_"):
 		HAPIS.kur(self)
+	if bolge == "kurtbeli":
+		suru_yon = preload("res://kodlar/suru.gd").new()
+		add_child(suru_yon)
+		suru_yon.kur(self)
 	lamba_yon = preload("res://kodlar/lamba.gd").new()
 	add_child(lamba_yon)
 	lamba_yon.kur(self)
@@ -1322,6 +1327,9 @@ func _dunya_kur() -> void:
 	if bolge == "inis":
 		_inis_zemin()
 		return
+	if bolge == "kurtbeli":
+		preload("res://kodlar/suru.gd").zemin(self)
+		return
 	if bolge == "ogretici":
 		if OGR_GOR.yeni_mi():
 			OGR_GOR.zemin(self)
@@ -2266,6 +2274,8 @@ func ana_gorev() -> Dictionary:
 			return inis_yon.gorev()
 		"hapishane", "hapis_k", "hapis_b", "hapis_m", "hapis_z":
 			return hapis_gorev()
+		"kurtbeli":
+			return suru_yon.gorev() if suru_yon != null else {}
 		"burgaz":
 			return {"t": "Burgaz Adası", "h": "Ana Merkez’in girişi Aya Yani Kilisesi’nin altında. Adayı gez. (Devamı yakında)"}
 		"fabrika":
@@ -3094,7 +3104,7 @@ func _yeniden_dog() -> void:
 	# yeni doğuş yeri: bölgede rastgele boş bir nokta
 	var nn := float(veri.N)
 	var ok := false
-	if not (bolge == "hapishane" or bolge.begins_with("hapis_")):
+	if not (bolge in ["hapishane", "kurtbeli"] or bolge.begins_with("hapis_")):
 		for i in 400:
 			var mg := 26.0 if i < 300 else 8.0
 			var xx := mg + randf() * (nn - 2.0 * mg)
@@ -4256,7 +4266,7 @@ func _baslangic_duzelt() -> void:
 func ana_hedef() -> Vector2:
 	if bolge != "sessiz_vadi":
 		var yg := ana_gorev()
-		if yg.has("p") and bolge == "hapishane":
+		if yg.has("p") and bolge in ["hapishane", "kurtbeli"]:
 			return Vector2(yg.p[0], yg.p[1])
 		return arac_yon.hedef() if arac_yon != null and arac_yon.var_mi and str(yg.get("t", "")).ends_with("bölgesine git") else Vector2.INF
 	if int(_bayrak.get("murF", 0)) == 0:
@@ -4814,6 +4824,9 @@ func _process(delta: float) -> void:
 	if heli_sahne != null and heli_sahne.kilitli():
 		mx = 0.0
 		mz = 0.0
+	if suru_yon != null and suru_yon.kilit:
+		mx = 0.0
+		mz = 0.0
 	if uretim_yon.aktif():
 		var uy: Vector2 = uretim_yon.yuru(mx, mz)
 		mx = uy.x
@@ -5008,8 +5021,12 @@ func _kare_son(dt: float, tt: float) -> void:
 	# kamera (web: cam takibi ve yükseklik)
 	var k := 1.0 - pow(0.002, dt)
 	kamera_kay = kamera_kay.lerp(insa_yon.is_yon.kadraj() if insa_yon != null else Vector2.ZERO, 1.0 - exp(-dt * 3.0))
-	cam_x = lerpf(cam_x, px + kamera_kay.x, k)
-	cam_z = lerpf(cam_z, pz + kamera_kay.y, k)
+	var kh := Vector2(px, pz) + kamera_kay
+	if suru_yon != null and suru_yon.kam != Vector2.INF:
+		kh = suru_yon.kam
+		k *= 0.35
+	cam_x = lerpf(cam_x, kh.x, k)
+	cam_z = lerpf(cam_z, kh.y, k)
 	var kc := kamera_carpan * kamera_yak
 	cam.position = Vector3(cam_x, 12.5 * kc, cam_z + 10.5 * kc)
 	cam.look_at(Vector3(cam_x, 0.9 * (1.0 - kamera_yak), cam_z), Vector3.UP)

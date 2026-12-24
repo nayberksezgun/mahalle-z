@@ -314,6 +314,13 @@ const TESTLER := [
 		["g265", "Su altı: HERMES kapağında çark çevrilirken zombiler geliyor, kapak açılıyor, bölüm bitiyor"],
 		["g266", "Hapishane: Kemal’in son işi bitince dış kapıda Tarkan Kaptan; 8 odun, 4 kumaş, 10 çivi istiyor, sonra gece yola çıkılıyor"],
 		["g267", "Tekne batıyor, ardından su altı bölümü başlıyor; bitince sabah Burgaz rıhtımındasın, Tarkan orada, geri götürüyor"],
+		["g268", "Fabrika bitince Hapishane’ye giderken yol Kurtbeli Gişeleri’nde kapanıyor (denemek için “Kurtbeli: baştan” düğmesi)"],
+		["g269", "Kurtbeli: Çaycı Niyazi, benzinlikten benzin, jeneratör, telsizden Perihan, otobüsten ilaç torbası, tel kapı açılıyor"],
+		["g270", "Kurtbeli: sürüye temiz girince fark edip üstüne çullanıyorlar, kapının önünde kendine geliyorsun"],
+		["g271", "Kurtbeli: cesede dokununca üstün kan oluyor, KOKU çubuğu çıkıyor; yavaş yürüyünce zombiler aldırmıyor, karakter onlar gibi yürüyor"],
+		["g272", "Kurtbeli: hızlı yürüyünce, vurunca, sürü durduğunda kıpırdayınca ŞÜPHE artıyor; su birikintisi kokuyu alıyor"],
+		["g273", "Kurtbeli: iki tır ve ambulans sığınak, yakalanınca son sığınaktan devam; oyunu kapatıp açınca da öyle"],
+		["g274", "Kurtbeli: Perihan ilacı alıp anahtar veriyor, siren çalınca sürü doğudaki gedikten akıp gidiyor, kamyonet Hapishane’ye gidiyor"],
 		["g180", "Köprü bitince yanında artık boşuna BAK çıkmıyor; yatakta UYU, sandıkta AÇ, tezgâhta ÜRET yazıyor"],
 		["g181", "Tezgâhta silah, alet, zırh ve çanta yaparken karakter masaya geçip çekiçle dövüyor, bitince müziksiz, sessizce alıyor"],
 		["g182", "Üretim sırasında yürüyünce ya da hasar alınca iş yarım kalıyor, malzeme eksilmiyor"],
@@ -621,6 +628,15 @@ func _test_ciz() -> void:
 			await tk.bitti
 			tk.queue_free()
 			get_tree().paused = du2)
+		for kb2 in [["Kurtbeli: baştan", 0, 78.4, 143.4], ["Kurtbeli: sürünün önü", 5, 80.0, 120.0], ["Kurtbeli: siren", 6, 86.6, 19.0]]:
+			_dugme(g, kb2[0], func() -> void:
+				for kb in ["krt", "krt_bitti", "krtK", "krtN", "krtD", "krtDok", "krtKoku"]:
+					o._bayrak.erase(kb)
+				if kb2[1] > 0:
+					o._bayrak["krt"] = kb2[1]
+				if kb2[1] == 6:
+					o._bayrak["krtK"] = 1
+				o._bolgeye_git("kurtbeli", kb2[2], kb2[3], 0.0, -1.0, false))
 		_dugme(g, "Tarkan’a git", func() -> void:   # hapishane bitmiş gibi
 			for i in 8:
 				o.gorev["hapishane:kemal" + ("" if i == 0 else ".%d" % i)] = 2

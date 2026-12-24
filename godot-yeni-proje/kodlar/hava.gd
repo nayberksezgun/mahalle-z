@@ -110,6 +110,9 @@ func _sicak_mi() -> bool:
 
 func kare(dt: float) -> void:
 	var ic: bool = o.ic or o.bolge.begins_with("hapis_")
+	if o.bolge == "kurtbeli":   # burada yağmur yağmaz: sürü bölümünün ipucu yağmur
+		yagmur = false
+		t = 60.0
 	t -= dt
 	if t <= 0.0:
 		yagmur = not yagmur

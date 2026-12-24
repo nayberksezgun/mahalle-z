@@ -11,6 +11,7 @@ func _initialize():
 	for f in DirAccess.get_files_at("res://varliklar/karakterler"):
 		if "--elif" in OS.get_cmdline_user_args() and not "elif" in f: continue
 		if "--tarkan" in OS.get_cmdline_user_args() and not "tarkan" in f: continue
+		if "--kurtbeli" in OS.get_cmdline_user_args() and not ("niyazi" in f or "perihan" in f): continue
 		if f.ends_with(".glb") and not f.begins_with("zombi"): L.append(f.get_basename())
 	vp = SubViewport.new(); vp.size = Vector2i(432, 432); vp.transparent_bg = true; vp.own_world_3d = true; vp.render_target_update_mode = SubViewport.UPDATE_ALWAYS; root.add_child(vp)
 	cam = Camera3D.new(); cam.fov = 15.5; vp.add_child(cam); cam.look_at_from_position(Vector3(0.30, 0.93, 1.55), Vector3(0.0, 0.865, 0.0))

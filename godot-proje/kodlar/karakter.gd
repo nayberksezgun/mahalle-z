@@ -300,6 +300,21 @@ var lunge := 0.0   # zombi saldırı atılımı 0..1
 
 
 ## Vuruş parlaması (web: flash). 0 = normal
+var _kan := 0.0
+
+
+## Üstüne sürülen zombi kanı (sürü bölümü)
+func kan_ayarla(v: float) -> void:
+	if absf(v - _kan) < 0.01 and not (v == 0.0 and _kan > 0.0):
+		return
+	_kan = v
+	for n in find_children("*", "MeshInstance3D", true, false):
+		for i in n.get_surface_override_material_count():
+			var m = n.get_surface_override_material(i)
+			if m is ShaderMaterial and m.shader == YENI_SHADER:
+				m.set_shader_parameter("kan", v)
+
+
 func flash_ayarla(v: float) -> void:
 	if is_equal_approx(v, _flash):
 		return

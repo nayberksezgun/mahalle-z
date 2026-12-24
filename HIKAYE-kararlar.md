@@ -131,3 +131,37 @@ Kullanıcı bu değişiklikleri toplu onayladı. Ayrıntı: `HIKAYE-parseller.md
 - **Kapsam sadeleşmesi (bilinçli):** yeni NPC yok; "Röle Kulesi" ve "Nöbetçi Defteri" masa/defter olarak NPC kutusunda konuşur. Mayın, sis ve fener/karanlık mekaniği, Kafile Yolu telsiz olayları (KY-1, KY-2), ağaç ev, tahliye listesi çizelgesi ve 14 kişilik grup yok. Bunlar sonraya (Faz 4 ya da Godot) kaldı.
 - **Hermes noktası iki yerde:** Sisli Koru (A ikmal sandığı, B dron) ve Karanlık Koru (A Ramo sorusu, B pusu).
 - **Kafile Yolu KY-1 ve KY-2 kodda (2026-12-19).** `tutS.kaf={yer,n}`: Kampı topla'da 16 kişi. KY-1 (Sisli Koru, uykudan sonra ya da Çoban yolu bitince): Bekleyin = +1 gün, Hasan/Gülay/2 kasabalı (+4); Devam edin = Gülay ve 2 kasabalı (+3). KY-2 (Karanlık Koru, uyku ya da kaçıştan önce): Panematikos'tan 8 kişi + Ayşe Nine; Sabahı bekleyin = +1 gün; Gece geçin = 2 köylü kaybolur. Ardından Murat/Elif anı. Panelde "Kafile: yer · N kişi".
+
+## 2026-12-24 (adaya geçiş, kullanıcı kararı)
+- **Adaya geçiş: tekne batar, su altından geçilir.** Tarkan'ın teknesi yolda batar; oyuncu eski dalgıç elbisesiyle dibe iner, Ana Merkez'in kablosunu izleyerek Burgaz kıyısına çıkar. Kullanıcının istediği su altı haritası burada kullanılır.
+- **Ada son bölüm;** Ana Merkez adanın altında, giriş Aya Yani Kilisesi'nin altındaki tünelden (değişmedi).
+- **Çelişen eski kararlar (netleşecek):** "Adaya yalnızca tekneyle gidilir" ve Tarkan'ın beş tahliye seferi. Tekne batınca seferlerin nasıl yapılacağı kullanıcıya soruldu.
+- **Kullanıcının seçimleri:** tüp + hava kabarcıkları; düşman yalnız dipte yürüyen zombiler; tahliyeyi Tarkan yapar (oyuncu su altındayken kıyıya döner, yedek tekneyi onarır, beş sefer ve final değişmez). Tekneyle geçişte batış ve dalgıç kıyafeti giyme animasyonu olacak.
+- **Su altı görevleri (5):** 1 Dalgıç çanı (yeni) > 2 Kabloyu izle > 3 Kayıp dalgıç (yeni) > 4 B-7 kafesleri (yeni) > 5 Su altı kapağı. Yeni üç görev kullanıcıya önerildi, onayı bekleniyor.
+
+## 2026-12-24 (köprüden önceki kamp görevleri, kodda; kullanıcı metni onaylayacak)
+- **Köprüyü kamp kendisi yıktı:** sürü şehirden gelirken Usta Remzi kirişleri kesti; Selim, Dursun ve Nazlı o sırada yolu tuttu ve ısırıldı. Kampta köprüyü yapacak adam kalmadı, Remzi yemin etti, herkes sürünün geçmesinden korkuyor.
+- **Zincir (`_bayrak.kg`, kodlar/kopru_gor.gd):** Cemal'in emaneti (mesleğin özel aleti) > Köprüdeki üçler > Dürbünle karşıya bak > Hatice'nin izni > Remzi'nin sınavı: köprünün ağzını tut > köprü malzemesi.
+- **Köprü nöbetleri:** beş bölümün her birinde bir iş; bitince bölüm hemen tamamlanır, yapılmazsa 1 gün sürer.
+- **Hatice'nin kocası** köprü kesildiğinde karşı yakadaydı (sonraya açık ip).
+- **Elif** uçağın tepesinde zombi kuşatmasından kurtarılır. Murat baraka gecesini içeride geçirir.
+- **Atlas'ın 1. kaydı** artık girilebilen Eski Belediye binasının içinde.
+
+## 2026-12-24 (su altı bölümü, kullanıcı kararı, kodda)
+- **Görünüş: karşıdan (iki boyutlu).** Oyunun geri kalanı üstten; bu bölüm bilerek farklı. Kod: `kodlar/sualti.gd`, harita `uretim-araclari/sualti_arazi.py`.
+- **Dalgıç çanının adı: Nefeslik.** İki tane; hava doldurur, kayıt noktasıdır.
+- **Görevler:** 1 Nefesliğe ulaş > 2 Kabloyu izle > 3 Kafesleri incele (3 kafes) > Kabloyu izle > 5 Kapağı aç. Yan görev: 7 numaralı vanayı kapat.
+- **Yedinci vana (sonradan anlam kazanan görev):** şilepteki ölü dalgıcın tahtasında "7'yi kapat. Sebebini yazacak havam yok." yazar. Vana kapanınca hiçbir şey olmaz; elde pirinç bir künye kalır: önünde 7, arkasında "KURU KALSIN" (`envanter.kunye7`, `_bayrak.vana7`). Mağaradaki panel ipucu verir: "TASFİYE HAZIR. DENİZİ İÇERİ AL: ONAY BEKLENİYOR."
+- **Ana Merkez'deki karşılığı (yapılacak):** alarmda tesis denizi içeri alır (TASFİYE), bütün koğuşlar su altında kalır. `_bayrak.vana7` varsa yalnız 7. Koğuş kuru kalır; kapısındaki boş künye yuvasına künye takılır, içindekiler (Atlas da orada) sağ çıkar. Vana kapatılmadıysa oyuncu onlara başka ve daha zor bir yoldan ulaşır.
+- **Bitiş:** HERMES kapağı bir bakım bacasına açılır, merdiven Burgaz adasına çıkar. Ana giriş yine kilisenin altındaki tünel.
+- **Hikâyeye bağlandı (kodda):** Kemal'in son işi (`hapishane:kemal.7`) bitince Tarkan Kaptan hapishanenin dış kapısında (`kodlar/tarkan.gd`, `_bayrak.tar`). 8 odun, 4 kumaş, 10 çivi ister, gece yola çıkılır: `tekne.gd` > `sualti.gd` > sabah Burgaz rıhtımı (`_bayrak.su_bitti`). Tarkan yedek tekneyle orada, istenince hapishaneye götürür ve getirir. Yarıda ÇIK denirse Tarkan'dan "Dal" ile son nefeslikten sürer.
+- **Paket:** su altı ve tekne modelleri ayrı pakette (`B_sualti` > `godot/sualti.pck`). Bu modeller değişirse paket yeniden yapılmalı.
+
+## Sürü bölümü — Kurtbeli Gişeleri (24.12.2026, v0.2.223)
+- Yer: Fabrika → Hapishane yolu. Güneyde dinlenme tesisi, ortada ~90 m sürü (≈900 zombi), gişeler, kuzeyde siren kulesi.
+- Görev 1: benzinlikten benzin → jeneratör → telsizden Perihan'ın sesi. Görev 2: otobüsten Perihan'ın ilacı. Sonra ilacı gişeye götür, sireni çal: sürü dağılır.
+- Çözüm: ölü zombinin üstünden bulan, yavaş yürü. Su kokuyu siler. Sığınaklar: kırmızı tır, mavi tır, ambulans.
+- İpuçları: Niyazi "Dün Rıfat geçti karşıya. Adam kasap, korkmaz tabii." (kullanıcı: ipucu basit olsun, belli etmesin; koku/kan sözü geçmesin) / Perihan "Koşan olunca hepsi dönüyor." / asker notu "Yağmur başlayınca fark ettiler bizi."
+- Dosyalar: kodlar/suru.gd, shaderlar/suru.gdshader, varliklar/gecit.glb, veri/kurtbeli*, uretim-araclari/{gecit_model,kurtbeli_harita}.py. `suru_pisir.gd`+`suru_azalt.py` (kalabalık kareleri), `kurtbeli_boya.py` (Niyazi, Perihan).
+- Bağlantı: Fabrika bitince Hapishane seçilince ilk seferde Kurtbeli'ye gelinir (`arac.gd`), paket `kurtbeli.pck` (preset B_kurtbeli). Durum `_bayrak.krt` 0-8, `krt_bitti`. Hapishaneye önceden girmiş kayıtlar bölümü görmez.
+- Harita düzenleyici (`duzen/`): resimler `uretim-araclari/duzen/hepsi.sh` ile yenilenir; Kurtbeli'de yapı, araba ve ceset de taşınır (`ek` listesi; kaydedilen dosyada l = yer/araba/ceset, i = `veri/kurtbeli.json` sırası).

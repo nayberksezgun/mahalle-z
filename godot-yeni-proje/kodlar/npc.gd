@@ -304,6 +304,9 @@ func konus(n: Dictionary) -> void:
 	if n.id == "murat_f" and o.bolge == "inis":
 		o.inis_yon.murat_konus()
 		return
+	if o.suru_yon != null:
+		o.suru_yon.konus(n, dlg, _son)
+		return
 	if n.id == "tarkan":
 		preload("res://kodlar/tarkan.gd").konus(o, dlg, _son)
 		return

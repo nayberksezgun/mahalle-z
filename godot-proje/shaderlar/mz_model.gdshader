@@ -29,6 +29,7 @@ uniform sampler2D tex : filter_linear_mipmap, repeat_disable;
 uniform bool occ = false;
 uniform vec3 tint = vec3(1.0);
 uniform float emit = 0.0;
+uniform float kan = 0.0;   // üstüne sürülen kan
 
 varying vec3 wpos;
 varying vec3 wnrm;
@@ -82,6 +83,10 @@ void fragment() {
 		lit += mz_fenc * fa * (0.45 + 0.55 * max(dot(n, normalize(vec3(-fv.x, 1.3, -fv.y))), 0.0));
 	}
 	vec3 base = texture(tex, UV).rgb * tint;
+	if (kan > 0.0) {
+		vec2 ku = floor(UV * 90.0);
+		if (vno(ku * 0.16) * 0.75 + hsh(ku) * 0.25 < kan * 0.62) base = mix(base, vec3(0.27, 0.055, 0.045) * (0.75 + 0.5 * hsh(ku + 5.0)), 0.86);
+	}
 	vec3 col = mix(base * lit, base, emit);
 	float f = clamp((distance(wpos, CAMERA_POSITION_WORLD) - mz_fog_near) / (mz_fog_far - mz_fog_near), 0.0, 1.0);
 	col = mix(col, mz_fog_color, f);

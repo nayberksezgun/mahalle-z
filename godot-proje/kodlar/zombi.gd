@@ -61,7 +61,7 @@ func zorluk() -> int:
 
 
 func _tur_sec() -> String:
-	if o.bolge in ["inis", "ogretici"] or (o.bolge == "sessiz_vadi" and o.gun < 2):
+	if o.bolge in ["inis", "ogretici", "kurtbeli"] or (o.bolge == "sessiz_vadi" and o.gun < 2):
 		return "normal"
 	var ag: Dictionary = TUR_AGIR[zorluk()]
 	var top := 0
@@ -721,7 +721,7 @@ func kare(dt: float, tt: float) -> void:
 		return
 	if not basladi:
 		basladi = true
-		if not o.bolge.begins_with("hapis_") and o.bolge != "ogretici" and o.bolge != "inis":
+		if not o.bolge.begins_with("hapis_") and not o.bolge in ["ogretici", "inis", "kurtbeli"]:
 			for i in 8:
 				dogur(true)
 		kamp_kur()
@@ -729,7 +729,7 @@ func kare(dt: float, tt: float) -> void:
 	var hedef := 2 + mini(4, zorluk()) + (1 if o.gun > 4 else 0) + (1 if nt > 0.5 else 0)
 	son_dogma -= dt
 	var zsay := liste.filter(func(u): return not u.has("insan")).size()
-	if zsay < hedef and son_dogma <= 0.0 and not o.bolge.begins_with("hapis_") and o.bolge != "ogretici" and o.bolge != "inis":
+	if zsay < hedef and son_dogma <= 0.0 and not o.bolge.begins_with("hapis_") and not o.bolge in ["ogretici", "inis", "kurtbeli"]:
 		dogur(false)
 		son_dogma = 1.5 if nt > 0.5 else 4.0
 		if _bizim_yaka(o.pz):
