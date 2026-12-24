@@ -31,6 +31,9 @@ func kur(oyun: Node3D) -> void:
 			k["bayrak"] = o.on_ek() + str(k.bayrak)
 
 
+var _sira_no := 0
+
+
 # ---------------- doğma ----------------
 func _bos(x: float, z: float) -> bool:
 	return o.bos_mu(x, z, 0.3) and not o.denizde(x, z)
@@ -38,6 +41,7 @@ func _bos(x: float, z: float) -> bool:
 
 ## Bölge zorluğu: hikâyede ilerledikçe zombiler ve haydutlar sertleşir
 const ZORLUK := {"korkuteli": 2, "panematikos": 3, "fabrika": 4, "burgaz": 5, "kurt_deresi": 5}
+## Haydutun seviyesi de bölge zorluğudur (vadi 1, Korkuteli 2, sonrası 3)
 ## tür: [can çarpanı, hız çarpanı, vuruş, tecrübe]
 const TUR := {"normal": [1.0, 1.0, 9.0, 10], "kosan": [0.7, 1.75, 7.0, 14], "zirhli": [2.4, 0.8, 13.0, 22], "zehir": [1.1, 0.95, 6.0, 16],
 	"surunen": [0.6, 0.62, 8.0, 12], "ciglik": [0.8, 1.15, 5.0, 20], "kiran": [3.4, 0.72, 20.0, 45]}
@@ -128,7 +132,7 @@ func kamp_kur() -> void:
 			yi += 1
 			if (olu.get(kmp.id, []) as Array).has(yi):
 				continue
-			var q := yarat_insan(float(y[0]), float(y[1]), int(y[2]) == 1, kmp.id, int(kmp.lv) + floori((zorluk() - 1) * 0.4))
+			var q := yarat_insan(float(y[0]), float(y[1]), int(y[2]) == 1 and not (o.bolge == "fabrika" and yi == 2), kmp.id, mini(zorluk(), 3))   # Fabrika deposunda tek tüfekli
 			q["evx"] = q.x
 			q["evz"] = q.z
 			q["yi"] = yi
@@ -190,7 +194,7 @@ func _kamp_yani(x: float, z: float) -> bool:
 		if (c[0] as Rect2).grow(18.0).has_point(Vector2(x, z)):
 			return true
 	for n in o.npc_yon.liste:
-		if Vector2(float(n.x) - x, float(n.z) - z).length() < 16.0:
+		if Vector2(float(n.x) - x, float(n.z) - z).length() < (5.0 if n.has("sehir") else 16.0):
 			return true
 	return false
 
@@ -740,12 +744,24 @@ func kare(dt: float, tt: float) -> void:
 		sense = minf(sense, 1.3)   # çalıda çömelmiş: dibine gelmeden göremez
 	if Oturum.gorunmez:
 		sense = 0.0
+	var dt0 := dt
+	var tt_yum := Time.get_ticks_msec() * 0.006
+	_sira_no += 1
+	var zi := 0
 	for q in liste.duplicate():
-		q.hit = maxf(0.0, q.hit - dt)
-		q.cd = maxf(0.0, q.cd - dt)
 		var dx: float = o.px - q.x
 		var dz: float = o.pz - q.z
 		var d := maxf(Vector2(dx, dz).length(), 0.001)
+		dt = dt0
+		zi += 1
+		if d > 24.0 and not q.has("insan"):   # ekrandan uzaktakiler dört karede bir, birikmiş süreyle
+			q["bdt"] = float(q.get("bdt", 0.0)) + dt0
+			if (_sira_no + zi) % 4 != 0:
+				continue
+			dt = q.bdt
+			q["bdt"] = 0.0
+		q.hit = maxf(0.0, q.hit - dt)
+		q.cd = maxf(0.0, q.cd - dt)
 		if d > 60.0 and not q.ch and not q.has("insan") and not q.has("kal"):
 			q.node.queue_free()
 			q.golge.queue_free()
@@ -759,7 +775,7 @@ func kare(dt: float, tt: float) -> void:
 				continue
 		if q.has("insan"):
 			pass
-		elif d < sense:
+		elif d < sense * (0.6 if q.has("kus") and not q.ch else 1.0):   # kuşatmadaki zombi avına bakar, seni geç fark eder
 			if not q.ch:
 				Ses.zombi_fark()
 			q.ch = true
@@ -777,6 +793,17 @@ func kare(dt: float, tt: float) -> void:
 			vz = r[1]
 			sp = r[2]
 			q.ch = q.ai == "hostile"
+		elif q.has("kop"):   # köprünün öbür başı: barikata dayanır, karşıya geçemez
+			var ox: float = q.kop.x - q.x
+			var oz: float = q.kop.y - q.z
+			var od := maxf(sqrt(ox * ox + oz * oz), 0.001)
+			if od > 0.25:
+				vx = ox / od
+				vz = oz / od
+				sp = q.spd * 1.25
+			else:
+				q.fx = lerpf(q.fx, dx / d, 0.2)
+				q.fz = lerpf(q.fz, dz / d, 0.2)
 		elif q.ch:
 			vx = dx / d
 			vz = dz / d
@@ -789,17 +816,36 @@ func kare(dt: float, tt: float) -> void:
 					vx = yl.x
 					vz = yl.y
 					q.side_t = 0.0
+		elif q.has("kus") and (q.snd == null or q.snd.t <= 0.0):   # yerini alır, enkazı yumruklar
+			var kx: float = q.kus.x - q.x
+			var kz: float = q.kus.y - q.z
+			var kd := maxf(sqrt(kx * kx + kz * kz), 0.001)
+			if kd > 0.35:
+				vx = kx / kd
+				vz = kz / kd
+				sp = q.spd * 0.8
+			else:
+				q.fx = lerpf(q.fx, 0.0, 0.2)
+				q.fz = lerpf(q.fz, -1.0, 0.2)
 		elif q.snd != null and q.snd.t > 0.0:
 			q.snd.t -= dt
 			var sx: float = q.snd.x - q.x
 			var sz: float = q.snd.z - q.z
 			var sd := maxf(Vector2(sx, sz).length(), 0.001)
 			if sd < 1.6:
+				if q.snd.has("alan"):   # çana gelen meydanda oyalanır
+					q["dur"] = randf_range(8.0, 22.0)
 				q.snd = null
 			else:
 				vx = sx / sd
 				vz = sz / sd
-				sp = q.spd * 0.85
+				if q.snd.has("alan"):   # binaların çevresinden dolaş
+					var ay: Vector2 = o.sehir_yon.can_yolu(q.x, q.z)
+					if ay != Vector2.ZERO:
+						vx = ay.x
+						vz = ay.y
+						q.side_t = 0.0
+				sp = q.spd * (1.35 if q.snd.has("alan") else 0.85)
 		else:
 			q.wt -= dt
 			if q.wt <= 0.0:
@@ -817,22 +863,23 @@ func kare(dt: float, tt: float) -> void:
 			sp = 0.0
 			q.cd = maxf(q.cd, 0.25)
 		# birbirini itme
-		for p in liste:
-			if p == q:
-				continue
-			var ex: float = q.x - p.x
-			var ez: float = q.z - p.z
-			var e := ex * ex + ez * ez
-			if e < 0.36 and e > 0.0:
-				vx += ex * 0.9
-				vz += ez * 0.9
-		if q.side_t > 0.0 and q.ch:
+		if d < 24.0:
+			for p in liste:
+				var ex: float = q.x - p.x
+				if ex > 0.6 or ex < -0.6:
+					continue
+				var ez: float = q.z - p.z
+				var e := ex * ex + ez * ez
+				if e < 0.36 and e > 0.0:
+					vx += ex * 0.9
+					vz += ez * 0.9
+		if q.side_t > 0.0 and q.ch and not q.has("kop"):
 			q.side_t -= dt
 			vx = cos(q.side_a)
 			vz = sin(q.side_a)
 		if q.ch and not sersem and q.get("tur", "") == "ciglik":
 			_ciglik(q, dt, d)
-		if q.get("tur", "") == "kiran" and not sersem:
+		if q.get("tur", "") == "kiran" and not sersem and not q.has("kop"):
 			_kiran(q, dt, d)
 		if (q.hit > 0.0 and q.get("tur", "") != "kiran") or d < 0.6 or q.get("dur", 0.0) > 0.0:
 			sp = 0.0
@@ -913,6 +960,10 @@ func kare(dt: float, tt: float) -> void:
 				k.atk_z = 0.0
 		k.flash_ayarla(0.7 if q.hit > 0.0 else 0.0)
 		k.lunge = clampf((q.cd - (0.85 if q.has("insan") else 0.85)) / 0.25, 0.0, 1.0) if q.cd > 0.85 else 0.0
+		if q.has("kop"):
+			k.kol_yuk = move_toward(k.kol_yuk, 0.0 if q.mv > 0.0 else 0.25 + 0.3 * sin(tt_yum + q.x * 5.0), dt * 6.0)
+		if q.has("kus"):
+			k.kol_yuk = move_toward(k.kol_yuk, 0.0 if q.ch or q.mv > 0.0 else 0.55 + 0.45 * sin(tt_yum + q.x * 3.0), dt * 6.0)
 		if k.lunge > 0.0 and not q.has("insan"):
 			k.position += Vector3(q.fx, 0, q.fz).normalized() * 0.22 * k.lunge
 		k.poz()
@@ -922,6 +973,7 @@ func kare(dt: float, tt: float) -> void:
 			var sv2 := sin(clampf(q.hit / 0.2, 0.0, 1.0) * PI)
 			k.transform = Transform3D(Basis(Vector3(-q.fz, 0, q.fx).normalized(), 0.34 * sv2) * k.transform.basis, k.transform.origin + Vector3(-q.fx, 0, -q.fz) * 0.06 * sv2)
 		q.golge.position = Vector3(q.x, 0, q.z)
+	dt = dt0
 	# eski yağmaları temizle
 	for p in o.toplananlar.duplicate():
 		if p.has("omur"):

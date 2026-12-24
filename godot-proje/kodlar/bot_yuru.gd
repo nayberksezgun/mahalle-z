@@ -18,6 +18,7 @@ func kur(oyun: Node3D) -> void:
 	hayat = "--hayat" in OS.get_cmdline_user_args()
 	if "--zor" in OS.get_cmdline_user_args():
 		Oturum.ayar.zor = true
+	savas = "--savas" in OS.get_cmdline_user_args()
 	zincir = "--zincir" in OS.get_cmdline_user_args()
 	kopru_dahil = not "--kisa" in OS.get_cmdline_user_args()
 	_oyna.call_deferred()
@@ -39,20 +40,163 @@ func _kare(n := 1) -> void:
 		if not is_instance_valid(o):
 			return
 		_olcum()
-		o.can = o.can_max()
+		if not savas:
+			o.can = o.can_max()
 		if hayat:
 			_ye_ic()
 		else:
 			o.aclik = maxf(o.aclik, 60.0)
 			o.su = maxf(o.su, 60.0)
-		o.enerji = maxf(o.enerji, 50.0)
+		if not savas:
+			o.enerji = maxf(o.enerji, 50.0)
 		if o.npc_yon != null and o.npc_yon.dlg.kutu.visible:
 			_dugme_bas()
 		if get_tree().paused:
 			continue
+		if savas:
+			await _dovus()
+			if not is_instance_valid(o):
+				return
+			continue
 		for q in o.zombi_yon.liste.duplicate():
 			if Vector2(q.x - o.px, q.z - o.pz).length() < (7.0 if q.has("insan") else 3.0):
 				o.zombi_yon.hasar_ver(q, 999.0)
+
+
+## --savas: hilesiz dövüş. En iyi yakın silahıyla vurur, canı azalınca bandaj sarar; bandaj yoksa "ölüm" sayılıp canı dolar.
+var savas := false
+var _sv := {"vurus": 0.0, "bandaj": 0, "ölüm": 0, "öldürme": 0, "sn": 0.0, "kırılan": 0}
+var _sv_can := 100.0
+var _sv_adim := ""
+
+
+## O bölgeye gelen sıradan oyuncunun takımı: [silahlar, {parça: seviye}]
+const TAKIM := {
+	"sessiz_vadi": [[], {}],
+	"korkuteli": [["demirBalta"], {"govde": 2, "kask": 1, "eldiven": 1, "pantolon": 1, "bot": 1}],
+	"panematikos": [["demirBalta"], {"govde": 2, "kask": 1, "eldiven": 2, "pantolon": 2, "bot": 1}],
+	"fabrika": [["tirpan", "demirBalta"], {"govde": 2, "kask": 2, "eldiven": 2, "pantolon": 2, "bot": 2}],
+	"hapishane": [["yanginBalta"], {"govde": 2, "kask": 2, "eldiven": 2, "pantolon": 2, "bot": 2}],
+}
+
+
+func _takim_ver() -> void:
+	if not savas or not TAKIM.has(o.bolge):
+		return
+	for id in TAKIM[o.bolge][0]:
+		o.aletler = o.aletler.filter(func(t): return t.id != id)
+		o.aletler.append({"id": id, "dur": float(o.ALETLER[id].max)})
+	for k in TAKIM[o.bolge][1]:
+		o.hava_yon.gear()[k] = {"l": TAKIM[o.bolge][1][k], "d": 45.0}
+
+
+func _can_bak() -> void:
+	var k: float = _sv_can - o.can
+	if k > 1.5:
+		_sv.vurus += k
+	if o.can < 45.0:   # en ağır darbe (Kıran, Gerçekçi) 33: gerçekten ölmesin
+		while _var("bandaj") < 1 and _var("kumas") >= 2:   # bezden bandaj
+			o._al("kumas")
+			o._al("kumas")
+			o.envanter["bandaj"] = _var("bandaj") + 1
+		if _var("ilkYardim") > 0 or _var("bandaj") > 0:
+			var id := "bandaj" if _var("bandaj") > 0 else "ilkYardim"
+			o._al(id)
+			o.can = minf(o.can_max(), o.can + (60.0 if id == "ilkYardim" else 35.0))
+			_sv.bandaj += 1
+		else:
+			_sv["ölüm"] += 1
+			_yaz("ÖLÜRDÜ: %s, yakında %d düşman" % [_sv_adim, o.zombi_yon.liste.filter(func(q): return Vector2(q.x - o.px, q.z - o.pz).length() < 6.0).size()])
+			o.can = o.can_max()
+	_sv_can = o.can
+
+
+func _silah_sec() -> void:
+	var en := 0
+	var bd := -1.0
+	for i in o.aletler.size():
+		var T: Dictionary = o.ALETLER[o.aletler[i].id]
+		if T.has("rng") or T.has("gun") or T.has("rod") or o.aletler[i].id == "mizrak":
+			continue
+		var g: float = float(T.dmg) / float(T.get("cd", 0.5))
+		if g > bd:
+			bd = g
+			en = i
+	o.alet_i = en
+
+
+func _dovus() -> void:
+	_can_bak()
+	var t := 0.0
+	var h_t := 0.0
+	var bas := Vector2(o.px, o.pz)   # dövüş bitince yola kaldığı yerden
+	var once_h = null
+	var yol_l: Array = []
+	while t < 60.0:
+		var h = null
+		var hd := 99.0
+		for q in o.zombi_yon.liste:
+			if q.get("ai", "") == "dost" or q.get("uyku", false):
+				continue
+			var d := Vector2(q.x - o.px, q.z - o.pz).length()
+			if d < (9.0 if q.has("insan") else 4.5) and d < hd and (q.ch or q.has("insan") or d < 2.5):
+				hd = d
+				h = q
+		if h == null:
+			o.joy_dx = 0.0
+			o.joy_dy = 0.0
+			if t > 0.0:
+				o.px = bas.x
+				o.pz = bas.y
+			break
+		if t == 0.0:
+			_silah_sec()
+		if h != once_h:
+			once_h = h
+			h_t = 0.0
+			yol_l = []
+		h_t += 1.0 / 30.0
+		if h_t > 18.0:   # siperdeki düşmana ulaşamadı: sayıp geç
+			_sv["ulaşılmaz"] = int(_sv.get("ulaşılmaz", 0)) + 1
+			o.zombi_yon.hasar_ver(h, 999.0)
+			continue
+		var y := Vector2(h.x - o.px, h.z - o.pz).normalized()
+		o.fx = y.x
+		o.fz = y.y
+		var git := Vector2.ZERO
+		if h.has("insan") and hd > 1.15:
+			if int(h_t * 30.0) % 20 == 1:
+				yol_l = o.inis_yon._yol_bul(Vector2(o.px, o.pz), Vector2(h.x, h.z))
+			while not yol_l.is_empty() and yol_l[0].distance_to(Vector2(o.px, o.pz)) < 0.4:
+				yol_l.pop_front()
+			git = (yol_l[0] - Vector2(o.px, o.pz)).normalized() if not yol_l.is_empty() else y
+		o.joy_dx = git.x
+		o.joy_dy = git.y
+		if hd < 1.5 and o.bekleme <= 0.0 and o.enerji > 8.0:
+			var n0: int = o.oldurulen
+			var a0: int = o.aletler.size()
+			o.vur()
+			if o.aletler.size() < a0:
+				_sv["kırılan"] += 1
+				_silah_sec()
+			if o.oldurulen > n0:
+				_sv["öldürme"] += o.oldurulen - n0
+		await get_tree().process_frame
+		sure += 1.0 / 30.0
+		t += 1.0 / 30.0
+		_sv.sn += 1.0 / 30.0
+		if not is_instance_valid(o) or not o.is_inside_tree():
+			return
+		if o.npc_yon.dlg.kutu.visible:
+			_dugme_bas()
+		_can_bak()
+
+
+func _sv_rapor(ad: String) -> void:
+	if savas:
+		print("SAVAS [%s] %s sv=%d vuruş=%d bandaj=%d ölüm=%d öldürme=%d dövüş_sn=%d kırılan=%d can_kaybı/öldürme=%.1f ulaşılmaz=%d" % [o.bolge, ad, o.lvl, _sv.vurus, _sv.bandaj, _sv["ölüm"], _sv["öldürme"], _sv.sn, _sv["kırılan"], _sv.vurus / maxf(1.0, _sv["öldürme"]), int(_sv.get("ulaşılmaz", 0))])
+		for k in _sv:
+			_sv[k] = 0
 
 
 func _dugme_bas() -> void:
@@ -100,7 +244,9 @@ func _ag_yama(x: float, z: float) -> void:
 		for j in range(maxi(0, c.y - 8), mini(o.R2 * 2, c.y + 9)):
 			ag.set_point_solid(Vector2i(i, j), false)
 	_ag_tara(maxi(0, c.x - 8), maxi(0, c.y - 8), mini(o.R2 * 2, c.x + 9), mini(o.R2 * 2, c.y + 9))
-	_engel0 = o.engel.duplicate()
+	for i in range(maxi(0, c.x / 2 - 3), mini(o.R2, c.x / 2 + 4)):   # yalnız yamanan yer: başka yerde ağaç bitmişse ağ baştan kurulsun
+		for j in range(maxi(0, c.y / 2 - 3), mini(o.R2, c.y / 2 + 4)):
+			_engel0[j * o.R2 + i] = o.engel[j * o.R2 + i]
 
 
 func _su(x: float, z: float) -> bool:
@@ -185,7 +331,10 @@ func _git(x: float, z: float, r: float, ad: String, sessiz := false) -> bool:
 			dur = 0.0
 			if son.distance_to(Vector2(o.px, o.pz)) < 0.25 and not get_tree().paused:
 				_dur()
+				if _engel0 != o.engel:   # yürürken yolda ağaç bitti: yolu baştan bul
+					return await _git(x, z, r, ad, sessiz)
 				_sorun("takıldı: %s yolunda (engel içinde: %s)" % [ad, not o.bos_mu(o.px, o.pz, 0.26)])
+				_yaz("  hedef (%.2f,%.2f) i=%d/%d joy=(%.2f,%.2f) mv=%.2f uretim=%s el=%s insa=%s akin=%s enerji=%.0f bos=%s" % [p.x, p.y, i, yol.size(), o.joy_dx, o.joy_dy, o.mv, o.uretim_yon.aktif(), o.el_is.aktif(), o.insa_yon.is_yon.aktif(), o.nehir_yon.akin, o.enerji, [[0.1, 0], [-0.1, 0], [0, 0.1], [0, -0.1]].map(func(k): return o.bos_mu(o.px + k[0], o.pz + k[1], o.YARICAP))])
 				return false
 			son = Vector2(o.px, o.pz)
 		if gecen > sinir:
@@ -321,6 +470,9 @@ func _kasa(k := "") -> bool:
 		if not secildi and await _git(best.x + d[0], best.z + d[1], 0.35, "", true):
 			secildi = o.en_yakin_etkilesim() == best
 	if not secildi:
+		if k != "":
+			best.erase("_yok")   # dövüş yerinden oynattıysa yeniden dene
+			_yaz("  %s seçilemedi, seçili: %s" % [best.name, str(o.en_yakin_etkilesim()).left(120)])
 		return true
 	if await _bas(func(y): return y == best, str(best.name)):
 		if not best.full:
@@ -383,6 +535,9 @@ func _topla(k: String, n: int, gunluk := 6) -> bool:
 			return false
 		if o.gun - g0 > gunluk:
 			_sorun("%s %d günde bulunamadı: %d/%d" % [ESYA(k), gunluk, _var(k), n])
+			for l in o.yagma_yon.liste:
+				if l.cont0.has(k) or (l.cont is Dictionary and l.cont.has(k)):
+					_yaz("  kaynak %s (%.1f,%.1f) dolu=%s içi=%s yer=%d" % [l.name, l.x, l.z, l.full, l.cont, o.canta_yer(k)])
 			return false
 		var oldu := false
 		if o.toplananlar.any(func(p): return p.alive and p.kind == k and not p.has("_yok") and Vector2(p.x - o.px, p.z - o.pz).length() < 40.0):
@@ -483,6 +638,7 @@ var oldur := 0
 func _oyna() -> void:
 	gun0 = o.gun
 	await _kare(20)
+	_takim_ver()
 	match o.bolge:
 		"inis":
 			await _inis()
@@ -494,7 +650,10 @@ func _oyna() -> void:
 			return
 		_:
 			await _bolge()
+	if is_instance_valid(o) and o.is_inside_tree() and o.bolge == "sessiz_vadi" and o._bayrak.has("rec1"):   # şehrin görevleri
+		await _bolge()
 	if is_instance_valid(o) and o.is_inside_tree():
+		_sv_rapor("kalan")
 		_yaz("OZET [%s] sorun=%d ana=%s" % [o.bolge, sorun, o.ana_gorev().get("t", "-")])
 		if zincir and o.bolge != "inis":
 			await _yola()
@@ -506,6 +665,8 @@ func _oyna() -> void:
 func _yola() -> void:
 	var a = o.arac_yon
 	var s: String = a.siradaki()
+	if s == "hapishane" and int(o.gorev.get("hapishane:kemal.7", 0)) >= 2:   # adaya geçiş ayrı sınanıyor
+		s = ""
 	if s == "" or s == o.bolge:   # hikâye bitti: yarım yan görevi olan bölgeye dön
 		s = ""
 		for b in ["korkuteli", "panematikos", "fabrika"]:
@@ -601,7 +762,36 @@ func _vadi() -> void:
 	await _kur("home")
 	if not await _bekle_bayrak("ms", 5, 60.0):
 		_sorun("baraka kuruldu ama Murat yatmadı")
+	for i in 40:
+		await _kare(6)
+		if o.ic and not get_tree().paused:
+			break
+	if not o.ic:
+		_sorun("baraka kuruldu ama içeri girilmedi")
+	await _kare(20)
+	if o._gece() > 0.3:
+		_sorun("barakada sabah olmadı")
+	if o.pusu_yon.mk == null or not o.pusu_yon.mk.visible or o.pusu_yon.mk.otur < 0.5:
+		_sorun("sabah oldu, Murat uyanmadı")
+	o.insa_yon.cik()
+	await _kare(10)
 	_yaz("baraka tamam, görev: " + str(o.ana_gorev().t))
+	await _git(o.kamp_yon.elif_x, o.kamp_yon.elif_z + 6.0, 3.0, "Elif", true)
+	for i in 120:
+		if o.kamp_yon.ks >= 2:
+			break
+		var hz = null
+		for z in o.kamp_yon.kus:
+			if z in o.zombi_yon.liste and (hz == null or Vector2(z.x - o.px, z.z - o.pz).length() < Vector2(hz.x - o.px, hz.z - o.pz).length()):
+				hz = z
+		if hz != null:
+			await _git(hz.x, hz.z, 1.6, "Elif'i saran zombi", true)
+			if Vector2(hz.x - o.px, hz.z - o.pz).length() < 3.0:
+				hz.ch = true
+		await _kare(15)
+	if o.kamp_yon.ks < 2:
+		_sorun("Elif kuşatması bitmedi: kalan %d" % o.kamp_yon.kalan())
+	_sv_rapor("Elif kuşatması")
 	await _git(o.kamp_yon.elif_x, o.kamp_yon.elif_z, 2.6, "Elif")
 	if not await _bekle_bayrak("elf", 2, 20.0):
 		_sorun("Elif bulunamadı")
@@ -614,7 +804,7 @@ func _vadi() -> void:
 	await _konus("cemal")
 	await _konus("murat")
 	_yaz("kamp bitti, görev: " + str(o.ana_gorev().t))
-	await _konus("u3")
+	await _zincir_kg()
 	for id in ["u4", "u1", "u0", "u2"]:
 		await _yan(id)
 	if kopru_dahil:
@@ -634,6 +824,7 @@ func _yan(id: String) -> void:
 
 
 func _gorev(n: Dictionary, q: Dictionary) -> bool:
+	_sv_adim = str(q.n)
 	await _konus(n.id)
 	if str(q.t) != "rec" and int(o.gorev.get(q.qid, 0)) != 1:
 		_sorun("%s · %s alınamadı" % [n.ad, q.n])
@@ -674,6 +865,7 @@ func _gorev(n: Dictionary, q: Dictionary) -> bool:
 	await _kare(60)
 	if int(o.gorev.get(q.qid, 0)) == 2:
 		_yaz("görev tamam: %s · %s" % [n.ad, q.n])
+		_sv_rapor(str(q.n))
 		return true
 	_sorun("bitmedi: %s · %s" % [n.ad, q.n])
 	return false
@@ -711,8 +903,147 @@ func _kur(k: String) -> bool:
 		await _kare()
 		if o.insa_yon.say(k) > once:
 			return true
+		if i % 60 == 59 and o.zombi_yon.liste.any(func(z): return not z.has("insan") and Vector2(z.x - o.px, z.z - o.pz).length() < 3.0):   # inşaatı bölen zombi
+			for z in o.zombi_yon.liste:
+				z.erase("_yok")
+			await _zombi_avi()
+			await _git(o.insa_yon.insaat.get("x", o.px), o.insa_yon.insaat.get("z", o.pz), 2.5, "inşaat", true)
 	_sorun("%s inşaatı bitmedi" % o.insa_yon.YAPILAR[k][0])
 	return false
+
+
+## Cemal'in emaneti, köprüdeki üçler, dürbün, Hatice, Remzi (kopru_gor.gd)
+func _zincir_kg() -> void:
+	var K = o.kg_yon
+	for i in 90:
+		var s := int(o._bayrak.get("kg", 0))
+		if s >= 10 or o._bayrak.has("brgInfo"):
+			break
+		_sv_adim = "köprü zinciri %d" % s
+		if s != int(_sv.get("_kg", -1)):
+			_sv["_kg"] = s
+			_sv["_kgi"] = i
+			_yaz("köprü zinciri %d: %s" % [s, str(o.ana_gorev().t)])
+		elif i - int(_sv["_kgi"]) > 25:
+			_sorun("köprü zinciri %d adımında takıldı: %s" % [s, str(o.ana_gorev())])
+			return
+		match s:
+			0, 2, 4: await _konus("cemal")
+			6: await _konus("hatice")
+			7, 9: await _konus("u3")
+			1:
+				var h: Vector2 = K.EMANET_YER
+				await _git(h.x, h.y, 2.5, "emanet", true)
+				await _kare(20)
+				if not K._hdf.is_empty():
+					K._hdf.ch = true
+					await _git(K._hdf.x, K._hdf.z, 1.6, "emanetçi", true)
+				for p in o.toplananlar:
+					if p.alive and p.has("emanet"):
+						await _yerden(p.kind)
+			3:
+				var m: Vector2 = o.nehir_yon.nokta(-10.5)
+				await _git(m.x, m.y, 2.0, "köprü başı", true)
+				for q in K._uc:
+					if q in o.zombi_yon.liste:
+						q.ch = true
+						await _git(q.x, q.z, 1.6, "üçler", true)
+				await _kare(30)
+			5:
+				var n: Vector2 = o.nehir_yon.nokta(-6.0)
+				await _git(n.x, n.y, 1.4, "dürbün yeri")
+				if not await _bas(func(y): return y.has("ix") and y.ix.id == "kopru", "dürbün"):
+					return
+				await _kare(20)
+			8: await _uzaktan_vur()
+	if not o._bayrak.has("brgInfo"):
+		_sorun("köprü zinciri bitmedi: " + str(o.ana_gorev()))
+	for id in ["hatice", "cemal"]:
+		await _konus(id)
+
+
+## Karşı barikattaki zombileri bu yandan gerçek silahla vurur
+func _uzaktan_vur() -> void:
+	var N = o.nehir_yon
+	var y: Vector2 = N.nokta(-(N.bosluk() + 1.3))
+	await _git(y.x, y.y, 1.0, "köprü ağzı", true)
+	for t in 240:
+		var hz = null
+		for q in o.zombi_yon.liste:
+			if q.has("kop") and (hz == null or Vector2(q.x - o.px, q.z - o.pz).length() < Vector2(hz.x - o.px, hz.z - o.pz).length()):
+				hz = q
+		if hz == null or Vector2(hz.x - o.px, hz.z - o.pz).length() > 9.0:
+			await _kare(10)
+			if hz == null and t > 12:
+				return
+			continue
+		var en := -1
+		for i in o.aletler.size():
+			var id: String = o.aletler[i].id
+			var T: Dictionary = o.ALETLER[id]
+			if (id == "tabanca" and (o.mag > 0 or _var("mermi") > 0 or _var("sarjor") > 0)) or (T.has("zip") and _var("zipkin") > 0) or (id == "sapan" and _var("tas") > 0):
+				en = i
+		if en < 0:
+			_sv["cephane"] = int(_sv.get("cephane", 0)) + 1
+			o.envanter["tas"] = _var("tas") + 10
+			if not o._alet_var("sapan"):
+				o.aletler.append({"id": "sapan", "dur": 60.0})
+			continue
+		o.alet_i = en
+		o.fx = (hz.x - o.px) / 1.0
+		o.fz = (hz.z - o.pz) / 1.0
+		var l := Vector2(o.fx, o.fz).length()
+		o.fx /= l
+		o.fz /= l
+		if o.bekleme <= 0.0:
+			o.vur()
+		await _kare(4)
+
+
+func _nobet_tut() -> void:
+	var K = o.kg_yon
+	var n: int = K._nobet()
+	_sv_adim = "köprü nöbeti %d" % n
+	if n < 0:
+		await _kare(20)
+		return
+	_yaz("nöbet %d: %s" % [n + 1, str(o.ana_gorev().t)])
+	var g0: int = o.gun
+	var h: Vector2 = K.nobet_hedef()
+	match n:
+		0, 4: await _uzaktan_vur()
+		1:
+			for i in 3:
+				await _kare(10)
+				for p in o.toplananlar:
+					if p.alive and p.has("kn"):
+						await _git(p.x, p.z, 0.9, "kalas bağı")
+						for j in 5:
+							if p.alive:
+								o.etkilesim()
+								await _kare(5)
+						break
+		2:
+			o.envanter["konserve"] = maxi(2, _var("konserve"))
+			o.envanter["su"] = maxi(1, _var("su"))
+			await _kare(30)
+			await _konus("u3")
+		3:
+			await _git(h.x, h.y, 1.5, "köprü başı", true)
+			for i in 200:
+				if K._nobet() != 3:
+					break
+				await _kare(15)
+	await _kare(40)
+	if K._nobet() == n and o.nehir_yon.yapiliyor():
+		_sv["nobet_tekrar"] = int(_sv.get("nobet_tekrar", 0)) + 1
+		if int(_sv["nobet_tekrar"]) > 12:
+			_sorun("nöbet %d bitmiyor: %s" % [n + 1, str(o.ana_gorev())])
+			o.tod = 0.9999
+	else:
+		_sv["nobet_tekrar"] = 0
+		_yaz("nöbet %d bitti (gün %d→%d)" % [n + 1, g0, o.gun])
+		_sv_rapor("köprü nöbeti %d" % (n + 1))
 
 
 func _kopru() -> void:
@@ -721,8 +1052,7 @@ func _kopru() -> void:
 	var m0 := sure
 	while not o._bayrak.has("brg") and o.gun - g0 < 60:
 		if nh.yapiliyor():
-			o.tod = 0.9999
-			await _kare(40)
+			await _nobet_tut()
 			continue
 		if o.lvl < 5 or not o.insa_yon.masa_yakin():
 			if o.insa_yon.say("bench") == 0:
@@ -816,10 +1146,20 @@ func _sehir() -> void:
 	o.radyo_cal(true)
 	await _kare(30 * 16)
 	_yaz("radyo dinlendi, görev: " + str(o.ana_gorev().t))
-	await _git(30.5, 13.5, 1.2, "telsiz odası")
-	await _bas(func(y): return y.get("name") == "Belediye Telsiz Odası", "telsiz odası")
-	o.yagma_yon.hepsini_al()
-	o.yagma_yon.kapat()
+	await _git(40.5, 10.9, 0.8, "belediye")
+	if await _bas(func(y): return y.has("bina"), "belediye kapısı"):
+		await _kare(20)
+		for l in o.yagma_yon.liste.duplicate():
+			if l.get("ic", false) and l.full and l.cont is Dictionary and l.cont.has("atlasKayit"):
+				o.px = l.x
+				o.pz = l.z + 0.5
+				await _kare(5)
+				await _bas(func(y): return y.get("name") == "Belediye Telsiz Odası", "telsiz odası")
+				o.yagma_yon.hepsini_al()
+				o.yagma_yon.kapat()
+				await _kare(4)
+		o.bina_yon.cik()
+		await _kare(10)
 	await _kare(200)
 	if not o._bayrak.has("rec1"):
 		_sorun("Atlas kaydı alınamadı")
@@ -944,6 +1284,10 @@ func _hapis() -> void:
 					if _g(2) == 0:
 						await _konus("kemal")
 					if not o._bayrak.has("pwr"):
+						if _var("yakit") == 0:   # ilaç çantası baştan vardı: mutfağa hiç uğramadı
+							await _ix("kapi_k")
+							await _kare(300)
+							return
 						await _ix("jen")
 					await _konus("kemal")
 				elif _g(3) < 2:
@@ -993,6 +1337,7 @@ func _hapis() -> void:
 					for n in o.npc_yon.liste:
 						await _gorev(n, n.gorlar[7])
 				else:
+					_sv_rapor("hapishane")
 					_yaz("OZET hapishane sorun=%d saat=%s mektup=%d" % [sorun, o.gorev.get("hapis_b:halil", 0), _var("mektup")])
 					if zincir:
 						await _yola()

@@ -35,7 +35,7 @@ func kur(oyun: Node3D) -> void:
 				var z := randf_range(10.0, o.R2 / 2.0 - 10.0)
 				if Vector2(x - o.px, z - o.pz).length() < 14.0:
 					continue
-				if o.bos_mu(x, z, 0.5) and not o.denizde(x, z):
+				if o.bos_mu(x, z, 0.5) and not _su(x, z):
 					_yarat(sp, x, z)
 					break
 
@@ -59,6 +59,14 @@ func _yarat(sp: String, x: float, z: float) -> void:
 		"nd": nd, "golge": g})
 
 
+## Su ve kıyısı: hayvan suya yarım metreden fazla yaklaşmaz
+func _su(x: float, z: float) -> bool:
+	for d in [Vector2.ZERO, Vector2(0.5, 0), Vector2(-0.5, 0), Vector2(0, 0.5), Vector2(0, -0.5)]:
+		if o.suda_mi(x + d.x, z + d.y):
+			return true
+	return false
+
+
 func _git(a: Dictionary, tx: float, tz: float, sp: float, dt: float) -> void:
 	var dx := tx - float(a.x)
 	var dz := tz - float(a.z)
@@ -69,12 +77,12 @@ func _git(a: Dictionary, tx: float, tz: float, sp: float, dt: float) -> void:
 	var st := minf(d, sp * dt)
 	var nx: float = a.x + dx / d * st
 	var nz: float = a.z + dz / d * st
-	if o.bos_mu(nx, nz, 0.3) and not o.denizde(nx, nz):
+	if o.bos_mu(nx, nz, 0.3) and not _su(nx, nz):
 		a.x = nx
 		a.z = nz
-	elif o.bos_mu(nx, a.z, 0.3) and not o.denizde(nx, a.z):
+	elif o.bos_mu(nx, a.z, 0.3) and not _su(nx, a.z):
 		a.x = nx
-	elif o.bos_mu(a.x, nz, 0.3) and not o.denizde(a.x, nz):
+	elif o.bos_mu(a.x, nz, 0.3) and not _su(a.x, nz):
 		a.z = nz
 	a.fx = dx / d
 	a.fz = dz / d
@@ -182,7 +190,7 @@ func vur(T: Dictionary, dmg: float, rch: float) -> bool:
 		a.hit = 0.2
 		a.ag = true
 		var k := 0.45 / maxf(d, 0.05)
-		if o.bos_mu(a.x + dx * k, a.z + dz * k, 0.3):
+		if o.bos_mu(a.x + dx * k, a.z + dz * k, 0.3) and not _su(a.x + dx * k, a.z + dz * k):
 			a.x += dx * k
 			a.z += dz * k
 		if a.hp <= 0.0:

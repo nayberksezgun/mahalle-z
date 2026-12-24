@@ -1,0 +1,3 @@
+# kayit.sh klasor WxH ; ADIM=15 seyrek
+cd /home/claude/mahalle-z/godot-proje; cp /tmp/bot2.gd kodlar/_tmp_s.gd; cp /tmp/stub.gd kodlar/_tmp_stub.gd; sed -E 's/\bSes\.(cal|zombi_ses)\(/get_tree().root.get_meta("sk").\1(/g' kodlar/sualti.gd > kodlar/_tmp_su.gd; rm -rf $1; mkdir -p $1
+KAYIT=$1 HOME=/tmp/thome timeout ${TO:-1500} xvfb-run -a -s "-screen 0 1000x1700x24" /home/claude/godotbin/Godot_v4.8-stable_linux.x86_64 --path . --resolution $2 --rendering-driver opengl3 --fixed-fps 30 -s res://kodlar/_tmp_s.gd 2>&1 | grep "SCRIPT\|Parse\|^#" -A3 | grep -v "^--\|GDScript back\|leaked" | head -${SAT:-30}; rm -f kodlar/_tmp_*

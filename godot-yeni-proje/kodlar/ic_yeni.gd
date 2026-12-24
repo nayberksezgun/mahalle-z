@@ -29,15 +29,17 @@ static func tur_bul(q: Dictionary) -> String:
 			if nm == "Berber": return "berber"
 			if nm == "Kasap": return "kasap"
 			if nm.contains("Eczane"): return "eczane"
-			for k in ["Cafe", "Restoran", "Çay Bah", "Yani", "Köşe", "Kardeş", "Çardak", "Akasya", "Yasemin", "Sahil", "Ergün"]:
+			for k in ["Cafe", "Restoran", "Çay Bah", "Yani", "Köşe", "Kardeş", "Çardak", "Akasya", "Yasemin", "Sahil", "Ergün", "Kahve"]:
 				if nm.contains(k): return "lokanta"
 			return "bakkal"
 		"ofis":
 			if nm == "Karakol": return "karakol"
+			if nm.contains("Hastane"): return "hastane"
+			if nm == "Eski Belediye": return "belediye"
 			if nm.contains("Okul") or nm.contains("okul"): return "okul"
 			return "ofis"
 		"depo":
-			if nm.begins_with("Dolmuş"): return "durak"
+			if nm.begins_with("Dolmuş") or nm == "Otogar": return "durak"
 			if nm.begins_with("Balık"): return "balikci"
 	return "depo"
 
@@ -62,6 +64,8 @@ func hazirla(q: Dictionary, bolge: String) -> void:
 		"ofis": _ofis()
 		"okul": _okul()
 		"karakol": _karakol()
+		"hastane": _hastane()
+		"belediye": _belediye()
 		_: _depo()
 	if ayna:
 		for e in esya:
@@ -152,6 +156,8 @@ func _tema() -> void:
 		"berber": tema = {"d": 12, "r1": Color("#c9c3b0"), "r2": [Color("#6f97a6"), Color("#a56a5c"), Color("#7e9c86")][rng.randi() % 3], "z": [2, Color("#a9a69b"), Color("#5a5c5d")]}
 		"ofis": tema = {"d": 13, "r1": [Color("#b4b3a6"), Color("#b9ad94"), Color("#a2acae")][rng.randi() % 3], "r2": [Color("#5f7484"), Color("#7a6248"), Color("#5f7566")][rng.randi() % 3], "z": [[3, Color("#4c5868"), Color("#424d5b")], [3, Color("#5b5148"), Color("#4f463e")], [5, Color("#8f8c80"), Color("#767a76")]][rng.randi() % 3]}
 		"karakol": tema = {"d": 13, "r1": Color("#b9bdb8"), "r2": Color("#3f5a7a"), "z": [2, Color("#8d8b82"), Color("#6f6e68")]}
+		"belediye": tema = {"d": 11, "r1": Color("#b9ad8c"), "r2": Color("#6a4a30"), "z": [1, Color("#7f5a3a"), Color("#6a4a2f")]}
+		"hastane": tema = {"d": 12, "r1": Color("#cdd2cc"), "r2": Color("#7fa39c"), "z": [2, Color("#bcc0b8"), Color("#9fa9a6")]}
 		"okul": tema = {"d": 13, "r1": Color("#c6c0a4"), "r2": Color("#6b8a84"), "z": [1, Color("#94683f"), Color("#7c5533")]}
 		"durak": tema = {"d": 13, "r1": Color("#b9b6a6"), "r2": Color("#a8752f"), "z": [2, Color("#8d8b82"), Color("#77766f")]}
 		"balikci": tema = {"d": 13, "r1": Color("#a9b4b0"), "r2": Color("#3f6276"), "z": [4, Color("#77756d"), Color("#64635c")]}
@@ -306,6 +312,58 @@ func _ofis() -> void:
 		_e("sebil", "a", W - 2.3, 0, W - 1.9, 0.4)
 
 
+## Eski belediye: arkada telsiz masası, solda evrak dolapları, girişte danışma
+func _belediye() -> void:
+	_e("telsiz", "a", W / 2.0 - 1.1, 0, W / 2.0 + 1.1, 0.8); _g(W / 2.0, 1.1)
+	for k in 3:
+		_e("dosya", "s", 0, 0.4 + k * 0.9, 0.6, 1.2 + k * 0.9, k); _g(0.9, 0.8 + k * 0.9)
+	_e("masao", "a", W - 3.0, 3.4, W - 1.2, 4.2); _g(W - 2.1, 4.5)
+	_e("otomat", "r", W - 0.8, 1.2, W, 2.2); _g(W - 1.05, 1.7)
+	_e("ecza", "r", W - 0.25, 5.2, W, 5.7); _g(W - 0.5, 5.45)
+	_e("bank", "s", 0, D - 2.6, 0.6, D - 0.9)
+	_e("bitki", "a", W - 0.8, 0.1, W - 0.3, 0.6)
+	_e("pano", "s", 0, 3.6, 0.08, 5.2, null, false)
+
+
+## Telsiz masası: çelik kutu telsiz, kadranlar, mikrofon, kulaklık, makaralı teyp, harita
+func _c_telsiz(w: float, d: float, _x) -> void:
+	var a := Color("#6a5138")
+	K.b(0, 0.7, 0, w, 0.76, d, a.lightened(0.1))
+	for q in [0.03, w - 0.13]:
+		K.b(q, 0, 0.05, q + 0.1, 0.7, d - 0.05, a)
+	K.b(0.13, 0.3, 0.05, w - 0.13, 0.7, 0.09, a.darkened(0.12))
+	var g := Color("#4a5648")
+	K.b(0.35, 0.76, 0.08, 1.25, 1.3, 0.45, g)
+	K.b(0.38, 0.79, 0.45, 1.22, 1.27, 0.47, g.lightened(0.12))
+	for q in 3:
+		K.b(0.44 + q * 0.26, 1.02, 0.47, 0.64 + q * 0.26, 1.2, 0.485, Color("#d8d0a8"))
+		K.b(0.53 + q * 0.26, 1.04, 0.485, 0.55 + q * 0.26, 1.15, 0.49, Color("#8a2a20"))
+		K.b(0.5 + q * 0.26, 0.85, 0.47, 0.58 + q * 0.26, 0.93, 0.51, Color("#23262a"))
+	K.b(1.14, 0.84, 0.47, 1.19, 0.89, 0.49, Color("#ff5a3a"))
+	K.b(1.4, 0.76, 0.12, 1.9, 0.98, 0.45, Color("#7a7c78"))   # teyp
+	for q in [1.44, 1.68]:
+		K.b(q, 0.98, 0.18, q + 0.18, 1.0, 0.36, Color("#b9b4a2"))
+		K.b(q + 0.06, 1.0, 0.24, q + 0.12, 1.02, 0.3, Color("#5a2f24"))
+	K.b(0.7, 0.76, 0.56, 0.86, 0.79, 0.7, Color("#23262a"))   # mikrofon
+	K.b(0.77, 0.79, 0.62, 0.79, 0.95, 0.64, Color("#8a8c88"))
+	K.b(0.74, 0.95, 0.59, 0.82, 1.03, 0.67, Color("#23262a"))
+	K.b(1.05, 0.76, 0.54, 1.27, 0.8, 0.72, Color("#2f3133"))   # kulaklık
+	K.b(1.98, 0.76, 0.3, 2.06, 0.86, 0.38, _r(MAL))
+	K.b(1.42, 0.76, 0.52, 1.9, 0.765, 0.74, Color("#dcd7c6"))
+	K.b(1.5, 0.765, 0.56, 1.7, 0.768, 0.58, Color("#7a2a20"))
+	# duvarda bölge haritası
+	K.b(0.4, 1.45, 0, 1.9, 2.05, 0.02, Color("#c9b98a"))
+	K.b(0.5, 1.6, 0.02, 1.1, 1.75, 0.025, Color("#7f9a78"))
+	K.b(1.05, 1.52, 0.02, 1.75, 1.62, 0.025, Color("#7796a6"))
+	K.b(1.3, 1.8, 0.02, 1.34, 1.84, 0.035, Color("#c02a20"))
+	var u := w * 0.5 - 0.22   # sandalye
+	var dd := d + 0.1
+	K.b(u, 0.4, dd, u + 0.44, 0.46, dd + 0.42, Color("#6a4a30"))
+	for q in [[0.02, 0.02], [0.38, 0.02], [0.02, 0.38], [0.38, 0.38]]:
+		K.b(u + q[0], 0, dd + q[1], u + q[0] + 0.04, 0.4, dd + q[1] + 0.04, Color("#4a3322"))
+	K.b(u, 0.46, dd + 0.38, u + 0.44, 0.95, dd + 0.42, Color("#6a4a30"))
+
+
 func _okul() -> void:
 	_e("tahta", "a", W / 2.0 - 1.7, 0, W / 2.0 + 1.7, 0.1, null, false)
 	_e("masao", "a", W / 2.0 - 0.9, 0.7, W / 2.0 + 0.9, 1.4); _g(W / 2.0, 1.6)
@@ -333,6 +391,22 @@ func _karakol() -> void:
 	_e("parmaklik", "s", 3.6, 0.0, 3.75, 3.75)
 	_e("dosek", "s", 0.15, 0.3, 1.05, 2.1)
 	_e("pano", "s", 0, 4.2, 0.08, 6.0, null, false)
+
+
+## Hastane koğuşu: solda dört yatak, sağda danışma ve ilaç dolapları
+func _hastane() -> void:
+	_e("ecza", "a", W - 1.4, 0, W - 0.9, 0.25); _g(W - 1.15, 0.7)
+	_e("camdolap", "a", W - 2.6, 0, W - 1.6, 0.65); _g(W - 2.1, 0.9)
+	_e("camdolap", "a", W - 3.7, 0, W - 2.7, 0.65); _g(W - 3.2, 0.9)
+	_e("dosya", "r", W - 0.6, 1.2, W, 2.0, 0); _g(W - 0.9, 1.6)
+	_e("dosya", "r", W - 0.6, 2.05, W, 2.85, 1); _g(W - 0.9, 2.45)
+	_e("masao", "a", W - 3.6, 3.6, W - 1.8, 4.4); _g(W - 2.7, 4.65)
+	_e("otomat", "r", W - 0.8, D - 2.4, W, D - 1.4); _g(W - 1.05, D - 1.9)
+	for z in [0.0, 3.3]:
+		for k in 2:
+			_e("yatak", "a", 0.7 + k * 2.1, z, 1.7 + k * 2.1, z + 2.0)
+			_e("sebil" if z > 0.0 and k == 1 else "komodin", "a", 1.8 + k * 2.1, z, 2.25 + k * 2.1, z + 0.45)
+	_e("bank", "s", 0, D - 2.3, 0.6, D - 0.6)
 
 
 func _depo() -> void:

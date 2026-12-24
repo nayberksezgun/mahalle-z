@@ -113,10 +113,10 @@ func _ix_etiket() -> String:
 
 
 func _ix_kullan() -> void:
-	if o._bayrak.has("brg"):
+	if o._bayrak.has("brg") or o.kg_yon.durbun():
 		return
 	if not o._bayrak.has("brgInfo"):
-		o.ipucu("Köprü kırık. Nasıl onarılacağını bilen biri lazım: Hayatta Kalanlar Kampı’nda Usta Remzi’ye sor.")
+		o.ipucu("Köprü kırık. Nasıl onarılacağını bilen biri lazım: kamptakilere sor.")
 		return
 	ac()
 
@@ -198,7 +198,7 @@ func _guverte(cx: float, cz: float, sv: int) -> bool:
 	return ax <= float(B.bw) and az <= float(B.Lh) and (sv >= 5 or az >= gE)
 
 
-## kırık boşluğun kenarına geçilmez bant (web: SG=1)
+## Kırık boşluk baştan başa kapalı, korkuluklar da geçilmez: köprüden suya düşülmez
 func _bariyer() -> void:
 	if B.is_empty():
 		return
@@ -206,12 +206,11 @@ func _bariyer() -> void:
 		o.engel[k] = 0
 	_bar.clear()
 	var sv := mini(asama(), 5)
-	if sv >= 5:
-		return
 	var gE := float(B.gap) * (1.0 - sv / 5.0)
 	var y := float(B.yaw)
 	var c := cos(y)
 	var s := sin(y)
+	var bw := float(B.bw)
 	var r := float(B.Lh) + 2.0
 	for j in range(floori((float(B.z) - r) * 2.0), ceili((float(B.z) + r) * 2.0)):
 		for i in range(floori((float(B.x) - r) * 2.0), ceili((float(B.x) + r) * 2.0)):
@@ -221,11 +220,27 @@ func _bariyer() -> void:
 			var pz := (j + 0.5) / 2.0 - float(B.z)
 			var ax := absf(px * c - pz * s)
 			var az := absf(px * s + pz * c)
-			if az >= gE and az <= gE + 0.35 and ax <= float(B.bw) + 0.3:
-				var k: int = j * R2 + i
-				if o.engel[k] == 0:
-					o.engel[k] = 1
-					_bar.append(k)
+			var k: int = j * R2 + i
+			var bosluk: bool = sv < 5 and az <= gE + 0.35 and ax <= bw + 0.8
+			var korkuluk: bool = ax > bw and ax <= bw + 0.8 and az <= float(B.Lh) and rvg[k] == 1
+			if (bosluk or korkuluk) and o.engel[k] == 0:
+				o.engel[k] = 1
+				_bar.append(k)
+
+
+## Köprü eksenindeki nokta: u > 0 karşı yaka, yan = eksene dik kayma
+func nokta(u: float, yan := 0.0) -> Vector2:
+	var y := float(B.yaw)
+	return Vector2(float(B.x) + sin(y) * u + cos(y) * yan, float(B.z) + cos(y) * u - sin(y) * yan)
+
+
+## Köprünün kapalı boşluğu ya da korkuluğu mu (mızrak üstünden geçer)
+func bosta(x: float, z: float) -> bool:
+	return var_mi and (floori(z * 2.0) * R2 + floori(x * 2.0)) in _bar
+
+
+func bosluk() -> float:
+	return float(B.gap) * (1.0 - mini(asama(), 5) / 5.0)
 
 
 func su_icinde(x: float, z: float) -> bool:
@@ -436,7 +451,7 @@ func _ciz() -> void:
 	var st := asama()
 	var yuzde := roundi(toplam() / float(_toplam_sayi()) * 100.0)
 	icerik.add_child(UI.etiket("KÖPRÜ İNŞAATI · %d/%d. bölüm" % [mini(ASAMA, st + 1), ASAMA], 17, Color("#f0d9a0"), 800))
-	var ds := UI.etiket("Köprü %d bölümde yapılır. Bir bölümün malzemesi tamamlanınca inşaat başlar ve 1 oyun günü sürer. Bırakılan malzeme geri alınmaz. Toplam %%%d" % [ASAMA, yuzde], 12, Color("#9a927e"), 500)
+	var ds := UI.etiket("Köprü %d bölümde yapılır. Malzeme tamamlanınca inşaat başlar: o bölümün nöbetini tutarsan hemen, tutmazsan 1 oyun gününde biter. Bırakılan malzeme geri alınmaz. Toplam %%%d" % [ASAMA, yuzde], 12, Color("#9a927e"), 500)
 	ds.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	icerik.add_child(ds)
 	if yapiliyor():
@@ -449,7 +464,7 @@ func _ciz() -> void:
 		pb.custom_minimum_size.y = 14
 		icerik.add_child(pb)
 		var sa := maxi(1, ceili((1.0 - el) * 24.0))
-		var t := UI.etiket("Yaklaşık %d oyun saati kaldı. Uyuyarak ya da başka işlerle zamanı geçirebilirsin." % sa, 12, Color("#9a927e"), 500)
+		var t := UI.etiket("Yaklaşık %d oyun saati kaldı. Köprü nöbetini tutarsan hemen biter." % sa, 12, Color("#9a927e"), 500)
 		t.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 		icerik.add_child(t)
 	else:
@@ -533,7 +548,7 @@ func _insaat_basla() -> void:
 	panel.visible = false
 	o.get_tree().paused = false
 	Ses.cal("level", 0.9)
-	o.hud.duyur("%d. bölümün inşaatı başladı" % (asama() + 1), "1 oyun günü sürecek. Beklerken uyuyabilir, başka işlere bakabilirsin.", 4.2)
+	o.hud.duyur("%d. bölümün inşaatı başladı" % (asama() + 1), "Usta Remzi çakmaya başladı. Köprünün başından ayrılma.", 4.2)
 	o.kaydet()
 
 
@@ -543,25 +558,36 @@ func remzi_konus(n: Dictionary, dlg: Node, son: Callable) -> void:
 	if o._bayrak.has("brg"):
 		dlg.soyle(ad, "Köprü sapasağlam. İyi iş çıkardık evladım.", [], son)
 		return
-	if not o._bayrak.has("brgInfo"):
-		var ln := [
-			"Köprüyü mü soruyorsun? Elbette yaparım, o köprüyü ben de yürüdüm eskiden.",
-			"Ama yarım iş olmaz. Toplam 100 kalas, 60 kontrplak, 50 çivi, 100 taş ve 20 çelik. Bunlardan az gelirse nehir ilk selde alır götürür.",
-			"Hepsini tek seferde yapmayız, beş bölüme böleriz. Her bölümün malzemesi köprünün başına gelince inşaat başlar, bir gün sürer. Kalasların oturması zaman ister.",
-			"Her bölüm için 20 kalas, 12 kontrplak, 10 çivi, 20 taş, 4 çelik. Ne bulursan köprünün başına bırak, çantanı boşalt.",
-			"Kalas odundan, kontrplak kalas ve kumaştan, çelik demirden çıkar; hepsini tezgâhta yaparsın. Kumaş biterse Hatice’nin kampındaki Ali odunla takas ediyor.",
-		]
-		var s: Array = []
-		for t in ln:
-			s.append([ad, t])
-		dlg.dizi(s, func() -> void:
-			o._bayrak["brgInfo"] = 1
-			o.hud.duyur("Köprü: 5 bölüm", "Her bölüm: 20 kalas · 12 kontrplak · 10 çivi · 20 taş · 4 çelik. Köprü başından bırak, 1 gün sürer.", 6.0)
-			son.call())
+	var bilgi := func() -> void: _remzi_bilgi(ad, dlg, son)
+	if o.kg_yon.remzi(ad, dlg, son, bilgi):
 		return
+	if not o._bayrak.has("brgInfo"):
+		bilgi.call()
+		return
+	_remzi_durum(ad, dlg, son)
+
+
+func _remzi_bilgi(ad: String, dlg: Node, son: Callable) -> void:
+	var ln := [
+		"Yarım iş olmaz. Toplam 100 kalas, 60 kontrplak, 50 çivi, 100 taş ve 20 çelik. Bunlardan az gelirse nehir ilk selde alır götürür.",
+		"Hepsini tek seferde yapmayız, beş bölüme böleriz. Her bölümün malzemesi köprünün başına gelince inşaat başlar, bir gün sürer. Kalasların oturması zaman ister.",
+		"Her bölüm için 20 kalas, 12 kontrplak, 10 çivi, 20 taş, 4 çelik. Ne bulursan köprünün başına bırak, çantanı boşalt.",
+		"Kalas odundan, kontrplak kalas ve kumaştan, çelik demirden çıkar; hepsini tezgâhta yaparsın. Kumaş biterse Hatice’nin kampındaki Ali odunla takas ediyor.",
+		"Ben çekiç salladıkça ses gider, her bölümde bir şey çıkar karşımıza. Sen o işi hallettin mi ben de o günün bölümünü bitiririm.",
+	]
+	var s: Array = []
+	for t in ln:
+		s.append([ad, t])
+	dlg.dizi(s, func() -> void:
+		o._bayrak["brgInfo"] = 1
+		o.hud.duyur("Köprü: 5 bölüm", "Her bölüm: 20 kalas · 12 kontrplak · 10 çivi · 20 taş · 4 çelik. Köprü başından bırak.", 6.0)
+		son.call())
+
+
+func _remzi_durum(ad: String, dlg: Node, son: Callable) -> void:
 	var st := asama()
 	if yapiliyor():
-		dlg.soyle(ad, "%d. bölüm yapılıyor, biraz sabret. Kalaslar oturmadan üstüne basılmaz. Bir günde biter." % (st + 1), [], son)
+		dlg.soyle(ad, "%d. bölüm yapılıyor, kalaslar oturmadan üstüne basılmaz. Sen köprünün ağzını tut, ben çakayım." % (st + 1), [], son)
 		return
 	var eksik: Array = []
 	for k in GBLOK:

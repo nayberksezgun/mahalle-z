@@ -25,7 +25,7 @@ static func _slug(ad: String) -> String:
 	var t := ad.to_lower()
 	for p in [["ı", "i"], ["İ", "i"], ["i̇", "i"], ["ş", "s"], ["ğ", "g"], ["ü", "u"], ["ö", "o"], ["ç", "c"], ["â", "a"]]:
 		t = t.replace(p[0], p[1])
-	for onek in ["yarali ", "hurdaci ", "usta ", " usta", "nobetci ", "sokak bekcisi ", "mahkum ", "reis ", "dr. ", "hanim", "amca"]:
+	for onek in ["yarali ", "hurdaci ", "usta ", " usta", "nobetci ", " kaptan", "sokak bekcisi ", "mahkum ", "reis ", "dr. ", "hanim", "amca"]:
 		t = t.replace(onek, "")
 	return t.strip_edges().replace(" ", "_").replace(".", "")
 
@@ -303,6 +303,9 @@ func konus(n: Dictionary) -> void:
 	var ad: String = n.ad
 	if n.id == "murat_f" and o.bolge == "inis":
 		o.inis_yon.murat_konus()
+		return
+	if n.id == "tarkan":
+		preload("res://kodlar/tarkan.gd").konus(o, dlg, _son)
 		return
 	if n.get("kamp", false):
 		o.kamp_yon.konus(n)

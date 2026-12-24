@@ -278,7 +278,7 @@ func _guncelle() -> void:
 
 
 func hucre_dolu(h: Vector2i) -> bool:
-	return h.x < 0 or h.y < 0 or h.x >= o.R2 or h.y >= o.R2 or o.engel[h.y * o.R2 + h.x] != 0 or o.denizde((h.x + 0.5) / 2.0, (h.y + 0.5) / 2.0) or (o.nehir_yon != null and o.nehir_yon.var_mi and o.nehir_yon.su_icinde((h.x + 0.5) / 2.0, (h.y + 0.5) / 2.0))
+	return h.x < 0 or h.y < 0 or h.x >= o.R2 or h.y >= o.R2 or o.engel[h.y * o.R2 + h.x] != 0 or o.suda_mi((h.x + 0.5) / 2.0, (h.y + 0.5) / 2.0) or (o.nehir_yon != null and o.nehir_yon.var_mi and o.nehir_yon.su_icinde((h.x + 0.5) / 2.0, (h.y + 0.5) / 2.0))
 
 
 ## Üstünden yürünen yapılar (ateş, kapan, alarm…) engel haritasında yok; üstlerine bir şey kurulmasın.
@@ -319,6 +319,21 @@ func neden() -> String:
 	return "Burada zaten bir yapı var"
 
 
+## Uzakta (ya da başka bölgede) unutulan yarım iş yeni kurmayı engellemesin: sökülür, malzemesi geri gelir
+func _uzak_isi_sok() -> bool:
+	var q: Dictionary = o._bayrak.get("ins", insaat)
+	if q.has("sv") or (str(q.get("b", o.bolge)) == o.bolge and bool(q.get("ic", false)) == bool(o.ic) and Vector2(float(q.x) - o.px, float(q.z) - o.pz).length() < 20.0):
+		return false
+	var Y: Array = YAPILAR[str(q.k)]
+	for id in Y[2]:
+		o.envanter[id] = int(o.envanter.get(id, 0)) + int(Y[2][id])
+	is_yon.temizle()
+	insaat = {}
+	o._bayrak.erase("ins")
+	o.ipucu("Yarım kalan %s söküldü, malzemesi geri geldi." % str(Y[0]))
+	return true
+
+
 func _onayla() -> void:
 	if not gecerli:
 		var Y: Array = YAPILAR[aktif]
@@ -333,7 +348,7 @@ func _onayla() -> void:
 		else:
 			o.ipucu("Buraya kurulamaz.")
 		return
-	if not insaat.is_empty() or o._bayrak.has("ins"):
+	if (not insaat.is_empty() or o._bayrak.has("ins")) and not _uzak_isi_sok():
 		o.ipucu("Önce yarım kalan işi bitir: %s." % str(YAPILAR[str(o._bayrak.get("ins", insaat).k)][0]))
 		return
 	var k := aktif
@@ -363,7 +378,10 @@ func model_ad(k: String, sev := 0) -> String:
 func _insaat_bitir(b: Dictionary) -> void:
 	var k: String = b.k
 	if b.has("sv"):
-		_ev_buyut(int(b.sv))
+		if k == "garden":
+			_bostan_buyut(int(b.sv))
+		else:
+			_ev_buyut(int(b.sv))
 		if not o.ic and not o.bos_mu(o.px, o.pz, 0.28):
 			o._serbest_yer()
 		return
@@ -450,7 +468,7 @@ func en_yakin():
 		if y.ic != o.ic:
 			continue
 		var d := Vector2(y.x - o.px, y.z - o.pz).length()
-		if y.k == "home" and insaat.has("sv"):
+		if y.k == str(insaat.get("k", "")) and insaat.has("sv"):
 			continue       # büyütülürken içeri girilmez
 		if y.k == "home":
 			d -= EV_YARI[clampi(int(y.kul), 0, 2)].y - 0.6
@@ -566,14 +584,25 @@ func _bostan(y: Dictionary) -> void:
 		o.ipucu("Henüz olgunlaşmadı (%%%d)." % int(en / OLGUN * 100.0))
 
 
-func bostan_yukselt(sev: int) -> void:
+## Bostanı büyüt: yanındaki bostan parça parça genişler (insaat.gd). hemen=true: test
+func bostan_yukselt(sev: int, hemen := false) -> void:
 	if bostan_sev != sev - 1 or not BOSTAN_UP.has(sev):
 		return
 	var U: Array = BOSTAN_UP[sev]
 	var vm := false
+	var yer = null
 	for y in yapilar:
 		if y.k == "garden":
 			vm = true
+			if yer == null or Vector2(y.x - o.px, y.z - o.pz).length() < Vector2(yer.x - o.px, yer.z - o.pz).length():
+				yer = y
+	if not hemen and vm:
+		if (not insaat.is_empty() or o._bayrak.has("ins")) and not _uzak_isi_sok():
+			o.ipucu("Önce yarım kalan işi bitir.")
+			return
+		if o.ic or Vector2(yer.x - o.px, yer.z - o.pz).length() > 12.0:
+			o.ipucu("Bostanın yanına git, orada büyütülür.")
+			return
 	if not vm or o.lvl < int(U[1]) or not var_mi(U[2]):
 		o.ipucu("Malzeme ya da seviye yetmiyor.")
 		return
@@ -581,6 +610,15 @@ func bostan_yukselt(sev: int) -> void:
 		o.envanter[id] -= int(U[2][id])
 		if o.envanter[id] <= 0:
 			o.envanter.erase(id)
+	if not hemen:
+		insaat = {"k": "garden", "sv": sev, "x": float(yer.x), "z": float(yer.z), "r": float(yer.r), "t": 0.0, "s": 8.0 if sev == 1 else 11.0, "ic": false, "b": o.bolge}
+		o._bayrak["ins"] = insaat
+		is_yon.basla(insaat)
+		return
+	_bostan_buyut(sev)
+
+
+func _bostan_buyut(sev: int) -> void:
 	bostan_sev = sev
 	for y in yapilar:
 		if y.k == "garden":
@@ -598,7 +636,7 @@ func bostan_yukselt(sev: int) -> void:
 				y.erase("spn")
 	o.xp_ekle(8)
 	Ses.cal("place", 1.0)
-	o.hud.duyur(U[0], "Yükseltildi!", 2.5)
+	o.hud.duyur("Bostan", "Bostanın büyüdü.", 2.5)
 
 
 var oda: Node3D
@@ -744,7 +782,7 @@ func tavuk_doldur() -> void:
 		var r := 6.0 + randf() * 10.0
 		var x: float = st.x + cos(a) * r
 		var z: float = st.z + sin(a) * r
-		if o.bos_mu(x, z, 0.4) and not o.denizde(x, z):
+		if o.bos_mu(x, z, 0.4) and not o.suda_mi(x, z):
 			var n := _tavuk_node()
 			o.add_child(n)
 			n.position = Vector3(x, 0, z)
@@ -777,7 +815,7 @@ func _tavuk_kare(dt: float) -> void:
 		if sp > 0.0:
 			var nx: float = h.x + h.dx * sp * dt
 			var nz: float = h.z + h.dz * sp * dt
-			if o.bos_mu(nx, nz, 0.3) and not o.denizde(nx, nz):
+			if o.bos_mu(nx, nz, 0.3) and not o.suda_mi(nx, nz):
 				h.x = nx
 				h.z = nz
 				h.fx = h.dx
@@ -885,7 +923,7 @@ func ev_yik() -> void:
 	var e = ev()
 	if e == null or o.ic:
 		return
-	if insaat.has("sv") or (o._bayrak.has("ins") and o._bayrak.ins.has("sv")):
+	if str(insaat.get("k", "")) == "home" or (o._bayrak.has("ins") and str(o._bayrak.ins.k) == "home"):
 		o.ipucu("Ev büyütülüyor, önce iş bitsin.")
 		return
 	if o.alet().id != "balyoz":
@@ -1166,7 +1204,7 @@ func kare(dt: float) -> void:
 					var ad_x := 0.6 if n == 4 else 0.34
 					var cx: float = 0.0 if kol == 1 else ((i % kol) - (kol - 1) / 2.0) * ad_x
 					var cz: float = 0.0 if sat == 1 else (floorf(float(i) / kol) - (sat - 1) / 2.0) * 0.5
-					sm.position = Vector3(cx, 0, cz)
+					sm.position = Vector3(cx, 0.2, cz)   # toprağın üstü
 					sm.scale = Vector3(sc, 1, sc)
 					y.node.add_child(sm)
 					y.spn.append(sm)

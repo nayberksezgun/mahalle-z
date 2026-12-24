@@ -32,7 +32,6 @@ var elif_g: MeshInstance3D
 var elif_x := 0.0
 var elif_z := 0.0
 var iz_kok: Node3D
-var zombi_cikti := false
 
 
 func kur(oyun: Node3D) -> void:
@@ -66,12 +65,12 @@ func _elif_kur() -> void:
 	var e := _b("elf")
 	var cx := 60.0
 	var cz := 115.0
-	var hx := 47.2
-	var hz := 107.2
-	for c in [[1.2, -3.9], [-1.6, -3.9], [3.2, -2.4], [-5.0, -2.4], [-3.0, 3.6], [3.0, 3.2]]:
-		if o.bos_mu(45.98 + c[0], 111.12 + c[1], 0.3):
-			hx = 45.98 + c[0]
-			hz = 111.12 + c[1]
+	var hx := 47.4   # uçağın önü: kuşatma bitince buraya iner
+	var hz := 111.4
+	for c in [[0.0, 0.0], [-2.6, 0.0], [0.0, 0.8], [-3.4, 0.6], [1.4, 1.2]]:
+		if o.bos_mu(47.4 + c[0], 111.4 + c[1], 0.3):
+			hx = 47.4 + c[0]
+			hz = 111.4 + c[1]
 			break
 	if e == 3:
 		elif_x = cx - 0.3
@@ -84,7 +83,8 @@ func _elif_kur() -> void:
 		elif_z = hz
 	elif_k = KARAKTER.new()
 	o.add_child(elif_k)
-	elif_k.kur("f", "zey")
+	elif_k.kur("f", "npc_elif", false, true)
+	preload("res://kodlar/elif.gd").giydir(elif_k)
 	elif_k.scale = Vector3.ONE * 0.62
 	elif_g = MeshInstance3D.new()
 	elif_g.mesh = Modeller._meshler_ham.get("shadow")
@@ -93,7 +93,7 @@ func _elif_kur() -> void:
 	elif_k.position = Vector3(elif_x, 0, elif_z)
 	elif_g.position = Vector3(elif_x, 0, elif_z)
 	elif_g.scale = Vector3.ONE * 0.62
-	elif_n = {"id": "elif", "ad": "ELİF", "x": elif_x, "z": elif_z, "yaw": 0.0, "node": elif_k, "golge": elif_g, "ln": [], "kamp": true, "gorlar": []}
+	elif_n = {"id": "elif", "ad": "ELİF", "x": elif_x, "z": elif_z, "yaw": 0.0, "node": elif_k, "golge": elif_g, "ln": [], "kamp": true, "gorlar": [], "yuz": "npc_elif_k"}
 	elif_k.visible = e != 1
 	elif_g.visible = e != 1
 	if e >= 2:
@@ -145,17 +145,7 @@ func kare(dt: float) -> void:
 		return
 	var e := _b("elf")
 	if e == 1 and _b("elfH") == 1 and not (_b("ms") >= 2 and _b("ms") <= 4):
-		var d := Vector2(elif_x - o.px, elif_z - o.pz).length()
-		if d < 26.0 and not zombi_cikti:
-			zombi_cikti = true
-			for i in 2:
-				var a := randf() * TAU
-				var zx := elif_x + cos(a) * 7.0
-				var zz := elif_z + sin(a) * 7.0
-				if o.bos_mu(zx, zz, 0.3):
-					o.zombi_yon.yarat(zx, zz, 3.0)
-		if d < 3.4 and not o.get_tree().paused:
-			_elif_bulundu()
+		_kusatma(dt)
 	elif e == 2:
 		var dx: float = o.px - elif_x
 		var dz: float = o.pz - elif_z
@@ -194,11 +184,107 @@ func kare(dt: float) -> void:
 		elif_k.move = 0.0
 
 
+# Elif enkazın tepesinde, zombiler çevresinde. Hepsi ölünce iner. (ks: 0 yok, 1 kuşatma, 2 iniyor, 3 yerde)
+const DAM := Vector3(46.3, 1.74, 109.05)
+const YUVA := [[43.3, 110.7], [44.6, 110.65], [46.2, 111.7], [47.8, 110.7], [49.2, 110.2]]
+var ks := 0
+var kus: Array = []
+var _ks_t := 0.0
+var _ks_ek := false
+var _ks_ses := 0.0
+const FERYAT := ["Yardım edin!", "Gidin! Gidin buradan!", "Tırmanıyorlar!", "Abi!.."]
+
+
+func kalan() -> int:
+	return kus.filter(func(q): return q in o.zombi_yon.liste).size()
+
+
+func _kus_ekle(x: float, z: float, yuva := Vector2.ZERO) -> void:
+	for i in 24:
+		var a := i * 0.7
+		var p := Vector2(x + cos(a) * i * 0.12, z + sin(a) * i * 0.12)
+		if o.bos_mu(p.x, p.y, 0.3):
+			var q: Dictionary = o.zombi_yon.yarat(p.x, p.y, 2.4, "", "", "normal")
+			q["kal"] = true
+			if yuva != Vector2.ZERO:
+				q["kus"] = yuva
+			else:
+				q["ch"] = true
+				q["dalgaz"] = true
+			kus.append(q)
+			return
+
+
+func _kusatma(dt: float) -> void:
+	var d := Vector2(elif_x - o.px, elif_z - o.pz).length()
+	if ks == 0:
+		if d > 27.0:
+			return
+		ks = 1
+		elif_k.visible = true
+		elif_g.visible = false
+		elif_k.position = DAM
+		elif_k.otur = 1.0
+		elif_k.position.y = DAM.y + 0.12 - (elif_k._bacak.x + elif_k._bacak.y) * 0.5
+		elif_k.yaw = 0.25
+		elif_k.poz()
+		for y in YUVA:
+			_kus_ekle(y[0], y[1], Vector2(y[0], y[1]))
+	if ks == 1:
+		_ks_t += dt
+		_ks_ses -= dt
+		if d < 19.0 and not o._bayrak.has("elfK"):
+			o._bayrak["elfK"] = 1
+			o.hud.duyur("Elif uçağın tepesinde", "Zombiler etrafını sarmış. Arkadan sessizce yaklaş, teker teker hallet.", 5.0)
+			o.dg_goster()
+		if _ks_ses <= 0.0 and d < 20.0:
+			_ks_ses = 5.5 + randf() * 3.0
+			o.hud.yukselen(DAM.x, DAM.z - 1.0, FERYAT[randi() % FERYAT.size()], Color("#ffd9e0"), 2.2)
+			Ses.cal("cali", 0.5)
+		elif_k.poz()
+		var n := kalan()
+		if n != _ks_n:
+			_ks_n = n
+			o.dg_goster()
+		if n <= 2 and not _ks_ek:   # gürültü ormandakileri de çeker
+			_ks_ek = true
+			for p in [[39.0, 114.5], [50.5, 118.0]]:
+				_kus_ekle(p[0], p[1])
+			o.ipucu("Gürültüye ormandan da geliyorlar!")
+			_ks_n = -1
+			return
+		if n == 0:
+			ks = 2
+			_ks_t = 0.0
+			o.xp_ekle(40)
+			o.hud.yukselen(DAM.x, DAM.z - 1.0, "Gittiler mi?", Color("#ffd9e0"), 2.4)
+	elif ks == 2:   # kanada kayıp yere atlar
+		_ks_t += dt
+		var u := clampf((_ks_t - 0.8) / 1.1, 0.0, 1.0)
+		elif_k.otur = 1.0 - minf(1.0, u * 3.0)
+		var y0: float = DAM.y - (0.0 if u > 0.0 else (elif_k._bacak.x + elif_k._bacak.y) * 0.5 - 0.12)
+		elif_k.position = Vector3(lerpf(DAM.x, elif_x, u), maxf(0.0, lerpf(y0, 0.0, u * u) + sin(u * PI) * 0.35), lerpf(DAM.z, elif_z, u))
+		elif_k.poz()
+		if u >= 1.0:
+			ks = 3
+			elif_g.visible = true
+			elif_g.position = Vector3(elif_x, 0, elif_z)
+			Ses.cal("adim", 0.6)
+	elif ks == 3:
+		elif_k.yaw = lerp_angle(elif_k.yaw, atan2(o.px - elif_x, o.pz - elif_z), minf(1.0, dt * 6.0))
+		elif_k.poz()
+		if d < 3.4 and not o.get_tree().paused:
+			_elif_bulundu()
+
+
+var _ks_n := -1
+
+
 func _elif_bulundu() -> void:
 	elif_k.visible = true
 	elif_g.visible = true
 	var pn: String = str(Oturum.ad).to_upper()
-	var sat := [["ELİF", "Şşş… Sessiz ol! Dışarıda yürüyenler var."], [pn, "Elif? Murat seni arıyor. Annen de."], ["ELİF", "Abim… Abim nerede?"], [pn, "Kampta seni bekliyor. Aç mısın? Al."]]
+	var sat := [["ELİF", "Hepsi gitti mi? Gerçekten hepsi mi?"], [pn, "Hepsi. Korkma, Elif. Murat’la annen seni arıyor."], ["ELİF", "Büyük adamı bekliyordum. Sonra onlar geldi… Ben de yukarı tırmandım."], ["ELİF", "Abim… Abim nerede?"], [pn, "Seni ararken bacağını incitti ama iyi. Kampta buluşacağız. Aç mısın? Al."]]
 	o.get_tree().paused = true
 	o._bayrak["sohbet"] = 1
 	o.npc_yon.dlg.dizi(sat, func() -> void:
@@ -279,18 +365,22 @@ func konus(n: Dictionary) -> void:
 						o.xp_ekle(20)
 						dlg.dizi([[ad, "Anlıyorum… Kimse kimseye güvenmiyor artık."], [ad, "(fısıldar) Kara Bayrak da o yayını dinliyor. Eski fabrikayı üs yapmışlar. Atlas’a ulaşmadan onlara yakalanma."], [ad, "Yayını duymak istersen şehirdeki binalarda bir radyo bul. Dolap ve raflara bak."]], _bitir)],
 				], _bitir))
+		elif o.kg_yon.hatice(ad, dlg, _bitir):
+			return
 		else:
 			dlg.soyle(ad, "Dikkat et evladım. Şehre geçmeden önce hazırlığını yap. Ali’yle takas yapabilirsin, Zeynep’in de işleri var." if cmp == 1 else "Fikrini değiştirirsen buradayım. Ali’yle takas yapabilir, Zeynep’e yardım edebilirsin.", [], _bitir)
 		return
 	if cmp == 0:
 		dlg.soyle(ad, "Önce Hatice Hanım’la konuş. O bizim sözcümüz.", [], _bitir)
 		return
+	if id == "cemal" and _b("cem") == 1 and o.kg_yon.cemal(ad, dlg, _bitir):
+		return
 	if id == "cemal":
 		if _b("cem") == 0:
 			o._bayrak["cem"] = 1
 			o.xp_ekle(30)
-			dlg.dizi([[ad, "Hatice anlattı mı? İyi kadındır. Ama çok umut besler…"], [ad, "Dinle. Atlas vadiden çıktı. Yol nehrin karşısındaki şehirden geçiyor, oradan da Korkuteli’ye."], [ad, "Önce köprüyü onar, şehirde telsiz odasına bak. Umut iyidir, ama gerçeklerden kaçma."]], func() -> void:
-				o.hud.duyur("Önemli ipucu", "Köprüyü onar, şehirdeki telsiz odasına git.", 3.2)
+			dlg.dizi([[ad, "Hatice anlattı mı? İyi kadındır. Ama çok umut besler…"], [ad, "Dinle. Atlas vadiden çıktı. Yol nehrin karşısındaki şehirden geçiyor, oradan da Korkuteli’ye."], [ad, "Önce köprü, sonra şehirdeki telsiz odası. Umut iyidir, ama gerçeklerden kaçma."]], func() -> void:
+				o.hud.duyur("Önemli ipucu", "Şehre geçmek için köprü lazım. Cemal Amca’nın sana bir işi var.", 3.6)
 				_bitir())
 		else:
 			var cs := "Ayağım kırık olmasa seninle gelirdim. Önce köprü, sonra şehir. Dikkat et."

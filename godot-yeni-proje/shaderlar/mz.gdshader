@@ -33,6 +33,7 @@ uniform float emit = 0.0;
 uniform float sal = 0.0;         // rüzgârda sallanma (ağaç, çalı, ot)
 uniform float mz_hapis = 0.0;   // 0 kapalı, 1 avlu, 2 mutfak/bodrum, 3 B Blok, 4 müdür katı (yeni hapishane görünümü)
 
+uniform float mz_pencere = 0.0;  // 1: yüksek bina, oyuncu arkasında kalınca görüş penceresi açılır
 uniform float mz_zemin = 0.0;    // 1: bölge zemini (piksel çimen, asfalt, kaldırım) ve düz yüzeylere piksel doku
 uniform sampler2D mz_sil : filter_nearest, hint_default_black;   // eski araç/yıkıntı modellerinin kesildiği yerler
 uniform float mz_silN = 0.0;
@@ -322,7 +323,7 @@ void fragment() {
 			if (mod(floor(FRAGCOORD.x) + floor(FRAGCOORD.y), 2.0) < 1.0) discard;
 		}
 	}
-	if (mz_zemin > 0.5 && wpos.y > 1.3) {   // oyuncu binanın arkasındaysa görüş penceresi
+	if ((mz_zemin > 0.5 || mz_pencere > 0.5) && wpos.y > 1.3) {   // oyuncu binanın arkasındaysa görüş penceresi
 		vec3 oy = mz_player + vec3(0.0, 0.85, 0.0);
 		vec3 kd = normalize(CAMERA_POSITION_WORLD - oy);
 		vec3 fv3 = wpos - oy;
@@ -369,7 +370,7 @@ void fragment() {
 		base = mix(tx.rgb * lm * tint, vc * tint * tx.rgb * 1.12, tx.a);
 	}
 	if (mz_zemin > 0.5) {
-		if (use_tex && n.y > 0.9 && wpos.y < 0.004) {
+		if (n.y > 0.9 && (use_tex ? wpos.y < 0.004 : (mz_zemin > 1.5 && wpos.y < 0.011))) {
 			base = zemin_boya(base, vc, wpos);
 			if (mz_hava.x > 0.01) {   // ıslak zemin ve su birikintisi
 				vec2 q = floor(wpos.xz * 10.0) / 10.0;

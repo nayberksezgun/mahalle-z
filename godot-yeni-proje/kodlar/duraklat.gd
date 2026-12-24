@@ -94,7 +94,7 @@ func kur(o: Node) -> void:
 		kb.text = "Kaydedildi")
 	var vb: Node = p.get_meta("v")
 	vb.add_child(kb)
-	vb.move_child(kb, max(0, vb.get_child_count() - 5))
+	vb.move_child(kb, max(0, vb.get_child_count() - 4))
 	ayar_p = _ortala(p)
 	ayar_p.visible = false
 	UI.ahsap = false
@@ -115,6 +115,23 @@ func ac() -> void:
 	kutu.visible = true
 	ana.visible = true
 	ayar_p.visible = false
+
+
+## Bilgisayarda Esc: açık paneli kapatır, hiçbiri yoksa menüyü açar
+func _unhandled_key_input(e: InputEvent) -> void:
+	if not (e is InputEventKey and e.pressed and not e.echo and e.keycode == KEY_ESCAPE):
+		return
+	if not kutu.visible:
+		if not get_tree().paused:
+			ac()
+	elif ana.visible:
+		kapat()
+	else:
+		ayar_p.visible = false
+		if kayit_p != null and is_instance_valid(kayit_p):
+			kayit_p.visible = false
+		ana.visible = true
+	get_viewport().set_input_as_handled()
 
 
 func kapat() -> void:

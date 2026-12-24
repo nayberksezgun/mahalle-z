@@ -40,7 +40,7 @@ func kur(oyun: Node3D) -> void:
 				var r := 9.0 + randf() * 13.0
 				var x: float = o.px + cos(a) * r
 				var z: float = o.pz + sin(a) * r
-				if o.bos_mu(x, z, 0.4) and not o.denizde(x, z):
+				if o.bos_mu(x, z, 0.4) and not o.suda_mi(x, z):
 					liste.append(_yarat(x, z, _tip(), randi() % 3))
 					break
 
@@ -78,12 +78,12 @@ func _git(d: Dictionary, tx: float, tz: float, sp: float, dt: float) -> void:
 	var st := minf(ln, sp * dt)
 	var nx: float = d.x + dx / ln * st
 	var nz: float = d.z + dz / ln * st
-	if o.bos_mu(nx, nz, 0.3) and not o.denizde(nx, nz):
+	if o.bos_mu(nx, nz, 0.3) and not o.suda_mi(nx, nz):
 		d.x = nx
 		d.z = nz
-	elif o.bos_mu(nx, d.z, 0.3) and not o.denizde(nx, d.z):
+	elif o.bos_mu(nx, d.z, 0.3) and not o.suda_mi(nx, d.z):
 		d.x = nx
-	elif o.bos_mu(d.x, nz, 0.3) and not o.denizde(d.x, nz):
+	elif o.bos_mu(d.x, nz, 0.3) and not o.suda_mi(d.x, nz):
 		d.z = nz
 	d.fx = dx / ln
 	d.fz = dz / ln

@@ -4,7 +4,26 @@ extends Node
 ## Dış modeller: uretim-araclari/bina_model.py · içler: ic_yeni.gd
 const GLB := "res://varliklar/yeni_binalar.glb"
 ## x,z: kapının önü (ön cephe) · en,boy: taban · sil: haritadan kesilecek alan · eski: yerini aldığı binanın kapısı · yik: yerini aldığı yıkıntı
+const EV_G := [["bed", "Yatak"], ["cabinet", "Komodin"], ["wardrobe", "Gardırop"], ["kitchen", "Mutfak Dolabı"], ["fridge", "Buzdolabı"], ["crateI", "Kasa"]]
 const YER := {
+	"sessiz_vadi": [   # büyüyen şehir: modeller varliklar/sehir.glb (sehir.gd)
+		{"id": "hastane", "x": 56.0, "z": 9.0, "en": 11.0, "boy": 6.0, "sil": [], "nm": "Devlet Hastanesi", "type": "ofis", "W": 12, "D": 9, "bi": 910, "tabut": 4,
+			"loot": [["medkit", "İlk Yardım Dolabı"], ["eczaRaf", "İlaç Dolabı"], ["eczaRaf", "İlaç Dolabı"], ["cabinet", "Hasta Dosyaları"], ["cabinet", "Hasta Dosyaları"], ["drawer", "Danışma Bankosu"], ["vending", "Otomat"]]},
+		{"id": "belediye", "x": 40.5, "z": 10.0, "en": 7.0, "boy": 5.5, "sil": [36.8, 3.6, 44.2, 10.4], "yik": [38, 4], "nm": "Eski Belediye", "type": "ofis", "W": 10, "D": 8, "bi": 918, "tabut": 3,
+			"loot": [["telsiz", "Belediye Telsiz Odası", {"atlasKayit": 1}], ["cabinet", "Evrak Dolabı"], ["cabinet", "Evrak Dolabı"], ["cabinet", "Evrak Dolabı"], ["drawer", "Memur Masası"], ["vending", "Otomat"], ["medkit", "İlk Yardım Dolabı"]]},
+		{"id": "itfaiye", "x": 72.5, "z": 7.2, "en": 9.0, "boy": 5.0, "sil": [], "nm": "İtfaiye", "type": "depo", "W": 10, "D": 8, "bi": 911, "tabut": 2,
+			"loot": [["toolbox", "Takım Dolabı"], ["crate", "Malzeme Sandığı"], ["crate", "Malzeme Sandığı"], ["medkit", "İlk Yardım Dolabı"], ["toolbox", "Tezgâh"]]},
+		{"id": "otogar", "x": 73.0, "z": 37.5, "en": 10.0, "boy": 3.5, "sil": [], "nm": "Otogar", "type": "depo", "W": 10, "D": 7, "bi": 912, "tabut": 2,
+			"loot": [["durak", "Emanet Dolabı"], ["wardrobe", "Bavul"], ["wardrobe", "Bavul"], ["durak", "Bilet Gişesi"], ["drawer", "Tezgâh"]]},
+		{"id": "firin", "x": 34.95, "z": 45.2, "en": 5.0, "boy": 4.0, "sil": [], "nm": "Fırın", "type": "market", "W": 9, "D": 7, "bi": 913, "tabut": 1,
+			"loot": [["shelf", "Ekmek Rafı"], ["bakkalRaf", "Un Rafı"], ["bakkalRaf", "Raf"], ["shelf", "Raf"], ["bakkalBuz", "Buzdolabı"], ["bakkalBuz", "Buzdolabı"], ["bakkalKasa", "Kasa"]]},
+		{"id": "kahve", "x": 42.0, "z": 37.5, "en": 6.0, "boy": 4.0, "sil": [], "nm": "Kahvehane", "type": "market", "W": 9, "D": 7, "bi": 914, "tabut": 2,
+			"loot": [["cayRaf", "Ocak"], ["cayRaf", "Çay Rafı"], ["drawer", "Masa"], ["drawer", "Masa"], ["cayBuz", "Buzdolabı"], ["cayBuz", "Buzdolabı"], ["cayKasa", "Kasa"]]},
+		{"id": "elektrik", "x": 35.6, "z": 37.5, "en": 6.0, "boy": 4.0, "sil": [], "nm": "Elektrikçi", "type": "depo", "W": 9, "D": 7, "bi": 915, "tabut": 1,
+			"loot": [["toolbox", "Kablo Makarası"], ["toolbox", "Malzeme Kolisi"], ["crate", "Koli"], ["cabinet", "Raf"], ["toolbox", "Tezgâh"]]},
+		{"id": "apart1", "x": 18.9, "z": 39.0, "en": 6.0, "boy": 4.5, "sil": [], "nm": "Daire 3", "type": "ev", "W": 11, "D": 8, "bi": 916, "tabut": 1, "loot": EV_G},
+		{"id": "apart2", "x": 19.3, "z": 45.2, "en": 7.0, "boy": 4.5, "sil": [], "nm": "Daire 5", "type": "ev", "W": 10, "D": 8, "bi": 917, "tabut": 2, "loot": EV_G},
+	],
 	"korkuteli": [
 		{"id": "karakol", "x": 73.25, "z": 29.0, "en": 7.5, "boy": 5.0, "sil": [], "nm": "Karakol", "type": "ofis", "W": 10, "D": 8, "bi": 900, "tabut": 2,
 			"loot": [["silahDolap", "Silah Dolabı"], ["kanit", "Kanıt Dolabı"], ["cabinet", "Dosya Dolabı"], ["cabinet", "Dosya Dolabı"], ["drawer", "Masa Çekmecesi"], ["medkit", "İlk Yardım Dolabı"]]},
@@ -50,13 +69,16 @@ static func yikik_mi(bolge: String, x: int, z: int) -> bool:
 func kur(oyun: Node3D) -> void:
 	o = oyun
 	var L := liste(o.bolge)
-	if L.is_empty() or not ResourceLoader.exists(GLB):
+	var dosya: String = "res://varliklar/sehir.glb" if o.bolge == "sessiz_vadi" else GLB
+	if L.is_empty() or not ResourceLoader.exists(dosya):
 		return
-	Modeller.glb_ekle(GLB)
+	Modeller.glb_ekle(dosya)
 	for b in L:
 		var t := Transform3D(Basis.IDENTITY, Vector3(b.x, 0.0, b.z))
 		var ad: String = "yb_" + b.id
-		Modeller.golge_ek(o._tek(ad, t, Color(0.95, 0.93, 0.9), 0.0, true), ad)
+		var mi: MeshInstance3D = o._tek(ad, t, Color(0.95, 0.93, 0.9), 0.0, true)
+		Modeller.golge_ek(mi, ad)
+		preload("res://kodlar/sehir.gd").pencere(mi)
 		if Modeller.var_mi(ad + "_cati"):
 			Modeller.golge_ek(o._tek(ad + "_cati", t, Color(0.95, 0.93, 0.9), 0.0, true), ad + "_cati")
 		if Modeller.var_mi(ad + "_isik"):
@@ -91,7 +113,7 @@ func _kapi(b: Dictionary) -> void:
 		q = {"bi": b.get("bi", 950), "dx": b.x, "dz": b.z, "ex": b.x, "ez": b.z + 0.95, "lamp": 0}
 		o.bina_yon.liste.append(q)
 	q.merge({"type": b.type, "nm": b.nm, "st": 0, "W": b.W, "D": b.D, "S": 8, "GW": b.W * 8, "GD": b.D * 8, "sg": "", "sgb": PackedByteArray(), "ozel": b.id}, true)
-	q["loot"] = b.loot.map(func(l): return {"x": 1.0, "z": 1.0, "kind": l[0], "name": l[1], "r": 1.9, "full": true})
+	q["loot"] = b.loot.map(func(l): return {"x": 1.0, "z": 1.0, "kind": l[0], "name": l[1], "r": 1.9, "full": not (l.size() > 2 and l[2].has("atlasKayit") and o._bayrak.has("rec1")), "cont": l[2] if l.size() > 2 else null})
 	q["zs"] = []
 	for i in int(b.tabut):
 		q.zs.append({"x": 2.0 + i, "z": 3.0, "hp": 3.0, "g": "m" if i % 2 == 0 else "f"})
@@ -116,7 +138,7 @@ func temizle() -> void:
 		for n in o.dugumler:
 			if n.x > x0 and n.x < x1 and n.z > z0 and n.z < z1:
 				if n.alive:
-					_dikdortgen(n.x - 0.3, n.z - 0.3, n.x + 0.3, n.z + 0.3, 0)
+					_dikdortgen(n.x - 0.35, n.z - 0.35, n.x + 0.35, n.z + 0.35, 0)
 				n.alive = false
 				n["yok"] = true
 				if n.kutuk:
@@ -142,6 +164,8 @@ func _process(dt: float) -> void:
 			e = 0.9 if fmod(_t, 5.0) < 3.6 or int(_t * 14.0) % 2 == 0 else 0.15
 		elif q[1] == "benzinlik":
 			e = 0.0 if g < 0.2 else (0.9 if int(_t * 9.0) % 13 != 0 else 0.3)
+		elif q[1] in ["hastane", "otogar"]:   # titrek saçak lambası
+			e = 0.0 if g < 0.2 else (0.9 if int(_t * 7.0 + q[0].position.x) % 17 != 0 else 0.25)
 		var m: ShaderMaterial = q[0].mesh.surface_get_material(0)
 		if m != null:
 			m.set_shader_parameter("emit", e * lerpf(0.45, 1.0, g))

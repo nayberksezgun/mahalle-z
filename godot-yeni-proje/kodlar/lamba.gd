@@ -43,6 +43,29 @@ func kur(oyun: Node3D) -> void:
 	_parilti()
 
 
+## Oyun sırasında gelen lambalar (kamp_buyume.gd): ışık haritası yenilenir
+func ekle(L: Array) -> void:
+	var eski := liste
+	liste = L
+	_parilti()
+	liste = eski + L
+	_isik_haritasi()
+
+
+## Korkuteli'de trafo çalıştı: sönük ve titreyen bütün lambalar yanar
+func elektrik() -> void:
+	var sonuk := liste.filter(func(l): return l.i != 1)
+	if sonuk.is_empty():
+		return
+	var tum := liste
+	for l in sonuk:
+		l.i = 1
+	liste = sonuk
+	_parilti()
+	liste = tum
+	_isik_haritasi()
+
+
 ## Her lambanın yerdeki ışığı: ampulün altında parlak, dışa doğru yumuşakça söner
 func _isik_haritasi() -> void:
 	var n := (int(o.veri.N) + PAY * 2) * PX

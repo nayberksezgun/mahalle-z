@@ -265,6 +265,55 @@ const TESTLER := [
 		["g216", "Joystick basılıyken çanta/harita/menü açıp parmağını çek, kapat: karakter kendi kendine yürümüyor"],
 		["g217", "Ölüp çantanı geri alınca aletler kaldığı dayanıklılıkta, tabanca kaldığı mermide geliyor (bedava tamir yok)"],
 		["g218", "Duvar ya da çit dibinde bir şey kurunca karakter uzaklara yürümüyor, iş yarım kalmadan bitiyor"],
+		["g219", "Görevler bölge bölge zorlaşıyor: Korkuteli’de az, Panematikos ve Fabrika’da daha çok malzeme; tecrübe ödülü de artıyor"],
+		["g220", "Vadideki ve Korkuteli’deki haydutlar daha zayıf, Panematikos ve Fabrika’dakiler daha sert"],
+		["g221", "Uzakta yarım bıraktığın yapı varken yenisini kur: eskisi sökülüyor, malzemesi geri geliyor"],
+		["g222", "Bostan büyütme: yanına git, bostan parça parça genişliyor; ekili sebzeler duruyor"],
+		["g223", "Korkuteli: görev bittikçe barikat, Gülay’ın tezgâhı, Şerife Nine’nin bankı; trafo çalışınca bütün sokak lambaları yanıyor, Bakkal Rıza kazan kaynatıyor (günde bir kâse) (Test > Bölge +1)"],
+		["g224", "Panematikos: çocuklar oyunda, kuyu, battaniyeler, revir jeneratörü ve lambalar; Fabrika: anten, variller, sandıklar, siper, yol arabası"],
+		["g225", "Sessiz Vadi: köprünün karşısındaki şehir büyüdü (hastane, itfaiye, meydan, çarşı, pazar, otogar, karantina noktası, mahalle evleri)"],
+		["g226", "Yeni girilen binalar: Devlet Hastanesi, İtfaiye, Otogar, Fırın, Kahvehane, Elektrikçi, Daire 3, Daire 5"],
+		["g227", "Şehir görevleri: Saatçi Nazmi (meydan), İtfaiyeci Sema (itfaiye), Şoför Kadir (otogar), üçer görev, gittikçe zorlaşıyor"],
+		["g228", "Nazmi’nin son görevinden sonra kulenin dibinde ÇANI ÇAL: zombiler meydana yürür (günde bir kez)"],
+		["g229", "Kadir’in ilk görevinden sonra Elvan ile Umut otobüsten çıkıyor"],
+		["g230", "Bostan yükseltmesi artık inşaat gibi yapılıyor, 2. ve 3. seviye bostan yeni çizildi"],
+		["g231", "Uzakta yarım kalan yapı yeni inşaatı engellemiyor: sökülüyor, malzemesi geri geliyor"],
+		["g232", "Duvar ya da ağaç köşesine verev yürüyünce karakter yerinde titremiyor, kayıp geçiyor"],
+		["g233", "Tekne sahnesi (henüz hikâyeye bağlı değil): gece yolculuğu, kabloya takılma, dalgıç elbisesi, batış, deniz dibi"],
+		["g234", "Doktor, inşaat ustası, asker, çiftçi: seçince karakter hemen bir tur dönüyor, yüzler üzgün değil"],
+		["g235", "Sicil ekranı yeni düzen: dosya no, damga, yeşil ARTISI / kırmızı EKSİSİ kartları okunuyor"],
+		["g236", "Ayarlar penceresinde ✕ ve Geri düğmesi var, bilgisayarda Esc ile kapanıyor"],
+		["g237", "Çanta düğmesine ikinci kez basınca çanta kapanıyor; can, enerji, açlık, su çanta açıkken görünüyor"],
+		["g238", "Alet ve zırh dayanıklılığı yeşilden kırmızıya giden çubukla görünüyor"],
+		["g239", "Büyük harita: + / − düğmesi, iki parmak, tekerlek ile yakınlaşıyor, sürükleyince kayıyor"],
+		["g240", "Mini haritanın yanındaki + / − ile yakınlık değişiyor, oyunu kapatıp açınca hatırlıyor"],
+		["g241", "Admin arama kutusu: \"köprü\", \"balta\" yazınca yalnız eşleşenler kalıyor"],
+		["g242", "Helikopter halatı örgülü; oyuncu iki eliyle tutunup iniyor, halat gövdenin içinden geçmiyor"],
+		["g243", "Bilgisayar tarayıcısında oyun akıcı (ekran kartı kapalıysa uyarı çıkıyor)"],
+		["g244", "Fırlatılan mızrağın üstünden geçince kendiliğinden alınıyor"],
+		["g245", "Baraka kurunca Murat’la içeri giriliyor, ikiniz de içeride uyuyorsunuz; sabah Murat uyanıp oturuyor"],
+		["g246", "Kamplardaki ateşler de ısıtıyor, üstünde yemek pişiyor"],
+		["g247", "Tavşan, geyik, köpek ve tavuk nehre girmiyor"],
+		["g248", "Elif: kırmızı elbise, örgülü saç, kendi portresi"],
+		["g249", "Elif uçağın tepesinde, zombiler etrafını sarmış; hepsi ölünce iniyor"],
+		["g250", "Kamp kapıları küçük ve elle yapılmış gibi, KAMP yazısı yok; çit baştan başa görünüyor, görünmez duvar yok"],
+		["g251", "Cemal Amca’nın emaneti: mesleğe göre balta, neşter, çekiç, süngülü tüfek, tırpan ya da levye geliyor"],
+		["g252", "Neşter, Usta Çekici ve Süngülü Tüfek: ikonları ve eldeki görünüşleri"],
+		["g253", "Köprüdeki üçler: üç künye toplanıyor, Cemal köprüyü niye yıktıklarını anlatıyor"],
+		["g254", "Dürbün: köprünün karşısı, meydan, belediyenin kırmızı ışığı; dokununca geçiyor"],
+		["g255", "Köprünün ağzını tut: karşıdaki zombiler barikata dayanıyor, suya düşmüyor, bu yandan vuruluyor"],
+		["g256", "Köprü yapılırken Usta Remzi köprünün başında çekiç sallıyor"],
+		["g257", "Köprü nöbetleri 1-5: karşıdan gelenler, suya kaçan kalaslar, usta acıktı, arkadan gelenler, son çivi; bitince bölüm hemen tamamlanıyor"],
+		["g258", "Yarım köprüde barikatın yanından suya düşülmüyor, korkuluktan geçilmiyor"],
+		["g259", "Eski Belediye binası: çatıda ışıklı telsiz direği, içeride telsiz masası ve Atlas’ın kaydı"],
+		["g260", "Su altı bölümü (karşıdan görünüş): “Su altı: baştan” düğmesiyle açılıyor; ÇIK deyip “Su altı: kaldığı yerden” ile son nefeslikten devam ediyor"],
+		["g261", "Su altı: yürüme, yukarı itince yükselme, uçurumdan süzülme; hava saati azalıyor, kabarcıkta ve Nefeslikte doluyor"],
+		["g262", "Su altı: zıpkın öne saplanıyor, zombiler sendeliyor, ölünce suda yavaşça devriliyor"],
+		["g263", "Su altı: şilepte ölü dalgıcın tahtası, mağarada 3 kafes, boru salonunda 7 numaralı vana"],
+		["g264", "Su altı: vana kapanınca Pirinç Künye geliyor (çantada, arkasında KURU KALSIN)"],
+		["g265", "Su altı: HERMES kapağında çark çevrilirken zombiler geliyor, kapak açılıyor, bölüm bitiyor"],
+		["g266", "Hapishane: Kemal’in son işi bitince dış kapıda Tarkan Kaptan; 8 odun, 4 kumaş, 10 çivi istiyor, sonra gece yola çıkılıyor"],
+		["g267", "Tekne batıyor, ardından su altı bölümü başlıyor; bitince sabah Burgaz rıhtımındasın, Tarkan orada, geri götürüyor"],
 		["g180", "Köprü bitince yanında artık boşuna BAK çıkmıyor; yatakta UYU, sandıkta AÇ, tezgâhta ÜRET yazıyor"],
 		["g181", "Tezgâhta silah, alet, zırh ve çanta yaparken karakter masaya geçip çekiçle dövüyor, bitince müziksiz, sessizce alıyor"],
 		["g182", "Üretim sırasında yürüyünce ya da hasar alınca iş yarım kalıyor, malzeme eksilmiyor"],
@@ -311,6 +360,9 @@ var icerik: VBoxContainer
 var sekme := 0
 var acik_bolum := {}
 var sekme_dugme: Array = []
+var ara_e: LineEdit
+var _ara_t := 0.0
+var _hepsi := false      # arama: bütün bölümler açık çizilir
 
 
 func _init() -> void:
@@ -352,6 +404,21 @@ func kur(o: Node) -> void:
 		s.add_child(b)
 		sekme_dugme.append(b)
 	v.add_child(s)
+	var ah := HBoxContainer.new()   # arama: dört sekmenin hepsinde
+	ah.add_theme_constant_override("separation", 6)
+	ara_e = LineEdit.new()
+	ara_e.placeholder_text = "Ara: balta, köprü, hastane…"
+	ara_e.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	ara_e.custom_minimum_size.y = 38
+	ara_e.add_theme_font_override("font", UI.HUD.yazi_tipi(700))
+	ara_e.add_theme_font_size_override("font_size", 14)
+	ara_e.text_changed.connect(func(_t: String) -> void: _ara_t = 0.25)
+	ara_e.gui_input.connect(_ara_dokun)
+	ah.add_child(ara_e)
+	ah.add_child(UI.carpi(func() -> void:
+		ara_e.text = ""
+		_ciz()))
+	v.add_child(ah)
 	var sc := ScrollContainer.new()
 	sc.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	sc.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
@@ -362,6 +429,81 @@ func kur(o: Node) -> void:
 	sc.add_child(icerik)
 
 
+func _process(dt: float) -> void:
+	if _ara_t > 0.0:
+		_ara_t -= dt
+		if _ara_t <= 0.0:
+			_ciz()
+
+
+## Telefonda tarayıcının ekran klavyesi açılmıyor: kendi kutusuyla sorulur
+func _ara_dokun(e: InputEvent) -> void:
+	if not OS.has_feature("web") or not (e is InputEventMouseButton and e.pressed) or not bool(JavaScriptBridge.eval("matchMedia('(pointer: coarse)').matches", true)):
+		return
+	get_viewport().set_input_as_handled()
+	ara_e.release_focus()
+	var r = JavaScriptBridge.eval("window.prompt('Ne arıyorsun?', %s)" % JSON.stringify(ara_e.text), true)
+	if r != null:
+		ara_e.text = str(r)
+		_ciz()
+
+
+static func _sade(t: String) -> String:
+	t = t.replace("İ", "i").replace("I", "i").to_lower()
+	for p in [["ı", "i"], ["ş", "s"], ["ğ", "g"], ["ü", "u"], ["ö", "o"], ["ç", "c"], ["â", "a"], ["î", "i"], ["’", "'"]]:
+		t = t.replace(p[0], p[1])
+	return t
+
+
+func _uyar(t: String, q: PackedStringArray) -> bool:
+	var s := _sade(t)
+	for k in q:
+		if not s.contains(k):
+			return false
+	return true
+
+
+## Aranan sözcükler dört sekmede süzülür: eşleşmeyen düğme, ayar ve test satırı gizlenir
+func _ara_ciz(q: PackedStringArray) -> void:
+	_hepsi = true
+	var es := sekme
+	for i in SEKMELER.size():
+		sekme = i
+		var b := icerik.get_child_count()
+		if i == 3:
+			_test_ciz()
+		else:
+			_sekme_ciz()
+		var bas := UI.etiket(str(SEKMELER[i]).to_upper(), 12, Color("#f0b04a"), 900)
+		icerik.add_child(bas)
+		icerik.move_child(bas, b)
+		var var_mi := false
+		for k in range(b + 1, icerik.get_child_count()):
+			var c: Control = icerik.get_child(k)
+			if c is GridContainer:
+				var n := 0
+				for d in c.get_children():
+					d.visible = _uyar(str(d.get("text")), q)
+					n += int(d.visible)
+				c.visible = n > 0
+			elif c is HBoxContainer:
+				var y := ""
+				for e in c.get_children():
+					if e is Label:
+						y += str(e.text) + " "
+				c.visible = _uyar(y, q) and not (i == 3 and k == b + 1)
+			elif c is Button:
+				c.visible = false if (str(c.text).ends_with("▾") or str(c.text).ends_with("▸")) else _uyar(str(c.text), q)
+			else:
+				c.visible = false
+			var_mi = var_mi or c.visible
+		bas.visible = var_mi
+	sekme = es
+	_hepsi = false
+	if not icerik.get_children().any(func(c): return c.visible and not c.is_queued_for_deletion()):
+		icerik.add_child(UI.etiket("Bir şey bulunamadı.", 13, UI.KREM, 700))
+
+
 func _bolum(ad: String, id: String, govde: Callable) -> void:
 	var b := UI.dugme("%s  %s" % [ad, "▾" if acik_bolum.get(id, false) else "▸"], false, 36, 13)
 	b.alignment = HORIZONTAL_ALIGNMENT_LEFT
@@ -369,7 +511,7 @@ func _bolum(ad: String, id: String, govde: Callable) -> void:
 		acik_bolum[id] = not acik_bolum.get(id, false)
 		_ciz())
 	icerik.add_child(b)
-	if acik_bolum.get(id, false):
+	if _hepsi or acik_bolum.get(id, false):
 		var g := GridContainer.new()
 		g.columns = 3
 		g.add_theme_constant_override("h_separation", 4)
@@ -430,13 +572,34 @@ func _test_ciz() -> void:
 	_bolum("Hızlı geçiş ve eşya", "tgit", func(g: Control) -> void:
 		_dugme(g, "Başlangıç", func() -> void: o.isinla(o.veri.start.x, o.veri.start.z))
 		_dugme(g, "Uçak enkazı", func() -> void: o.isinla(46.0, 113.0))
-		_dugme(g, "Kamyonet", func() -> void: o.isinla(37.0, 33.2))
+		for yr in [["Meydan", 56.0, 27.4], ["Hastane", 56.0, 10.6], ["İtfaiye", 75.0, 9.4], ["Çarşı", 40.0, 39.4], ["Pazar", 58.6, 42.0], ["Otogar", 73.0, 41.6], ["Karantina noktası", 30.5, 59.0]]:
+			_dugme(g, "Şehir: " + yr[0], func() -> void: o.isinla(yr[1], yr[2]))
+		_dugme(g, "Eski Belediye", func() -> void: o.isinla(40.5, 11.0))
+		_dugme(g, "Kırık köprü", func() -> void: o.isinla(39.0, 99.5))
+		_dugme(g, "Elif kuşatması", func() -> void:
+			for k in {"murF": 1, "inisBit": 1, "elfH": 1, "elf": 1, "ms": 5}:
+				o._bayrak[k] = {"murF": 1, "inisBit": 1, "elfH": 1, "elf": 1, "ms": 5}[k]
+			o.isinla(46.0, 122.0))
+		_dugme(g, "Köprü görevi +1", func() -> void:   # Cemal'in emanetinden Remzi'ye: sıradaki adım
+			for k in {"murF": 1, "inisBit": 1, "elfH": 1, "elf": 3, "ms": 6, "cmp": 1, "cem": 1, "silS": 1}:
+				o._bayrak[k] = {"murF": 1, "inisBit": 1, "elfH": 1, "elf": 3, "ms": 6, "cmp": 1, "cem": 1, "silS": 1}[k]
+			o._bayrak["kg"] = mini(10, int(o._bayrak.get("kg", 0)) + 1)
+			if int(o._bayrak.kg) == 10:
+				o._bayrak["brgInfo"] = 1
+			o.hud.duyur("Köprü görevi %d" % int(o._bayrak.kg), str(o.ana_gorev().get("t", "")), 3.0)
+			o.dg_goster())
+		_dugme(g, "Köprü bölümü başlat", func() -> void:
+			o._bayrak["brgInfo"] = 1
+			if not o.nehir_yon.yapiliyor() and not o._bayrak.has("brg"):
+				o.nehir_yon._insaat_basla()
+			o.isinla(39.0, 99.5))
+		_dugme(g, "Kamyonet", func() -> void: o.isinla(36.4, 31.7))
 		_dugme(g, "Kamyonet hazır", func() -> void:
 			for k in ["rec1", "arcG", "arcA", "arcL", "arcB", "arcT", "arc"]:
 				o._bayrak[k] = 1
 			o._bayrak["arcY"] = 5
 			o.arac_yon._gorunum()
-			o.isinla(37.0, 33.2))
+			o.isinla(36.4, 31.7))
 		for yb in [["korkuteli", "Yol: Korkuteli"], ["panematikos", "Yol: Panematikos"], ["fabrika", "Yol: Fabrika"], ["hapishane", "Yol: Hapishane"]]:   # sahneyi yolculuk etmeden izle
 			_dugme(g, yb[1], func() -> void:
 				var du: bool = get_tree().paused
@@ -447,8 +610,48 @@ func _test_ciz() -> void:
 				await y.bitti
 				y.queue_free()
 				get_tree().paused = du)
+		_dugme(g, "Tekne: batış ve dalgıç", func() -> void:
+			var du2: bool = get_tree().paused
+			get_tree().paused = true
+			if not await Oturum.bolge_hazirla("sualti"):   # modeller ayrı pakette
+				get_tree().paused = du2
+				return
+			var tk = load("res://kodlar/tekne.gd").new()
+			tk.kur(o)
+			await tk.bitti
+			tk.queue_free()
+			get_tree().paused = du2)
+		_dugme(g, "Tarkan’a git", func() -> void:   # hapishane bitmiş gibi
+			for i in 8:
+				o.gorev["hapishane:kemal" + ("" if i == 0 else ".%d" % i)] = 2
+			for kb in ["kemal", "pwr", "mavi", "bossK", "dnotV", "sec"]:
+				o._bayrak[kb] = 1
+			for kb in ["tar", "su", "su_bitti", "tar_ada"]:
+				o._bayrak.erase(kb)
+			for kb in {"odun": 8, "kumas": 4, "civi": 10}:
+				o.envanter[kb] = 20
+			o._bolgeye_git("hapishane", 88.0, 124.0, 1.0, 0.0, false))
+		for sb in [["Su altı: baştan", false], ["Su altı: kaldığı yerden", true]]:
+			_dugme(g, sb[0], func() -> void:
+				var du3: bool = get_tree().paused
+				get_tree().paused = true
+				if not await Oturum.bolge_hazirla("sualti"):
+					get_tree().paused = du3
+					return
+				var su = load("res://kodlar/sualti.gd").new()
+				su.kur(o, o._bayrak.get("su", {}) if sb[1] else {})
+				await su.bitti
+				su.queue_free()
+				get_tree().paused = du3)
 		for yb2 in load("res://kodlar/yeni_bina.gd").liste(o.bolge):
 			_dugme(g, "Bina: " + str(yb2.nm), func() -> void: o.isinla(yb2.x, yb2.z + 1.6))
+		_dugme(g, "Bölge +1", func() -> void:   # Korkuteli, Panematikos, Fabrika: sıradaki değişiklik
+			for k in o.buyume_yon.yapi:
+				var gk: String = o.on_ek() + str(k).rstrip("abc")
+				if o.bolge != "sessiz_vadi" and int(o.gorev.get(gk, 0)) < 2:
+					o.gorev[gk] = 2
+					o.isinla(o.buyume_yon.yapi[k][1], o.buyume_yon.yapi[k][2] + 2.0)
+					break)
 		_dugme(g, "Kamp +1", func() -> void:   # Zeynep'in sıradaki işi bitmiş gibi
 			o.buyume_yon.bitenler()
 			for i in 6:
@@ -513,11 +716,19 @@ func _ciz() -> void:
 	for i in sekme_dugme.size():
 		UI.stil(sekme_dugme[i], UI.TURUNCU if i == sekme else UI.KAHVE, Color("#2a1a08") if i == sekme else UI.KREM)
 	for c in icerik.get_children():
+		icerik.remove_child(c)
 		c.queue_free()
-	var o := oyun
-	if sekme == 3:
+	var q := _sade(ara_e.text.strip_edges()).split(" ", false)
+	if not q.is_empty():
+		_ara_ciz(q)
+	elif sekme == 3:
 		_test_ciz()
-		return
+	else:
+		_sekme_ciz()
+
+
+func _sekme_ciz() -> void:
+	var o := oyun
 	if sekme == 0:
 		_anahtar("Ölümsüzlük", "god")
 		_anahtar("Sınırsız stamina", "sinirsiz_enerji")

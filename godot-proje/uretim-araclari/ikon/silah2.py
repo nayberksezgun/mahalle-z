@@ -72,3 +72,32 @@ def koruk():
     s.par(P(egri(don([(4, -3.4), (7, -8.6), (13, -9.4), (20, -3.6), (13, -4.4), (4, -3.4)]), 12)), 'ahsap', 1.6, .7); s.par(P(egri(don([(4, 3.4), (7, 8.6), (13, 9.4), (20, 3.6), (13, 4.4), (4, 3.4)]), 12)), 'ahsap', 1.6, 0)
     s.par(P(don([(19, -2.6), (26, -1.5), (26, 1.5), (19, 2.6)])), 'metal', 1.6, .3); [s.nok(('altin', 3), tuple(int(q) for q in p)) for p in don([(8, -7), (13, -7), (8, 7), (13, 7)])]
     s.par(P(egri(don([(26, 0), (28, -3.4), (34, -2.6), (31.6, 0), (34, 3), (28, 3.2), (26, 0)]), 10)), 'turuncu', 1.6, .8); [s.nok(('altin', 3), tuple(int(q) for q in p)) for p in don([(28, 0), (29, -1), (32, -5), (31, 5), (34.6, 0)])]; return s
+@ikon('nester')
+def nester():
+    """doktorun neşteri: çelik sap, kısa kavisli ağız, sargı bezi"""
+    s = Ikon(); s.par(K(*don([(0, 0)])[0], *don([(18, 0)])[0], 1.9), 'metal', 1.8, .2); [s.nok(('metal', 0), tuple(int(q) for q in p)) for p in don([(4, .4), (7, .4), (10, .4)])]
+    s.par(P(egri(don([(17, -2.2), (22, -3.4), (29, -2.4), (33, 1.4), (26, 2.4), (17, 2.2), (17, -2.2)]), 12)), 'metal', 1.4, .8); s.par(P(don([(22, 1.4), (33, 1.4), (26, 2.5), (18, 2.4)])), 'krem', 0, .8, cizgi=False)
+    s.par(K(*don([(1, 0)])[0], *don([(8, 0)])[0], 2.7), 'bez', 2.2, .3, sar); s.nok(('kirmizi', 2), *[tuple(int(q) for q in p) for p in don([(3, -1), (4, 0), (3, 1), (2, 0), (3, 0)])]); return s
+@ikon('cekic')
+def cekic():
+    """usta çekici: ağır baş, tırnaklı arka, ip sarılı sap"""
+    s = Ikon(); sapla(s, 4.5, 27.5, 22, 10, 2.1, 'ahsap', 'ip'); s.par(P(don([(20, -9), (27, -9), (28, 4), (19.4, 4)])), 'metal', 2.6, .1, leke(91, .06, -1)); s.par(P(don([(19, -11.4), (28, -11.4), (28, -8), (19, -8)])), 'metal', 1.6, .7)
+    s.par(P(egri(don([(21, 3), (27.4, 3), (25.6, 9), (20, 13), (22, 8), (21, 3)]), 10)), 'metal', 1.6, .3); s.par(P(don([(21.6, -1.6), (26, -1.6), (26, 1.8), (21.6, 1.8)])), 'altin', 1, .5, cizgi=False); return s
+@ikon('sungu')
+def sungu():
+    """onbaşının tüfeği: mermisi bitmiş, ucunda süngü"""
+    s = Ikon(); s.par(P(don([(-2, -2), (-2, 5), (4, 4.4), (9, 2), (21, 1.7), (21, -1.7), (7, -1.8)])), 'ahsap', 2.2, .3, SAP); s.par(K(*don([(9, -1.8)])[0], *don([(25, -1.6)])[0], 1.1), 'siyah', 1.1, .7); s.par(P(don([(9, 1), (13, 1), (12.4, 5), (9.6, 5)])), 'siyah', 1, .4)
+    s.par(P(don([(24, -2.4), (27, -2.2), (39, -.6), (27, 1.4), (24, 1.2)])), 'metal', 1.4, .5); s.par(P(don([(27, -1), (39, -.6), (27, 1.4)])), 'krem', 0, .7, cizgi=False); a, b = don([(17, -2.4), (17, 2.4)]); s.par(K(*a, *b, 1.1), 'bez', 1, .5); return s
+
+@ikon('kunye7')
+def kunye7():
+    """vanadan sökülen pirinç künye: 7"""
+    s = Ikon(); s.par(S([(11, 3), (15, 7), (18, 4), (16, 1.6), (12, 2), (11, 3)], .8), 'metal', .8, .5); s.par(E(16, 18.4, 11.4, 11.4), 'altin', 4, .1, leke(77, .07, -1)); s.par(halka(16, 18.4, 9.6, 8.6), 'altin', 0, -.9, cizgi=False); s.kes(E(15.6, 8.8, 1.3, 1.3))
+    s.par(Q(11, 13, 9.4, 2.6) | P((17.6, 15), (20.4, 15), (16, 25), (13, 25)), 'altin', 0, -1.6, cizgi=False); s.nok(('altin', 3), (9, 13), (10, 12), (8, 15), (11, 11)); s.nok(('pas', 1), (23, 23), (24, 22), (22, 24), (8, 22)); return s
+@ikon('zipkinSu')
+def zipkinSu():
+    """dalgıç zıpkını"""
+    s = Ikon(); s.par(K(*don([(-3, 0)])[0], *don([(24, 0)])[0], 1.7), 'ahsap', 1.7, .3, SAP); s.par(K(*don([(4, 0)])[0], *don([(11, 0)])[0], 2.2), 'bez', 2, .3, sar)
+    s.par(P(don([(24, -1), (34, 0), (24, 1)])), 'metal', .8, .8)
+    for k in (-1, 1): s.par(S(don([(23, 0), (24.6, k*4.4), (30, k*4.6)]), .9), 'metal', .9, .5); s.par(P(don([(28.6, k*3.2), (33, k*4.6), (28.6, k*6)])), 'metal', .6, .9)
+    s.par(K(*don([(21.4, 0)])[0], *don([(24, 0)])[0], 2.5), 'altin', 1.6, .4); return s

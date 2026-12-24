@@ -75,6 +75,8 @@ const ZOMBI_MODELLER := [["zombi_normal", 50], ["zombi_kosan", 20], ["zombi_zirh
 const TUR_MODEL := {"surunen": "normal", "ciglik": "kosan", "kiran": "zirhli"}
 var olcek := 1.0
 var surun := false     # yerde sürünür: kollar ileri uzanır
+var tirman := 0.0      # 0..1: halata tutunmuş (iki el yukarıda, dizler kırık)
+var otur := 0.0        # 0..1: yerde bağdaşa yakın oturuş
 var kol_yuk := 0.0     # 0..1: iki kolu yukarı kaldırma (kıranın vuruş hazırlığı)
 
 
@@ -238,6 +240,22 @@ func _iskelet_poz(sw: float, kol_p: float, kol_n: float, hx: float, lean: float)
 			d["UpperLeg." + e[0]] = Basis(Vector3.RIGHT, lerpf(e[2], ust, _cw))
 			d["LowerLeg." + e[0]] = Basis(Vector3.RIGHT, lerpf(e[2], alt, _cw))
 			d["Foot." + e[0]] = Basis(Vector3.RIGHT, lerpf(e[2], 0.45 * (1.0 - e[1]), _cw))
+	if tirman > 0.0:
+		var kay := sin(Time.get_ticks_msec() * 0.009) * 0.16   # eller sırayla kayar
+		d["UpperArm.L"] = Basis.IDENTITY.slerp(Basis(Vector3.BACK, 0.92) * Basis(Vector3.RIGHT, -2.2 + kay), tirman)
+		d["UpperArm.R"] = Basis.IDENTITY.slerp(Basis(Vector3.BACK, -0.92) * Basis(Vector3.RIGHT, -2.5 - kay), tirman)
+		for e in [["L", -0.75], ["R", -0.55]]:
+			d["UpperLeg." + e[0]] = Basis(Vector3.RIGHT, e[1] * tirman)
+			d["LowerLeg." + e[0]] = Basis(Vector3.RIGHT, 0.75 * tirman)
+			d["Foot." + e[0]] = Basis(Vector3.RIGHT, 0.5 * tirman)
+		hx = -0.3 * tirman
+	elif otur > 0.0:
+		for e in [["L", -0.22], ["R", 0.22]]:   # bacaklar öne uzanmış, biri kırık
+			d["UpperLeg." + e[0]] = Basis(Vector3.UP, -float(e[1])) * Basis(Vector3.RIGHT, (-1.45 if e[0] == "L" else -1.95) * otur)
+			d["LowerLeg." + e[0]] = Basis(Vector3.UP, -float(e[1])) * Basis(Vector3.RIGHT, (-1.35 if e[0] == "L" else 0.35) * otur)
+			d["Foot." + e[0]] = Basis(Vector3.RIGHT, (-1.0 if e[0] == "L" else 0.1) * otur)
+		d["UpperArm.L"] = Basis(Vector3.RIGHT, 0.35 * otur) * Basis(Vector3.FORWARD, -_kol_acik * _kol_isaret)
+		d["UpperArm.R"] = Basis(Vector3.RIGHT, 0.35 * otur) * Basis(Vector3.FORWARD, _kol_acik * _kol_isaret)
 	d["Head"] = Basis(Vector3.RIGHT, hx)
 	d["Spine"] = Basis(Vector3.RIGHT, lean)
 	var gcur := {}
@@ -373,6 +391,8 @@ func sx_leg(v: float) -> float:
 
 func poz() -> void:
 	_tool_guncelle()
+	if _tool_mi != null:
+		_tool_mi.visible = tirman < 0.3   # halattayken eller dolu
 	var s := SC * (0.95 if kadin else 1.0) * olcek
 	transform.basis = Basis(Vector3.UP, yaw).scaled(Vector3(s, s, s))
 	var cr: int = crouch

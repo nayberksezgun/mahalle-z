@@ -76,7 +76,7 @@ func basla(is_: String, eid: String, sn: float, yazi: String, ates: Variant, bit
 		var y := 0.0
 		if not _yerde:
 			y = 0.62
-			for q in o.veri.fires:
+			for q in o.atesler():
 				if Vector2(q[0] - ates[0], q[1] - ates[1]).length() < 0.1 and q.size() > 2:
 					y = float(q[2])
 			_yerde = y < 0.3

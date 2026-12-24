@@ -102,6 +102,7 @@ var kamp_yon: Node
 var ders_yon: Node      # kampta sapan, ağ, kapak dersi
 var cit_yon: Node
 var vahsi_yon: Node
+var kg_yon: Node      # kopru_gor.gd: kamptan köprüye giden görevler
 var kopek_yon: Node
 var baskin_yon: Node
 var pusu_yon: Node
@@ -109,6 +110,7 @@ var inis_yon: Node
 var bina_yon: Node
 var susler_yon: Node
 var buyume_yon: Node     # kampın büyümesi
+var sehir_yon: Node      # Sessiz Vadi'nin büyüyen şehri
 var yeni_bina_yon: Node  # karakol, eczane, okul, benzinlik
 var lamba_yon: Node
 var canli_yon: Node
@@ -216,6 +218,9 @@ func _ready() -> void:
 	ders_yon = preload("res://kodlar/ders.gd").new()
 	add_child(ders_yon)
 	ders_yon.kur(self)
+	kg_yon = preload("res://kodlar/kopru_gor.gd").new()
+	add_child(kg_yon)
+	kg_yon.kur(self)
 	vahsi_yon = VAHSI.new()
 	add_child(vahsi_yon)
 	vahsi_yon.kur(self)
@@ -243,6 +248,9 @@ func _ready() -> void:
 		susler_yon = SUSLER.new()
 		add_child(susler_yon)
 		susler_yon.kur(self)
+		sehir_yon = preload("res://kodlar/sehir.gd").new()
+		add_child(sehir_yon)
+		sehir_yon.kur(self)
 	bina_yon = BINA.new()
 	add_child(bina_yon)
 	bina_yon.kur(self)
@@ -256,6 +264,7 @@ func _ready() -> void:
 	if susler_yon != null:
 		susler_yon.ganimet(yagma_yon)
 		yeni_bina_yon.ganimet(yagma_yon)
+		sehir_yon.ganimet(yagma_yon)
 	insa_yon = INSA.new()
 	add_child(insa_yon)
 	insa_yon.kur(self)
@@ -307,8 +316,17 @@ func _ready() -> void:
 	balik_yon.kur(self)
 	_olum_kur()
 	nehir_yon.kur(self)
+	for l in [vahsi_yon.liste, kopek_yon.liste, insa_yon.tavuklar]:   # nehir sonradan kurulur: içinde doğan hayvan kıyıya
+		for a in l:
+			for k in 160:
+				if not suda_mi(a.x, a.z) and (k == 0 or bos_mu(a.x, a.z, 0.4)):
+					break
+				var ac := k * 0.7
+				a.x += cos(ac) * k * 0.08
+				a.z += sin(ac) * k * 0.08
 	if yeni_bina_yon != null:
 		yeni_bina_yon.temizle()
+		sehir_yon.temizle()
 	if GORUNUM.yeni_mi():
 		buyume_yon = preload("res://kodlar/kamp_buyume.gd").new()
 		add_child(buyume_yon)
@@ -596,7 +614,7 @@ func _ready() -> void:
 			px = kamp_yon.elif_x + 2.0
 			pz = kamp_yon.elif_z
 			kamp_yon.kare(0.1)
-			print("KTEST elif paused=", get_tree().paused, " zombi=", kamp_yon.zombi_cikti)
+			print("KTEST elif paused=", get_tree().paused, " zombi=", kamp_yon.ks)
 			if "--shot" in args:
 				get_tree().paused = false
 				npc_yon.dlg.kutu.visible = false
@@ -967,7 +985,7 @@ func _ready() -> void:
 		Oturum.meslek_i = 3
 		_bayrak["sohbet"] = 1
 		get_tree().create_timer(0.5).timeout.connect(func() -> void:
-			print("JTEST jq0=", _bayrak.has("jq0"), " sandik=", _jsandik != null and _jsandik.full, " ", _bayrak.get("jqx"))
+			print("JTEST kg=", _bayrak.get("kg"))
 			yagma_yon.liste.back().full = false)
 		get_tree().create_timer(1.2).timeout.connect(func() -> void:
 			print("JTEST done=", _bayrak.has("jqDone"), " lv=", jlv())
@@ -1145,6 +1163,11 @@ func denizde(x: float, z: float) -> bool:
 	return deniz[j * R2 + i] != 0
 
 
+## Deniz ya da nehir: hayvanlar girmez
+func suda_mi(x: float, z: float) -> bool:
+	return denizde(x, z) or (nehir_yon != null and nehir_yon.var_mi and nehir_yon.su_icinde(x, z))
+
+
 func hareket(dx: float, dz: float) -> bool:
 	var m := false
 	if ic and not bina_yon.aktif.is_empty():
@@ -1169,13 +1192,27 @@ func hareket(dx: float, dz: float) -> bool:
 	var ana_ok := bos_mu(px + dx, pz, YARICAP) if ana_x else bos_mu(px, pz + dz, YARICAP)
 	if not ana_ok and _kose_kay(dx, dz, ana_x):
 		return true
-	if dx != 0.0 and bos_mu(px + dx, pz, YARICAP):
-		px += dx
-		m = true
-	if dz != 0.0 and bos_mu(px, pz + dz, YARICAP):
-		pz += dz
-		m = true
+	# önce asıl gidilen yön; köşeden kaydıysa birkaç adım geri çekilmesin (yerinde sayıyordu)
+	if _kay_n > 0:
+		_kay_n -= 1
+		if ana_x == _kay_x and (dz if ana_x else dx) * _kay_y < 0.0:
+			if ana_x:
+				dz = 0.0
+			else:
+				dx = 0.0
+	for x_mi in ([true, false] if ana_x else [false, true]):
+		if x_mi and dx != 0.0 and bos_mu(px + dx, pz, YARICAP):
+			px += dx
+			m = true
+		elif not x_mi and dz != 0.0 and bos_mu(px, pz + dz, YARICAP):
+			pz += dz
+			m = true
 	return m
+
+
+var _kay_n := 0      # köşeden kaydıktan sonraki adımlar
+var _kay_x := false
+var _kay_y := 0.0
 
 
 ## Köşeye takılınca: yarım metre içinde geçit varsa karakter kendiliğinden ona doğru kayar
@@ -1186,9 +1223,11 @@ func _kose_kay(dx: float, dz: float, ana_x: bool) -> bool:
 		return false
 	var il := signf(ana) * maxf(absf(ana), 0.12)
 	var hiz := Vector2(dx, dz).length() * 0.85
-	for k in 5:
-		var s := 0.1 * (k + 1)
-		for y in [1.0, -1.0] if yan >= 0.0 else [-1.0, 1.0]:
+	var yonler: Array = [1.0, -1.0] if yan >= 0.0 else [-1.0, 1.0]
+	var suren := _kay_n > 0 and ana_x == _kay_x   # kaymaya başladığı yönü bırakmasın
+	for k in (10 if suren else 5):
+		var s := 0.1 * (k % 5 + 1)
+		for y in ([_kay_y if k < 5 else -_kay_y] if suren else yonler):
 			var ox := 0.0 if ana_x else float(y)
 			var oz := float(y) if ana_x else 0.0
 			if not bos_mu(px + ox * s + (il if ana_x else 0.0), pz + oz * s + (0.0 if ana_x else il), YARICAP):
@@ -1197,6 +1236,9 @@ func _kose_kay(dx: float, dz: float, ana_x: bool) -> bool:
 			if bos_mu(px + ox * ad, pz + oz * ad, YARICAP):
 				px += ox * ad
 				pz += oz * ad
+				_kay_n = 6
+				_kay_x = ana_x
+				_kay_y = y
 				return true
 	return false
 
@@ -1875,8 +1917,6 @@ func _unhandled_input(ev: InputEvent) -> void:
 			vur()
 		elif ev.physical_keycode == KEY_E:
 			etkilesim()
-		elif ev.physical_keycode == KEY_ESCAPE:
-			duraklat.ac()
 
 
 
@@ -2241,6 +2281,8 @@ func ana_gorev() -> Dictionary:
 			return inis_yon.gorev()
 		"hapishane", "hapis_k", "hapis_b", "hapis_m", "hapis_z":
 			return hapis_gorev()
+		"burgaz":
+			return {"t": "Burgaz Adası", "h": "Ana Merkez’in girişi Aya Yani Kilisesi’nin altında. Adayı gez. (Devamı yakında)"}
 		"fabrika":
 			if not kk.call("u1"):
 				return {"t": "Fabrika: işe yarar mısın?", "h": "Reis Bora’yla konuş. Sınavı geç: yakıt, depo, gece savunması."}
@@ -2276,6 +2318,8 @@ func ana_gorev() -> Dictionary:
 				return {"t": "Baraka kur", "h": "Murat yaralı. 10 odun, 4 dal, 4 kumaş, 3 taş topla. Odun için Taş Balta lazım."}
 			if ef == 1 and int(_bayrak.get("elfH", 0)) == 0:
 				return {"t": "Kampa git", "h": "Hatice Hanım’la konuş, kızı Elif kayıp. Yeri haritada sarı işaretli."}
+			if ef == 1 and _bayrak.has("elfK") and kamp_yon != null and kamp_yon.ks == 1:
+				return {"t": "Elif’i kurtar", "h": "Elif uçağın tepesinde. Etrafındaki zombileri temizle. Kalan: %d" % kamp_yon.kalan()}
 			if ef == 1:
 				return {"t": "Elif’i bul", "h": "Kamptan çıkan küçük ayak izlerini takip et, uçak enkazına çıkıyor. Büyük izlere kanma."}
 			if ef == 2:
@@ -2285,19 +2329,23 @@ func ana_gorev() -> Dictionary:
 			if int(_bayrak.get("cem", 0)) == 0:
 				return {"t": "Cemal Amca ile konuş", "h": "Atlas’ın nereye gittiğini biliyor. Kampta."}
 			var ders: Dictionary = ders_yon.gorev()
-			if not ders.is_empty() and (int(_bayrak.get("sil", 0)) > 0 or not _bayrak.has("brg")):
+			if not ders.is_empty() and (int(_bayrak.get("sil", 0)) > 0 or (int(_bayrak.get("kg", 0)) == 0 and not _bayrak.has("brg"))):
 				return ders
+			if kg_yon.acik():
+				return kg_yon.gorev()
 			if not _bayrak.has("brg"):
 				if not _bayrak.has("brgInfo"):
 					return {"t": "Usta Remzi’yi bul", "h": "Köprüyü o onarır. Doğudaki Hayatta Kalanlar Kampı’nda, haritada sarı işaretli."}
 				var nas: int = nehir_yon.asama()
+				if nehir_yon.yapiliyor() and not kg_yon.nobet_gorev().is_empty():
+					return kg_yon.nobet_gorev()
 				if nehir_yon.yapiliyor():
 					return {"t": "Köprü yapılıyor (%d/5)" % nas, "h": "Bir gün sürer. Uyuyabilir ya da sıradaki malzemeyi toplayabilirsin."}
 				return {"t": "Köprüyü onar (%d/5)" % nas, "h": "Malzemeyi köprünün başına bırak. Orhan, Sabri, Kazım ve Nuray işlerini yaparsan kalas, çivi, taş ve çelik verir."}
 			if not _bayrak.has("atlas"):
 				return {"t": "Radyoyu aç" if int(envanter.get("radyo", 0)) > 0 else "Bir radyo bul", "h": ("Radyoyu çantadan aç: Atlas yayın yapıyor olabilir." if int(envanter.get("radyo", 0)) > 0 else ("%s: içindeki dolapları ara. Yeri haritada işaretli." % rq_ad() if int(_bayrak.get("rq", 0)) == 1 else "Binalardaki dolap ve raflara bak."))}
 			if not _bayrak.has("rec1"):
-				return {"t": "Belediye telsiz odası", "h": "Şehirde (nehrin karşısı, kuzeybatı) eski belediye telsiz odasını ara."}
+				return {"t": "Belediye telsiz odası", "h": "Şehirde, çatısında kırmızı ışıklı telsiz direği olan bina. İçeri gir, telsiz masasını ara."}
 			return arac_yon.gorev()
 	return {}
 ## Duvarın / çadırın içinde kalan kişileri yanına al, çevresi kapalı kasaların erişimini uzat
@@ -2437,7 +2485,12 @@ func hapis_gorev() -> Dictionary:
 		return {"t": "Bodruma in", "h": "A Blok’un kuzey ucundaki dolabı it. Aşağısı karanlık, fener al.", "p": [62.0, 65.4]}
 	if int(gorev.get("hapishane:kemal.7", 0)) < 2:
 		return {"t": "Kemal’le konuş", "h": "Kemal kapıları açmak istiyor.", "p": [66.5, 66.6]}
-	return _yol_gorevi({"t": "Hapishane tamam", "h": "Kapılar açık."}) if d else {"t": "Hapishane tamam", "h": "Kapılar açık."}
+	if not _bayrak.has("su_bitti"):
+		var tg: Dictionary = preload("res://kodlar/tarkan.gd").gorev(self)
+		if not d:
+			tg.erase("p")
+		return tg
+	return {"t": "Adaya dön", "h": "Tarkan Kaptan dış kapıda bekliyor.", "p": [89.5, 122.6]} if d else {"t": "Adaya dön", "h": "Tarkan Kaptan dış kapıda bekliyor."}
 
 
 ## Bölgenin işi bittiyse kamyonetle sıradaki bölge
@@ -2521,7 +2574,29 @@ func _mizrak_at() -> void:
 	Ses.cal("swing", 0.9, 0.8)
 
 
+## Fırlatılmış mızrağın yanından geçince kendiliğinden alınır
+func _mizrak_topla() -> void:
+	if ic or olu:
+		return
+	for p in toplananlar:
+		if p.kind == "mizrak" and p.alive and p.has("dur") and Vector2(p.x - px, p.z - pz).length() < 0.95:
+			_mizrak_al(p)
+			return
+
+
+func _mizrak_al(p: Dictionary) -> void:
+	p.alive = false
+	p.mi.visible = false
+	Ses.cal("pick", 0.8)
+	var el_mi: bool = alet().id == "el"
+	aletler.append({"id": "mizrak", "dur": float(p.dur)})
+	if el_mi:
+		alet_i = aletler.size() - 1
+	hud.yukselen(px, pz, "Mızrak alındı", Color("#ffe9b0"), 1.9)
+
+
 func _mizrak_kare(dt: float) -> void:
+	_mizrak_topla()
 	for i in range(mizraklar.size() - 1, -1, -1):
 		var s: Dictionary = mizraklar[i]
 		var st := 28.0 * dt
@@ -2542,7 +2617,7 @@ func _mizrak_kare(dt: float) -> void:
 				_mizrak_in(hz.x, hz.z, float(s.dur))
 				bitti = true
 				break
-			if not bos_mu(nx, nz, 0.05) or float(s.d) + k > 9.0:
+			if (not bos_mu(nx, nz, 0.05) and not nehir_yon.bosta(nx, nz)) or float(s.d) + k > 9.0:
 				_mizrak_in(s.x, s.z, float(s.dur))
 				bitti = true
 				break
@@ -2559,6 +2634,12 @@ func _mizrak_kare(dt: float) -> void:
 func _mizrak_in(x: float, z: float, dur: float) -> void:
 	if dur <= 0.0:
 		ipucu("Mızrak kırıldı.")
+		return
+	if nehir_yon.var_mi and not _bayrak.has("brg") and (suda_mi(x, z) or nehir_yon.bosta(x, z) or (nehir_yon._guverte(x, z, 0) and Vector2(x - px, z - pz).length() > nehir_yon.bosluk() + 0.3 and (z < float(nehir_yon.B.z)) != (pz < float(nehir_yon.B.z)))):
+		get_tree().create_timer(0.7, false).timeout.connect(func() -> void:   # suya ya da karşı yakaya giden mızrak ipinden çekilir
+			var bos := Node3D.new()
+			_mizrak_al({"alive": true, "mi": bos, "dur": dur})
+			bos.free())
 		return
 	yere_birak("mizrak", 1, x, z)
 	toplananlar[toplananlar.size() - 1]["dur"] = dur
@@ -3171,6 +3252,11 @@ var _au := 99.0
 var _au_t := 0.0
 
 
+## Bölgedeki bütün ateşler: varil, kamp ateşi, oyuncunun kurduğu [[x, z], ...]
+func atesler() -> Array:
+	return veri.fires + veri.get("kampAtes", []) + insa_yon.atesler()
+
+
 ## En yakın ateşin uzaklığı (çıtırtı sesi için)
 func _ates_uzak(dt: float) -> float:
 	_au_t -= dt
@@ -3710,15 +3796,17 @@ func etkilesim() -> void:
 		hava_yon.gear()[gs] = {"l": gl, "d": float(p.gd)}
 		hud.duyur("+ " + str(ESYAVERI.GEARN[gs][gl - 1]) + "!", "", 2.0)
 		return
-	if p.kind == "mizrak" and p.has("dur"):
+	if p.has("emanet") or p.has("kn"):
 		p.alive = false
 		p.mi.visible = false
 		Ses.cal("pick", 0.8)
-		var el_mi: bool = alet().id == "el"
-		aletler.append({"id": "mizrak", "dur": float(p.dur)})
-		if el_mi:
-			alet_i = aletler.size() - 1
-		ipucu("Mızrağı geri aldın.")
+		if p.has("emanet"):
+			kg_yon.emanet_al(p)
+		else:
+			kg_yon.kalas_al(p)
+		return
+	if p.kind == "mizrak" and p.has("dur"):
+		_mizrak_al(p)
 		return
 	if canta_yer(p.kind) <= 0:
 		ipucu("Çanta dolu! Sırt çantası yap ya da eşya bırak.")
@@ -3996,6 +4084,10 @@ func olay(ad: String) -> void:
 		_bayrak["kemal"] = 1
 	if ad == "korkuFin":
 		hud.duyur("Korkuteli’ne ışık geldi", "Hasan Usta’yla bir daha konuş.", 4.0)
+	elif ad == "saatFin":
+		hud.duyur("Meydanın çanı senin", "Kulenin dibindeki ipi çek: zombiler meydana gelir.", 4.6)
+	elif ad == "sirenFin":
+		Ses.cal("alarmZ", 0.5)
 	elif ad == "panFin":
 		hud.duyur("Yanık koğuş açıldı", "Dr. Nevin’in anlatacakları var.", 4.0)
 	elif ad == "hapisFin":
@@ -4078,14 +4170,13 @@ func alarm_kare(dt: float) -> void:
 
 # ---------------- meslek seviyesi (web: JOBX / jLv / jAdd) ----------------
 const JOBX := {
-	"itf": {"q": "İtfaiye Dolabı", "say": "Burada bir itfaiye dolabı olmalı. İçinde yangın baltası kalmış olabilir.", "cont": {"__tool": "yanginBalta", "su": 2, "bandaj": 1}, "un": "Yangın Baltası", "xp": "ağaç kes", "perk": ["Soğuğa dayanıklı: üşüme %40 yavaş", "Hızlı oduncu: ağaçlar 2 kat hızlı kesilir"]},
-	"dok": {"q": "Doktor Çantası", "say": "Buralarda bir doktor çantası bırakılmış. İşime yarar.", "cont": {"ilkYardim": 2, "bandaj": 3, "su": 1}, "un": "İlk Yardım Çantası tarifi", "xp": "yara sar", "perk": ["Usta sargı: bandaj daha çok iyileştirir", "Mucize eller: ilk yardım çantası canı tam doldurur"]},
-	"ins": {"q": "Ustanın Alet Kutusu", "say": "Bir ustanın alet kutusu buralarda kalmış. Onu bulmalıyım.", "cont": {"civi": 15, "kalas": 6, "demir": 2}, "un": "Güçlendirilmiş Barikat", "xp": "inşa et, tamir et", "perk": ["Sağlam yapı: barikat ve çit %50 daha dayanıklı", "Pratik usta: tamir malzeme istemez"]},
-	"ask": {"q": "Askerî Sandık", "say": "Birliğin ikmal sandığı bu civarda olmalı.", "cont": {"__tool": "tabanca", "mermi": 8, "bandaj": 1}, "un": "Asker mesleği", "xp": "zombi öldür", "perk": ["Cephane avcısı: sandıklardan 2 kat mermi", "Keskin nişancı: +%15 hasar"]},
-	"cif": {"q": "Çiftçinin Sandığı", "say": "Eski bir çiftçi sandığı olmalı. İçinde tohum kalmıştır.", "cont": {"tohum": 8, "tavuk": 1, "sebze": 2}, "un": "Tohum Ayıklama tarifi", "xp": "ek, hasat et", "perk": ["Tavuk dostu: tavuklar kolay yakalanır", "Bereket: hasatta +1 sebze"]},
-	"isz": {"q": "Eski Dolap", "say": "Şurada kimsenin bakmadığı eski bir dolap var. İçinde işe yarar şeyler olmalı.", "cont": {"sesBomba": 3, "konserve": 2, "su": 1}, "un": "Dikkat Dağıtıcı tarifi", "xp": "sandık ara", "perk": ["Sessiz el: sandık açmak ses çıkarmaz", "Gölge: koşarken çok daha az gürültü"]},
+	"itf": {"xp": "ağaç kes", "perk": ["Soğuğa dayanıklı: üşüme %40 yavaş", "Hızlı oduncu: ağaçlar 2 kat hızlı kesilir"]},
+	"dok": {"xp": "yara sar", "perk": ["Usta sargı: bandaj daha çok iyileştirir", "Mucize eller: ilk yardım çantası canı tam doldurur"]},
+	"ins": {"xp": "inşa et, tamir et", "perk": ["Sağlam yapı: barikat ve çit %50 daha dayanıklı", "Pratik usta: tamir malzeme istemez"]},
+	"ask": {"xp": "zombi öldür", "perk": ["Cephane avcısı: sandıklardan 2 kat mermi", "Keskin nişancı: +%15 hasar"]},
+	"cif": {"xp": "ek, hasat et", "perk": ["Tavuk dostu: tavuklar kolay yakalanır", "Bereket: hasatta +1 sebze"]},
+	"isz": {"xp": "sandık ara", "perk": ["Sessiz el: sandık açmak ses çıkarmaz", "Gölge: koşarken çok daha az gürültü"]},
 }
-var _jsandik = null
 
 
 func jlv() -> int:
@@ -4102,48 +4193,6 @@ func jadd(id: String, n: int) -> void:
 	if a > b:
 		Ses.cal("level", 0.9)
 		hud.duyur("Meslek seviyesi %d" % a, JOBX[id].perk[a - 2], 4.2)
-
-
-## Meslek görevi sandığı: ilk sohbetten sonra yakında bir yerde belirir
-func _jq_kare() -> void:
-	var id := Oturum.meslek_id()
-	if not JOBX.has(id) or _bayrak.has("jqDone") or bolge != "sessiz_vadi" or ic or hud == null:
-		return
-	if not _bayrak.has("jq0"):
-		if not _bayrak.has("sohbet"):
-			return
-		var x := px
-		var z := pz
-		for t in 200:
-			var a := randf() * TAU
-			var r := 14.0 + randf() * 12.0
-			var xx := px + cos(a) * r
-			var zz := pz + sin(a) * r
-			if bos_mu(xx, zz, 0.5) and not denizde(xx, zz):
-				x = xx
-				z = zz
-				break
-		_bayrak["jq0"] = 1
-		_bayrak["jqx"] = x
-		_bayrak["jqz"] = z
-		_jsandik_kur()
-		ipucu(JOBX[id].say)
-		hud.duyur("Meslek görevi: " + str(JOBX[id].q), "Yakında bir yerde, işaretli.", 4.6)
-		return
-	if _jsandik == null:
-		_jsandik_kur()
-	if not _jsandik.full:
-		_bayrak["jqDone"] = 1
-		xp_ekle(40)
-		Ses.cal("level", 0.9)
-		hud.duyur("Açıldı: " + str(JOBX[id].un), "Mesleğin artık seviye atlıyor. (%s)" % JOBX[id].xp, 4.6)
-
-
-func _jsandik_kur() -> void:
-	var id := Oturum.meslek_id()
-	var c: Dictionary = JOBX[id].cont.duplicate()
-	_jsandik = {"x": float(_bayrak.jqx), "z": float(_bayrak.jqz), "r": 1.6, "full": true, "cnt": 0, "nz": false, "kind": "crate", "name": str(JOBX[id].q), "cont": c, "cont0": c.duplicate(), "dyn": true}
-	yagma_yon.liste.append(_jsandik)
 
 
 ## Nokta ya da yakın çevresi su mu (deniz, nehir, gölet)
@@ -4239,17 +4288,21 @@ func ana_hedef() -> Vector2:
 		return npc.call("hatice")
 	if int(_bayrak.get("cem", 0)) == 0:
 		return npc.call("cemal")
-	if not ders_yon.gorev().is_empty() and (int(_bayrak.get("sil", 0)) > 0 or not _bayrak.has("brg")):
+	if not ders_yon.gorev().is_empty() and (int(_bayrak.get("sil", 0)) > 0 or (int(_bayrak.get("kg", 0)) == 0 and not _bayrak.has("brg"))):
 		match int(_bayrak.get("sil", 0)):
 			0: return npc.call("ali")
 			1: return Vector2.INF
 			2: return Vector2(59.0, 123.0)
 			3: return npc.call("murat")
 			4: return Vector2(66.0, 133.0)
+	if kg_yon.acik():
+		return kg_yon.hedef()
+	if not _bayrak.has("brg") and nehir_yon.yapiliyor():
+		return kg_yon.nobet_hedef()
 	if not _bayrak.has("brg"):
 		return npc.call("u3") if not _bayrak.has("brgInfo") else Vector2(39.0, 101.0)
 	if _bayrak.has("atlas") and not _bayrak.has("rec1"):
-		return Vector2(30.5, 13.5)
+		return Vector2(40.5, 11.0)
 	if _bayrak.has("rec1") and arac_yon != null and not arac_yon.gorev().is_empty():
 		return arac_yon.hedef()
 	return Vector2.INF
@@ -4388,12 +4441,9 @@ func _ham_say() -> int:
 
 
 func _pisirme_yeri() -> Variant:
-	for a in insa_yon.atesler():
+	for a in atesler():
 		if Vector2(a[0] - px, a[1] - pz).length() < 1.9:
-			return a
-	for f in veri.fires:
-		if Vector2(f[0] - px, f[1] - pz).length() < 1.9:
-			return [float(f[0]), float(f[1])]
+			return [float(a[0]), float(a[1])]
 	return null
 
 
@@ -4484,8 +4534,48 @@ func _pisir(ham: String) -> void:
 	ipucu("%s hazır." % str(ESYALAR.get(pk, [pk])[0]))
 
 
+## Tarkan'la adaya: batış sahnesi + su altı bölümü. ÇIK denirse kalınan yerden sürer.
+func adaya_gec() -> void:
+	if _gecis:
+		return
+	_gecis = true
+	kaydet()
+	await Oturum.perde_ac("Burgaz Adası")
+	if not await Oturum.bolge_hazirla("sualti"):
+		Oturum.perde_kapat()
+		ipucu("Bölüm indirilemedi, internetini kontrol et.")
+		_gecis = false
+		return
+	get_tree().paused = true
+	if not _bayrak.has("su"):
+		var tk = load("res://kodlar/tekne.gd").new()
+		tk.kur(self)
+		Oturum.perde_kapat()
+		await tk.bitti
+		tk.queue_free()
+		_bayrak["su"] = {}
+		kaydet()
+	var su_b = load("res://kodlar/sualti.gd").new()
+	su_b.kur(self, _bayrak.su)
+	Oturum.perde_kapat()
+	await su_b.bitti
+	su_b.queue_free()
+	get_tree().paused = false
+	_gecis = false
+	if _bayrak.has("su_bitti"):
+		sabah_ol()
+		xp_ekle(600)
+		_bolgeye_git("burgaz", 154.5, 88.6, 1.0, 0.0, false)
+	else:
+		ipucu("Tarkan Kaptan kapıda bekliyor. Hazır olunca kaldığın yerden dal.")
+
+
 func _tekne_kullan(b: Dictionary) -> void:
 	if _gecis:
+		return
+	if bolge == "burgaz":
+		get_tree().paused = true
+		preload("res://kodlar/tarkan.gd").konus(self, npc_yon.dlg, func() -> void: get_tree().paused = false)
 		return
 	if lvl < 15 and not Oturum.hizli:
 		ipucu("Tekneyi kullanmak için 15. seviye olmalısın.")
@@ -4573,7 +4663,10 @@ var _ortu_n := 0
 
 func _olcek_uygula() -> void:
 	var w := Vector2(get_window().size)
-	var hedef: float = PIKSEL * _cz * (0.45 if _dg == 1 else 1.0)
+	if get_window().content_scale_aspect == Window.CONTENT_SCALE_ASPECT_KEEP:   # bilgisayarda yalnız ortadaki sütun çizilir
+		var cs := Vector2(get_window().content_scale_size)
+		w = cs * minf(w.x / cs.x, w.y / cs.y)
+	var hedef: float = PIKSEL * _cz * (0.45 if _dg == 1 else 1.0) * (0.4 if _yazilim == 1 else 1.0)
 	var y := clampf(sqrt(hedef / maxf(1.0, w.x * w.y)), 0.3, 1.0)
 	if absf(y - get_viewport().scaling_3d_scale) < 0.001:
 		return
@@ -4595,7 +4688,30 @@ func _olcek_uygula() -> void:
 	get_viewport().scaling_3d_scale = y
 
 
+var _yazilim := -1      # 1: tarayıcı ekran kartını kullanmıyor (her şeyi işlemci çiziyor)
+
+
+func _ekran_karti() -> void:
+	_yazilim = 0
+	if not OS.has_feature("web"):
+		return
+	var ad := str(JavaScriptBridge.eval("(function(){try{var c=document.createElement('canvas').getContext('webgl2');var e=c.getExtension('WEBGL_debug_renderer_info');return String(c.getParameter(e?e.UNMASKED_RENDERER_WEBGL:c.RENDERER))}catch(x){return ''}})()", true)).to_lower()
+	for k in ["swiftshader", "llvmpipe", "software", "basic render", "softpipe"]:
+		if ad.contains(k):
+			_yazilim = 1
+	if _yazilim == 1:
+		_cz = 0.42
+		if not Oturum.ayar.get("dg_oto", false):
+			Oturum.ayar["dg"] = true
+			Oturum.ayar["dg_oto"] = true
+			Oturum.kaydet()
+		get_tree().create_timer(14.0, false).timeout.connect(func() -> void:
+			hud.duyur("Tarayıcın ekran kartını kullanmıyor", "Oyun bu yüzden ağır. Tarayıcı Ayarları > Sistem > “Donanım hızlandırma”yı aç, tarayıcıyı yeniden başlat.", 9.0))
+
+
 func _grafik(dt: float) -> void:
+	if _yazilim < 0:
+		_ekran_karti()
 	var ist := 1 if bool(Oturum.ayar.get("dg", false)) else 0
 	if ist != _dg:
 		_dg = ist
@@ -4615,11 +4731,17 @@ func _grafik(dt: float) -> void:
 		var f := _cz_n / _cz_t
 		_cz_t = 0.0
 		_cz_n = 0
-		if _cz_once > 0.0:   # düşürmek işe yaramadıysa (30 kare sınırı, işlemci) geri al ve bekle
+		if f > 100.0 and Engine.max_fps == 0 and OS.has_feature("web"):   # 120-165 Hz ekran: iki karede bir çiz, işlemci boğulmasın
+			Engine.max_fps = roundi(f / 2.0) + 1
+		if f < 20.0 and _cz > 0.45 and _cz_kilit <= 0.0 and _cz_once <= 0.0:   # çok ağır: basamak basamak bekleme
+			_cz_once = f
+			_cz = 0.56
+			_olcek_uygula()
+		elif _cz_once > 0.0:   # düşürmek işe yaramadıysa (30 kare sınırı, işlemci) geri al ve bekle
 			if f < _cz_once * 1.08:
 				_cz = minf(1.0, _cz / 0.75)
 				_olcek_uygula()
-				_cz_kilit = 90.0
+				_cz_kilit = 45.0
 			_cz_once = 0.0
 		elif f < 42.0 and _cz > 0.42 and _cz_kilit <= 0.0:
 			_cz_once = f
@@ -4650,7 +4772,6 @@ func _process(delta: float) -> void:
 	_grafik(delta)
 	var dt := minf(delta, 0.05)
 	alarm_kare(dt)
-	_jq_kare()
 	_olum_kare()
 	if int(envanter.get("dnot", 0)) > 0 and not _bayrak.has("dnotV") and not get_tree().paused and npc_yon != null and not olu:
 		_bayrak["dnotV"] = 1
@@ -4778,6 +4899,7 @@ func _process(delta: float) -> void:
 	npc_yon.kare(dt)
 	kamp_yon.kare(dt)
 	ders_yon.kare(dt)
+	kg_yon.kare(dt)
 	uretim_yon.kare(dt)
 	el_is.kare(dt)
 	vahsi_yon.kare(dt)
@@ -4812,6 +4934,7 @@ func _process(delta: float) -> void:
 	oyuncu.move = mv
 	oyuncu.crouch = 2 if egiliyor or el_is.comel() else 0
 	oyuncu.swim = yuzuyor
+	oyuncu.tirman = heli_sahne.tirman() if heli_sahne != null else 0.0
 	oyuncu.poz()
 	golge.position = Vector3(px, 0, pz)
 	var yolda: bool = arac_yon != null and arac_yon.gider_mi   # kamyonetin içinde
@@ -5131,8 +5254,8 @@ func _itest() -> void:
 			envanter["civi"] = 10
 			envanter["kalas"] = 10
 			envanter["demir"] = 10
-			insa_yon.bostan_yukselt(1)
-			insa_yon.bostan_yukselt(2)
+			insa_yon.bostan_yukselt(1, true)
+			insa_yon.bostan_yukselt(2, true)
 			insa_yon._bostan(y)
 			print("ITEST bostan sev=", insa_yon.bostan_sev, " slot=", y.dep["sl"].size(), " ekili=", y.dep["sl"].filter(func(v): return v >= 0.0).size())
 	var ev: Dictionary = insa_yon.yapilar.filter(func(y): return y.k == "home")[0]

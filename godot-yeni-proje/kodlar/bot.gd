@@ -155,6 +155,13 @@ func _vadi() -> void:
 	if int(o._bayrak.get("elfH", 0)) != 1:
 		_sorun("Hatice Elif görevini vermiyor")
 	_isinlan(k.elif_x + 1.5, k.elif_z)
+	for i in 60:
+		await _kare(10)
+		for q in k.kus:
+			if q in o.zombi_yon.liste:
+				o.zombi_yon.hasar_ver(q, 999.0)
+		if k.ks == 3:
+			break
 	await _kare(5)
 	await _konusma()
 	if int(o._bayrak.get("elf", 0)) != 2:

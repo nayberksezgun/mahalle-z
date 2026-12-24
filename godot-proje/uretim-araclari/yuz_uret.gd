@@ -9,6 +9,8 @@ var kr: Node3D
 var cam: Camera3D
 func _initialize():
 	for f in DirAccess.get_files_at("res://varliklar/karakterler"):
+		if "--elif" in OS.get_cmdline_user_args() and not "elif" in f: continue
+		if "--tarkan" in OS.get_cmdline_user_args() and not "tarkan" in f: continue
 		if f.ends_with(".glb") and not f.begins_with("zombi"): L.append(f.get_basename())
 	vp = SubViewport.new(); vp.size = Vector2i(432, 432); vp.transparent_bg = true; vp.own_world_3d = true; vp.render_target_update_mode = SubViewport.UPDATE_ALWAYS; root.add_child(vp)
 	cam = Camera3D.new(); cam.fov = 15.5; vp.add_child(cam); cam.look_at_from_position(Vector3(0.30, 0.93, 1.55), Vector3(0.0, 0.865, 0.0))
@@ -29,6 +31,9 @@ func _process(_d):
 	i += 1; bek = 1
 	if kr: kr.queue_free()
 	if i >= L.size(): return true
+	if "elif" in L[i]:   # örgüleri ve kurdelesiyle
+		kr = load("res://kodlar/karakter.gd").new(); vp.add_child(kr); kr.kur("f", "npc_elif", false, true); load("res://kodlar/elif.gd").giydir(kr); kr.poz(); kr.scale *= 1.03 / (kr.YENI_BOY * kr.scale.y); kr.position.y = -0.075
+		return false
 	kr = load("res://varliklar/karakterler/%s.glb" % L[i]).instantiate(); vp.add_child(kr); kr.position.y = 0.5
 	boya(kr)
 	return false

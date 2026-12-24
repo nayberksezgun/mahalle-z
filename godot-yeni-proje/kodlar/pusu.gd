@@ -114,6 +114,11 @@ func _git(hx: float, hz: float, sp: float, dt: float) -> void:
 
 
 func kare(dt: float) -> void:
+	if o.bolge == "sessiz_vadi" and not o.olu and _ms() == 5 and int(o._bayrak.get("elf", 0)) < 2 and _icerde():
+		if m.is_empty():
+			_murat_koy(o.px, o.pz)
+		_ic_murat()
+		return
 	if o.bolge != "sessiz_vadi" or o.olu or o.get_tree().paused or o.ic:
 		return
 	if ph < 0 and o._bayrak.has("inisBit") and int(o._bayrak.get("murF", 0)) == 0:
@@ -208,6 +213,9 @@ func _temizle() -> void:
 	if mk != null:
 		mk.queue_free()
 		mg.queue_free()
+	if _yatak != null and is_instance_valid(_yatak):
+		_yatak.queue_free()
+		_yatak = null
 	m = {}
 	mk = null
 	ph = -1
@@ -333,14 +341,92 @@ func _yaralan() -> void:
 		o.hud.duyur("Yeni görev: Baraka kur", "10 odun, 4 dal, 4 kumaş, 3 taş. Odun için Taş Balta yap.", 5.0))
 
 
-func _yatir(ev: Dictionary) -> void:
-	var kenar := float(o.INSA.EV_YARI[clampi(int(ev.kul), 0, 2)].y) + 0.7
-	mx = float(ev.x) + 0.9
-	mz = float(ev.z) + kenar
+## Murat barakanın içinde: yer yatağında uyur, sabah olunca doğrulup oturur
+var _yatak: Node3D
+var _ic_soz := false
+
+
+func _icerde() -> bool:   # oyuncunun kendi evinin içi (öteki binalar değil)
+	return o.ic and Vector2(o.px - o.INSA.ODA_M.x, o.pz - o.INSA.ODA_M.y).length() < 12.0
+
+
+func _yatak_kur(y: Vector3) -> void:
+	if _yatak != null and is_instance_valid(_yatak):
+		_yatak.position = y
+		return
+	_yatak = Node3D.new()
+	_yatak.position = y
+	o.add_child(_yatak)
+	for q in [[Vector3(0, 0.03, 0), Vector3(0.74, 0.06, 1.72), "#6d6a50"], [Vector3(0, 0.09, -0.70), Vector3(0.5, 0.07, 0.26), "#a89c7c"]]:
+		_yatak.add_child(_parca(q[0], q[1], Color(q[2])))
+	var yor := Node3D.new()
+	yor.name = "yorgan"
+	_yatak.add_child(yor)
+	for i in 6:   # yamalı battaniye
+		yor.add_child(_parca(Vector3(0, 0.26 - absf(i - 1.5) * 0.012, -0.12 + i * 0.16), Vector3(0.68, 0.14, 0.158), Color("#7d4b3a") if i % 2 == 0 else Color("#a07a52")))
+
+
+func _parca(p: Vector3, b: Vector3, c: Color) -> MeshInstance3D:
+	var mi := MeshInstance3D.new()
+	var bm := BoxMesh.new()
+	bm.size = b
+	mi.mesh = bm
+	mi.material_override = Modeller.mat(false, false, c)
+	mi.position = p
+	return mi
+
+
+func _ic_murat() -> void:
+	var y := Vector3(o.INSA.ODA_M.x - o.insa_yon.ODA_B.x / 2.0 + 0.62, 0.0, o.INSA.ODA_M.y - 0.15)
+	_yatak_kur(y)
+	var uyanik: bool = o._gece() < 0.3 and not o.uyku_yon.aktif
+	mk.visible = true
+	mg.visible = false
 	mk.move = 0.0
-	_ciz()
-	mk.rotation.x = -PI / 2.0
-	mk.position.y = 0.2
+	mk.tool_id = ""
+	mk.gun_a = 0.0
+	mk.otur = 1.0 if uyanik else 0.0
+	mx = y.x
+	mz = y.z
+	_yatak.get_node("yorgan").visible = not uyanik
+	if uyanik:
+		yaw = lerp_angle(PI * 0.5, atan2(o.px - mx, o.pz - mz), 0.4)
+		mk.yaw = yaw
+		mk.poz()
+		mk.position = Vector3(mx, 0.32 - (mk._bacak.x + mk._bacak.y) * 0.98, mz - 0.1)
+		if not _ic_soz:
+			_ic_soz = true
+			o.hud.yukselen(mx, mz, "Bacağım daha iyi…", Color("#ffe9b0"), 2.4)
+	else:
+		mk.yaw = 0.0
+		mk.poz()
+		var s := mk.transform.basis.get_scale().x
+		mk.transform = Transform3D(Basis(Vector3.RIGHT, -PI * 0.5).scaled(Vector3.ONE * s), y + Vector3(0, 0.12, 0.72))
+
+
+## Baraka hazır: içeri girilir, Murat yatar; geceyse oyuncu da yanında uyur, sabah birlikte uyanırlar
+func _baraka_gir(ev: Dictionary) -> void:
+	var kz := float(ev.z) + float(o.INSA.EV_YARI[clampi(int(ev.kul), 0, 2)].y) + 0.8
+	if o.bos_mu(float(ev.x), kz, 0.3):
+		o.px = float(ev.x)
+		o.pz = kz
+	o.insa_yon.gir()
+	o.isinla(o.INSA.ODA_M.x - 0.6, o.INSA.ODA_M.y + 0.35)
+	_ic_soz = true
+	_ic_murat()
+	var sabah := func() -> void:
+		_ic_murat()
+		_sohbet([["MURAT", "Sabah olmuş… Bacağım tutuyor ama uzun yol yürüyemem."], ["MURAT", "Küçük izler uçak enkazına gidiyor. Elif’i bul, ne olur. Ben biraz toparlanıp kampa dönerim."]], func() -> void:
+			o.hud.duyur("Görev: Elif’i bul", "Kapıdan çık, küçük ayak izlerini izle.", 4.2))
+	if o._gece() > 0.3:
+		o.uyku_yon.basla(Vector3(o.INSA.ODA_M.x - 0.6, 0.02, o.INSA.ODA_M.y - 0.05), true, func() -> void:
+			o.can = maxf(o.can, o.can_max() * 0.8)
+			o.enerji = 100.0
+			o.hava_yon.uyudu(true)
+			o.sabah_ol()
+			sabah.call(), true, true)
+	else:
+		sabah.call()
 
 
 func _yoldas(dt: float) -> void:
@@ -350,6 +436,8 @@ func _yoldas(dt: float) -> void:
 	var elf := int(o._bayrak.get("elf", 0))
 	if elf >= 2:
 		# Elif bulundu: Murat kampa döndü
+		if elf == 2 and s == 5 and not m.is_empty():
+			_temizle()   # kampa dönmek için yola çıktı
 		if elf == 3:
 			_temizle()
 			_kamp_murat_goster(true)
@@ -397,19 +485,17 @@ func _yoldas(dt: float) -> void:
 			_git(o.px, o.pz, 2.1, dt)
 		var ev := _ev()
 		if not ev.is_empty() and Vector2(o.px - float(ev.x), o.pz - float(ev.z)).length() < 7.0:
-			_yatir(ev)
-			_sohbet([["MURAT", "Elin hızlıymış. Sağ ol… Şuraya uzanayım."], ["MURAT", "Sabah oldu mu sen devam et. Küçük izler uçak enkazına gidiyor. Ben burada beklerim."]], func() -> void:
+			_ciz()
+			_sohbet([["MURAT", "Elin hızlıymış. Sağ ol… Tut kolumdan, içeri girelim."]], func() -> void:
 				o._bayrak["ms"] = 5
-				if o._gece() > 0.3:   # Murat'ın başında sabahı bekle
-					o.uyku_yon.basla(Vector3(mx + 0.9, 0.0, mz + 0.1), true, func() -> void:
-						o.sabah_ol()
-						o.hud.duyur("Görev: Elif’i bul", "Sabah oldu. Küçük ayak izlerini izle.", 4.2), false)
-				else:
-					o.hud.duyur("Görev: Elif’i bul", "Sabah oldu. Küçük ayak izlerini izle.", 4.2))
+				get_tree().create_timer(0.1).timeout.connect(_baraka_gir.bind(ev)))
 			return
 	elif s == 5:
-		var e2 := _ev()
+		var e2 := _ev()   # Murat içeride; dışarıdan görünmez
+		mk.visible = false
+		mg.visible = false
 		if not e2.is_empty():
-			_yatir(e2)
+			mx = float(e2.x)
+			mz = float(e2.z)
 		return
 	_ciz()

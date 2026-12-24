@@ -30,7 +30,7 @@ func kur(oyun: Node3D) -> void:
 		alanlar.append({"r": r, "kapi": kapilar})
 		_cit_kur(r, str(c[1]), kapilar)
 		for k in kapilar:
-			_kapi_kur(k.p)
+			_kapi_kur(k.p, k.n)
 		if c[3]:
 			_bekci_kur(kapilar[0], no)
 		no += 1
@@ -53,11 +53,10 @@ func _cit_kur(r: Rect2, model: String, kapilar: Array) -> void:
 				continue
 			if o.denizde(p.x, p.y):
 				continue
-			if o.bos_mu(p.x, p.y, 0.15):
-				var mi := MeshInstance3D.new()
-				mi.mesh = mesh
-				mi.transform = Transform3D(Basis(Vector3.UP, 0.0 if absf(yon.x) > 0.5 else PI / 2.0), Vector3(p.x, 0, p.y))
-				o.add_child(mi)
+			var mi := MeshInstance3D.new()   # her parça çizilir: çizilmeyen yer görünmez duvar oluyordu
+			mi.mesh = mesh
+			mi.transform = Transform3D(Basis(Vector3.UP, 0.0 if absf(yon.x) > 0.5 else PI / 2.0), Vector3(p.x, 0, p.y))
+			o.add_child(mi)
 			var t := -adim / 2.0
 			while t <= adim / 2.0:
 				_engel(p + yon * t)
@@ -71,9 +70,9 @@ func _engel(p: Vector2) -> void:
 		o.engel[j * o.R2 + i] = 1
 
 
-## Kapı: kütük direkler ve KAMP tabelası (uretim-araclari/ek_objeler.py)
-func _kapi_kur(p: Vector2) -> void:
-	Modeller.golge_ek(o._tek("kampKapi", Transform3D(Basis.IDENTITY, Vector3(p.x, 0, p.y)), Color.WHITE, 0.0, true), "kampKapi")
+## Kapı: iki kısa kazık, içeri açılmış tahta kanatlar (uretim-araclari/ek_objeler.py)
+func _kapi_kur(p: Vector2, n: Vector2) -> void:
+	Modeller.golge_ek(o._tek("kampKapi", Transform3D(Basis(Vector3.UP, 0.0 if n.y > 0.0 else PI), Vector3(p.x, 0, p.y)), Color.WHITE, 0.0, true), "kampKapi")
 
 
 func _bekci_kur(kapi: Dictionary, no: int) -> void:

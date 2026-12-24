@@ -91,9 +91,15 @@ func basla(is_: Dictionary) -> void:
 	var k: String = b.k
 	var Y: Array = insa.YAPILAR[k]
 	var sv := int(b.get("sv", 0))      # ev büyütme: yeni seviye
-	var gerek: Dictionary = insa.YUKSELT[sv][2] if sv > 0 else Y[2]
+	var gerek: Dictionary = Y[2]
+	if sv > 0:
+		gerek = insa.BOSTAN_UP[sv][2] if k == "garden" else insa.YUKSELT[sv][2]
 	_hx = insa.EV_YARI[sv].x if k == "home" else float(Y[5])
 	_hz = insa.EV_YARI[sv].y if k == "home" else float(Y[6])
+	if k == "garden":
+		var by: Vector2 = insa.BOSTAN_YARI[sv if sv > 0 else insa.bostan_sev]
+		_hx = by.x
+		_hz = by.y
 	_hasar = o.hasar_say
 	_ct = 0.0
 	_n = 0
@@ -103,7 +109,7 @@ func basla(is_: Dictionary) -> void:
 	_kok.transform = Transform3D(Basis(Vector3.UP, float(b.r)), Vector3(b.x, 0, b.z))
 	o.add_child(_kok)
 	# yapının kendisi, parça parça açılan malzemeyle
-	var ad: String = insa.model_ad(k, sv)
+	var ad: String = insa.BOSTAN_MESH[sv] if k == "garden" and sv > 0 else insa.model_ad(k, sv)
 	var ham: Mesh = Modeller.mesh(ad, false, Color(0.75, 0.78, 0.85) if k == "barikat3" else Color(1, 1, 1))
 	_mi = MeshInstance3D.new()
 	_mi.mesh = ham
@@ -156,7 +162,7 @@ func basla(is_: Dictionary) -> void:
 			o._serbest_yer()
 	_yer_sec()
 	_yigin_kur(gerek)
-	_bar = CUBUK.yeni(o, ["", "Kütük Kulübe", "Taş Ev"][sv] if sv > 0 else str(Y[0]))
+	_bar = CUBUK.yeni(o, str(Y[0]) if sv == 0 or k == "garden" else ["", "Kütük Kulübe", "Taş Ev"][sv])
 	_yi = 0
 	_bek = 0.0
 	_git()

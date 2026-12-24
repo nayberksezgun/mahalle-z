@@ -1,0 +1,126 @@
+extends SceneTree
+# MZS="genel" ya da "x,z,yaw,kc;..."  -> /tmp/gz/tk_XX.png
+var W: Node3D
+var cam: Camera3D
+var J: Dictionary
+var yer: Image
+var mats := {}
+var t := 0.0
+var L := []
+var i := 0
+var oy
+var dg
+var zom := []
+var kab := []
+func hs2(): 
+	var im := Image.create(256, 256, false, Image.FORMAT_L8); var r := RandomNumberGenerator.new(); r.seed = 3
+	for a in 256: for b in 256: im.set_pixel(a, b, Color(r.randf(), 0, 0))
+	return ImageTexture.create_from_image(im)
+var gur
+var isikT
+var yerT
+func m(z := 0.0, e := 0.0, s := 0.0):
+	var k := "%.2f %.2f %.2f" % [z, e, s]
+	if not mats.has(k):
+		var q := ShaderMaterial.new(); q.shader = load("res://shaderlar/sualti.gdshader"); q.set_shader_parameter("zemin", z); q.set_shader_parameter("emit", e); q.set_shader_parameter("sal", s); q.set_shader_parameter("isik", isikT); q.set_shader_parameter("yer", yerT); q.set_shader_parameter("mz_gur2", gur); mats[k] = q
+	return mats[k]
+func hepsi(ad, v): for q in mats.values(): q.set_shader_parameter(ad, v)
+func dortgen(st, a, b, c, d, n): st.set_normal(n); st.set_color(Color.WHITE); for p in [a, b, c, a, c, d]: st.add_vertex(p)
+func _initialize():
+	var MD = root.get_node("Modeller")
+	for g in ["tekne", "sualti"]: MD.glb_ekle("res://varliklar/%s.glb" % g)
+	J = JSON.parse_string(FileAccess.get_file_as_string("res://veri/sualti.json")); yer = Image.load_from_file(ProjectSettings.globalize_path("res://veri/sualti_yer.png")); yer.convert(Image.FORMAT_RGB8)
+	gur = hs2(); yerT = ImageTexture.create_from_image(yer)
+	var lw := int(J.W) * 4; var lh := int(J.D) * 4; var li := Image.create(lw, lh, false, Image.FORMAT_RGB8)
+	for a in lh: for b in lw:
+		var x := (b + .5) / 4.0; var z := (a + .5) / 4.0; var c := Vector3.ZERO
+		for q in J.isik:
+			var d := Vector2(x - q[0], z - q[2]).length() / float(q[3])
+			if d < 1.0: c += Vector3(q[4], q[5], q[6]) * (1.0 - d) * (1.0 - d)
+		c /= 2.2; li.set_pixel(b, a, Color(sqrt(c.x), sqrt(c.y), sqrt(c.z)))
+	isikT = ImageTexture.create_from_image(li)
+	W = Node3D.new(); root.add_child(W)
+	var we := WorldEnvironment.new(); var en := Environment.new(); en.background_mode = 1; en.background_color = Color(0.02, 0.09, 0.13); we.environment = en; W.add_child(we)
+	cam = Camera3D.new(); W.add_child(cam); cam.current = true
+	# zemin ve kaya
+	var zs := SurfaceTool.new(); zs.begin(3); dortgen(zs, Vector3(0, 0, J.D), Vector3(J.W, 0, J.D), Vector3(J.W, 0, 0), Vector3(0, 0, 0), Vector3.UP)
+	var z0 := MeshInstance3D.new(); z0.mesh = zs.commit(); z0.material_override = m(1.0); W.add_child(z0)
+	var w2 := yer.get_width(); var h2 := yer.get_height()
+	var h := func(a, b): return yer.get_pixel(clampi(a, 0, w2 - 1), clampi(b, 0, h2 - 1)).r8 / 40.0
+	for pb in range(0, h2, 16): for pa in range(0, w2, 16):
+		var V := PackedVector3Array(); var N := PackedVector3Array(); var C := PackedColorArray()
+		var dq := func(p0, p1, p2, p3, n):
+			for p in [p0, p1, p2, p0, p2, p3]: V.append(p); N.append(n); C.append(Color.WHITE)
+		for b in range(pb, mini(h2, pb + 16)): for a in range(pa, pa + 16):
+			var y: float = h.call(a, b)
+			if y <= 0.0: continue
+			var x0 := a * .5; var z1 := b * .5
+			dq.call(Vector3(x0, y, z1 + .5), Vector3(x0 + .5, y, z1 + .5), Vector3(x0 + .5, y, z1), Vector3(x0, y, z1), Vector3.UP)
+			for k in [[0, 1, Vector3(x0, 0, z1 + .5), Vector3(x0 + .5, 0, z1 + .5)], [1, 0, Vector3(x0 + .5, 0, z1 + .5), Vector3(x0 + .5, 0, z1)], [-1, 0, Vector3(x0, 0, z1), Vector3(x0, 0, z1 + .5)]]:
+				var o: float = h.call(a + k[0], b + k[1])
+				if o < y - 0.01: dq.call(k[2] + Vector3.UP * o, k[3] + Vector3.UP * o, k[3] + Vector3.UP * y, k[2] + Vector3.UP * y, Vector3(k[0], 0, k[1]))
+		if V.is_empty(): continue
+		var ar := []; ar.resize(Mesh.ARRAY_MAX); ar[0] = V; ar[1] = N; ar[3] = C
+		var am := ArrayMesh.new(); am.add_surface_from_arrays(3, ar); var k0 := MeshInstance3D.new(); k0.mesh = am; k0.material_override = m(2.0); W.add_child(k0)
+	for n in J.nesne:
+		koy(n[0], Vector3(n[1], n[5], n[2]), n[3], n[4])
+	for q in J.kablo.size() - 1:
+		pass
+	var son := Vector2(J.kablo[0][0], J.kablo[0][1])
+	for q in J.kablo:
+		var p := Vector2(q[0], q[1])
+		while son.distance_to(p) >= 1.0:
+			var y := (p - son).normalized(); var o := son + y * 0.5; var mi = koy("saKablo", Vector3(o.x, -0.05, o.y), atan2(y.x, y.y), 1.0); mi.scale.z *= 0.52; son += y
+	var rn := RandomNumberGenerator.new(); rn.seed = 4
+	for q in J.balik:
+		var yaw := rn.randf() * TAU
+		for u in q[3]: koy("suBalik%d" % q[2], Vector3(q[0] + rn.randf_range(-1.4, 1.4), rn.randf_range(1.0, 2.4), q[1] + rn.randf_range(-1.1, 1.1)), yaw + rn.randf_range(-.25, .25), rn.randf_range(.8, 1.4))
+	for q in J.ana:
+		for u in 3: var a = koy("suAna", Vector3(q[0] + rn.randf_range(-1, 1), rn.randf_range(1.2, 2.6), q[1] + rn.randf_range(-1, 1)), rn.randf() * 6, rn.randf_range(.8, 1.4)); a.material_override = m(0.0, 0.75)
+	for q in J.baca + [[J.isik[0][0], J.isik[0][2]]]:
+		for u in 13: kutu(Vector3(q[0] + rn.randf_range(-.18, .18) * (1 + u * .16), .5 + u * .3 + rn.randf() * .2, q[1] + rn.randf_range(-.18, .18) * (1 + u * .16)), rn.randf_range(.06, .17))
+	oy = kisi("itf", false)
+	dg = load("res://kodlar/dalgic.gd").new(); dg.kur(oy); dg.hepsi()
+	for q in J.zombi:
+		var z = kisi(["isz", "ins", "ask", "itf"][zom.size() % 4], true); z.position = Vector3(q[0], -0.04, q[1]); z.yaw = q[2]; z.walk = zom.size() * 1.3; z.move = .5; z.poz(); zom.append(z)
+	for s in OS.get_environment("MZS").split(";", false): L.append(s)
+func kisi(mes, zo):
+	var k = load("res://kodlar/karakter.gd").new(); W.add_child(k)
+	if not zo: k.kur("m", mes, false, true)
+	else: k.zombi_tur = "normal"; k.kur("m", mes, true, true)
+	for p in [k.leg_l, k.leg_r, k.torso, k.arm_l, k.arm_r, k.head]: if p: p.visible = k._yeni == null
+	return k
+func kutu(p, s):
+	var mi := MeshInstance3D.new(); var b := BoxMesh.new(); b.size = Vector3.ONE * s; mi.mesh = b; var q := StandardMaterial3D.new(); q.shading_mode = 0; q.albedo_color = Color(.72, .92, .95, .7); q.transparency = 1; mi.material_override = q; mi.position = p; W.add_child(mi); kab.append(mi)
+func koy(ad: String, p: Vector3, yaw := 0.0, s := 1.0):
+	var MD = root.get_node("Modeller"); var son = null
+	for ek in ["", "L"]:
+		var ms = MD._meshler_ham.get(ad + ek)
+		if ms == null: continue
+		var mi := MeshInstance3D.new(); mi.mesh = ms; mi.transform = Transform3D(Basis(Vector3.UP, yaw).scaled(Vector3.ONE * s), p)
+		mi.material_override = m(0.0, 1.0 if ek == "L" else 0.0, .10 if "Cayir" in ad else (.05 if "osun" in ad or "elpaze" in ad else 0.0)); W.add_child(mi); son = mi if son == null else son
+	if son == null: print("# YOK ", ad)
+	return son
+func g(a, v): RenderingServer.global_shader_parameter_set(a, v)
+func _process(d):
+	t += d
+	if L.is_empty(): return true
+	if i >= L.size(): return true
+	var gen: bool = L[i].begins_with("genel")
+	hepsi("genel", 1.0 if gen else 0.0)
+	var X := 0.0; var Z := 0.0; var der := 0.5
+	if gen:
+		var p = L[i].split(","); cam.projection = 1; cam.size = float(p[1]); cam.near = .1; cam.far = 200; X = J.W / 2.0; Z = float(p[2])
+		cam.position = Vector3(X, 60, Z + 26); cam.look_at(Vector3(X, 0, Z)); oy.position = Vector3(J.bas[0], 0, J.bas[1]); oy.yaw = PI
+	else:
+		var p = L[i].split_floats(","); X = p[0]; Z = p[1]; cam.projection = 0; cam.fov = 50; cam.keep_aspect = 1; cam.position = Vector3(X, 12.5 * p[3], Z + 10.5 * p[3]); cam.look_at(Vector3(X, 0, Z)); oy.position = Vector3(X, 0, Z); oy.yaw = p[2]
+	oy.move = .5; oy.walk = 1.1; oy.atk_var = true; oy.atk = -1.1; oy.poz()
+	der = clampf((J.D - Z) / J.D, 0, 1)
+	hepsi("odak", Vector2(X, Z - 1.5))
+	g("mz_sun_dir", Vector3(-.18, -.95, -.24)); g("mz_sun", Vector3(.42, .62, .56).lerp(Vector3(.10, .20, .22), sqrt(der))); g("mz_amb", Vector3(.30, .52, .55).lerp(Vector3(.17, .32, .38), der)); g("mz_fog_near", 200.0); g("mz_fog_far", 300.0); g("mz_player", Vector3(X, 0, Z))
+	for k in ["mz_fenc"]: g(k, Vector3.ZERO)
+	for k in ["mz_hava", "mz_lamb", "mz_golge"]: g(k, Vector4.ZERO)
+	g("mz_l0", Vector4(oy.position.x, 1.6, oy.position.z + 1, 6)); g("mz_c0", Vector3(.9, .75, .45))
+	for z in zom: z.poz()
+	if t > 0.8: root.get_texture().get_image().save_png("/tmp/gz/tk_%02d.png" % i); i += 1; t = 0.0
+	return false

@@ -102,11 +102,8 @@ func sk_kullan(k: String) -> void:
 func _sicak_mi() -> bool:
 	if o.ic or o.bolge.begins_with("hapis_"):
 		return false
-	for a in o.insa_yon.atesler():
-		if Vector2(a[0] - o.px, a[1] - o.pz).length() < 5.0:
-			return true
-	for f in o.veri.fires:
-		if Vector2(f[0] - o.px, f[1] - o.pz).length() < 4.0:
+	for a in o.atesler():
+		if Vector2(a[0] - o.px, a[1] - o.pz).length() < 5.5:
 			return true
 	return false
 

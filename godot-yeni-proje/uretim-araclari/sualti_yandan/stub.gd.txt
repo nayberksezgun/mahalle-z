@@ -1,0 +1,9 @@
+extends Node3D
+var envanter := {}
+var _bayrak := {}
+var hud
+func _doku(a): return load("res://varliklar/arayuz/%s.png" % a)
+func esya_isim(s): return load('res://kodlar/esya.gd').ESYA.get(s, [s])[0]
+func _dugme(kok: Control, normal, basili, sag, alt, boy):
+	var b := TextureButton.new(); b.texture_normal = _doku(normal); b.texture_pressed = _doku(basili); b.ignore_texture_size = true; b.stretch_mode = 0
+	b.anchor_left = 1; b.anchor_right = 1; b.anchor_top = 1; b.anchor_bottom = 1; b.offset_left = -sag - boy; b.offset_right = -sag; b.offset_top = -alt - boy; b.offset_bottom = -alt; b.focus_mode = 0; b.texture_filter = 1; kok.add_child(b); return b

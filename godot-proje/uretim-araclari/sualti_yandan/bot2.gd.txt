@@ -1,0 +1,81 @@
+extends SceneTree
+# headless deneme ya da KAYIT=klasör ile kare kare video
+var o; var s; var n := 0; var wi := 0; var LOG := []; var t := 0.0; var son_x := 0.0; var tak := 0.0; var bek := 0.0; var bitti := false; var en_h := 100.0; var en_c := 100.0; var olum := 0; var on_olu := 0.0; var kare := 0
+var SES := []
+const Y := [[31.0, "nef"], [38.4, "el", 24.0], [87.0, "el", 33.0], [89.6, "el", 51.0], [77.6, "el", 50.0], [65.4, "el", 52.0], [62.4, "el", 52.0], [41.2, "nef"], [22.0, "el", 68.0], [59.6, "tut", 69.0], [100.6, "el", 72.0], [116.4, "tut", 77.0], [116.4, "el", 77.0]]
+var KY := OS.get_environment("KAYIT")
+class SK:
+	var s; var L := []
+	func cal(a, v := 1.0, h := 1.0): L.append([s.T if s else 0.0, a, v, h])
+	func zombi_ses(a, v := .6, h := 1.0): L.append([s.T if s else 0.0, a, v, h])
+var sk := SK.new()
+func _initialize():
+	root.set_meta("sk", sk)
+	o = load("res://kodlar/_tmp_stub.gd").new(); root.add_child(o); o.hud = load("res://kodlar/hud.gd").new()
+func yaz(m): LOG.append("%6.1f x=%.1f y=%.1f can=%d hava=%d g=%d  %s" % [t, s.px, s.py, s.can, s.hava, s.g, m])
+func _process(_d):
+	if s == null:
+		s = load("res://kodlar/_tmp_su.gd" if KY != "" else "res://kodlar/sualti.gd").new(); sk.s = s; s.kur(o); s.set_process(false); s.bot = bot; s.bitti.connect(func(): bitti = true)
+		var sc: GDScript = null
+		return false
+	var dt := 1.0 / 30.0
+	for q in int(OS.get_environment("ADIM") if OS.get_environment("ADIM") != "" else "1"):
+		if not bitti: s._process(dt); t += dt
+	n += 1
+	if KY != "" and n > 2: root.get_texture().get_image().save_jpg("%s/%05d.jpg" % [KY, kare], .94); kare += 1
+	if s.son: bek += dt * maxf(1.0, float(OS.get_environment("ADIM")))
+	if bek > 4.0 or t > float(OS.get_environment("SN") if OS.get_environment("SN") != "" else "600"):
+		yaz("SON" if s.son else "SÜRE DOLDU hedef=%s" % str(Y[min(wi, Y.size() - 1)]))
+		for l in LOG: print("# ", l)
+		print("# en az hava %d can %d ölüm %d öldürülen %d  env %s bayrak %s" % [en_h, en_c, olum, s.zom.filter(func(z): return z.hp <= 0).size(), str(o.envanter), str(o._bayrak.keys())])
+		if KY != "": var f := FileAccess.open(KY + ".json", FileAccess.WRITE); f.store_string(JSON.stringify({"kare": kare, "ses": sk.L})); f.close()
+		return true
+	return false
+var elt := 0.0
+func bot(q, dt):
+	en_h = minf(en_h, s.hava); en_c = minf(en_c, s.can)
+	if s.olu > 0.0 and on_olu == 0.0: olum += 1; yaz("ÖLDÜ")
+	on_olu = s.olu
+	s.joy = Vector2()
+	if s.kart != null:
+		elt += dt
+		if elt > (2.8 if KY != "" else .2): elt = 0.0; s.el_basili = false; s.kart.find_child("Devam", true, false).pressed.emit()
+		return
+	if wi >= Y.size(): return
+	var h = Y[wi]; var hed = s._hedef(2.25)
+	if hed != null and s.olu == 0.0:
+		s.el_basili = false
+		if s.vur_t < 0.0 and s.yerde: s.bekle_v = true
+		return
+	var ze := true
+	for b in s.J.baca:
+		if absf(s.px - b[0]) < 0.6 and absf(s.py - b[1]) < 1.0 and s.hava < (92.0 if bek2 else 55.0): bek2 = true; return
+	bek2 = false
+	var hy: float = -(h[2] if h.size() > 2 else 0.0)
+	var dy_ok: bool = h.size() < 3 or absf(s.py - hy) < 3.0
+	var hx: float = h[0]
+	if not dy_ok:   # önce kata in
+		if s.py > -44 and hy < -40: hx = 95.4
+		elif s.py > -56 and hy < -60: hx = 30.4
+		elif h[1] == "el" and hy == -24.0: hx = 46.6 if s.py > -20 else h[0]
+	var d: float = hx - s.px
+	if absf(d) > (0.25 if dy_ok or absf(d) > 1 else 0.1):
+		s.joy.x = signf(d) * (1.0 if absf(d) > .5 else .6)
+		if absf(s.vx) < 0.15 and s.yerde: tak += dt
+		else: tak = maxf(0.0, tak - dt * 2)
+		if tak > 0.25 or not s.yerde and s.itki > 0.0: s.joy.y = -1.0
+		if tak > 6.0: yaz("TAKILDI hedef %s" % str(h)); tak = -20.0
+		return
+	if not dy_ok: return
+	tak = 0.0
+	if h[1] == "nef":
+		if s.hava > 98: yaz("nefeslik"); wi += 1
+	elif h[1] == "el":
+		elt += dt
+		if elt > .5: 
+			elt = 0.0; yaz("el: %s" % str(s._cevre().get("ad", "-")))
+			if s._cevre().get("ad", "") == "GİR" or h[0] != 116.4: s.etkiles(); wi += 1
+	elif h[1] == "tut":
+		if s._cevre().get("tut", false): s.el_basili = true
+		if (h[0] == 59.6 and s.v7 >= 1.0) or (h[0] == 116.4 and s.kap >= 1.0): s.el_basili = false; yaz("tut tamam"); wi += 1
+var bek2 := false

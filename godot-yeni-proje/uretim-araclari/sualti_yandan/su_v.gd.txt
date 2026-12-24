@@ -1,0 +1,234 @@
+extends SceneTree
+# MZS="genel" ya da "x,z,yaw,kc;..."  -> /tmp/gz/tk_XX.png
+var W: Node3D
+var cam: Camera3D
+var J: Dictionary
+var yer: Image
+var mats := {}
+var t := 0.0
+var L := []
+var i := 0
+var oy
+var dg
+var zom := []
+var kab := []
+var BL := []
+var AN := []
+var VENT := []
+var KB := []
+var olu
+var T := 0.0
+var KR := 0
+var LOG := []
+var SES := []
+var hava := 0.96
+var bol := 0
+var bt := 0.0
+var P := Vector2()
+var yo := Vector2(0, -1)
+var wi := 0
+var hiz := 0.0
+var bek := 0.0
+var sal := -1.0
+var tus := 0.0
+var kabs := 0.0
+var cp := Vector2()
+var Z := []
+var gorev := ""
+var tamam := 0.0
+var karar := 1.0
+var son_adim := 0.0
+var R := RandomNumberGenerator.new()
+# bölüm: yol [x, z, dur, olay], zombiler [x, z, hedef gecikme], görev
+const BO := [
+	{"y": [[22.6, 104.6, 0, ""], [20.6, 99.6, 0, ""], [17.0, 94.6, 0, ""], [14.3, 91.9, 1.9, "can"], [16.6, 88.6, 0, ""], [17.2, 85.2, 0, ""], [21.6, 80.4, 0, ""], [26.4, 77.6, 0.25, ""]], "z": [[16.8, 83.4], [24.6, 74.6]], "g": "Dalgıç çanına gir"},
+	{"y": [[31.6, 72.6, 0, ""], [31.7, 69.4, 0, ""], [30.9, 67.0, 2.0, "dalgic"], [30.4, 63.4, 0, ""], [28.4, 60.8, 0.3, ""]], "z": [[29.4, 60.2]], "g": "Kabloyu izle"},
+	{"y": [[17.0, 53.8, 0, ""], [15.2, 50.2, 0, ""], [14.4, 47.0, 0, ""], [15.6, 43.2, 0, ""], [18.2, 39.8, 0.3, ""]], "z": [[12.0, 46.4], [18.4, 41.6], [9.2, 42.0]], "g": "Kafesleri kontrol et"},
+	{"y": [[29.0, 18.6, 0, ""], [26.4, 15.6, 0, ""], [24.4, 12.0, 0, ""], [24.0, 7.9, 3.0, "kapak"]], "z": [[21.4, 13.2]], "g": "Kapağı aç"}]
+
+func hs2(): 
+	var im := Image.create(256, 256, false, Image.FORMAT_L8); var r := RandomNumberGenerator.new(); r.seed = 3
+	for a in 256: for b in 256: im.set_pixel(a, b, Color(r.randf(), 0, 0))
+	return ImageTexture.create_from_image(im)
+var gur
+var isikT
+var yerT
+func m(z := 0.0, e := 0.0, s := 0.0):
+	var k := "%.2f %.2f %.2f" % [z, e, s]
+	if not mats.has(k):
+		var q := ShaderMaterial.new(); q.shader = load("res://shaderlar/sualti.gdshader"); q.set_shader_parameter("zemin", z); q.set_shader_parameter("emit", e); q.set_shader_parameter("sal", s); q.set_shader_parameter("isik", isikT); q.set_shader_parameter("yer", yerT); q.set_shader_parameter("mz_gur2", gur); mats[k] = q
+	return mats[k]
+func hepsi(ad, v): for q in mats.values(): q.set_shader_parameter(ad, v)
+func dortgen(st, a, b, c, d, n): st.set_normal(n); st.set_color(Color.WHITE); for p in [a, b, c, a, c, d]: st.add_vertex(p)
+func _initialize():
+	var MD = root.get_node("Modeller")
+	for g in ["tekne", "sualti"]: MD.glb_ekle("res://varliklar/%s.glb" % g)
+	J = JSON.parse_string(FileAccess.get_file_as_string("res://veri/sualti.json")); yer = Image.load_from_file(ProjectSettings.globalize_path("res://veri/sualti_yer.png")); yer.convert(Image.FORMAT_RGB8)
+	gur = hs2(); yerT = ImageTexture.create_from_image(yer)
+	var lw := int(J.W) * 4; var lh := int(J.D) * 4; var li := Image.create(lw, lh, false, Image.FORMAT_RGB8)
+	for a in lh: for b in lw:
+		var x := (b + .5) / 4.0; var z := (a + .5) / 4.0; var c := Vector3.ZERO
+		for q in J.isik:
+			var d := Vector2(x - q[0], z - q[2]).length() / float(q[3])
+			if d < 1.0: c += Vector3(q[4], q[5], q[6]) * (1.0 - d) * (1.0 - d)
+		c /= 2.2; li.set_pixel(b, a, Color(sqrt(c.x), sqrt(c.y), sqrt(c.z)))
+	isikT = ImageTexture.create_from_image(li)
+	W = Node3D.new(); root.add_child(W)
+	var we := WorldEnvironment.new(); var en := Environment.new(); en.background_mode = 1; en.background_color = Color(0.02, 0.09, 0.13); we.environment = en; W.add_child(we)
+	cam = Camera3D.new(); W.add_child(cam); cam.current = true
+	# zemin ve kaya
+	var zs := SurfaceTool.new(); zs.begin(3); dortgen(zs, Vector3(0, 0, J.D), Vector3(J.W, 0, J.D), Vector3(J.W, 0, 0), Vector3(0, 0, 0), Vector3.UP)
+	var z0 := MeshInstance3D.new(); z0.mesh = zs.commit(); z0.material_override = m(1.0); W.add_child(z0)
+	var w2 := yer.get_width(); var h2 := yer.get_height()
+	var h := func(a, b): return yer.get_pixel(clampi(a, 0, w2 - 1), clampi(b, 0, h2 - 1)).r8 / 40.0
+	for pb in range(0, h2, 16): for pa in range(0, w2, 16):
+		var V := PackedVector3Array(); var N := PackedVector3Array(); var C := PackedColorArray()
+		var dq := func(p0, p1, p2, p3, n):
+			for p in [p0, p1, p2, p0, p2, p3]: V.append(p); N.append(n); C.append(Color.WHITE)
+		for b in range(pb, mini(h2, pb + 16)): for a in range(pa, pa + 16):
+			var y: float = h.call(a, b)
+			if y <= 0.0: continue
+			var x0 := a * .5; var z1 := b * .5
+			dq.call(Vector3(x0, y, z1 + .5), Vector3(x0 + .5, y, z1 + .5), Vector3(x0 + .5, y, z1), Vector3(x0, y, z1), Vector3.UP)
+			for k in [[0, 1, Vector3(x0, 0, z1 + .5), Vector3(x0 + .5, 0, z1 + .5)], [1, 0, Vector3(x0 + .5, 0, z1 + .5), Vector3(x0 + .5, 0, z1)], [-1, 0, Vector3(x0, 0, z1), Vector3(x0, 0, z1 + .5)]]:
+				var o: float = h.call(a + k[0], b + k[1])
+				if o < y - 0.01: dq.call(k[2] + Vector3.UP * o, k[3] + Vector3.UP * o, k[3] + Vector3.UP * y, k[2] + Vector3.UP * y, Vector3(k[0], 0, k[1]))
+		if V.is_empty(): continue
+		var ar := []; ar.resize(Mesh.ARRAY_MAX); ar[0] = V; ar[1] = N; ar[3] = C
+		var am := ArrayMesh.new(); am.add_surface_from_arrays(3, ar); var k0 := MeshInstance3D.new(); k0.mesh = am; k0.material_override = m(2.0); W.add_child(k0)
+	for n in J.nesne:
+		koy(n[0], Vector3(n[1], n[5], n[2]), n[3], n[4])
+	for q in J.kablo.size() - 1:
+		pass
+	var son := Vector2(J.kablo[0][0], J.kablo[0][1])
+	for q in J.kablo:
+		var p := Vector2(q[0], q[1])
+		while son.distance_to(p) >= 1.0:
+			var y := (p - son).normalized(); var o := son + y * 0.5; var mi = koy("saKablo", Vector3(o.x, -0.05, o.y), atan2(y.x, y.y), 1.0); mi.scale.z *= 0.52; son += y
+	var rn := RandomNumberGenerator.new(); rn.seed = 4
+	for q in J.balik:
+		var yaw := rn.randf() * TAU
+		for u in q[3]: var bb = koy("suBalik%d" % q[2], Vector3(q[0] + rn.randf_range(-1.4, 1.4), rn.randf_range(1.0, 2.4), q[1] + rn.randf_range(-1.1, 1.1)), yaw + rn.randf_range(-.25, .25), rn.randf_range(.8, 1.4)); BL.append([bb, bb.transform, yaw, rn.randf() * 6, Vector3(q[0], 0, q[1])])
+	for q in J.ana:
+		for u in 3: var a = koy("suAna", Vector3(q[0] + rn.randf_range(-1, 1), rn.randf_range(1.2, 2.6), q[1] + rn.randf_range(-1, 1)), rn.randf() * 6, rn.randf_range(.8, 1.4)); a.material_override = m(0.0, 0.75); AN.append([a, a.position, rn.randf() * 6])
+	for q in J.baca + [[J.isik[0][0], J.isik[0][2]]]: VENT.append(Vector3(q[0], .4, q[1]))
+	for u in 150: kutu(Vector3(0, -9, 0), 1.0); KB.append(null)
+	oy = kisi("itf", false)
+	dg = load("res://kodlar/dalgic.gd").new(); dg.kur(oy); dg.hepsi()
+	oy.tool_id = "mizrak"; oy.atk_var = false
+	olu = load("res://kodlar/karakter.gd").new(); W.add_child(olu); olu.kur("m", "itf", false, true); var d2 = load("res://kodlar/dalgic.gd").new(); d2.kur(olu); d2.hepsi(); olu.set_meta("d", d2)
+	for s in OS.get_environment("MZS").split(";", false): L.append(s)
+func kisi(mes, zo):
+	var k = load("res://kodlar/karakter.gd").new(); W.add_child(k)
+	if not zo: k.kur("m", mes, false, true)
+	else: k.zombi_tur = "normal"; k.kur("m", mes, true, true)
+	for p in [k.leg_l, k.leg_r, k.torso, k.arm_l, k.arm_r, k.head]: if p: p.visible = k._yeni == null
+	return k
+func kutu(p, s):
+	var mi := MeshInstance3D.new(); var b := BoxMesh.new(); b.size = Vector3.ONE * s; mi.mesh = b; var q := StandardMaterial3D.new(); q.shading_mode = 0; q.albedo_color = Color(.72, .92, .95, .7); q.transparency = 1; mi.material_override = q; mi.position = p; W.add_child(mi); kab.append(mi)
+func koy(ad: String, p: Vector3, yaw := 0.0, s := 1.0):
+	var MD = root.get_node("Modeller"); var son = null
+	for ek in ["", "L"]:
+		var ms = MD._meshler_ham.get(ad + ek)
+		if ms == null: continue
+		var mi := MeshInstance3D.new(); mi.mesh = ms; mi.transform = Transform3D(Basis(Vector3.UP, yaw).scaled(Vector3.ONE * s), p)
+		mi.material_override = m(0.0, 1.0 if ek == "L" else 0.0, .10 if "Cayir" in ad else (.05 if "osun" in ad or "elpaze" in ad else 0.0)); W.add_child(mi); son = mi if son == null else son
+	if son == null: print("# YOK ", ad)
+	return son
+func g(a, v): RenderingServer.global_shader_parameter_set(a, v)
+func ses(ad, g := 1.0): SES.append([T, ad, g])
+func bol_kur():
+	var b = BO[bol]; P = Vector2(b.y[0][0], b.y[0][1]); cp = P; wi = 1; bt = 0.0; gorev = b.g; bek = 0.0; hiz = 0.0
+	yo = (Vector2(b.y[1][0], b.y[1][1]) - P).normalized()
+	for z in Z: z.k.queue_free()
+	Z = []
+	for q in b.z:
+		var k = kisi(["isz", "ins", "ask", "itf"][R.randi() % 4], true); k.move = .7; k.walk = R.randf() * 6
+		Z.append({"k": k, "p": Vector2(q[0], q[1]), "hp": 2, "olu": -1.0, "vur": 0.0, "geri": Vector2()})
+	olu.visible = bol == 1; olu.position = Vector3(32.35, 0.25, 66.3); olu.yaw = 0.7; olu.poz(); olu.rotate_object_local(Vector3.RIGHT, -PI / 2 + .1)
+	if bol > 0: ses("gorevYeni_0", .5)
+func kabarcik(p, s, h := 1.0):
+	for u in KB.size():
+		if KB[u] == null: KB[u] = {"p": p, "s": s, "h": h, "f": R.randf() * 6, "t": 0.0}; return
+func _process(_dd):
+	var d := 1.0 / 30.0
+	if KR == 0: R.seed = 5; bol_kur()
+	elif KR >= 3: root.get_texture().get_image().save_jpg("/tmp/yan/k1/%05d.jpg" % (KR - 3), .93)
+	KR += 1
+	if bol >= BO.size(): return KR > 9000 or bol_bitti()
+	T += d; bt += d
+	var b = BO[bol]; var hd := Vector2(b.y[wi][0], b.y[wi][1]); var git := true; var hed = null
+	for z in Z:
+		if z.olu < 0.0 and z.p.distance_to(P) < 2.35: hed = z
+	var joy := Vector2()
+	if hed != null:
+		yo = yo.slerp((hed.p - P).normalized(), .25); git = false
+		if sal < 0.0 and hed.p.distance_to(P) < 1.95: sal = 0.0; tus = .16; ses("swing_%d" % (R.randi() % 3), .5)
+	elif bek > 0.0:
+		bek -= d; git = false
+		if b.y[wi][3] == "can": hava = minf(1.0, hava + d * .3)
+		if bek <= 0.0:
+			if b.y[wi][3] == "can": gorev = "Kabloyu izle"; tamam = 1.6; ses("gorevTamam_0", .6)
+			if b.y[wi][3] == "dalgic": gorev = "Kabloyu izle"; tamam = 1.6; ses("gorevTamam_0", .6)
+			wi += 1
+			if wi >= b.y.size(): bol += 1; if bol < BO.size(): bol_kur()
+			if bol >= BO.size(): return false
+	if git:
+		var f := hd - P; joy = f.normalized(); yo = yo.slerp(joy, .14).normalized(); hiz = move_toward(hiz, 2.35, d * 5); P += joy * minf(hiz * d, f.length())
+		if f.length() < .12:
+			if b.y[wi][2] > 0.0:
+				bek = b.y[wi][2]
+				if b.y[wi][3] == "can": tus = .2; ses("fokur_0", 1.0); ses("koruk_0", .5)
+				if b.y[wi][3] == "dalgic": tus = .2; ses("urperti_0", .5); gorev = "Kayıp dalgıç bulundu"
+				if b.y[wi][3] == "kapak": tus = .2; ses("kilitAc_0", .9); ses("agirKapi_0", 1.0); gorev = "Kapak açılıyor..."
+			else: wi += 1
+	else: hiz = move_toward(hiz, 0.0, d * 9)
+	hava -= d * .0125
+	if fmod(oy.walk, PI) + hiz * d * 2.95 > PI and hiz > .5: ses("adimTas_%d" % (R.randi() % 4), .35)
+	oy.walk += hiz * d * 2.95; oy.move = clampf(hiz / 2.3, 0, 1); oy.position = Vector3(P.x, 0, P.y); oy.yaw = atan2(yo.x, yo.y)
+	if sal >= 0.0:
+		sal += d / .55; var u := sal; oy.atk_var = true
+		var it := sin(clampf(u, 0, 1) * PI); oy.atk = lerpf(-.6, -.1, it); oy.atk_y = 0.0; oy.position += Vector3(yo.x, 0, yo.y) * .38 * it
+		if u >= .45 and u - d / .55 < .45 and hed != null:
+			hed.hp -= 1; hed.vur = .22; hed.geri = (hed.p - P).normalized() * 2.6; ses("sapla_%d" % (R.randi() % 2), .9)
+			for q in 7: kabarcik(Vector3(hed.p.x, 1.1, hed.p.y) + Vector3(R.randf_range(-.2, .2), R.randf_range(-.2, .3), R.randf_range(-.2, .2)), R.randf_range(.05, .11), .8)
+			if hed.hp <= 0: hed.olu = 0.0
+		if u >= 1.0: sal = -1.0; oy.atk_var = false
+	oy.poz()
+	for z in Z:
+		z.p += z.geri * d; z.geri *= .86; z.vur = maxf(0.0, z.vur - d); z.k.flash_ayarla(z.vur * 3.0)
+		var f: Vector2 = P - z.p
+		if z.olu >= 0.0:
+			z.olu += d; z.k.poz(); var e := clampf(z.olu / .9, 0, 1); e = e * e * (3 - 2 * e); z.k.position = Vector3(z.p.x, .16 * e - maxf(0, z.olu - 3) * .1, z.p.y); z.k.rotate_object_local(Vector3.RIGHT, -PI / 2 * e)
+			continue
+		if f.length() < 7.0 and f.length() > 1.25: z.p += f.normalized() * d * .95; z.k.walk += d * 4.4
+		if f.length() < 7.0: z.k.yaw = lerp_angle(z.k.yaw, atan2(f.x, f.y), .1)
+		else: z.k.walk += d * .8
+		z.k.lunge = clampf(2.2 - f.length(), 0, 1); z.k.position = Vector3(z.p.x, -.04, z.p.y); z.k.poz()
+	for q in BL:
+		var a: float = T * .5 + q[2]; var c := Vector3(cos(a), 0, sin(a) * .8) * 1.5; var kc: float = clampf(1.0 - Vector2(q[4].x + c.x, q[4].z + c.z).distance_to(P) / 3.2, 0, 1); q[0].position = q[1].origin + c + Vector3(0, .12 * sin(T * 2 + q[3]) + kc * 1.1, 0); q[0].rotation.y = atan2(-sin(a), cos(a) * .8) + .16 * sin(T * 7 + q[3])
+	for q in AN: q[0].position = q[1] + Vector3(sin(T * .4 + q[2]) * .3, sin(T * .9 + q[2]) * .35, 0); var s := 1.0 + .1 * sin(T * 3 + q[2]); q[0].scale = Vector3(s, 2 - s, s)
+	for v in VENT:
+		if Vector2(v.x, v.z).distance_to(P) < 13 and R.randf() < d * 6: kabarcik(v + Vector3(R.randf_range(-.12, .12), 0, R.randf_range(-.12, .12)), R.randf_range(.06, .16))
+	kabs += d
+	if kabs > 2.6: kabs = 0.0; ses("fokur_%d" % (1 + R.randi() % 2), .30)
+	if kabs < .6 and R.randf() < .4: kabarcik(Vector3(P.x, 1.75, P.y) + Vector3(yo.x, 0, yo.y) * .25, R.randf_range(.05, .12))
+	for u in KB.size():
+		var q = KB[u]
+		if q == null: kab[u].position.y = -9; continue
+		q.t += d; q.p.y += d * 1.5 * q.h; q.p.x += sin(q.t * 4 + q.f) * d * .25; kab[u].position = q.p; kab[u].scale = Vector3.ONE * q.s * clampf(q.t * 6, .2, 1)
+		if q.t > 2.8: KB[u] = null
+	if b.y[wi][3] == "kapak" and bek > 0.0:
+		for q in 2: var a := R.randf() * TAU; kabarcik(Vector3(24 + cos(a) * 1.55, 2.0 + sin(a) * 1.5, 6.2), R.randf_range(.07, .17), 1.3)
+	cp = cp.lerp(P + yo * .8, .07) if bt > .1 else P
+	cam.projection = 0; cam.fov = 50; cam.keep_aspect = 1; cam.position = Vector3(cp.x, 12.0, cp.y + 10.0); cam.look_at(Vector3(cp.x, 0, cp.y - .3))
+	var der := clampf((J.D - P.y) / J.D, 0, 1); hepsi("odak", Vector2(P.x, P.y - 1.5)); hepsi("fener", Vector4(P.x + yo.x * 1.3, P.y + yo.y * 1.3, 4.6, .35 + der * .75))
+	g("mz_sun_dir", Vector3(-.18, -.95, -.24)); g("mz_sun", Vector3(.42, .62, .56).lerp(Vector3(.10, .20, .22), sqrt(der))); g("mz_amb", Vector3(.30, .52, .55).lerp(Vector3(.17, .32, .38), der)); g("mz_fog_near", 200.0); g("mz_fog_far", 300.0); g("mz_player", Vector3(P.x, 0, P.y)); g("mz_fenc", Vector3.ZERO)
+	for k in ["mz_hava", "mz_lamb", "mz_golge"]: g(k, Vector4.ZERO)
+	g("mz_l0", Vector4(P.x + yo.x, 1.5, P.y + yo.y, 5)); g("mz_c0", Vector3(.85, .66, .38))
+	tus = maxf(0, tus - d); tamam = maxf(0, tamam - d)
+	var kalan: float = bek if wi == b.y.size() - 1 and bek > 0.0 else 9.0
+	LOG.append([hava, 10 + der * 42, gorev, joy.x if git else 0.0, joy.y if git else 0.0, tus > 0, tamam > 0, minf(1, bt / .35) * minf(1, kalan / (.3 if bol < 3 else .7)), bek if b.y[wi][3] == "kapak" and bek > 0 else 0.0])
+	return false
+func bol_bitti():
+	var f := FileAccess.open("/tmp/yan/k1.json", FileAccess.WRITE); f.store_string(JSON.stringify({"log": LOG, "ses": SES})); f.close(); print("# bitti ", LOG.size()); return true

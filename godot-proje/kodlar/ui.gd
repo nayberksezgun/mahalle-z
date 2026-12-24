@@ -254,18 +254,28 @@ static func ayar_kutusu(kapat: Callable) -> PanelContainer:
 	var sc := ScrollContainer.new()
 	sc.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
 	sc.vertical_scroll_mode = ScrollContainer.SCROLL_MODE_SHOW_NEVER
-	p.add_child(sc)
+	var dis := VBoxContainer.new()   # başlık, ✕ ve Geri hep görünür; yalnız ayarlar kayar
+	dis.add_theme_constant_override("separation", 8)
+	p.add_child(dis)
+	var ub := HBoxContainer.new()
+	var bosl := Control.new()
+	bosl.custom_minimum_size.x = 42
+	ub.add_child(bosl)
+	var bs := etiket("Ayarlar", 24, AH_YAZI if ahsap else KREM, 900)
+	bs.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	bs.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	ub.add_child(bs)
+	ub.add_child(carpi(kapat))
+	dis.add_child(ub)
+	dis.add_child(sc)
 	v.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	sc.add_child(v)
 	p.set_meta("v", v)
 	var boyla := func() -> void:
 		if sc.is_inside_tree():
-			sc.custom_minimum_size = Vector2(v.get_combined_minimum_size().x, minf(v.get_combined_minimum_size().y, sc.get_viewport_rect().size.y - 76.0))
+			sc.custom_minimum_size = Vector2(v.get_combined_minimum_size().x, minf(v.get_combined_minimum_size().y, sc.get_viewport_rect().size.y - 206.0))
 	v.minimum_size_changed.connect(boyla)
 	sc.tree_entered.connect(boyla.call_deferred)
-	var bs := etiket("Ayarlar", 24, AH_YAZI if ahsap else KREM, 900)
-	bs.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	v.add_child(bs)
 	var a: Dictionary = Oturum.ayar
 	var ses := func(anahtar: String) -> Callable:
 		return func(x: Variant) -> void:
@@ -301,10 +311,27 @@ static func ayar_kutusu(kapat: Callable) -> PanelContainer:
 	var hb := dugme("Hata bildir")
 	hb.pressed.connect(func() -> void: hata_bildir(hb))
 	v.add_child(hb)
-	var geri := dugme("Geri")
+	var geri := dugme("Geri", true)
 	geri.pressed.connect(kapat)
-	v.add_child(geri)
+	dis.add_child(geri)
 	return p
+
+
+## Panel köşesindeki kapatma düğmesi (✕ çizilir, yazı tipine bağlı değil)
+static func carpi(f: Callable) -> Button:
+	var b := Button.new()
+	b.focus_mode = Control.FOCUS_NONE
+	b.custom_minimum_size = Vector2(42, 42)
+	b.add_theme_stylebox_override("normal", kutu(Color("#7a2f1e"), Color("#2a1608"), 3))
+	b.add_theme_stylebox_override("hover", kutu(Color("#8c3a26"), Color("#2a1608"), 3))
+	b.add_theme_stylebox_override("pressed", kutu(Color("#57200f"), Color("#2a1608"), 3))
+	b.draw.connect(func() -> void:
+		var c := b.size * 0.5
+		for i in range(-4, 5):
+			for y in [i, -i]:
+				b.draw_rect(Rect2(c + Vector2(i * 2.0 - 2.0, y * 2.0 - 2.0), Vector2(4, 4)), Color("#ffe9c4")))
+	b.pressed.connect(f)
+	return b
 
 
 ## Sürüm ve cihaz bilgisini kopyalanabilir metin olarak verir

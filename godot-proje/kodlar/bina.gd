@@ -105,7 +105,7 @@ func gir(b: Dictionary) -> void:
 		var k := 0
 		for l in b.loot:
 			var e: Dictionary = {"kind": l.kind, "x": IX + float(l.x), "z": IZ + float(l.z), "r": float(l.r), "name": l.name,
-				"cont": null, "cont0": {}, "once": false, "start": false, "keep": false, "full": bool(l.full), "cnt": 0, "nz": false, "dyn": true, "ic": true}
+				"cont": (l.cont as Dictionary).duplicate() if l.get("cont") is Dictionary else null, "cont0": (l.cont as Dictionary).duplicate() if l.get("cont") is Dictionary else {}, "once": l.get("cont") is Dictionary, "start": false, "keep": l.get("cont") is Dictionary, "full": bool(l.full), "cnt": 0, "nz": false, "dyn": true, "ic": true}
 			if k < ks.size() and ks[k] is Array:
 				var q: Array = ks[k]
 				e["full"] = bool(q[0])

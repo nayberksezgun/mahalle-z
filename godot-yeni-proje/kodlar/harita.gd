@@ -7,7 +7,12 @@ const AD := ["Sisli Koru", "Kurt Deresi", "Fabrika", "Panematikos", "Karanlık K
 	"Çamlıbel", "Hapishane", "Belediye", "Yaban Tepe", "Yeşilköy", "Değirmendere", "Sarıkaya", "Sarnıç"]
 const MINI := 66.0
 const MUREKKEP := Color("#4a2f17")
-const YARI := 18.0   # mini haritanın gösterdiği yarıçap (birim)
+const YARILAR := [9.0, 18.0, 34.0]   # mini haritanın gösterdiği yarıçap (m): yakın, orta, uzak
+var YARI := 18.0
+var yk := 1.0               # büyük haritanın yakınlığı
+var ykm := Vector2.ZERO     # sol üst köşedeki yer (m)
+var _parmak := {}
+var _cimdik := 0.0
 
 var o: Node3D
 var n_hucre := 0
@@ -82,6 +87,22 @@ func kur(oyun: Node3D) -> void:
 	cr.offset_top = 10
 	cr.offset_bottom = 88
 	add_child(cr)
+	YARI = YARILAR[clampi(int(Oturum.ayar.get("hyk", 1)), 0, 2)]
+	for q in [["-", 1, -138], ["+", -1, -112]]:   # mini haritanın yanında küçük + ve −
+		var mb := _yakin_dugme(q[0], 24)
+		mb.anchor_left = 1.0
+		mb.anchor_right = 1.0
+		mb.offset_left = q[2]
+		mb.offset_right = q[2] + 24
+		mb.offset_top = 64
+		mb.offset_bottom = 88
+		mb.pressed.connect(func() -> void:
+			var i := clampi(YARILAR.find(YARI) + int(q[1]), 0, 2)
+			YARI = YARILAR[i]
+			Oturum.ayar["hyk"] = i
+			Oturum.kaydet()
+			mini_ic.queue_redraw())
+		add_child(mb)
 	tam = ColorRect.new()
 	(tam as ColorRect).color = Color(0.07, 0.05, 0.02, 0.94)
 	tam.set_anchors_preset(Control.PRESET_FULL_RECT)
@@ -113,6 +134,7 @@ func kur(oyun: Node3D) -> void:
 	harita_c.size = Vector2(326, 326)
 	harita_c.clip_contents = true
 	harita_c.draw.connect(_tam_ciz)
+	harita_c.gui_input.connect(_tam_giris)
 	kagit.add_child(harita_c)
 	var cerceve := Control.new()
 	cerceve.position = harita_c.position
@@ -120,6 +142,11 @@ func kur(oyun: Node3D) -> void:
 	cerceve.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	cerceve.draw.connect(func() -> void: _cerceve_ciz(cerceve))
 	kagit.add_child(cerceve)
+	for q in [["+", 1.6, 0], ["-", 1.0 / 1.6, 1]]:   # büyüteç düğmeleri
+		var zb := _yakin_dugme(q[0], 34)
+		zb.position = Vector2(harita_c.position.x + 8, harita_c.position.y + harita_c.size.y - 80 + q[2] * 37)
+		zb.pressed.connect(func() -> void: _yakinlas(q[1], harita_c.size * 0.5))
+		kagit.add_child(zb)
 	var lej := Control.new()
 	lej.position = Vector2(24, 396)
 	lej.size = Vector2(326, 22)
@@ -149,6 +176,71 @@ func kur(oyun: Node3D) -> void:
 	tam.add_child(kp)
 
 
+## Tahta zeminli küçük + / − düğmesi (çizgiyle çizilir)
+func _yakin_dugme(t: String, boy: int) -> Button:
+	var b := Button.new()
+	b.focus_mode = Control.FOCUS_NONE
+	b.custom_minimum_size = Vector2(boy, boy)
+	b.size = Vector2(boy, boy)
+	for n in ["normal", "hover", "pressed", "focus"]:
+		var sb := UI.kutu(Color("#5a3818") if n != "pressed" else Color("#3a220e"), Color("#1c1006"), 2)
+		sb.set_content_margin_all(0)
+		b.add_theme_stylebox_override(n, sb)
+	b.draw.connect(func() -> void:
+		var c := (b.size * 0.5).floor()
+		var u := floorf(b.size.x * 0.26)
+		b.draw_rect(Rect2(c.x - u, c.y - 1.5, u * 2.0, 3), Color("#ffe9c4"))
+		if t == "+":
+			b.draw_rect(Rect2(c.x - 1.5, c.y - u, 3, u * 2.0), Color("#ffe9c4")))
+	return b
+
+
+func _tam_olcek() -> float:
+	return harita_c.size.x / float(o.veri.N) * yk
+
+
+## Büyük haritayı p noktasının (ekranda) altındaki yeri sabit tutarak yakınlaştır
+func _yakinlas(k: float, p: Vector2) -> void:
+	var yer := ykm + p / _tam_olcek()
+	yk = clampf(yk * k, 1.0, 6.0)
+	ykm = yer - p / _tam_olcek()
+	_tam_sinir()
+
+
+func _tam_sinir() -> void:
+	var ust: float = float(o.veri.N) - harita_c.size.x / _tam_olcek()
+	ykm = Vector2(clampf(ykm.x, 0.0, maxf(0.0, ust)), clampf(ykm.y, 0.0, maxf(0.0, ust)))
+	harita_c.queue_redraw()
+
+
+## Sürükle: gez · iki parmak ya da tekerlek: yakınlaş
+func _tam_giris(e: InputEvent) -> void:
+	if e is InputEventScreenTouch:
+		if e.pressed:
+			_parmak[e.index] = e.position
+		else:
+			_parmak.erase(e.index)
+		_cimdik = 0.0
+	elif e is InputEventScreenDrag:
+		_parmak[e.index] = e.position
+		if _parmak.size() >= 2:
+			var a: Array = _parmak.values()
+			var m: float = (a[0] as Vector2).distance_to(a[1])
+			if _cimdik > 0.0 and m > 1.0:
+				_yakinlas(m / _cimdik, ((a[0] as Vector2) + a[1]) * 0.5)
+			_cimdik = m
+		else:
+			ykm -= e.relative / _tam_olcek()
+			_tam_sinir()
+	elif e is InputEventMouseMotion and e.button_mask & MOUSE_BUTTON_MASK_LEFT and _parmak.is_empty():
+		ykm -= e.relative / _tam_olcek()
+		_tam_sinir()
+	elif e is InputEventMouseButton and e.pressed and e.button_index in [MOUSE_BUTTON_WHEEL_UP, MOUSE_BUTTON_WHEEL_DOWN]:
+		_yakinlas(1.2 if e.button_index == MOUSE_BUTTON_WHEEL_UP else 1.0 / 1.2, e.position)
+	elif e is InputEventMagnifyGesture:
+		_yakinlas(e.factor, e.position)
+
+
 func _murekkep(yazi: String, punto: int, kalin: int) -> Label:
 	var l := UI.etiket(yazi, punto, MUREKKEP, kalin)
 	l.add_theme_color_override("font_shadow_color", Color(0, 0, 0, 0))
@@ -164,6 +256,10 @@ func ac() -> void:
 	get_tree().paused = true
 	o.tut_say("map")
 	tam.visible = true
+	_parmak.clear()
+	if yk > 1.0:   # yakınken açılınca oyuncunun olduğu yer ortada
+		ykm = Vector2(o.px, o.pz) - harita_c.size * 0.5 / _tam_olcek()
+		_tam_sinir()
 	o.duraklat.visible = false
 	harita_c.queue_redraw()
 	for c in tam.get_child(0).get_children():
@@ -305,28 +401,29 @@ func _mini_ciz() -> void:
 
 func _tam_ciz() -> void:
 	var c := harita_c
-	var en := c.size.x
-	var olcek := en / float(o.veri.N)
-	var r := Rect2(Vector2.ZERO, c.size)
-	c.draw_rect(r, Color(0.55, 0.45, 0.25, 0.16))
+	var olcek := _tam_olcek()
+	var en := float(o.veri.N) * olcek
+	var org := -ykm * olcek
+	var r := Rect2(org, Vector2(en, en))
+	c.draw_rect(Rect2(Vector2.ZERO, c.size), Color(0.55, 0.45, 0.25, 0.16))
 	# ince kareleme
 	for k in range(1, 8):
 		var q := en * k / 8.0
-		c.draw_line(Vector2(q, 0), Vector2(q, en), Color(0.35, 0.23, 0.1, 0.13), 1.0)
-		c.draw_line(Vector2(0, q), Vector2(en, q), Color(0.35, 0.23, 0.1, 0.13), 1.0)
+		c.draw_line(org + Vector2(q, 0), org + Vector2(q, en), Color(0.35, 0.23, 0.1, 0.13), 1.0)
+		c.draw_line(org + Vector2(0, q), org + Vector2(en, q), Color(0.35, 0.23, 0.1, 0.13), 1.0)
 	var nh = o.nehir_yon
 	if nh != null and nh.var_mi:
 		var pts := PackedVector2Array()
 		var q := 0
 		while q < nh.sam.size():
-			pts.append(Vector2(float(nh.sam[q][0]), float(nh.sam[q][1])) * olcek)
+			pts.append(org + Vector2(float(nh.sam[q][0]), float(nh.sam[q][1])) * olcek)
 			q += 2
 		if pts.size() > 1:
 			c.draw_polyline(pts, Color(0.27, 0.42, 0.46, 0.5), maxf(2.0, float(nh.sam[0][4]) * 2.0 * olcek), true)
 	c.draw_texture_rect(kroki, r, false, Color(1, 1, 1, 0.55))
 	c.draw_texture_rect(doku, r, false, Color(1.0, 0.95, 0.85, 0.72))
-	_noktalar(c, Vector2.ZERO, olcek, 3.2)
-	_pusula(c, Vector2(en - 32, 48), 19.0)
+	_noktalar(c, org, olcek, 3.2 * lerpf(1.0, 1.5, (yk - 1.0) / 5.0))
+	_pusula(c, Vector2(c.size.x - 32, 48), 19.0)
 
 
 func _cerceve_ciz(c: Control) -> void:

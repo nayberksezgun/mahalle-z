@@ -6,6 +6,9 @@ const SURE := 9.0
 const OLCEK := 0.8
 const INIS0 := 2.5      # halattan iniş başı
 const INIS1 := 4.1      # ayak yere değer
+const LOKMA := 0.09     # halat lokmasının boyu
+const LOKMA_N := 60
+const HALAT_Z := -0.30  # halat göğsün önünde
 const HIZ := [[21.0, 34.0], [26.0, 40.0], [23.0, 38.0], [29.0, 44.0], [18.5, 30.0]]
 var o: Node3D
 var tur := TUR
@@ -15,7 +18,7 @@ var _rot: Array = []
 var _disk: Array = []
 var _kuyruk: Node3D
 var _golge: MeshInstance3D
-var _halat: MeshInstance3D
+var _halat: MultiMeshInstance3D
 var _isik: Array = []
 var _toz: CPUParticles3D
 var _ses: AudioStreamPlayer
@@ -46,14 +49,24 @@ func kur(oyun: Node3D) -> void:
 		elif c.name == "kuyruk":
 			_kuyruk = c
 	_golge = _daire(1.7, 0.26, Vector3.ZERO, self)
-	_halat = MeshInstance3D.new()
+	_halat = MultiMeshInstance3D.new()   # örgü halat: burulmuş kısa lokmalar
+	var mm0 := MultiMesh.new()
+	mm0.transform_format = MultiMesh.TRANSFORM_3D
+	mm0.use_colors = true
 	var b := BoxMesh.new()
-	b.size = Vector3(0.06, 1.0, 0.06)
-	_halat.mesh = b
+	b.size = Vector3(0.10, LOKMA * 1.25, 0.075)
+	mm0.mesh = b
+	mm0.instance_count = LOKMA_N
+	for i in LOKMA_N:
+		mm0.set_instance_color(i, [Color("#d3b679"), Color("#a78850"), Color("#6f5836")][i % 3])
+	_halat.multimesh = mm0
+	_halat.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	var hm := StandardMaterial3D.new()
 	hm.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-	hm.albedo_color = Color("#8a6f4a")
+	hm.vertex_color_use_as_albedo = true
 	_halat.material_override = hm
+	o.fx = 0.0   # yüzü halata (kuzeye) dönük iner; halat gövdenin arkasında kalır
+	o.fz = -1.0
 	add_child(_halat)
 	var meta = JSON.parse_string(FileAccess.get_file_as_string("res://varliklar/heli/heli.json"))
 	for l in meta[tur - 1].isik:
@@ -176,21 +189,42 @@ func _yerlestir(dt: float) -> void:
 	_golge.scale = Vector3.ONE * (0.75 + p.y * 0.06)
 	_golge.visible = p.y < 9.0
 	_toz.emitting = _t > 1.3 and _t < 5.6
-	# halat
-	var bas := p.y - 0.1
-	var son := 0.15
-	if _t < INIS0:
-		son = lerpf(bas, 0.15, smoothstep(1.7, INIS0, _t))
-	elif _t > 4.5:
-		son = lerpf(0.15, bas, smoothstep(4.5, 5.2, _t))
-	_halat.visible = _t > 1.7 and _t < 5.2
-	_halat.scale.y = maxf(0.01, bas - son)
-	_halat.position = Vector3(_hx, (bas + son) * 0.5, _hz + 0.1)
+	_halat_ciz(p)
 	# ses: yaklaşınca yükselir, giderken kısılır ve pesleşir
 	var d := p.distance_to(Vector3(_hx, 1.0, _hz))
 	var g := clampf(1.25 - d / 15.0, 0.0, 1.0) * clampf(_t / 0.5, 0.0, 1.0) * clampf((SURE - _t) / 1.4, 0.0, 1.0)
 	_ses.volume_db = linear_to_db(maxf(0.0005, g * g * 0.85))
 	_ses.pitch_scale = 1.04 if _t < 2.3 else lerpf(1.0, 0.9, gel)
+
+
+## Kapıdan sarkan halat: açılırken uzar, yere değen ucu kangal olur, sonra yukarı çekilir
+func _halat_ciz(p: Vector3) -> void:
+	_halat.visible = _t > 1.7 and _t < 5.4
+	if not _halat.visible:
+		return
+	var mm := _halat.multimesh
+	var ust := Vector3(lerpf(_hx, p.x, 0.9), p.y - 0.05, _hz + HALAT_Z + 0.12)
+	var acik := smoothstep(1.7, INIS0, _t) * (1.0 - smoothstep(4.4, 5.35, _t))   # 0 sarılı, 1 yerde
+	var boy := lerpf(0.0, ust.y - 0.04, acik)
+	var n := mini(LOKMA_N, ceili(boy / LOKMA))
+	var yuk := 1.0 if _t > INIS0 and _t < INIS1 else 0.35   # üstünde insan varken gergin
+	for i in LOKMA_N:
+		var t := Transform3D(Basis.IDENTITY.scaled(Vector3.ONE * 0.001), ust)
+		if i < n:
+			var s := i * LOKMA
+			var u := s / maxf(0.1, ust.y)
+			var sal := sin(_t * 2.6 - s * 1.1) * (0.02 if yuk == 1.0 else 0.09) * u
+			t = Transform3D(Basis(Vector3.UP, i * 0.75) * Basis(Vector3.BACK, 0.22), Vector3(lerpf(ust.x, _hx, minf(1.0, u * 1.6)) + sal, ust.y - s, lerpf(ust.z, _hz + HALAT_Z, minf(1.0, u * 2.0)) + sal * 0.5))
+		elif acik > 0.97 and i < n + 16:   # yerdeki kangal
+			var a := (i - n) * 0.52
+			var r := 0.13 + (i - n) * 0.009
+			t = Transform3D(Basis(Vector3.UP, -a) * Basis(Vector3.RIGHT, PI * 0.5), Vector3(_hx + cos(a) * r, 0.05 + (i - n) * 0.002, _hz + HALAT_Z - 0.05 + sin(a) * r))
+		mm.set_instance_transform(i, t)
+
+
+## Halata tutunma pozu 0..1
+func tirman() -> float:
+	return 1.0 - smoothstep(INIS1 - 0.25, INIS1 + 0.15, _t)
 
 
 ## Sahne boyunca mini harita ve görev kutusu gizli

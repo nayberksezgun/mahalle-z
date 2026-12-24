@@ -298,28 +298,45 @@ def mutfak():
 
 
 def kamp_kapi():
-    """dost kampların kapısı: kütük direkler, ip bağlar, çapraz destekler, üstte elle boyanmış KAMP tabelası (güneye bakar)"""
-    v = Voxel(.1); T = ['#6a4a2e', '#7a5636', '#5c3f27', '#84603c']
-    kut = lambda s: (lambda i, j, k: hexc(T[int(hs(i + s, 1, k) * 4)]) * (.82 + .2 * hs(i + s, j // 4, k)) * (.7 if hs(i, j // 3, k + s) > .9 else 1))
-    yan = lambda s: (lambda i, j, k: hexc(T[int(hs(s, j, k) * 4)]) * (.82 + .22 * hs(i // 5, j, k + s)))
+    """dost kampların kapısı: elde ne varsa ondan yapılmış iki kısa kazık, içeri açılmış eğri büğrü tahta kanatlar (iç taraf -z)"""
+    v = Voxel(.1); T = ['#6a4a2e', '#7a5636', '#5c3f27', '#84603c', '#8d7350']
+    kut = lambda s: (lambda i, j, k: hexc(T[int(hs(i + s, 1, k) * 4)]) * (.82 + .2 * hs(i + s, j // 3, k)))
     ip_ = lambda i, j, k: hexc('#b09468' if (i + j + k) % 2 else '#8a7048')
-    for q, x in enumerate((-1.75, 1.45)):
-        v.box(x, 0, -.15, x + .3, 2.5, .15, kut(q * 7)); v.box(x + .1, 2.5, -.05, x + .2, 2.7, .05, kut(q * 7))   # direk, sivri uç
-        v.box(x - .1, 0, -.25, x + .4, .2, .25, lambda i, j, k: hexc('#77736a') * (.75 + .3 * hs(i // 2, j, k // 2)))      # dipteki taşlar
-        for y in (.9, 2.0): v.box(x - .05, y, -.2, x + .35, y + .2, .2, ip_)
-    v.box(-2.1, 2.1, -.1, 2.1, 2.3, .1, yan(3))                                                                    # kiriş
-    for a in range(6): v.box(-1.45 + a * .1, 1.6 + a * .1, -.05, -1.35 + a * .1, 1.75 + a * .1, .05, T[2]); v.box(1.35 - a * .1, 1.6 + a * .1, -.05, 1.45 - a * .1, 1.75 + a * .1, .05, T[2])
-    v.box(-1.1, 2.3, 0, 1.1, 3.1, .1, lambda i, j, k: hexc(['#3f4a3a', '#3a4536'][(j // 4) % 2]) * (.92 + .1 * hs(i // 4, j, 5)))   # tabela: koyu yeşil boya
-    v.box(-1.1, 2.3, 0, -1.0, 3.1, .1, T[2]); v.box(1.0, 2.3, 0, 1.1, 3.1, .1, T[2])
-    H = {'K': ['101', '110', '100', '110', '101'], 'A': ['010', '101', '111', '101', '101'], 'M': ['10001', '11011', '10101', '10001', '10001'], 'P': ['110', '101', '110', '100', '100']}
-    x = -.8
-    for h in 'KAMP':
-        for r, sat in enumerate(H[h]):
-            for c, d in enumerate(sat):
-                if d == '1': v.box(round(x + c * .1, 2) + .001, 2.801 - r * .1, 0, round(x + c * .1, 2) + .099, 2.899 - r * .1, .1, '#f2e8cc')
-        x += (len(H[h][0]) + 1) * .1
-    v.box(-1.95, 1.75, -.05, -1.85, 2.1, .05, '#3a3a38'); v.box(-2.05, 1.4, -.1, -1.75, 1.75, .1, lambda i, j, k: hexc('#e8b04a' if j % 3 else '#4a4a46'))   # fener
+    for q, (x, h) in enumerate(((-1.6, 1.3), (1.4, 1.1))):
+        v.box(x, 0, -.1, x + .2, h * .5, .1, kut(q * 7)); v.box(x + (.05 if q else -.05), h * .5, -.1, x + .2 + (.05 if q else -.05), h, .1, kut(q * 7 + 3))   # hafif yamuk kazık
+        v.box(x - .1, 0, -.2, x + .1, .1, .1, '#6f6b62'); v.box(x + .1, 0, 0, x + .3, .1, .2, '#7d786d')
+        for y in (.3, .8): v.box(x - .06, y, -.16, x + .26, y + .1, .16, ip_)
+    for q, x in enumerate((-1.5, 1.4)):          # kanat: çitten sökme dört beş tahta, hepsi ayrı boyda
+        boy = ((.8, .9, .7, .85, .75), (.75, .65, .85, .7, .8))[q]
+        for i, h in enumerate(boy):
+            z = -.35 - i * .2; c = T[(i * 2 + q) % 5]
+            v.box(x, .15 + .05 * (i % 2), z, x + .1, h, z + .15, lambda a, b, k, c=c, i=i: hexc(c) * (.8 + .24 * hs(b // 3, k, i + q * 9)))
+        for y in (.3, .6): v.box(x + (.1 if q == 0 else -.1), y, -1.2, x + (.2 if q == 0 else 0), y + .1, -.2, T[2])
+    v.box(-1.5, .75, -.62, -1.4, .85, -.52, '#9a9a94'); v.box(1.3, .45, -.8, 1.4, .55, -.7, '#9a9a94')             # çivi başları
+    v.box(1.5, 1.1, -.05, 1.55, 1.25, .05, '#3a3a38'); v.box(1.3, .85, .1, 1.5, 1.1, .3, lambda i, j, k: hexc('#e8b04a' if j % 3 else '#4a4a46'))   # kazığa asılı fener
     return v
+
+
+def elif_():
+    """Elif'in eteği (beli y=0, aşağı uzanır) ve örgüleri (baş kemiğine; y=0 kafa altı): karakter ölçüsünde"""
+    E, O = Voxel(.05), Voxel(.025); R, K = '#c43e42', '#ad343b'
+    for j in range(11):
+        u = j / 10; w = .20 + .17 * u ** .8; d = .13 + .16 * u ** .8; y = -j * .05
+        n, m = round(w / .05), round(d / .05)
+        for i in range(-n, n):
+            for k in range(-m, m):
+                if (i + .5) ** 4 / n ** 4 + (k + .5) ** 4 / m ** 4 > 1.0: continue
+                if 0 < j < 10 and abs(i + .5) < n - 1.6 and abs(k + .5) < m - 1.6: continue
+                c = '#e6dfd0' if j == 10 else ('#8f2a30' if j == 0 else (K if (i // 2 + k // 2) % 2 == 0 else R))
+                E.box(i * .05, y - .05, k * .05, i * .05 + .05, y, k * .05 + .05, c)
+    for s in (-1, 1):                                                           # arkada bağlı fiyonk ve iki örgü
+        E.box(.05 * s if s > 0 else -.15, -.05, -.2, .15 if s > 0 else -.05, .05, -.15, '#ece6d8')
+        x = .15 * s
+        for q in range(9):
+            w = .025 if q % 2 else .035
+            O.box(x - w, .05 - q * .035, -.09, x + w, .085 - q * .035, -.04 if q % 2 == 0 else -.05, ['#6b4630', '#5a3a28', '#7a5238'][q % 3])
+        O.box(x - .05, .07, -.10, x + .05, .10, -.035, '#d9444c'); O.box(x - .035, -.27, -.09, x + .035, -.245, -.04, '#d9444c'); O.box(x - .025, -.32, -.08, x + .025, -.27, -.05, '#6b4630')
+    return {'elifEtek': E, 'elifOrgu': O}
 
 
 HARF = {'H': ['101', '101', '111', '101', '101'], 'V': ['101', '101', '101', '101', '010'], 'K': ['101', '110', '100', '110', '101'], 'A': ['010', '101', '111', '101', '101'], 'S': ['111', '100', '111', '001', '111'], 'P': ['110', '101', '110', '100', '100'], 'B': ['110', '101', '110', '101', '110'], 'E': ['111', '100', '110', '100', '111'],
@@ -346,7 +363,7 @@ if __name__ == '__main__':
     m['pickTas'] = tas()
     m['lamba_0'], m['lamba_1'], m['lamba_2'], m['lamba_3'] = sokak(0), sokak(1), ahsap(0), ahsap(1)
     m['ucak'] = ucak()
-    m.update(mutfak())
+    m.update(mutfak()); m.update(elif_())
     m['kampKapi'] = kamp_kapi(); m['hedefKutuk'], m['hedefTeneke'] = hedef()
     m['tabelaKasap'] = tabela('KASAP', '#8f2f28', '#f0e6cc', 1); m['tabelaBakkal'] = tabela('BAKKAL', '#2f5a3c', '#f0e6cc', 2); m['tabelaBerber'] = tabela('BERBER', '#31526e', '#f0e6cc', 3, berber_direk); m['tabelaCay'] = tabela('KAHVE', '#5a3620', '#ecd070', 4)
     yaz_glb(m, sys.argv[1])

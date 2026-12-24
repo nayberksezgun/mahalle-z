@@ -52,11 +52,14 @@ func kur(oyun: Node3D) -> void:
 	var v = JSON.parse_string(f.get_as_text())
 	tablo = v.loot
 	for y in v.yerler:
+		if o.bolge == "sessiz_vadi" and str(y.name) == "Belediye Telsiz Odası" and o.yeni_bina_yon != null:
+			continue   # kayıt artık Eski Belediye binasının içinde
 		var l: Dictionary = y.duplicate(true)
 		l["full"] = bool(y.get("full", true))
 		l["cnt"] = 0
 		l["nz"] = false
 		if l.cont is Dictionary:
+			l["r"] = maxf(float(l.r), 1.7)   # görev eşyası olan kutu biraz uzaktan da açılsın
 			l["cont"] = _tam(l.cont)
 		else:
 			l["cont"] = null

@@ -133,7 +133,7 @@ func _parcacik(adet: int, omur: float, boy: Vector3, renk: Color, emit := 0.0, s
 
 ## Yere kan lekesi bırakır
 func leke(x: float, z: float, r: float, insan := false) -> void:
-	if o.denizde(x, z):
+	if o.suda_mi(x, z):
 		return
 	var i := _lk_i
 	_lk_i = (_lk_i + 1) % (24 if Oturum.ayar.get("dg", false) else LEKE)
@@ -210,7 +210,7 @@ func _kuslar(dt: float, tt: float) -> void:
 				var a := randf() * TAU
 				var x: float = o.px + cos(a) * 14.5
 				var z: float = o.pz + sin(a) * 15.5
-				if o.bos_mu(x, z, 1.2) and not o.denizde(x, z):
+				if o.bos_mu(x, z, 1.2) and not o.suda_mi(x, z):
 					for i in 2 + randi() % 3:
 						var b := _kus(0.95)
 						b.n.position = Vector3(x + randf_range(-1, 1), 0, z + randf_range(-1, 1))

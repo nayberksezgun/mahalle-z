@@ -88,7 +88,10 @@ func kur(oyun: Node3D) -> void:
 	d.icon = load("res://varliklar/arayuz/canta.png")
 	d.expand_icon = true
 	d.add_theme_constant_override("icon_max_width", 28)
-	d.pressed.connect(func() -> void:
+	d.pressed.connect(func() -> void:   # açıkken aynı düğme kapatır
+		if _acik and sekme == 0:
+			kapat()
+			return
 		sekme = 0
 		ac())
 	bag_b = d
@@ -130,6 +133,9 @@ func kur(oyun: Node3D) -> void:
 	u.expand_icon = true
 	u.add_theme_constant_override("icon_max_width", 30)
 	u.pressed.connect(func() -> void:
+		if _acik and sekme != 0:
+			kapat()
+			return
 		sekme = 1
 		ac())
 	uret_b = u
@@ -626,13 +632,75 @@ func _hucre6(id: String, alt: String, sec_mi: bool, eq_mi: bool, rozet := 0) -> 
 	return b
 
 
+## Yeşilden kırmızıya kalan dayanıklılık
+static func dayan_renk(u: float) -> Color:
+	return Color("#c8402c").lerp(Color("#d9a02f"), u * 2.0) if u < 0.5 else Color("#d9a02f").lerp(Color("#6fae3c"), u * 2.0 - 1.0)
+
+
+## Hücrenin altına dayanıklılık çubuğu
+func _dayan_ekle(b: Control, u: float, kenar := 4.0) -> void:
+	var c := Control.new()
+	c.set_anchors_preset(Control.PRESET_BOTTOM_WIDE)
+	c.offset_left = kenar
+	c.offset_right = -kenar
+	c.offset_top = -9
+	c.offset_bottom = -4
+	c.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	c.draw.connect(func() -> void:
+		c.draw_rect(Rect2(0, 0, c.size.x, 5), Color("#120a04"))
+		c.draw_rect(Rect2(1, 1, maxf(2.0, (c.size.x - 2.0) * clampf(u, 0.0, 1.0)), 3), dayan_renk(clampf(u, 0.0, 1.0))))
+	b.add_child(c)
+
+
+## Can, enerji, açlık, susuzluk: çanta açıkken de görünsün
+func _durum_karti() -> Control:
+	var p := _kart6("DURUM", "", Color.WHITE, 1)
+	var v: VBoxContainer = p.get_child(0)
+	v.get_child(1).queue_free()
+	v.add_theme_constant_override("separation", 5)
+	for q in [["st_can", o.can / maxf(1.0, o.can_max()), "#c9402e"], ["st_enerji", o.enerji / 100.0, "#d9b02f"], ["st_aclik", o.aclik / 100.0, "#c8813a"], ["st_susuzluk", o.su / 100.0, "#4a9ad4"]]:
+		var h := HBoxContainer.new()
+		h.add_theme_constant_override("separation", 7)
+		h.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		var i := TextureRect.new()
+		i.texture = load("res://varliklar/arayuz/%s.png" % q[0])
+		i.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+		i.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+		i.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+		i.custom_minimum_size = Vector2(18, 18)
+		i.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		h.add_child(i)
+		var u := clampf(float(q[1]), 0.0, 1.0)
+		var renk := Color(q[2])
+		var c := Control.new()
+		c.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		c.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		c.draw.connect(func() -> void:
+			c.draw_rect(Rect2(0, 3, c.size.x, 12), Color("#120a04"))
+			c.draw_rect(Rect2(2, 5, (c.size.x - 4.0) * u, 8), renk)
+			c.draw_rect(Rect2(2, 5, (c.size.x - 4.0) * u, 2), renk.lightened(0.3)))
+		h.add_child(c)
+		var y := UI.etiket(str(roundi(u * 100.0)), 11, Color("#f1e5cf") if u > 0.25 else Color("#ff7a5c"), 800)
+		y.custom_minimum_size.x = 24
+		y.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+		h.add_child(y)
+		v.add_child(h)
+	return p
+
+
 func _canta_ciz() -> void:
 	var HV = o.hava_yon
 	var zr: int = HV.armor()
 	var sg := 100 - roundi(HV.usume)
-	kart6.add_child(_kart6("ZIRH", str(zr), Color("#9cb84a"), 26, minf(1.0, zr / 35.0)))
-	kart6.add_child(_kart6("SOĞUĞA DAYANIM", "%%%d" % sg, Color("#6fb2e0"), 22))
-	kart6.add_child(_kart6("TAŞIMA", "%d/%d" % [o.canta_dolu_goz(), o.canta_boyu()], Color("#f1e5cf"), 22))
+	kart6.add_child(_durum_karti())
+	var iki := HBoxContainer.new()
+	iki.add_theme_constant_override("separation", 6)
+	iki.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	for q in [["ZIRH", str(zr), Color("#9cb84a"), minf(1.0, zr / 35.0)], ["SICAKLIK", "%%%d" % sg, Color("#6fb2e0"), sg / 100.0]]:
+		var kq := _kart6(q[0], q[1], q[2], 19, q[3])
+		kq.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		iki.add_child(kq)
+	kart6.add_child(iki)
 	var mj: Dictionary = Oturum.meslek()
 	var jr := HBoxContainer.new()
 	jr.add_theme_constant_override("separation", 4)
@@ -671,7 +739,12 @@ func _canta_ciz() -> void:
 		kol.add_child(cell)
 		var ad_g: String = adlar[k]
 		if gl > 0:
-			ad_g += (" +%d" % ESYA.BPB[gl]) if k == "canta" else (" %d/%d" % [ceili(float(HV.gear()[k].d)), ESYA.GEARD[gl - 1]])
+			ad_g += (" +%d" % ESYA.BPB[gl]) if k == "canta" else ""
+			if k != "canta":
+				var tut := Control.new()   # PanelContainer içeriği yayar; çubuk için serbest katman
+				tut.mouse_filter = Control.MOUSE_FILTER_IGNORE
+				cell.add_child(tut)
+				_dayan_ekle(tut, float(HV.gear()[k].d) / float(ESYA.GEARD[gl - 1]), -4.0)
 		var gl_et := UI.etiket(ad_g, 9, Color("#c4ab7f"), 700)
 		gl_et.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 		kol.add_child(gl_et)
@@ -688,7 +761,9 @@ func _canta_ciz() -> void:
 	for i in o.aletler.size():
 		var t: Dictionary = o.aletler[i]
 		var d: Dictionary = ESYA.ALET[t.id]
-		var h := _hucre6(str(t.id), "%d" % ceili(t.dur) if d.max > 0 else "", i == secT, i == o.alet_i, qs.find(t) + 1)
+		var h := _hucre6(str(t.id), "", i == secT, i == o.alet_i, qs.find(t) + 1)
+		if d.max > 0:
+			_dayan_ekle(h, float(t.dur) / float(d.max))
 		h.pressed.connect(func() -> void:
 			secT = -1 if secT == i else i
 			sec = ""
@@ -745,6 +820,11 @@ func _alet_detay() -> void:
 	v.add_theme_constant_override("separation", 6)
 	p.add_child(v)
 	v.add_child(UI.etiket(str(d.n), 14, UI.KREM, 800))
+	if d.max > 0:
+		var dc := Control.new()
+		dc.custom_minimum_size.y = 10
+		_dayan_ekle(dc, float(t.dur) / float(d.max), 0.0)
+		v.add_child(dc)
 	var h := HBoxContainer.new()
 	h.add_theme_constant_override("separation", 6)
 	var kb := UI.dugme("Kuşan", true, 38, 13)
@@ -1228,8 +1308,8 @@ func _insa_ciz() -> void:
 			b3.custom_minimum_size.x = 84
 			b3.disabled = not y3
 			b3.pressed.connect(func() -> void:
-				INS.bostan_yukselt(sev)
-				_ciz())
+				kapat()
+				INS.bostan_yukselt(sev))
 			u3.add_child(b3)
 			v3.add_child(u3)
 			var d3 := UI.etiket(U3[3], 11, Color("#b8ae94"), 500)
@@ -1503,6 +1583,28 @@ func qs_yukle(a: Array, g: Array) -> void:
 					break
 
 
+## Hızlı yuvadaki aletin dayanıklılık çubuğu (u < 0: yok)
+func _slot_cubuk(b: Button, u: float) -> void:
+	if not b.has_meta("cb"):
+		var c := Control.new()
+		c.set_anchors_preset(Control.PRESET_BOTTOM_WIDE)
+		c.offset_left = 5
+		c.offset_right = -5
+		c.offset_top = -9
+		c.offset_bottom = -4
+		c.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		c.draw.connect(func() -> void:
+			var v: float = b.get_meta("cu", -1.0)
+			if v >= 0.0:
+				c.draw_rect(Rect2(0, 0, c.size.x, 5), Color("#120a04"))
+				c.draw_rect(Rect2(1, 1, maxf(2.0, (c.size.x - 2.0) * clampf(v, 0.0, 1.0)), 3), dayan_renk(clampf(v, 0.0, 1.0))))
+		b.add_child(c)
+		b.set_meta("cb", c)
+	if absf(float(b.get_meta("cu", -2.0)) - u) > 0.004:
+		b.set_meta("cu", u)
+		(b.get_meta("cb") as Control).queue_redraw()
+
+
 func _slot_guncelle(dt: float) -> void:
 	_slot_otomatik()
 	for i in 3:
@@ -1513,6 +1615,8 @@ func _slot_guncelle(dt: float) -> void:
 				_secici_ac(i)
 		var b: Button = slot_d[i]
 		var t = qs[i]
+		if t == null or t.has("c"):
+			_slot_cubuk(b, -1.0)
 		if t != null and not t.has("c") and _alet_idx(t) < 0:
 			qs_gordu.erase("t:" + str(t.id))
 			qs[i] = null
@@ -1533,7 +1637,8 @@ func _slot_guncelle(dt: float) -> void:
 			b.icon = ESYA.ikon(str(t.id))
 			var d: Dictionary = ESYA.ALET[t.id]
 			b.text = ""
-			slot_l[i].text = "%d" % ceili(t.dur) if d.max > 0 else ""
+			slot_l[i].text = ""
+			_slot_cubuk(b, float(t.dur) / float(d.max) if d.max > 0 else -1.0)
 			b.modulate = Color(1, 1, 1, 1)
 			var sec_b: bool = o.aletler[o.alet_i] == t
 			b.add_theme_stylebox_override("normal", _yuva("yuva_sec" if sec_b else "yuva"))

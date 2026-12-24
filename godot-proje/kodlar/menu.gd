@@ -23,7 +23,12 @@ var _sac_dugmeleri: Array = []
 var _cins_dugmeleri: Array = []
 var _isim: LineEdit
 var _isim_son: int = -9999
-var _donus := 0.0
+var _kar: Node3D          # önizlemedeki karakter
+var _kar_t := 0.0
+var _mes_ad: Label
+var _yetenek_b: Label
+var _eksi_b: Label
+var _meslek_yuz: Array = []
 
 
 func _ready() -> void:
@@ -181,7 +186,7 @@ func _ana_kur2() -> void:
 	_bilgi = UI.etiket("", 12, Color("#c9bfa6"))
 	_bilgi.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	v.add_child(_bilgi)
-	var surum := UI.etiket("v0.2.221 · 2026-12-23", 11, Color("#f1e8d6"), 600)
+	var surum := UI.etiket("v0.2.222 · 2026-12-24", 11, Color("#f1e8d6"), 600)
 	surum.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	surum.modulate = Color(1, 1, 1, 0.8)
 	_golge(surum)
@@ -257,7 +262,6 @@ func _ayar_kur2() -> void:
 const KAGIT := Color("#d8ccb0")
 const MUREKKEP := Color("#2a221a")
 const KAGIT_KOYU := Color("#c4b794")
-var _sicil: RichTextLabel
 var _damga: Control
 var _basildi := false
 
@@ -318,111 +322,144 @@ func _olustur_kur() -> void:
 	geri.pressed.connect(func() -> void: _goster(ana))
 	kok.add_child(geri)
 
-	# başlık
-	var bas := UI.etiket("PERSONEL SİCİL FORMU", 19, MUREKKEP, 900)
-	bas.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	bas.add_theme_color_override("font_shadow_color", Color(0, 0, 0, 0))
-	v.add_child(bas)
+	# başlık: birim, form adı, dosya no, GİZLİ damgası
+	var bh := Control.new()
+	bh.custom_minimum_size = Vector2(0, 50)
+	v.add_child(bh)
+	var bs1 := _murekkep("HERMES BİRİMİ  ·  DOSYA NO: HR-4719", 10, 800)
+	bs1.modulate.a = 0.72
+	bh.add_child(bs1)
+	var bas := _murekkep("PERSONEL SİCİL FORMU", 19, 900)
+	bas.position.y = 15
+	bh.add_child(bas)
+	var giz := _murekkep("GİZLİ", 14, 900)
+	giz.add_theme_color_override("font_color", Color("#a8301f"))
+	giz.anchor_left = 1.0
+	giz.anchor_right = 1.0
+	giz.offset_left = -64
+	giz.offset_top = 8
+	giz.offset_bottom = 32
+	giz.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	giz.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	giz.rotation = 0.10
+	giz.modulate.a = 0.85
+	var gs := UI.kutu(Color(0, 0, 0, 0), Color("#a8301f"), 2)
+	giz.add_theme_stylebox_override("normal", gs)
+	bh.add_child(giz)
 	var cizgi := ColorRect.new()
 	cizgi.color = MUREKKEP
-	cizgi.custom_minimum_size = Vector2(0, 2)
-	v.add_child(cizgi)
+	cizgi.anchor_right = 1.0
+	cizgi.anchor_top = 1.0
+	cizgi.anchor_bottom = 1.0
+	cizgi.offset_top = -2
+	bh.add_child(cizgi)
 
-	# fotoğraf kutusu (canlı 3B karakter) + form satırları
+	# ataçlı fotoğraf (canlı 3B karakter) + form satırları
 	var ust := HBoxContainer.new()
 	ust.add_theme_constant_override("separation", 12)
-	ust.add_child(_onizleme_kur())
-	_sicil = RichTextLabel.new()
-	_sicil.bbcode_enabled = true
-	_sicil.fit_content = true
-	_sicil.scroll_active = false
-	_sicil.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	_sicil.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	_sicil.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-	_sicil.add_theme_color_override("default_color", MUREKKEP)
-	_sicil.add_theme_font_override("normal_font", HUD.yazi_tipi(700))
-	_sicil.add_theme_font_override("bold_font", HUD.yazi_tipi(900))
-	_sicil.add_theme_font_size_override("normal_font_size", 12)
-	_sicil.add_theme_font_size_override("bold_font_size", 13)
-	ust.add_child(_sicil)
+	var ft := _onizleme_kur()
+	ust.add_child(ft)
+	var atac := Control.new()
+	atac.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	atac.draw.connect(func() -> void:
+		for q in [[Rect2(8, -10, 3, 30), "#6d7478"], [Rect2(8, -10, 15, 3), "#8b9296"], [Rect2(20, -10, 3, 36), "#6d7478"], [Rect2(12, 23, 11, 3), "#565c60"], [Rect2(12, -3, 3, 29), "#9aa1a5"]]:
+			atac.draw_rect(q[0], Color(q[1])))
+	ft.add_child(atac)
+	var bil := VBoxContainer.new()
+	bil.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	bil.add_theme_constant_override("separation", 3)
+	ust.add_child(bil)
 	v.add_child(ust)
 
-	# ad (form çizgisi)
+	bil.add_child(_form_ad("ADI"))
 	_isim = LineEdit.new()
 	_isim.text = ""
 	_isim.placeholder_text = "Adını yaz"
 	_isim.max_length = 16
-	_isim.custom_minimum_size = Vector2(0, 44)
+	_isim.custom_minimum_size = Vector2(0, 40)
 	_isim.add_theme_font_override("font", HUD.yazi_tipi(800))
 	_isim.add_theme_font_size_override("font_size", 18)
 	_isim.add_theme_color_override("font_color", MUREKKEP)
 	_isim.add_theme_color_override("caret_color", MUREKKEP)
 	_isim.add_theme_color_override("font_placeholder_color", Color(0.16, 0.13, 0.1, 0.45))
 	var cs_n := StyleBoxFlat.new()
-	cs_n.bg_color = Color(0, 0, 0, 0)
+	cs_n.bg_color = Color(0.165, 0.133, 0.1, 0.07)
 	cs_n.border_width_bottom = 2
 	cs_n.border_color = MUREKKEP
-	cs_n.content_margin_left = 2
-	cs_n.content_margin_right = 2
+	cs_n.content_margin_left = 6
+	cs_n.content_margin_right = 4
 	_isim.add_theme_stylebox_override("normal", cs_n)
 	_isim.add_theme_stylebox_override("focus", cs_n)
-	_isim.text_changed.connect(func(t: String) -> void:
-		Oturum.ad = t
-		_sicil_yaz())
+	_isim.text_changed.connect(func(t: String) -> void: Oturum.ad = t)
 	_isim.gui_input.connect(_isim_dokun)
-	v.add_child(_isim)
-
+	bil.add_child(_isim)
+	bil.add_child(_form_ad("CİNSİYET", 6))
 	var cs := HBoxContainer.new()
 	cs.add_theme_constant_override("separation", 6)
 	for c in [["m", "Erkek"], ["f", "Kadın"]]:
-		var b := UI.dugme(c[1], false, 40, 14)
+		var b := UI.dugme(c[1], false, 38, 13)
 		b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		b.pressed.connect(func() -> void:
-			Oturum.cins = c[0]
-			_yenile())
+			if Oturum.cins != c[0]:
+				Oturum.cins = c[0]
+				_yenile())
 		cs.add_child(b)
 		_cins_dugmeleri.append([c[0], b])
-	v.add_child(cs)
+	bil.add_child(cs)
+	bil.add_child(_form_ad("KILIF MESLEK", 6))
+	_mes_ad = _murekkep("", 17, 900)
+	bil.add_child(_mes_ad)
 
-
+	# meslek kartları: vesikalık + ad
 	var izgara := GridContainer.new()
 	izgara.columns = 3
 	izgara.add_theme_constant_override("h_separation", 6)
 	izgara.add_theme_constant_override("v_separation", 6)
 	for i in Oturum.MESLEKLER.size():
 		var j: Dictionary = Oturum.MESLEKLER[i]
-		var b := UI.dugme(j.n, false, 46, 12)
+		var b := UI.dugme("", false, 74, 11)
 		b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		b.pressed.connect(func() -> void:
-			Oturum.meslek_i = i
-			_yenile())
+			if Oturum.meslek_i != i:
+				Oturum.meslek_i = i
+				_yenile())
+		var yz := TextureRect.new()
+		yz.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+		yz.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+		yz.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+		yz.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		yz.set_anchors_preset(Control.PRESET_FULL_RECT)
+		yz.offset_top = 3
+		yz.offset_bottom = -21
+		b.add_child(yz)
+		var ad := UI.etiket(j.n, 11, MUREKKEP, 800)
+		ad.add_theme_color_override("font_shadow_color", Color(0, 0, 0, 0))
+		ad.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		ad.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		ad.set_anchors_preset(Control.PRESET_BOTTOM_WIDE)
+		ad.offset_top = -20
+		ad.offset_bottom = -4
+		b.add_child(ad)
 		izgara.add_child(b)
 		_meslek_dugmeleri.append(b)
+		_meslek_yuz.append([yz, ad])
 	v.add_child(izgara)
 
-	# meslek açıklaması: artı (yeşil) ve eksi (kırmızı)
-	var hp := PanelContainer.new()
-	var hs := UI.kutu(Color(0.165, 0.133, 0.1, 0.08), Color(0.165, 0.133, 0.1, 0.25), 1)
-	hs.content_margin_left = 12
-	hs.content_margin_right = 12
-	hs.content_margin_top = 10
-	hs.content_margin_bottom = 10
-	hp.add_theme_stylebox_override("panel", hs)
-	var hv := VBoxContainer.new()
-	hv.add_theme_constant_override("separation", 8)
-	hp.add_child(hv)
-	_hikaye = UI.etiket("", 13, MUREKKEP, 600)
+	_hikaye = _murekkep("", 13, 600)
 	_hikaye.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	hv.add_child(_hikaye)
-	_yetenek = UI.etiket("", 13, Color("#3d5410"), 800)
-	_yetenek.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	hv.add_child(_yetenek)
-	_eksi = UI.etiket("", 13, Color("#8a1f12"), 800)
-	_eksi.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	hv.add_child(_eksi)
-	for e in [_hikaye, _yetenek, _eksi]:
-		e.add_theme_color_override("font_shadow_color", Color(0, 0, 0, 0))
-	v.add_child(hp)
+	v.add_child(_hikaye)
+	# artı ve eksi: yan yana iki kart
+	var ik := HBoxContainer.new()
+	ik.add_theme_constant_override("separation", 8)
+	var ka := _yetenek_karti(true)
+	_yetenek_b = ka[1]
+	_yetenek = ka[2]
+	ik.add_child(ka[0])
+	var ke := _yetenek_karti(false)
+	_eksi_b = ke[1]
+	_eksi = ke[2]
+	ik.add_child(ke[0])
+	v.add_child(ik)
 
 	UI.ahsap = true
 	var basla := UI.dugme("Dosyayı onayla", true, 56, 17)
@@ -456,6 +493,66 @@ func _olustur_kur() -> void:
 	_damga.visible = false
 	kok.add_child(_damga)
 	_yenile()
+
+
+func _murekkep(t: String, punto: int, kalin: int) -> Label:
+	var l := UI.etiket(t, punto, MUREKKEP, kalin)
+	l.add_theme_color_override("font_shadow_color", Color(0, 0, 0, 0))
+	l.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	return l
+
+
+func _form_ad(t: String, ust := 0) -> Control:
+	var m := MarginContainer.new()
+	m.add_theme_constant_override("margin_top", ust)
+	var l := _murekkep(t, 10, 800)
+	l.modulate.a = 0.66
+	m.add_child(l)
+	return m
+
+
+## Yeşil artı / kızıl eksi kartı: [kart, başlık, açıklama]
+func _yetenek_karti(arti: bool) -> Array:
+	var renk := Color("#4d6a1c") if arti else Color("#96301f")
+	var kp := PanelContainer.new()
+	kp.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	kp.custom_minimum_size = Vector2(10, 0)
+	var sb := UI.kutu(Color(renk, 0.13), renk, 2)
+	sb.content_margin_left = 0
+	sb.content_margin_right = 0
+	sb.content_margin_top = 0
+	sb.content_margin_bottom = 9
+	kp.add_theme_stylebox_override("panel", sb)
+	var kv := VBoxContainer.new()
+	kv.add_theme_constant_override("separation", 7)
+	kp.add_child(kv)
+	var bant := Control.new()
+	bant.custom_minimum_size = Vector2(0, 26)
+	bant.draw.connect(func() -> void:
+		bant.draw_rect(Rect2(0, 0, bant.size.x, 26), renk)
+		var ac := Color("#f3e7c8")
+		bant.draw_rect(Rect2(8, 11, 12, 4), ac)
+		if arti:
+			bant.draw_rect(Rect2(12, 7, 4, 12), ac))
+	var bl := UI.etiket("ARTISI" if arti else "EKSİSİ", 12, Color("#f3e7c8"), 900)
+	bl.position = Vector2(27, 4)
+	bant.add_child(bl)
+	kv.add_child(bant)
+	var mk := MarginContainer.new()
+	mk.add_theme_constant_override("margin_left", 9)
+	mk.add_theme_constant_override("margin_right", 7)
+	kv.add_child(mk)
+	var iv := VBoxContainer.new()
+	iv.add_theme_constant_override("separation", 3)
+	mk.add_child(iv)
+	var t := _murekkep("", 14, 900)
+	t.add_theme_color_override("font_color", renk.darkened(0.22))
+	t.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	iv.add_child(t)
+	var ac := _murekkep("", 12, 700)
+	ac.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	iv.add_child(ac)
+	return [kp, t, ac]
 
 
 ## Küçük açık tahta düğme; seçiliyken kızıla boyanır
@@ -495,25 +592,6 @@ func _onayla() -> void:
 	await get_tree().create_timer(1.15).timeout
 	_basildi = false
 	_basla()
-
-
-func _kutu_yaz(n: int, s: int) -> String:
-	var t := ""
-	for i in n:
-		t += "[lb]X[rb]" if i == s else "[lb] [rb]"
-	return t
-
-
-func _sicil_yaz() -> void:
-	if _sicil == null:
-		return
-	var ad := _isim.text.strip_edges()
-	if ad == "":
-		ad = "........"
-	ad = ad.replace("[", "[lb]")
-	var cins := "[lb]X[rb] Erkek  [lb] [rb] Kadın" if Oturum.cins == "m" else "[lb] [rb] Erkek  [lb]X[rb] Kadın"
-	var mes: String = str(Oturum.meslek().n).replace("i", "İ").to_upper()
-	_sicil.text = "Adı: [u]%s[/u]\nCinsiyet: %s\nKılıf meslek: [b]%s[/b]" % [ad, cins, mes]
 
 
 func _renk_satiri(ad: String, renkler: Array, liste: Array, sec: Callable) -> Control:
@@ -558,12 +636,11 @@ func _isim_sor() -> void:
 	var t := str(r).strip_edges().substr(0, 16)
 	_isim.text = t
 	Oturum.ad = t
-	_sicil_yaz()
 
 
 func _onizleme_kur() -> Control:
 	var kap := SubViewportContainer.new()
-	kap.custom_minimum_size = Vector2(104, 142)
+	kap.custom_minimum_size = Vector2(116, 158)
 	kap.stretch = true
 	kap.mouse_filter = Control.MOUSE_FILTER_STOP
 	kap.gui_input.connect(_don_giris)
@@ -624,16 +701,24 @@ func _onizleme_kur() -> Control:
 
 
 func _onizleme_ciz() -> void:
-	for c in _onizleme.get_children():
-		c.queue_free()
+	if is_instance_valid(_kar):
+		_kar.queue_free()
 	var k := KARAKTER.new()
+	_kar = k
 	_onizleme.add_child(k)
 	k.ten = Color(Oturum.CILTLER[Oturum.cilt_i])
 	k.sac = Color(Oturum.SACLAR[Oturum.sac_i])
-	k.yaw = _donus
 	k.kur(Oturum.cins, Oturum.meslek_id(), false, true)
-	k.poz()
-	k.name = "k"
+	_kar_t = 0.0
+	_kar_poz()
+
+
+## Seçilince bir tur dönüp öne gelir, sonra hafif hafif sağa sola bakar
+func _kar_poz() -> void:
+	var u := clampf(_kar_t / 0.85, 0.0, 1.0)
+	var d := 1.0 - pow(1.0 - u, 3.0)
+	_kar.yaw = (d - 1.0) * TAU + sin(_kar_t * 0.9) * 0.5 * smoothstep(0.7, 2.0, _kar_t)
+	_kar.poz()
 
 
 func _yenile() -> void:
@@ -653,9 +738,14 @@ func _yenile() -> void:
 			for n in ["normal", "hover", "pressed", "focus"]:
 				b.add_theme_stylebox_override(n, sb)
 	_hikaye.text = j.story
-	_yetenek.text = "%s\n%s" % [j.ab, j.abd]
-	_eksi.text = "− %s\n%s" % [j.eksi, j.eksid]
-	_sicil_yaz()
+	_yetenek_b.text = j.ab
+	_yetenek.text = j.abd
+	_eksi_b.text = j.eksi
+	_eksi.text = j.eksid
+	_mes_ad.text = str(j.n).replace("i", "İ").to_upper()
+	for i in _meslek_yuz.size():
+		_meslek_yuz[i][0].texture = load("res://varliklar/arayuz/yuz/%s_%s.png" % [KARAKTER.meslek_dosya(Oturum.MESLEKLER[i].id), "k" if Oturum.cins == "f" else "e"])
+		_meslek_yuz[i][1].add_theme_color_override("font_color", Color("#fff1d0") if i == Oturum.meslek_i else Color("#2a1608"))
 	_onizleme_ciz()
 
 
@@ -690,11 +780,10 @@ func _don_giris(e: InputEvent) -> void:
 		get_viewport().set_input_as_handled()
 
 
-func _process(_dt: float) -> void:
-	if _onizleme and olustur.visible and _onizleme.has_node("k"):
-		var k: Node3D = _onizleme.get_node("k")
-		k.yaw = sin(Time.get_ticks_msec() * 0.0009) * 0.55
-		k.poz()  # nefes animasyonu + sağa sola dönüş
+func _process(dt: float) -> void:
+	if olustur.visible and is_instance_valid(_kar):
+		_kar_t += minf(dt, 0.05)
+		_kar_poz()
 
 
 func _ekran_kaydet() -> void:
