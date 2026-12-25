@@ -6,6 +6,7 @@ const WSP := {
 	"tavsan": {"n": "Tavşan", "hp": 2.0, "fl": 5.5, "run": 4.6, "xp": 6},
 	"geyik": {"n": "Geyik", "hp": 7.0, "fl": 9.0, "run": 5.4, "xp": 16},
 	"domuz": {"n": "Yaban Domuzu", "hp": 9.0, "fl": 0.0, "run": 4.8, "xp": 24, "dmg": 14.0, "ag": 4.2},
+	"topal": {"n": "Topal", "hp": 26.0, "fl": 0.0, "run": 0.0, "xp": 0, "dmg": 0.0},   # Yaban Tepe: hareketi yan_yaban.gd'de
 	"kurt": {"n": "Aç köpek", "hp": 7.0, "fl": 0.0, "run": 4.7, "xp": 12, "dmg": 9.0},   # Kurt Deresi: ateşten korkar, ölmez kaçar
 }
 const HEDEF := {
@@ -42,7 +43,7 @@ func kur(oyun: Node3D) -> void:
 
 
 func _node(sp: String) -> Dictionary:
-	var H: Dictionary = Modeller.hayvan(sp) if sp != "kurt" else Modeller.hayvan("kopek%d" % [0, 1, 3][randi() % 3], Color(0.62, 0.58, 0.56))
+	var H: Dictionary = Modeller.hayvan("domuz" if sp == "topal" else sp, Color(0.62, 0.52, 0.46) if sp == "topal" else Color.WHITE) if sp != "kurt" else Modeller.hayvan("kopek%d" % [0, 1, 3][randi() % 3], Color(0.62, 0.58, 0.56))
 	return {"kok": H.kok, "govde": H.g, "bas": H.b, "bas_y": H.by, "bacaklar": H.bac}
 
 
@@ -106,7 +107,11 @@ func kare(dt: float) -> void:
 		var hareket: bool = o.mv > (0.6 if o.egiliyor else 0.2)
 		a.mv = 0.0
 		var devam := true
-		if a.sp == "kurt":
+		if a.sp == "topal":
+			devam = false
+			if o.yan_yon != null and o.yan_yon.has_method("topal_kare"):
+				o.yan_yon.topal_kare(a, d, dx, dz, dt)
+		elif a.sp == "kurt":
 			devam = false
 			_kurt(a, S, d, dx, dz, dt)
 		elif a.sp == "domuz":
@@ -178,7 +183,7 @@ func kare(dt: float) -> void:
 			b[0].rotation.x = sw * float(b[1])
 		a.golge.position = Vector3(a.x, 0, a.z)
 		var tint := Color(1, 0.5, 0.5) if a.hit > 0.0 else Color(1, 1, 1)
-		kok.scale = Vector3.ONE * (1.06 if a.hit > 0.0 else 1.0)
+		kok.scale = Vector3.ONE * (1.06 if a.hit > 0.0 else 1.0) * (1.75 if a.sp == "topal" else 1.0)
 		var _t := tint
 
 
@@ -237,10 +242,10 @@ func vur(T: Dictionary, dmg: float, rch: float) -> bool:
 		a.hit = 0.2
 		a.ag = true
 		var k := 0.45 / maxf(d, 0.05)
-		if o.bos_mu(a.x + dx * k, a.z + dz * k, 0.3) and not _su(a.x + dx * k, a.z + dz * k):
+		if a.sp != "topal" and o.bos_mu(a.x + dx * k, a.z + dz * k, 0.3) and not _su(a.x + dx * k, a.z + dz * k):
 			a.x += dx * k
 			a.z += dz * k
-		if a.hp <= 0.0 and a.sp != "kurt":
+		if a.hp <= 0.0 and not a.sp in ["kurt", "topal"]:
 			_oldur(a)
 	return any
 

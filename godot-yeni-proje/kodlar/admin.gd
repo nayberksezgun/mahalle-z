@@ -397,6 +397,13 @@ const TESTLER := [
 		["g348", "Kurt Deresi bölümü (zorunlu): Ayşe Nine, çırayla ateşten ateşe, aç köpekler, röle kulesi, Ramo’nun telsizi, yayını koruma, boş bardak"],
 		["g349", "Sisli Koru bölümü (zorunlu): Muhtar Fikret, çanla dört kayıp, ağaç ev, yoklama, tenekeli iplerin yönünden gelen saldırı"],
 		["g350", "Hapishane yolu artık Kurt Deresi ve Sisli Koru’dan sonra açılıyor; Hapishane’ye varmış eski kayıtlar etkilenmiyor"],
+		["g351", "Çamlıbel bölümü: altı fener, kafileyi yukarı çıkarma, dürbünle yedinci binayı bulma, fener kararı, sedir ve ortak kazan"],
+		["g352", "Gizli yerler: haritada “?” görünür. Karanlık Koru: Sisli Koru’daki ağaç evin haritası; Yaban Tepe: Kurt Deresi’ndeki mağaranın notu; Sarnıç: Belediye girişindeki su haritası"],
+		["g353", "Karanlık Koru: dönen kameraların kırmızı ışığından kaç, arkadan kabloyu kes, nöbetçinin defteri, asker yeleği"],
+		["g354", "Yaban Tepe: Avcı Nafiz, beş iz, Topal’ı kayaya toslatma, vur ya da bırak, yaban dişi"],
+		["g355", "Sarnıç: dalgalı taşlar, vanaları azdan çoğa kapatma, su çekilince mozaik, kamış nefeslik (su altında hava %28 yavaş biter)"],
+		["g356", "Atlas’ın kayıtları 5-9 oyunda: Kurt Deresi, Sisli Koru, Karanlık Koru, Çamlıbel, Sarnıç"],
+		["g357", "Finalde yardım: Yıldız’ın hortumu, Fikret’in mermisi, Nafiz’in tüfeği; kapanış kartlarında yeni kişiler. Halime artık suda değil iskelede"],
 		["g180", "Köprü bitince yanında artık boşuna BAK çıkmıyor; yatakta UYU, sandıkta AÇ, tezgâhta ÜRET yazıyor"],
 		["g181", "Tezgâhta silah, alet, zırh ve çanta yaparken karakter masaya geçip çekiçle dövüyor, bitince müziksiz, sessizce alıyor"],
 		["g182", "Üretim sırasında yürüyünce ya da hasar alınca iş yarım kalıyor, malzeme eksilmiyor"],
@@ -789,6 +796,10 @@ func _test_ciz() -> void:
 		for yb in [["Belediye: baştan", "belediye", "bel", 0, 122.0, 79.0, {}], ["Belediye: sirenler hazır", "belediye", "bel", 2, 100.0, 116.0, {"belK": [0, 1, 2]}], ["Belediye: seçim", "belediye", "bel", 3, 124.0, 79.0, {"belK": [0, 1, 2]}],
 			["Kurt Deresi: baştan", "kurt_deresi", "krd", 0, 54.0, 128.0, {}], ["Kurt Deresi: ateşler", "kurt_deresi", "krd", 1, 64.0, 126.0, {"krdA": 1}], ["Kurt Deresi: kule", "kurt_deresi", "krd", 2, 152.0, 134.0, {"krdA": 5}], ["Kurt Deresi: yayın", "kurt_deresi", "krd", 3, 155.0, 122.0, {"krdA": 5, "krdAku": 1, "krdRamo": 2}],
 			["Sisli Koru: baştan", "sisli_koru", "sis", 0, 38.0, 126.0, {}], ["Sisli Koru: kayıplar", "sisli_koru", "sis", 1, 48.0, 127.0, {}], ["Sisli Koru: beşinci ses", "sisli_koru", "sis", 2, 104.0, 122.0, {"sisB": [0, 1, 2, 3]}], ["Sisli Koru: yoklama", "sisli_koru", "sis", 3, 50.0, 127.0, {"sisB": [0, 1, 2, 3]}],
+			["Çamlıbel: baştan", "camlibel", "cam", 0, 80.0, 90.0, {}], ["Çamlıbel: fenerler", "camlibel", "cam", 1, 74.0, 136.0, {}], ["Çamlıbel: dürbün", "camlibel", "cam", 2, 111.0, 66.0, {}], ["Çamlıbel: karar", "camlibel", "cam", 3, 82.0, 86.0, {}],
+			["Karanlık Koru: baştan", "karanlik_koru", "kko", 0, 66.0, 99.0, {"karAcik": 1}], ["Karanlık Koru: kule", "karanlik_koru", "kko", 1, 34.0, 44.0, {"karAcik": 1, "kkoK": [0, 1, 2, 3]}],
+			["Yaban Tepe: baştan", "yaban_tepe", "yab", 0, 58.0, 35.0, {"yabAcik": 1}], ["Yaban Tepe: Topal", "yaban_tepe", "yab", 2, 121.0, 118.0, {"yabAcik": 1, "yabI": 5}],
+			["Sarnıç: baştan", "sarnic", "srn", 0, 80.0, 92.0, {"belArsiv": 1}], ["Sarnıç: vanalar", "sarnic", "srn", 1, 80.0, 88.0, {"belArsiv": 1, "srnG": [0, 1, 2, 3]}], ["Sarnıç: su çekildi", "sarnic", "srn", 2, 80.0, 86.0, {"belArsiv": 1, "srnV": 4}],
 			]:
 			_dugme(g, yb[0], func() -> void:
 				for kb in o._bayrak.keys():

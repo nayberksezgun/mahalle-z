@@ -29,6 +29,6 @@ Kural: doldurma görev yok; her yan haritada bir kişi, kısa bir hikâye ve ana
 - [ ] Sarıkaya (Korkuteli → Panematikos, isteğe bağlı): oyunda, kullanıcı bakacak. Çoban Durmuş, toz fırtınası, kiler, keçe çarık
 - [ ] Belediye (Panematikos → Fabrika, isteğe bağlı): oyunda, kullanıcı bakacak. İtfaiyeci Yıldız, sirenlerle sürü çekme, el sireni
 - [ ] Kurt Deresi ve Sisli Koru (Fabrika → Hapishane, zorunlu hikâye): oyunda, kullanıcı bakacak. Çırayla ateşten ateşe, Atlas’ın yayını; çanla sisteki yoklama, ağaç ev
-- [ ] Çamlıbel (Hapishane → Burgaz, isteğe bağlı): adadan önceki son üs
-- [ ] Gizli yerler (not ya da telsizle bulunur): Karanlık Koru, Yaban Tepe, Sarnıç
+- [ ] Çamlıbel (Hapishane → Burgaz, isteğe bağlı): oyunda, kullanıcı bakacak. Fener zinciri, kafile, dürbün, son üs
+- [ ] Gizli yerler (bir notla bulunur, haritada “?”): oyunda, kullanıcı bakacak. Karanlık Koru (kameralar, asker yeleği), Yaban Tepe (Topal, yaban dişi), Sarnıç (vanalar, kamış nefeslik)
 - [ ] Yeşilköy: finalden sonrası için saklı

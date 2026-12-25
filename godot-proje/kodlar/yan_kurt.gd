@@ -49,6 +49,7 @@ func _kur() -> void:
 				Ses.cal("bmetal", 0.7)
 				o.zombi_yon.ses(o.px, o.pz, 12.0)))
 	_ix("kule", _kule(), 2.4, func() -> String: return ("AKÜYÜ BAĞLA" if bv("Aku") else "RÖLE DOLABI (AKÜ YOK)") if b() == 2 else ("YAYINI GÖNDER" if b() == 3 and _yay <= 0.0 else ""), _dolap)
+	_ix("magara", _yer("in") + Vector2(2.2, 0), 2.2, func() -> String: return "DUVARDAKİ NOT" if not o._bayrak.has("yabAcik") else "", _magara)
 	_ix("ihlamur", _yer("cay") + Vector2(0, 1.0), 1.6, func() -> String: return "ÇAY İÇ" if b() == 5 and int(bv("Gun", -1)) != o.gun else "", _cay_ic)
 
 
@@ -225,6 +226,16 @@ func konus(n: Dictionary) -> bool:
 			bs("L", int(bv("L")) + 1)
 			_konus([[AY, L[(int(bv("L")) - 1) % 3]]])
 	return true
+
+
+func _magara() -> void:
+	Ses.cal("paper", 0.8)
+	_konus([["NOT", "Mağaranın ağzında kurumuş kan, yerde dört ayak izi. Üçü derin, biri sığ."], ["NOT", "“Topal’ı buraya kadar kovaladım. Tepeye döndü. Ben de dönüyorum. — Avcı Nafiz”"], ["SEN", "Altında kömürle çizilmiş bir tepe ve bir ateş işareti var."]], func() -> void:
+		o._bayrak["yabAcik"] = 1
+		o.xp_ekle(80)
+		o.hud.duyur("Gizli yer: Yaban Tepe", "Haritada açıldı.", 3.4)
+		Ses.cal("gorevYeni", 0.9)
+		o.kaydet())
 
 
 func _cay_ic() -> void:

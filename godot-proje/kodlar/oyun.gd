@@ -3093,6 +3093,8 @@ func hasar_al(d: float) -> void:
 		ders_yon.denendi("silK")
 		if hasar_say % 2 == 0:   # kapak iki darbede bir aşınır
 			_asinma()
+	if envanter.has("askerYelek"):   # Karanlık Koru
+		d *= 0.85
 	d = hava_yon.hasar_azalt(d)
 	can = maxf(0.0, can - d)
 	hasar_t = 0.3
@@ -3717,6 +3719,14 @@ func vur() -> void:
 		if zd > 0.35:
 			fx = (zh.x - px) / zd
 			fz = (zh.z - pz) / zd
+	else:   # Kurt Deresi köpekleri ve Topal: onlara da döner
+		for a in vahsi_yon.liste:
+			var ad := Vector2(a.x - px, a.z - pz)
+			if a.sp in ["kurt", "topal"] and ad.length() < rch + 0.35 and ad.length() > 0.35:
+				fx = ad.x / ad.length()
+				fz = ad.y / ad.length()
+	if envanter.has("yabanDisi"):
+		mkat *= 1.2
 	if vahsi_yon.vur(T, float(T.dmg) * mkat, rch) or zombi_yon.vur(T, float(T.dmg) * mkat, rch):
 		tut_say("auto")
 		if T.has("ses"):

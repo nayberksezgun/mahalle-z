@@ -7,7 +7,9 @@ const UI := preload("res://kodlar/ui.gd")
 const ESYA := preload("res://kodlar/esya.gd")
 const HARITA := preload("res://kodlar/harita.gd")
 const YOL := preload("res://kodlar/yol.gd")
-const YAN_ACIK := {"degirmendere": "Yol üstü (isteğe bağlı): derenin aşağısında bir değirmenin bacası tütüyor.", "sarikaya": "Yol üstü (isteğe bağlı): bozkırda terk edilmiş bir köy. Ağıldan çıngırak sesi geliyor.", "belediye": "Yol üstü (isteğe bağlı): koca bir şehir, bol yağma, bol zombi. İtfaiye istasyonunda ışık var."}
+const GIZLI := ["karanlik_koru", "yaban_tepe", "sarnic"]   # yolu bir notla bulunur; o zamana dek haritada "?"
+const YAN_ACIK := {"degirmendere": "Yol üstü (isteğe bağlı): derenin aşağısında bir değirmenin bacası tütüyor.", "sarikaya": "Yol üstü (isteğe bağlı): bozkırda terk edilmiş bir köy. Ağıldan çıngırak sesi geliyor.", "belediye": "Yol üstü (isteğe bağlı): koca bir şehir, bol yağma, bol zombi. İtfaiye istasyonunda ışık var.", "camlibel": "Yol üstü (isteğe bağlı): denizden önceki son yayla. Muhtar Fikret kafileyi oraya çıkarıyor.",
+	"karanlik_koru": "Gizli yer: birinin kameralarla gözetlediği kara orman.", "yaban_tepe": "Gizli yer: Avcı Nafiz’in av sahası.", "sarnic": "Gizli yer: su haritasındaki eski sarnıç."}
 const GEREK := {"demir": 6, "disli": 1, "bakir": 1, "kumas": 2}
 const DEPO := 5
 const VADI := Vector2(10.6, 73.6)   # Ana Cadde’nin batı ucu
@@ -309,6 +311,14 @@ func engel(bolge: String) -> String:
 			return "" if int(o._bayrak.get("krd", 0)) >= 5 else "Sisin içinde yol bulunmaz. Önce Kurt Deresi’ndeki izi takip et."
 		"panematikos":
 			return "" if int(g.get("korkuteli:u2.4", 0)) >= 2 else "Önce Korkuteli’de trafoyu çalıştır, kaydı dinle."
+		"camlibel":
+			return "" if int(g.get("hapishane:kemal.7", 0)) >= 2 or o._bayrak.has("su_bitti") else "Yayla yolu Hapishane’den geçiyor. Önce oradaki işini bitir."
+		"karanlik_koru":
+			return "" if o._bayrak.has("karAcik") else "Haritada boş bir orman. Belki biri bir şey biliyordur."
+		"yaban_tepe":
+			return "" if o._bayrak.has("yabAcik") else "Haritada çıplak bir tepe. Belki biri bir şey biliyordur."
+		"sarnic":
+			return "" if o._bayrak.has("belArsiv") else "Haritada işaretsiz bir yer. Belki biri bir şey biliyordur."
 		"belediye":
 			return "" if int(g.get("panematikos:u1.5", 0)) >= 2 else "Şehrin yolu Panematikos’tan geçiyor. Önce oradaki işini bitir."
 		"sarikaya":
@@ -549,7 +559,7 @@ func _izgara_ciz() -> void:
 				izgara.draw_line(r.position + Vector2(minf(q, r.size.x), maxf(0.0, q - r.size.x)), r.position + Vector2(maxf(0.0, q - r.size.y), minf(q, r.size.y)), Color(0.35, 0.23, 0.1, 0.14), 1.0)
 				q += 7.0
 		izgara.draw_rect(r, Color(MUREKKEP, 0.9 if acik else 0.45), false, 2.0 if acik else 1.0)
-		var sat: PackedStringArray = HARITA.AD[k].split(" ")
+		var sat: PackedStringArray = HARITA.AD[k].split(" ") if acik or not ad0 in GIZLI else PackedStringArray(["?"])
 		var y0 := r.get_center().y - (sat.size() - 1) * 7.0 + 4.0
 		for s in sat.size():
 			izgara.draw_string(f, Vector2(r.position.x, y0 + s * 14.0), sat[s], HORIZONTAL_ALIGNMENT_CENTER, r.size.x, 9 if sat[s].length() > 10 else 11, Color("#fff3d2") if burada else Color(MUREKKEP, 1.0 if acik else 0.55))
@@ -573,6 +583,8 @@ func _harita_ciz() -> void:
 	else:
 		var ad0: String = Oturum.BOLGELER[secili][0]
 		var n: String = HARITA.AD[secili]
+		if ad0 in GIZLI and engel(ad0) != "" and ad0 != o.bolge:
+			n = "Bilinmeyen yer"
 		var e := engel(ad0)
 		if ad0 == o.bolge:
 			bilgi.text = "%s: şu an buradasın." % n

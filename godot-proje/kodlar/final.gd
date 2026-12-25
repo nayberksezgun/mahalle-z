@@ -9,6 +9,7 @@ const KIYI := Vector2(7.0, 102.4)           # Sessiz Vadi: Tarkan'ın teknesi
 const KAMP := Vector2(60.5, 118.2)
 const DIREK := Vector2(69.4, 121.2)
 const TELSIZ := Vector2(63.2, 120.6)
+const EFEKT := preload("res://kodlar/efekt.gd")
 const DALGA := [8, 11, 14]
 const TK := "TARKAN KAPTAN"
 const KOR := "TÜMGENERAL KORUR"
@@ -90,7 +91,9 @@ func kur(oyun: Node3D) -> void:
 		_ix("anahtar", 154.2, 85.0, 1.7, func() -> String: return "GİŞEYE BAK" if b() == 2 and not bv("anahtar") else "", func() -> void: _al("anahtar", "Dümen anahtarı biletlerin altındaymış."))
 		_ix("makine", 177.4, 86.0, 2.2, func() -> String: return ("MAKİNEYİ ÇALIŞTIR" if _parca_n() == 3 else "VAPUR") if b() == 2 else "", _makine)
 		_ix("doktor", 169.8, 86.6, 2.2, func() -> String: return "DR. NEVİN: YARAYI SAR" if b() == 9 and geldi("nevin") and o._bayrak.has("pnNevin") and _dok_bek <= Time.get_ticks_msec() and o.can < o.can_max() * 0.8 else "", _doktor)
-		_ix("halime", 157.6, 91.2, 2.2, func() -> String: return "HALİME: UN ÇUVALI AL" if b() == 9 and _hal != null and _hal_n < _no else "", _un_al)
+		_ix("yildiz", 150.4, 90.6, 2.2, func() -> String: return "YILDIZ: HORTUMU AÇ" if b() == 9 and _yld != null and _yld_n < _no else "", _hortum)
+		_ix("avci", 165.6, 85.5, 1.8, func() -> String: return "FİKRET: MERMİ AL" if b() == 9 and _fik != null and _fik_n < _no else "", _mermi_al)
+		_ix("halime", 158.4, 85.6, 2.2, func() -> String: return "HALİME: UN ÇUVALI AL" if b() == 9 and _hal != null and _hal_n < _no else "", _un_al)
 		_ix("fisek", 160.9, 86.8, 2.4, func() -> String: return "İŞARET FİŞEĞİNİ ATEŞLE" if b() == 9 and int(o.envanter.get("fisek", 0)) > 0 else "", _fisek)
 	else:
 		_ix("tekne", KIYI.x + 0.6, KIYI.y, 2.4, func() -> String: return "TEKNEYLE ADAYA DÖN" if b() >= 3 and b() <= 6 else "", func() -> void: o._bolgeye_git("burgaz", 162.0, 86.0, 1.0, 0.0, false))
@@ -480,7 +483,7 @@ func _ahali_kur() -> void:
 	for q in L:
 		var k := _kisi(q[0])
 		ahali.append({"k": k, "m": q[0], "x": q[1], "z": q[2], "yaw": q[3]})
-	for q in ([["npc_bora_e", 160.6, 84.6, "tabanca"]] if geldi("bora") else []) + [["murat", 162.0, 86.4, "zipkinAtici"]]:
+	for q in ([["npc_bora_e", 160.6, 84.6, "tabanca"]] if geldi("bora") else []) + [["murat", 162.0, 86.4, "zipkinAtici"]] + ([["npc_nafiz_e", 158.2, 84.5, "tabanca"]] if _yan("yab", 4) == 2 else []):
 		var k := _kisi(q[0])
 		k.tool_id = q[3]
 		k.gun_a = 0.75
@@ -498,6 +501,72 @@ func _dalga_basla() -> void:
 	_isi = 0.0
 	_ilerle(9, "Vapuru koru", "Kazan ısınana kadar üç dalga.", 0)
 	_halime()
+	_yan_yardim()
+
+
+## Yan bölgelerde yardım edilenler (yan_bolum.gd): Yıldız hortumla, Fikret’in avcıları mermiyle gelir; kalanlar uzaktan destek verir
+var _yld: Node3D = null
+var _yld_n := 0
+var _fik: Node3D = null
+var _fik_n := 0
+
+
+func _yan(k: String, son: int) -> int:
+	return int(o._bayrak.get(k + "Soz", 0)) if int(o._bayrak.get(k, 0)) >= son else 0
+
+
+func _gelen(m: String, x: float, z: float) -> Node3D:
+	var k := _kisi(m)
+	k.position = Vector3(x, 0, z)
+	k.yaw = PI if m != "itfaiyeci_k" else 0.0
+	k.poz()
+	return k
+
+
+func _yan_yardim() -> void:
+	if _yld != null or _fik != null:
+		return
+	var L: Array = []
+	if _yan("bel", 4) == 1:
+		_yld = _gelen("itfaiyeci_k", 150.4, 89.6)
+		L.append("YILDIZ: “İtfaiye geldi! Hortum bende, her dalgada bir kez basarım.”")
+	elif _yan("bel", 4) == 2:
+		L.append("TELSİZ: “Ben Yıldız. Şehrin bütün sirenleri çalıyor. Sürünün bir kısmı geri döndü.”")
+	if _yan("cam", 4) == 1:
+		_fik = _gelen("npc_fikret_e", 165.6, 86.5)
+		L.append("FİKRET: “Fenerleri görüp gelen iki avcı mermi yolladı. Listeye yazdım, gel al.”")
+	elif _yan("cam", 4) == 2:
+		for q in [["ilkYardim", 2], ["bandaj", 4]]:
+			var v: int = o.ver(q[0], q[1])
+			if v < q[1]:
+				o.yere_birak(q[0], q[1] - v)
+		L.append("Fikret’ten bir paket gelmiş. Not: “Yaylada herkes tamam. Seni de sayıyoruz.”")
+	for i in L.size():
+		get_tree().create_timer(5.0 + i * 5.0, false).timeout.connect(func() -> void: o.ipucu(L[i]))
+
+
+func _hortum() -> void:
+	_yld_n = _no
+	Ses.cal("adimSu", 1.0, 0.7)
+	Ses.cal("cizir", 0.8, 0.6)
+	o.sarsinti = 0.1
+	for i in 5:
+		EFEKT.patla(o, 149.6 - i * 1.5, 88.6 - i * 0.5, Color(0.72, 0.88, 0.95, 0.75), 16, 0.9, 4.2, 0.2, 0.7, 5.0)
+	for q in o.zombi_yon.liste.duplicate():
+		if not q.has("insan") and Vector2(q.x - 147.0, q.z - 88.0).length() < 13.0:
+			q["kilit"] = 4.0
+			o.zombi_yon.hasar_ver(q, 3.0)
+	o.ipucu("YILDIZ: “Basınç bitti! Şimdi sizde!”")
+
+
+func _mermi_al() -> void:
+	_fik_n = _no
+	var v: int = o.ver("mermi", 14)
+	if v < 14:
+		o.yere_birak("mermi", 14 - v)
+	o.ver("fisek", 3)
+	Ses.cal("pick", 0.9)
+	o.ipucu("FİKRET: “On dört mermi, üç fişek. İmza atmana gerek yok.”")
 
 
 ## Değirmendere bittiyse: kocasını söylediysen Halime çuvallarıyla gelir, sakladıysan yalnız çuvalları yollar
@@ -510,8 +579,8 @@ func _halime() -> void:
 		return
 	if int(o._bayrak.get("degSoz", 1)) == 1:
 		_hal = _kisi("ciftci_k")
-		_hal.position = Vector3(157.6, 0, 90.4)
-		_hal.yaw = 0.0
+		_hal.position = Vector3(158.4, 0, 86.6)
+		_hal.yaw = PI
 		_hal.poz()
 		_hal_n = 0
 		o.ipucu("HALİME: “Haber ettin, geldim. Çuvallar burada, her dalgada gel al.”")
@@ -597,7 +666,7 @@ func _dalga_kare(dt: float) -> void:
 		_ilerle(10, "Kazan ısındı", "Denizden motor sesi geliyor.", 500)
 		_korur()
 		return
-	var n: int = DALGA[_no]
+	var n: int = DALGA[_no] - (3 if _yan("bel", 4) == 2 else 0)
 	_no += 1
 	_t = 0.0
 	_bek = 7.0
@@ -892,6 +961,12 @@ func kartlar() -> Array:
 	if geldi("bora"): L.append(["npc_bora_e", "REİS BORA", "İskelenin son nöbetini tuttu. “Borçlu kalmam,” dedi ve vapurdan ilk inen o oldu."])
 	if geldi("niyazi"): L.append(["npc_perihan_k", "NİYAZİ İLE PERİHAN", "Çay ocağı açtılar. Camı yok, yalnız masaları var."])
 	if geldi("kemal"): L.append(["npc_kemal_e", "KEMAL", "On iki kişiyi asansörle çıkardı. Hepsinin adını ezbere biliyor."])
+	if int(o._bayrak.get("deg", 0)) >= 6: L.append(["ciftci_k", "HALİME", "Yalıçam’da bir fırın açtı. Kapısında iki isim yazıyor." if int(o._bayrak.get("degSoz", 1)) == 1 else "Değirmen hâlâ dönüyor. Penceresinde her gece bir lamba yanıyor."])
+	if int(o._bayrak.get("sar", 0)) >= 4: L.append(["issiz_e", "ÇOBAN DURMUŞ", "Sürüsü Korkuteli’nin çayırında. Çıngırakları sayarak uyuyor." if int(o._bayrak.get("sarSoz", 1)) == 1 else "Sarıkaya’da bekliyor. Yel çarkının altına yeni bir taş koymuş."])
+	if _yan("bel", 4) > 0: L.append(["itfaiyeci_k", "YILDIZ", "Ekibini Yalıçam’da buldu. Kaan bareti bu sefer düzgün çizmiş." if _yan("bel", 4) == 1 else "Şehrin sirenini her öğlen bir kez çalıyor. Artık cevap verenler var."])
+	if int(o._bayrak.get("krd", 0)) >= 5: L.append(["npc_ayse_k", "AYŞE NİNE", "Masasında artık üç bardak var. Üçüncüsü yoldan geçenin."])
+	if _yan("sis", 5) > 0: L.append(["npc_fikret_e", "MUHTAR FİKRET", "Listesini kapattı. Son satırda Selim’in adı var, karşısı boş." if _yan("sis", 5) == 1 else "Listesini kapattı. Selim’in sayfasını yanında taşıyor, kimseye göstermiyor."])
+	if _yan("yab", 4) > 0: L.append(["npc_nafiz_e", "AVCI NAFİZ", "Tüfeğini sattı. Üç domuz yavrusuna bakıyor, kimseye anlatmıyor." if _yan("yab", 4) == 1 else "Tepeye döndü. Topal’la her akşam birbirlerine uzaktan bakıyorlar."])
 	L.append(["npc_deniz_k", "DENİZ", "Sesi artık her radyoda tanınıyor." if s2 else "Atlas’ın kayıtlarını saklıyor. Hiçbirini yayınlamadı. Henüz."])
 	L.append(["npc_tarkan_e", "TARKAN KAPTAN", "Umut’un dümenini kimseye bırakmadı. Üç yıl sonra ilk tarifesini kapısına astı."])
 	L.append(["npc_korur_e", "HAŞMET KORUR", "Üç gün sonra Hermes hakkında soruşturma açıldı. İlk ifadeyi kendi adamları verdi." if s2 else "Hâlâ görevde. Kamera sayısı on üçe çıktı."])

@@ -585,7 +585,7 @@ func _oyuncu(dt: float) -> void:
 			Ses.cal("adimTas", 0.28, 0.6)
 			_toz(px - yon * 0.15, py, 2)
 	# hava
-	hava = maxf(0.0, hava - HAVA_SN * dt)
+	hava = maxf(0.0, hava - HAVA_SN * (0.72 if o != null and o.envanter.has("kamisNefes") else 1.0) * dt)
 	for b in J.baca:
 		if absf(px - b[0]) < 0.8 and py - b[1] < 3.0 and py - b[1] > -0.6:
 			hava = minf(100.0, hava + 15.0 * dt)
