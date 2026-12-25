@@ -409,6 +409,7 @@ const TESTLER := [
 		["g360", "Yaralı Murat olduğu yere oturup bekliyor; baraka kurulunca topallayarak geliyor"],
 		["g361", "Murat’ın ve nöbetçilerin öldürdüğü zombi senin sayına yazılmıyor; öldürme sayısı harita değişince sıfırlanmıyor"],
 		["g362", "Bilgisayarda görüntü iki kat çözünürlükte, kısa takılmada kalite düşmüyor, 120-240 Hz ekranda kareler düzenli"],
+		["g363", "Korkuteli, Panematikos ve Fabrika bitince bir bidon benzin veriliyor; sonraki bölgeye gidecek yakıt hep oluyor"],
 		["g180", "Köprü bitince yanında artık boşuna BAK çıkmıyor; yatakta UYU, sandıkta AÇ, tezgâhta ÜRET yazıyor"],
 		["g181", "Tezgâhta silah, alet, zırh ve çanta yaparken karakter masaya geçip çekiçle dövüyor, bitince müziksiz, sessizce alıyor"],
 		["g182", "Üretim sırasında yürüyünce ya da hasar alınca iş yarım kalıyor, malzeme eksilmiyor"],

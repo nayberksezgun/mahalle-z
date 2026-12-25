@@ -335,10 +335,12 @@ func konus(n: Dictionary) -> bool:
 ## Hasan’ın kaydı dinlendi: kroki
 func _kroki() -> void:
 	o._bayrak["kas"] = 14
-	_konus([["HASAN USTA", "Bunu da al. Hapishanenin hattını gençliğimde ben çektim."], ["HASAN USTA", "Işıldakların hepsi tek koldan beslenir. Yeri bu krokide yazıyor."], ["SEN", "Hapishaneye gideceğimi nereden biliyorsun?"], ["HASAN USTA", "Kardeşin de böyle sormuştu."]], func() -> void:
+	_konus([["HASAN USTA", "Bunu da al. Hapishanenin hattını gençliğimde ben çektim."], ["HASAN USTA", "Işıldakların hepsi tek koldan beslenir. Yeri bu krokide yazıyor."], ["SEN", "Hapishaneye gideceğimi nereden biliyorsun?"], ["HASAN USTA", "Kardeşin de böyle sormuştu."], ["HASAN USTA", "Kamyonetine bir bidon benzin koy. Yol uzun."]], func() -> void:
 		if int(o.envanter.get("kroki", 0)) == 0 and o.ver("kroki", 1) < 1:
 			o.yere_birak("kroki", 1)
-		o.hud.duyur("Elektrik krokisi alındı", "Hapishanede işine yarayacak.", 3.6)
+		if o.ver("benzin", 1) < 1:   # yolda yakıtsız kalmasın
+			o.yere_birak("benzin", 1)
+		o.hud.duyur("Elektrik krokisi alındı", "Hapishanede işine yarayacak. + 1 Benzin", 3.6)
 		o.kaydet())
 
 

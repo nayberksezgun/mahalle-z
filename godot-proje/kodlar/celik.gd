@@ -368,10 +368,12 @@ func _kisi_koy(q: Array) -> void:
 
 func _fisek() -> void:
 	o._bayrak["clk"] = 11
-	_konus([["REİS BORA", "Al bunu. İşaret fişeği. Başın sıkışırsa göğe sık."], ["REİS BORA", "Nerede olursan ol, gören Kara Bayraklı gelir. Bir kere."], ["SEN", "Bir kere yeter."]] + ([["DEPOCU KASIM", "Ben de gelirim. Sözüm söz."]] if int(o._bayrak.get("clkSon", 0)) == 1 else []) + [["REİS BORA", "Şimdi Deniz’e git. Kardeşinin sesi o bacada."]], func() -> void:
+	_konus([["REİS BORA", "Al bunu. İşaret fişeği. Başın sıkışırsa göğe sık."], ["REİS BORA", "Nerede olursan ol, gören Kara Bayraklı gelir. Bir kere."], ["SEN", "Bir kere yeter."]] + ([["DEPOCU KASIM", "Ben de gelirim. Sözüm söz."]] if int(o._bayrak.get("clkSon", 0)) == 1 else []) + [["REİS BORA", "Şimdi Deniz’e git. Kardeşinin sesi o bacada. Depodan bir bidon benzin de al."]], func() -> void:
 		if int(o.envanter.get("fisek", 0)) == 0 and o.ver("fisek", 1) < 1:
 			o.yere_birak("fisek", 1)
-		o.hud.duyur("İşaret fişeği alındı", "Son savunmada işine yarayacak.", 3.4)
+		if o.ver("benzin", 1) < 1:   # yolda yakıtsız kalmasın
+			o.yere_birak("benzin", 1)
+		o.hud.duyur("İşaret fişeği alındı", "Son savunmada işine yarayacak. + 1 Benzin", 3.4)
 		o.kaydet())
 
 

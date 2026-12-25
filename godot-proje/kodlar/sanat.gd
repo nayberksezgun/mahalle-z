@@ -739,12 +739,14 @@ func konus(n: Dictionary) -> bool:
 					_konus([[N_, "Sera doğuda, camlı bina. Mor çiçekli olan kediotu."]])
 					return true
 				var s := 4 if int(o._bayrak.get("pnSon", 1)) == 1 else 3
-				_konus([[N_, "Ete bir damla yeter. Köpek yarım gün uyur, canı yanmaz."], ["SEN", "Hastalara verdiğin bu muydu?"], [N_, "Evet. Hâlâ rüya gördüklerini umuyorum."]], func() -> void:
+				_konus([[N_, "Ete bir damla yeter. Köpek yarım gün uyur, canı yanmaz."], ["SEN", "Hastalara verdiğin bu muydu?"], [N_, "Evet. Hâlâ rüya gördüklerini umuyorum."], [N_, "Köyün traktöründen bir bidon benzin de çıktı. Yolun uzun, al."]], func() -> void:
 					o._bayrak["pn"] = 5
 					var al: int = o.ver("uykuIlaci", s)
 					if al < s:
 						o.yere_birak("uykuIlaci", s - al)
-					_duyur("+ %d Uyku İlacı" % s, "Hapishanenin nöbetçi köpeklerine. Şimdi Atlas’ın kaydını dinle.", 120))
+					if o.ver("benzin", 1) < 1:   # yolda yakıtsız kalmasın
+						o.yere_birak("benzin", 1)
+					_duyur("+ %d Uyku İlacı" % s, "Hapishanenin nöbetçi köpeklerine. + 1 Benzin. Şimdi Atlas’ın kaydını dinle.", 120))
 				return true
 	return false
 
