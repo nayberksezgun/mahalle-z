@@ -2693,7 +2693,7 @@ func _mizrak_at() -> void:
 
 ## Fırlatılmış mızrağın yanından geçince kendiliğinden alınır
 func _mizrak_topla() -> void:
-	if ic or olu:
+	if olu:
 		return
 	for p in toplananlar:
 		if p.kind == "mizrak" and p.alive and p.has("dur") and Vector2(p.x - px, p.z - pz).length() < 0.95:
@@ -3200,14 +3200,29 @@ func _yeniden_dog() -> void:
 	for gk in g:
 		if int(g[gk].l) > 0:
 			c["__gear_" + gk] = {"l": int(g[gk].l), "d": float(g[gk].d)}
+	# önceki çanta alınmadıysa içindekiler yenisine eklenir (eskiden ikinci ölümde siliniyordu)
+	var eski: Dictionary = _bayrak.get("olum", {})
+	if not eski.is_empty() and not c.is_empty():
+		var ey: Dictionary = eski.get("yip", {})
+		for k in eski.cont:
+			if k.begins_with("__tool"):
+				var yk := "__tool" + (str(ti) if ti > 0 else "")
+				c[yk] = str(eski.cont[k])
+				yip[yk] = float(ey.get(k, ESYAVERI.ALET[str(eski.cont[k])].max))
+				ti += 1
+			elif k.begins_with("__gear_"):
+				if not c.has(k) or int(c[k].l) < int(eski.cont[k].l):
+					c[k] = eski.cont[k]
+			else:
+				c[k] = int(c.get(k, 0)) + int(eski.cont[k])
+		if mag <= 0:
+			mag = int(eski.get("mag", 0))
 	var n := int(_bayrak.get("olum_n", 0)) + 1
 	_bayrak["olum_n"] = n
 	if not c.is_empty():
 		var ao := randf() * TAU
 		var ad2 := randf() * 12.0
-		_bayrak["olum"] = {"b": bolge, "x": ox, "z": oz, "ax": ox + cos(ao) * ad2, "az": oz + sin(ao) * ad2, "cont": c, "yip": yip, "mag": mag, "n": 5 + randi() % 6 + 2 * (n - 1), "sp": 0}
-	else:
-		_bayrak.erase("olum")
+		_bayrak["olum"] = {"b": bolge, "x": ox, "z": oz, "ax": ox + cos(ao) * ad2, "az": oz + sin(ao) * ad2, "cont": c, "yip": yip, "mag": mag, "n": 5 + randi() % 6 + mini(8, 2 * (n - 1)), "sp": 0}
 	var karsi := bolge == "sessiz_vadi" and not _bayrak.has("brg")   # köprü yoksa şehir yakasında doğma
 	envanter = kalan
 	aletler = [{"id": "el", "dur": 0}]
@@ -3339,6 +3354,12 @@ func _olum_kare() -> void:
 				_olum_mi.position = Vector3(ex, 0.6, ez)
 		else:
 			_eski_q = null
+			_olum_bek = 0.0
+			hud.duyur("Eski sen yere düştü", "Çantan yanında. Üstüne yürü, hepsi geri gelsin.", 3.4)
+	_olum_bek -= get_process_delta_time()
+	if int(od.get("sp", 0)) == 1 and _eski_q == null and not ic and not olu and _olum_bek <= 0.0 and Vector2(float(od.x) - px, float(od.z) - pz).length() < 1.8:
+		_olum_al()
+		return
 	if int(od.get("sp", 0)) == 1 or ic or Vector2(float(od.x) - px, float(od.z) - pz).length() > 26.0:
 		return
 	od["sp"] = 1
@@ -3371,6 +3392,49 @@ func _olum_kare() -> void:
 		break
 	if k > 0:
 		hud.duyur("Eşyalarının etrafı zombi dolu!", "Eski sen de orada. Eşyaları o taşıyor.", 3.0)
+
+
+var _olum_bek := 0.0
+
+
+## Çantanın yanına gelince içindekiler kendiliğinden geri gelir (yanındaki kasa ya da araba düğmeyi kapıyordu)
+func _olum_al() -> void:
+	_olum_bek = 5.0
+	var c: Dictionary = _olum_cant.cont
+	var yip: Dictionary = _olum_cant.get("yip", {})
+	for k in c.keys():   # önce giyim: sırt çantası yer açar
+		if k.begins_with("__gear_"):
+			var gs: String = k.substr(7)
+			var gl := int(c[k].l)
+			if ESYAVERI.CRK[hava_yon.glv(gs)] < ESYAVERI.CRK[gl] if gs == "canta" else hava_yon.glv(gs) < gl:
+				hava_yon.gear()[gs] = {"l": gl, "d": float(c[k].d)}
+			else:
+				gear_birak(gs, gl, float(c[k].d))
+			c.erase(k)
+	for k in c.keys():
+		if k.begins_with("__tool"):
+			var tid: String = c[k]
+			aletler.append({"id": tid, "dur": float(yip.get(k, ALETLER[tid].max))})
+			if tid == "tabanca" and mag <= 0:
+				mag = int(_olum_cant.get("mag", 0))
+			if alet().id == "el":
+				alet_i = aletler.size() - 1
+			c.erase(k)
+	for k in c.keys():
+		var yer := canta_yer(k)
+		if yer <= 0:
+			continue
+		c[k] = int(c[k]) - ver(k, mini(int(c[k]), yer), px, pz)
+		if int(c[k]) <= 0:
+			c.erase(k)
+	Ses.cal("sandik", 0.8)
+	if c.is_empty():
+		yagma_yon.liste.erase(_olum_cant)
+		olum_bitti()
+		hud.duyur("Çantanı geri aldın", "", 2.6)
+	else:
+		ipucu("Çantan doldu, kalanı yerde bekliyor. Yer açıp yeniden gel.")
+	kaydet()
 
 
 func olum_bitti() -> void:
@@ -3420,10 +3484,6 @@ func _zemin_sesi(yuzuyor: bool) -> String:
 
 
 func _ates(dmg: float) -> void:
-	if ic:
-		ipucu("İçeride ateş edilmez.")
-		bekleme = 0.4
-		return
 	if mag <= 0:
 		if int(envanter.get("sarjor", 0)) > 0:
 			envanter["sarjor"] -= 1
@@ -3474,6 +3534,10 @@ func _ates(dmg: float) -> void:
 	var bd := 9.0
 	if hz != null:
 		bd = Vector2(hz.x - px, hz.z - pz).length()
+	elif ic:   # mermi duvarda kalır
+		bd = 0.6
+		while bd < 9.0 and bos_mu(px + fx * bd, pz + fz * bd, 0.05):
+			bd += 0.3
 	_vurus_pozu()
 	oyuncu.yaw = atan2(fx, fz)
 	zombi_yon.ates_izi(oyuncu, px + fx * bd, pz + fz * bd)

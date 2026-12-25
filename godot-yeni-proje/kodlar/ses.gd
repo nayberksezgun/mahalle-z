@@ -171,8 +171,8 @@ func ayar_uygula() -> void:
 		AudioServer.set_bus_mute(b, v <= 0.0001)
 	lin.call("Master", float(a.get("ses", 0.85)))
 	lin.call("Müzik", (0.5 * float(a.get("mvol", 0.7)) / 0.7) if a.get("mus", true) else 0.0)
-	lin.call("SFX", 0.9 if a.get("sfx", true) else 0.0)
-	lin.call("Ortam", 0.7 if a.get("amb", true) else 0.0)
+	lin.call("SFX", 0.9 * float(a.get("svol", 1.0)) if a.get("sfx", true) else 0.0)
+	lin.call("Ortam", 0.7 * float(a.get("avol", 1.0)) if a.get("amb", true) else 0.0)
 
 
 ## Menü ve panel düğmelerine hafif tık

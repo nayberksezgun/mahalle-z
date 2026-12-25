@@ -21,7 +21,7 @@ var _say := -1.0
 static func at(oyun: Node3D, ne: String) -> bool:
 	if int(oyun.envanter.get(ne, 0)) <= 0 or Time.get_ticks_msec() < _bekle:
 		return false
-	if oyun.ic or oyun.olu:
+	if (oyun.ic and ne == "elSireni") or oyun.olu:
 		oyun.ipucu("Burada fırlatılmaz.")
 		return false
 	if ne == "elSireni" and Time.get_ticks_msec() < _siren:

@@ -491,6 +491,9 @@ func _remzi_kare(dt: float) -> void:
 			return
 	var N = o.nehir_yon
 	var basta: bool = o._bayrak.has("brgInfo") and not o._bayrak.has("brg")
+	if o._bayrak.has("rmzV"):
+		_veda_kare(dt)
+		return
 	var y := 0.0
 	var h := Vector2(_remzi0.x, _remzi0.z)
 	if basta:
@@ -516,6 +519,68 @@ func _remzi_kare(dt: float) -> void:
 			Ses.cal("bwood", 0.35)
 	else:
 		k.crouch = 0
+
+
+## Köprü bitti (rmzV): 1 köprünün başında bekliyor, yanına gelince konuşur · 2 kampa yürüyor, gözden kaybolunca yerine geçer
+const DONUS := Vector2(55.0, 109.0)
+var _veda_t := 0.0
+var _veda_yol: Array = []
+
+
+func _veda_kare(dt: float) -> void:
+	var N = o.nehir_yon
+	var k: Node3D = _remzi.node
+	var ben := Vector2(o.px, o.pz)
+	k.crouch = 0
+	k.atk_var = false
+	k.tool_id = ""
+	k.move = 0.0
+	if int(o._bayrak.rmzV) == 1:
+		var p: Vector2 = N.nokta(-(float(N.B.Lh) + 1.3), 2.4)
+		_remzi["x"] = p.x
+		_remzi["z"] = p.y
+		_veda_t += dt
+		if _veda_t > 2.6 and ben.distance_to(p) < 9.0 and o.hud.duyuru_t <= 0.0:
+			veda(o.npc_yon.dlg, o.npc_yon._son)
+	else:
+		var p := Vector2(_remzi.x, _remzi.z)
+		if _veda_yol.is_empty() and p.distance_to(DONUS) > 1.0:
+			_veda_yol = o.inis_yon._yol_bul(p, DONUS)
+		while not _veda_yol.is_empty() and p.distance_to(_veda_yol[0]) < 0.3:
+			_veda_yol.pop_front()
+		if ben.distance_to(p) > 15.0:
+			o._bayrak.erase("rmzV")
+			_remzi["x"] = _remzi0.x
+			_remzi["z"] = _remzi0.z
+			o.kaydet()
+		elif not _veda_yol.is_empty():
+			var d: Vector2 = (_veda_yol[0] as Vector2) - p
+			var a := p + d.normalized() * minf(d.length(), 1.7 * dt)
+			_remzi["x"] = a.x
+			_remzi["z"] = a.y
+			_remzi["yaw"] = lerp_angle(float(k.yaw), atan2(d.x, d.y), minf(1.0, dt * 7.0))
+			k.yaw = _remzi.yaw
+			k.move = 1.0
+			k.walk += dt * 6.0 * 1.7 / 1.25
+	k.position = Vector3(_remzi.x, 0.0, _remzi.z)
+	_remzi.golge.position = k.position
+	k.poz()
+
+
+func veda(dlg, bitir: Callable) -> void:
+	var pn: String = str(Oturum.ad).to_upper()
+	var ad: String = _remzi.ad
+	o._bayrak["sohbet"] = 1
+	o.get_tree().paused = true
+	var L := [[ad, "Son çivi bu. Kırk yıl önce de sonuncuyu ben çakmıştım, o gün de elim titremişti."], [pn, "Sağlam mı usta?"], [ad, "Üstünden kamyon geçer. Kesmesi bir gece sürmüştü, yapması beş bölüm."]]
+	if int(o._bayrak.get("kgU", 0)) == 7:
+		L.append([ad, "Selim, Dursun, Nazlı o gece ben keseyim diye tuttular bu yolu. Bu sefer sen tuttun, ben yaptım. İçim biraz rahatladı."])
+	L.append_array([[ad, "Ben kampa dönüyorum, karşısı gençlerin işi. Belediyedeki telsiz odasını unutma."], [ad, "Kardeşini bulursan bu köprüden yürüyerek getir. Göreyim, yeter bana."]])
+	dlg.dizi(L, func() -> void:
+		o._bayrak["rmzV"] = 2
+		_veda_yol = []
+		o.kaydet()
+		bitir.call())
 
 
 # ------------------------------------------------------------ dürbün

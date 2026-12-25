@@ -33,7 +33,7 @@ var meslek_i := 0
 var cilt_i := 1
 var sac_i := 0
 
-var ayar := {"mus": true, "mvol": 0.7, "sfx": true, "amb": true, "auto": true, "sol": false, "ses": 0.8, "dg": false, "dg_oto": false, "zor": false, "tit": true}
+var ayar := {"mus": true, "mvol": 0.7, "sfx": true, "amb": true, "svol": 1.0, "avol": 1.0, "auto": true, "sol": false, "ses": 0.8, "dg": false, "dg_oto": false, "zor": false, "tit": true}
 
 # geliştirici paneli
 var giris := false   # yeni oyun açılışı (helikopter) oynasın mı

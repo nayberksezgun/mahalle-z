@@ -382,6 +382,7 @@ func _tick() -> void:
 	var son := s >= ASAMA
 	if son:
 		o._bayrak["brg"] = 1
+		o._bayrak["rmzV"] = 1   # Remzi köprünün başında bekler, vedalaşıp kampa döner
 	_kopru_guncelle()
 	Ses.cal("level", 0.9)
 	o.xp_ekle(300 if son else 80)
@@ -576,6 +577,9 @@ func _insaat_basla() -> void:
 # ------------------------------------------------------------ Usta Remzi
 func remzi_konus(n: Dictionary, dlg: Node, son: Callable) -> void:
 	var ad: String = n.ad
+	if int(o._bayrak.get("rmzV", 0)) == 1:
+		o.kg_yon.veda(dlg, son)
+		return
 	if o._bayrak.has("brg"):
 		dlg.soyle(ad, "Köprü sapasağlam. İyi iş çıkardık evladım.", [], son)
 		return

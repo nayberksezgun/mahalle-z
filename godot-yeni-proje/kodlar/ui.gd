@@ -279,6 +279,24 @@ static func kaydirici(deger: float, degisti: Callable) -> HSlider:
 	return s
 
 
+## Kaydırıcı + yüzde yazısı
+static func _seviye(deger: float, degisti: Callable) -> HBoxContainer:
+	var h := HBoxContainer.new()
+	h.add_theme_constant_override("separation", 10)
+	h.custom_minimum_size.y = 34
+	var y := etiket("%%%d" % roundi(deger * 100.0), 13, AH_YAZI if ahsap else KREM, 800)
+	y.custom_minimum_size.x = 44
+	y.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+	var s := kaydirici(deger, func(x: float) -> void:
+		y.text = "%%%d" % roundi(x * 100.0)
+		degisti.call(x))
+	s.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	y.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	h.add_child(s)
+	h.add_child(y)
+	return h
+
+
 ## "YAŞLI HALİL" -> "Yaşlı Halil" (Türkçe küçük harf: I -> ı, İ -> i)
 static func ad_duz(t: String) -> String:
 	var r: PackedStringArray = []
@@ -343,23 +361,54 @@ static func ayar_kutusu(kapat: Callable) -> PanelContainer:
 	dis.add_child(ub)
 	dis.add_child(sc)
 	v.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	sc.add_child(v)
+	var vs := VBoxContainer.new()
+	vs.add_theme_constant_override("separation", 6 if ahsap else 8)
+	vs.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	vs.visible = false
+	var v0 := VBoxContainer.new()
+	v0.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	v0.add_child(v)
+	v0.add_child(vs)
+	sc.add_child(v0)
+	var sek := HBoxContainer.new()
+	sek.add_theme_constant_override("separation", 8)
+	var sb: Array = []
+	for t in ["Oyun", "Ses"]:
+		var b := Button.new()
+		b.text = t
+		b.focus_mode = Control.FOCUS_NONE
+		b.custom_minimum_size.y = 40
+		b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		sek.add_child(b)
+		sb.append(b)
+	var sec := func(k: int) -> void:
+		v.visible = k == 0
+		vs.visible = k == 1
+		sc.scroll_vertical = 0
+		for i in 2:
+			stil(sb[i], TURUNCU if i == k else Color("#4a2f17"), Color("#2a1604") if i == k else AH_YAZI)
+	for i in 2:
+		sb[i].pressed.connect(func() -> void: sec.call(i))
+	sec.call(0)
+	dis.add_child(sek)
+	dis.move_child(sek, 1)
 	p.set_meta("v", v)
 	var boyla := func() -> void:
 		if sc.is_inside_tree():
-			sc.custom_minimum_size = Vector2(v.get_combined_minimum_size().x, minf(v.get_combined_minimum_size().y, sc.get_viewport_rect().size.y - 206.0))
-	v.minimum_size_changed.connect(boyla)
+			sc.custom_minimum_size = Vector2(maxf(v.get_combined_minimum_size().x, 250.0), minf(v0.get_combined_minimum_size().y, sc.get_viewport_rect().size.y - 254.0))
+	v0.minimum_size_changed.connect(boyla)
 	sc.tree_entered.connect(boyla.call_deferred)
 	var a: Dictionary = Oturum.ayar
 	var ses := func(anahtar: String) -> Callable:
 		return func(x: Variant) -> void:
 			Oturum.ayar[anahtar] = x
 			Oturum.kaydet()
-	v.add_child(satir("Müzik", ac_kapa(a.mus, ses.call("mus"))))
-	v.add_child(satir("Müzik seviyesi", kaydirici(a.mvol, ses.call("mvol"))))
-	v.add_child(satir("Efekt sesleri", ac_kapa(a.sfx, ses.call("sfx"))))
-	v.add_child(satir("Ortam sesleri", ac_kapa(a.amb, ses.call("amb"))))
-	v.add_child(satir("Ses seviyesi", kaydirici(a.ses, ses.call("ses"))))
+	# ses ayrı sekmede: her sesin düğmesi ve kendi seviyesi
+	for q in [["Müzik", "mus", "mvol", 0.7], ["Efektler", "sfx", "svol", 1.0], ["Ortam (rüzgâr, yağmur)", "amb", "avol", 1.0]]:
+		vs.add_child(satir(q[0], ac_kapa(a.get(q[1], true), ses.call(q[1]))))
+		vs.add_child(_seviye(float(a.get(q[2], q[3])), ses.call(q[2])))
+	vs.add_child(etiket("Genel ses", 14, AH_YAZI if ahsap else KREM))
+	vs.add_child(_seviye(float(a.ses), ses.call("ses")))
 	v.add_child(satir("Zorluk", ac_kapa(a.zor, ses.call("zor"), ["Normal", "Gerçekçi"])))
 	var za := etiket("Gerçekçi: yaralar kanar, yük yavaşlatır, mermi azdır, soğuk ve açlık sertleşir.", 11, AH_YAZI if ahsap else KREM, 700)
 	za.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
