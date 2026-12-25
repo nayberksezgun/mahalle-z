@@ -212,6 +212,7 @@ func _ready() -> void:
 			bolge = a.substr(8)
 	if bolge == "sessiz_vadi" and (Oturum.giris or "--giris" in a0):
 		bolge = "inis"   # yeni oyun küçük iniş alanında başlar
+	Modeller.bolge_degisti(bolge)
 	_veri_yukle()
 	_ortam_kur()
 	_dunya_kur()
@@ -1548,7 +1549,11 @@ func _diger_objeler() -> void:
 
 
 func _gruba(g: Dictionary, ad: String, t: Transform3D, renk: Color) -> void:
-	var k := "%s|%d|%d" % [ad, floori(t.origin.x / 16.0), floori(t.origin.z / 16.0)]
+	var b := 16.0
+	if ad.begins_with("tree_"):   # üç ayrı ağaç modeli var: aynı olanlar tek çizim, küçük kare ekran dışını çizdirmez
+		ad = "tree_%d" % (int(ad.substr(5)) % 3)
+		b = 7.0
+	var k := "%s|%d|%d" % [ad, floori(t.origin.x / b), floori(t.origin.z / b)]
 	if not g.has(k):
 		g[k] = []
 	g[k].append([t, renk])

@@ -411,6 +411,7 @@ const TESTLER := [
 		["g362", "Bilgisayarda görüntü iki kat çözünürlükte, kısa takılmada kalite düşmüyor, 120-240 Hz ekranda kareler düzenli"],
 		["g363", "Korkuteli, Panematikos ve Fabrika bitince bir bidon benzin veriliyor; sonraki bölgeye gidecek yakıt hep oluyor"],
 		["g364", "Final, belgeleri yayınla: Atlas vericinin kolunu çeviriyor, vapur açılınca Rasim’in helikopteri gelip onu halatla alıyor"],
+		["g365", "Akıcılık: çam ağaçları hafifledi (görüntü aynı), bölge değiştirince eski bölge bellekten atılıyor; iniş haritası telefonda daha akıcı olmalı"],
 		["g180", "Köprü bitince yanında artık boşuna BAK çıkmıyor; yatakta UYU, sandıkta AÇ, tezgâhta ÜRET yazıyor"],
 		["g181", "Tezgâhta silah, alet, zırh ve çanta yaparken karakter masaya geçip çekiçle dövüyor, bitince müziksiz, sessizce alıyor"],
 		["g182", "Üretim sırasında yürüyünce ya da hasar alınca iş yarım kalıyor, malzeme eksilmiyor"],

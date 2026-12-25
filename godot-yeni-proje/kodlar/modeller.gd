@@ -17,6 +17,7 @@ func _ready() -> void:
 	_meshler_ham["tool_tabanca"] = _tabanca_mesh()
 	_aletleri_kur()
 	_yeni_dogayi_bagla()
+	_temel = true
 
 
 ## Bir GLB'deki modelleri adlarıyla ekler (bir kez)
@@ -25,10 +26,44 @@ func glb_ekle(yol: String) -> void:
 		return
 	_yuklu[yol] = 1
 	var sahne: Node = (load(yol) as PackedScene).instantiate()
+	var es := {}
 	for c in sahne.get_children():
 		if c is MeshInstance3D and c.mesh:
+			if _temel:
+				es[String(c.name)] = _meshler_ham.get(String(c.name))
 			_meshler_ham[String(c.name)] = c.mesh
 	sahne.free()
+	if _temel:
+		_ek_dosya.append([yol, es])
+
+
+var _temel := false      # açılıştaki ortak dosyalar yüklendi
+var _ek_dosya: Array = []   # sonradan gelen bölge dosyaları: [yol, {ad: önceki model}]
+var _son_bolge := ""
+
+
+## Başka bölgeye geçince eski bölgenin modelleri bellekten atılır (uzun oturumda telefon şişmesin)
+func bolge_degisti(b: String) -> void:
+	if b == _son_bolge:
+		return
+	_son_bolge = b
+	var git := {}
+	for i in range(_ek_dosya.size() - 1, -1, -1):
+		_yuklu.erase(_ek_dosya[i][0])
+		var es: Dictionary = _ek_dosya[i][1]
+		for ad in es:
+			git[ad] = true
+			if es[ad] == null:
+				_meshler_ham.erase(ad)
+			else:
+				_meshler_ham[ad] = es[ad]
+	_ek_dosya.clear()
+	for k in _meshler.keys():
+		if git.has(str(k).get_slice("|", 0)):
+			_meshler.erase(k)
+	for k in _gmesh.keys():
+		if git.has(str(k)):
+			_gmesh.erase(k)
 
 
 ## Tabanca: yeni, daha ince ve ayrıntılı model (namlu, sürgü, kabza, tetik koruması, nişangah)
