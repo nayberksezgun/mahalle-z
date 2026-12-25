@@ -1527,9 +1527,7 @@ func _kart_ac(tur: String, sonra: Callable) -> void:
 
 # ------------------------------------------------------------ ses ve bitiş
 func _ses_kur() -> void:
-	for h in [Ses.m_hedef, Ses.o_hedef]:   # üstteki müzik ve orman sesi sussun; oyun dönünce kendi açar
-		for k in h:
-			h[k] = 0.0
+	Ses.yalniz("su")   # üstteki müzik ve orman sesi sussun; oyun dönünce kendi açar
 	_amb = AudioStreamPlayer.new()
 	_amb2 = AudioStreamPlayer.new()
 	for q in [[_amb, "amb_flow", 0.42, -9.0], [_amb2, "amb_urkunc", 0.7, -40.0]]:

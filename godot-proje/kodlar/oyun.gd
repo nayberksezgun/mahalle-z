@@ -1556,6 +1556,15 @@ func _diger_objeler() -> void:
 		_tek(ad, _tr(b.x, y, b.z, 1.5708))
 
 
+## Bölümün kendi müziği (ses.gd MUZIK_YOL); boşsa gündüz/gece
+func _bolum_muzigi() -> String:
+	if final_yon != null and final_yon.aktif() and final_yon.b() < 12:
+		return "final"
+	if bolge == "kurtbeli" and not _bayrak.has("krt_bitti"):
+		return "suru"
+	return "tesis" if bolge == "tesis" else ""
+
+
 func _gruba(g: Dictionary, ad: String, t: Transform3D, renk: Color) -> void:
 	var b := 16.0
 	if ad.begins_with("tree_"):   # üç ayrı ağaç modeli var: aynı olanlar tek çizim, küçük kare ekran dışını çizdirmez
@@ -5097,7 +5106,7 @@ func _process(delta: float) -> void:
 	insa_yon.kare(dt)
 	kacis = lerpf(kacis, 0.0 if mv <= 0.01 else (1.0 if kosuyor else 0.6), minf(1.0, dt * 5.0))
 	Ses.kare({"dt": dt, "tod": tod, "zd": zombi_yon.en_yakin_mesafe(), "mv": mv, "kos": kosuyor, "egil": egiliyor, "sea": 1.0 if yuzuyor else 0.0, "ic": false, "rv": nehir_yon.ses_v() if nehir_yon != null and not ic else 0.0,
-		"bolge": bolge, "yagmur": hava_yon.yagmur, "can": can / can_max(), "dalga": not npc_yon.dalga.is_empty(), "ates": _ates_uzak(dt), "zemin": _zemin_sesi(yuzuyor)})
+		"bolge": bolge, "yagmur": hava_yon.yagmur, "can": can / can_max(), "dalga": not npc_yon.dalga.is_empty(), "muzik": _bolum_muzigi(), "ates": _ates_uzak(dt), "zemin": _zemin_sesi(yuzuyor)})
 	if can <= 0.0 and not olu:
 		_ol()
 	if vur_basili or Input.is_physical_key_pressed(KEY_SPACE):

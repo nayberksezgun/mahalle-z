@@ -412,6 +412,8 @@ const TESTLER := [
 		["g363", "Korkuteli, Panematikos ve Fabrika bitince bir bidon benzin veriliyor; sonraki bölgeye gidecek yakıt hep oluyor"],
 		["g364", "Final, belgeleri yayınla: Atlas vericinin kolunu çeviriyor, vapur açılınca Rasim’in helikopteri gelip onu halatla alıyor"],
 		["g365", "Akıcılık: çam ağaçları hafifledi (görüntü aynı), bölge değiştirince eski bölge bellekten atılıyor; iniş haritası telefonda daha akıcı olmalı"],
+		["g366", "Yeni müzikler (Test > “Müzik” düğmeleri 45 sn dinletir): gündüz 2, gece 2, ateş başı, Kurtbeli, su altı, Ana Merkez, final, kapanış yazıları"],
+		["g367", "Ses belleği: müzik ve ortam sesleri yalnız duyulurken yükleniyor; uygulama arka plana alınınca müzik susuyor"],
 		["g180", "Köprü bitince yanında artık boşuna BAK çıkmıyor; yatakta UYU, sandıkta AÇ, tezgâhta ÜRET yazıyor"],
 		["g181", "Tezgâhta silah, alet, zırh ve çanta yaparken karakter masaya geçip çekiçle dövüyor, bitince müziksiz, sessizce alıyor"],
 		["g182", "Üretim sırasında yürüyünce ya da hasar alınca iş yarım kalıyor, malzeme eksilmiyor"],
@@ -728,6 +730,11 @@ func _test_ciz() -> void:
 				if kb2[1] == 6:
 					o._bayrak["krtK"] = 1
 				o._bolgeye_git("kurtbeli", kb2[2], kb2[3], 0.0, -1.0, false))
+		for mz in [["gündüz 2", "gunduz2", ""], ["gece 2", "gece2", ""], ["ateş başı", "kamp", ""], ["Kurtbeli", "suru", "kurtbeli"], ["su altı", "su", "sualti"], ["Ana Merkez", "tesis", "tesis"], ["final", "final", "burgaz"], ["kapanış", "kapanis", "burgaz"]]:
+			_dugme(g, "Müzik: " + mz[0], func() -> void:
+				if mz[2] != "":
+					await Oturum.bolge_hazirla(mz[2])
+				Ses.dene(mz[1]))
 		for kb3 in [["Burgaz: görev baştan", 0, 149.9, 86.0], ["Burgaz: kilise", 3, 128.4, 99.0], ["Burgaz: çan", 5, 125.6, 96.0]]:
 			_dugme(g, kb3[0], func() -> void:
 				for kb in ["ada", "ada_pano", "ada_posta", "ada_sadirvan", "ada_izgara0", "ada_izgara1", "ada_izgara2"]:

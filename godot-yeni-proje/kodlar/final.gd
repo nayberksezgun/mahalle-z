@@ -1023,6 +1023,7 @@ func _kapanis() -> void:
 	o.pz = 86.0
 	o.kaydet()
 	o.get_tree().paused = true
+	Ses.yalniz("kapanis")
 	var cl := CanvasLayer.new()
 	cl.layer = 60
 	cl.process_mode = Node.PROCESS_MODE_ALWAYS

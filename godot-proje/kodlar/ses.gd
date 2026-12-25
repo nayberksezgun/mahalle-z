@@ -17,13 +17,26 @@ const SFX_V := {
 }
 ## kodda geçen eski ad -> yeni ses dosyası
 const ES := {"eat": "yemek", "drink": "icme", "knock": "kilitli", "alarm": "alarmZ"}
-const MUZIK_SEVIYE := {"menu": 0.9, "gunduz": 0.8, "gece": 0.85, "dalga": 0.9}
+const MUZIK_SEVIYE := {"menu": 0.9, "gunduz": 0.8, "gece": 0.85, "dalga": 0.9, "gunduz2": 0.8, "gece2": 0.85, "kamp": 0.8,
+	"suru": 0.9, "su": 0.9, "tesis": 0.75, "final": 0.9, "kapanis": 0.95}
+## bölge paketleriyle gelen parçalar (paket yoksa her zamanki müzik çalar)
+const MUZIK_YOL := {"suru": "res://varliklar/kurtbeli_muzik.mp3", "su": "res://varliklar/sualti_muzik.mp3", "tesis": "res://varliklar/tesis_muzik.mp3",
+	"final": "res://varliklar/burgaz_final.mp3", "kapanis": "res://varliklar/burgaz_kapanis.mp3"}
+## uretim-araclari/muzik_uret.py çıktısı: asıl uzunluk (sn). Dosyanın başında 0.25, sonunda 0.40 sn pay var; döngü payın içinden döner.
+const DONGU := {"gunduz2": 68.5714, "gece2": 68.5714, "kamp": 62.6087, "suru": 67.2, "su": 71.1111, "tesis": 65.4545, "final": 68.5714, "kapanis": 75.0}
+const SIRA := {"gunduz": ["gunduz", "gunduz2"], "gece": ["gece2", "gece"]}   # sırayla çalar, araları sessiz
+const CAL := 125.0
+const SUS := 22.0
 
 var sfx := {}      # ad -> [stream]
 var zs := {}       # g/n/h -> [stream]
 var sentez := {}   # ad -> AudioStreamWAV
-var muzik := {}    # ad -> AudioStreamPlayer
-var ortam := {}    # ad -> AudioStreamPlayer
+var ortam := {}    # ad -> ortam sesi var mı
+var dongu := {}    # ad -> {yol, bus, g, sus, son, p}: müzik ve ortam döngüleri; yalnız duyulurken yüklü
+var _web = null
+var _sira_t := {"gunduz": 0.0, "gece": 0.0}
+var _dene := ""
+var _dene_t := 0.0
 var m_hedef := {}
 var o_hedef := {}
 var modu := "menu"   # "menu" | "oyun"
@@ -58,28 +71,96 @@ func _ready() -> void:
 				l.append(load(yol))
 		zs[k] = l
 	for ad in MUZIK_SEVIYE:
-		muzik[ad] = _dongu(YOL + "mus_%s.mp3" % ad, "Müzik")
+		dongu[ad] = {"yol": MUZIK_YOL.get(ad, YOL + "mus_%s.mp3" % ad), "bus": "Müzik", "g": 0.0, "sus": 0.0, "son": -1.0, "p": null}
 		m_hedef[ad] = 0.0
 	for ad in ["forest", "night", "city", "sea", "rain", "flow", "ruzgar", "ates", "hapis", "damla", "savas", "urkunc"]:
-		ortam[ad] = _dongu(YOL + "amb_%s.mp3" % ad, "Ortam")
+		ortam[ad] = true
+		dongu["amb_" + ad] = {"yol": YOL + "amb_%s.mp3" % ad, "bus": "Ortam", "g": 0.0, "sus": 0.0, "son": -1.0, "p": null}
 		o_hedef[ad] = 0.0
 	_sentez_kur()
+	if OS.has_feature("web"):
+		_web = preload("res://kodlar/ses_web.gd").new()
+		if not _web.kur():
+			_web = null
 	ayar_uygula()
 	get_tree().node_added.connect(_dugme_sesi)
 
 
-func _dongu(yol: String, bus: String) -> AudioStreamPlayer:
+## Döngüyü yükler ve çalar (web: tarayıcı çözer; öbürlerinde AudioStreamPlayer)
+func _dongu_ac(ad: String, d: Dictionary) -> void:
+	d.p = false
+	if not ResourceLoader.exists(d.yol):
+		return
+	var s: AudioStreamMP3 = load(d.yol)
+	var uz: float = DONGU.get(ad, 0.0)
+	if _web != null:
+		_web.ver(ad, s, 0.15 if uz > 0.0 else 0.0, uz)
+		d.p = true
+		return
+	s = s.duplicate()
+	s.loop = true
+	s.loop_offset = 0.65 if uz > 0.0 else 0.0
 	var p := AudioStreamPlayer.new()
-	if ResourceLoader.exists(yol):
-		var s: AudioStreamMP3 = load(yol).duplicate()
-		s.loop = true
-		p.stream = s
-	p.bus = bus
+	p.stream = s
+	p.bus = d.bus
 	p.volume_db = -80.0
 	add_child(p)
-	if p.stream:
-		p.play()
-	return p
+	p.play()
+	d.p = p
+
+
+func _dongu_kapat(ad: String, d: Dictionary) -> void:
+	if d.p is AudioStreamPlayer:
+		d.p.queue_free()
+	elif d.p is bool and d.p and _web != null:
+		_web.at(ad)
+	d.p = null
+	d.son = -1.0
+
+
+func _dongu_kare(ad: String, hedef: float, hiz: float, dt: float) -> void:
+	var d: Dictionary = dongu[ad]
+	d.g += (hedef - d.g) * minf(1.0, dt * hiz)
+	if hedef <= 0.0 and d.g < 0.002:
+		d.g = 0.0
+		d.sus += dt
+		if d.p != null and d.sus > 25.0:
+			_dongu_kapat(ad, d)
+	else:
+		d.sus = 0.0
+		if d.p == null:
+			_dongu_ac(ad, d)
+	if d.p is AudioStreamPlayer:
+		d.p.volume_db = linear_to_db(d.g) if d.g > 0.001 else -80.0
+	elif d.p is bool and d.p:
+		var v: float = d.g * _bus_ses(d.bus) * _bus_ses("Master")
+		if absf(v - d.son) > 0.004 or (v == 0.0 and d.son != 0.0):
+			d.son = v
+			_web.ses(ad, v)
+
+
+func _bus_ses(ad: String) -> float:
+	var b := AudioServer.get_bus_index(ad)
+	return 0.0 if AudioServer.is_bus_mute(b) else db_to_linear(AudioServer.get_bus_volume_db(b))
+
+
+func _var_mi(ad: String) -> bool:
+	return ResourceLoader.exists(dongu[ad].yol)
+
+
+## Tek parça çalsın, öbürleri sussun (sahneler: su altı, kapanış)
+func yalniz(ad: String) -> void:
+	for h in [m_hedef, o_hedef]:
+		for k in h:
+			h[k] = 0.0
+	if _var_mi(ad):
+		m_hedef[ad] = MUZIK_SEVIYE[ad]
+
+
+## Yönetici paneli: parçayı 45 sn dinlet
+func dene(ad: String) -> void:
+	_dene = ad
+	_dene_t = 45.0
 
 
 func ayar_uygula() -> void:
@@ -157,8 +238,19 @@ func kare(o: Dictionary) -> void:
 	var cur := "gece" if (h >= 20.5 or h < 4.6) else "gunduz"
 	if zd >= 0.0 and zd < 9.0 and not o.get("ic", false):
 		cur = "gerilim"   # web: gerilimde müzik susar
+	if cur == "gece" or (cur == "gunduz" and h >= 18.0):   # akşam ateş başında
+		if float(o.get("ates", 99.0)) < 7.0:
+			cur = "kamp"
 	if o.get("dalga", false):
 		cur = "dalga"
+	var ozel: String = o.get("muzik", "")
+	if ozel != "" and _var_mi(ozel):
+		cur = ozel
+	for y in SIRA:   # gündüz ve gecede iki parça sırayla, aralarında sessizlik
+		if cur == y:
+			_sira_t[y] = fmod(_sira_t[y] + dt, (CAL + SUS) * 2.0)
+			cur = SIRA[y][int(_sira_t[y] / (CAL + SUS))] if fmod(_sira_t[y], CAL + SUS) < CAL else ""
+			break
 	for ad in MUZIK_SEVIYE:
 		m_hedef[ad] = MUZIK_SEVIYE[ad] * (0.6 if o.get("ic", false) else 1.0) if ad == cur else 0.0
 	o_hedef["forest"] = 0.7 * gun * ic
@@ -227,18 +319,14 @@ func _process(dt: float) -> void:
 	if _ayar_t <= 0.0:
 		_ayar_t = 0.4
 		ayar_uygula()
-	var k := minf(1.0, dt * 1.5)
-	for ad in muzik:
-		var p: AudioStreamPlayer = muzik[ad]
-		var hz: float = 1.6 if (ad == "menu" or m_hedef.get("menu", 0.0) > 0.0) else 0.6
-		var g := db_to_linear(p.volume_db) if p.volume_db > -79.0 else 0.0
-		g += (float(m_hedef[ad]) - g) * minf(1.0, k * hz)
-		p.volume_db = linear_to_db(g) if g > 0.001 else -80.0
-	for ad in ortam:
-		var p: AudioStreamPlayer = ortam[ad]
-		var g := db_to_linear(p.volume_db) if p.volume_db > -79.0 else 0.0
-		g += (float(o_hedef[ad]) - g) * minf(1.0, k * 0.6)
-		p.volume_db = linear_to_db(g) if g > 0.001 else -80.0
+	_dene_t = maxf(0.0, _dene_t - dt)
+	for ad in MUZIK_SEVIYE:
+		var hd: float = m_hedef[ad]
+		if _dene_t > 0.0:
+			hd = MUZIK_SEVIYE[ad] if ad == _dene else 0.0
+		_dongu_kare(ad, hd, 2.4 if (ad == "menu" or m_hedef["menu"] > 0.0 or _dene_t > 0.0) else 0.9, dt)
+	for ad in o_hedef:
+		_dongu_kare("amb_" + ad, o_hedef[ad], 0.9, dt)
 
 
 # ---------------- sentezlenen sesler (web'de de kodla üretiliyordu) ----------------
