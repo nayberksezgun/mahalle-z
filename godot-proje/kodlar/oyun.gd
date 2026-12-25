@@ -3132,6 +3132,9 @@ func _ol() -> void:
 	olu = true
 	Ses.cal("deathM", 1.0)
 	Oturum.titre(280, 1.0)
+	if bolge == "inis":   # ilk harita: kart yok, olduğu yerde ayağa kalkar
+		inis_yon.dus()
+		return
 	get_tree().create_timer(1.6).timeout.connect(func() -> void:
 		if "--zombi" in OS.get_cmdline_user_args() or "--zvur" in OS.get_cmdline_user_args():
 			return
@@ -3170,16 +3173,11 @@ func _olum_karti() -> void:
 	t.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	v.add_child(t)
 	UIK.ahsap = true
-	var d := UIK.dugme("Tekrar dene" if bolge == "ogretici" or bolge == "inis" else "Yeniden doğ", true)
+	var d := UIK.dugme("Tekrar dene" if bolge == "ogretici" else "Yeniden doğ", true)
 	d.pressed.connect(func() -> void:
 		cl.queue_free()
-		if bolge == "ogretici" or bolge == "inis":
+		if bolge == "ogretici":
 			get_tree().paused = false
-			if bolge == "inis":
-				Oturum.giris = true
-				Oturum.devam = false
-				Oturum.bolge_ad = ""
-				Oturum.kayit_sil()
 			get_tree().reload_current_scene()
 		else:
 			_yeniden_dog())

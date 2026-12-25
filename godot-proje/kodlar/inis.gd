@@ -54,6 +54,8 @@ func _balta() -> bool:
 
 func gorev() -> Dictionary:
 	if not o._bayrak.has("inisDalga"):
+		if o.pusu_yon.mk != null:
+			return {"t": "Murat’la omuz omuza", "h": "Biri yetişti, arbaletiyle yanında. Birlikte temizleyin."}
 		return {"t": "Hayatta kal", "h": "Rotor sesine gelen zombileri temizle."}
 	if _mur() == 0:
 		return {"t": "Murat’la konuş", "h": "Kuzeyden biri yetişti. Yanına git."}
@@ -80,6 +82,8 @@ func _murat_gel() -> void:
 	P._murat_kur()
 	var yer := Vector2(10.0, 2.2)
 	var bas := Vector2(10.0, 1.6) if _mur() <= 1 else Vector2(o.px, o.pz - 1.8)
+	if not o._bayrak.has("inisDalga"):   # dövüşe yetişiyor: ekranın hemen dışından girer
+		bas.y = maxf(1.6, o.pz - 13.0)
 	for i in 60:
 		var a := i * 0.7
 		var q := bas + Vector2(cos(a), sin(a)) * i * 0.06
@@ -95,9 +99,15 @@ func _murat_gel() -> void:
 func _murat_kare(dt: float) -> void:
 	var P: Node = o.pusu_yon
 	if P.mk == null:
-		var mermi: int = int(o.mag) + int(o.envanter.get("sarjor", 0)) * 8 + int(o.envanter.get("mermi", 0))
-		if o._bayrak.has("inisDalga") or (_cikti and (mermi <= 5 or _t > 30.0)):
+		if _cikti and _bas_t < 0.0 and (o.zombi_yon.liste.any(func(z): return Vector2(z.x - o.px, z.z - o.pz).length() < 4.5) or _t > 11.0):
+			_bas_t = 0.0   # ilk zombi yaklaştı
+		if _bas_t >= 0.0:
+			_bas_t += dt
+		if o._bayrak.has("inisDalga") or _bas_t > 0.4:
 			_murat_gel()
+			o.dg_goster()
+			if not o._bayrak.has("inisDalga"):
+				_ikinci_t = 2.5
 		return
 	_ses_t -= dt
 	P.mk.move = 0.0
@@ -112,9 +122,10 @@ func _murat_kare(dt: float) -> void:
 			best = z
 	var gd := Vector2(o.px - P.mx, o.pz - P.mz).length()
 	if not best.is_empty():
-		if bd < 14.0 and P.cd <= 0.0:
-			P.cd = 0.85
-			o.zombi_yon.hasar_ver(best, 9.0, true)
+		if bd < 9.0 and P.cd <= 0.0:   # iki okta bir zombi: işin yarısı oyuncuda
+			P.cd = 1.3
+			o.zombi_yon.ates_izi(P.mk, best.x, best.z, "zipkin")
+			o.zombi_yon.hasar_ver(best, float(best.max) * 0.5 + 0.05, true)
 		P.yaw = atan2(best.x - P.mx, best.z - P.mz)
 	if _mur() == 1:   # balta için dal, taş toplanırken ayak altında dolaşmaz: patikanın başında, sınırda bekler
 		if Vector2(P.mx, P.mz).distance_to(SINIR) > 0.4:
@@ -127,8 +138,8 @@ func _murat_kare(dt: float) -> void:
 		elif _ses_t <= 0.0:
 			_ses_t = 6.0
 			o.hud.yukselen(P.mx, P.mz, "Bu taraftan, bekliyorum!", Color("#ffe9b0"), 2.0)
-	elif gd > (5.0 if not best.is_empty() else 2.0):
-		_murat_yuru(Vector2(o.px, o.pz), 3.4, dt)
+	elif gd > (3.6 if not best.is_empty() else 2.0):
+		_murat_yuru(Vector2(o.px, o.pz), 5.0 if not o._bayrak.has("inisDalga") and gd > 6.0 else 3.4, dt)
 	elif best.is_empty():
 		P.yaw = lerp_angle(P.yaw, atan2(o.px - P.mx, o.pz - P.mz), minf(1.0, dt * 8.0))
 	P._ciz()
@@ -162,6 +173,9 @@ func _murat_yuru(h: Vector2, hiz: float, dt: float) -> void:
 
 ## Kendiliğinden ya da KONUŞ düğmesiyle açılır
 func murat_konus() -> void:
+	if not o._bayrak.has("inisDalga"):   # dövüş sürerken konuşulmaz
+		o.hud.yukselen(o.pusu_yon.mx, o.pusu_yon.mz, "Önce şunları indirelim!", Color("#ffe9b0"), 2.0)
+		return
 	var pn: String = str(Oturum.ad).to_upper()
 	var L: Array = []
 	var yeni := _mur()
@@ -200,6 +214,61 @@ func murat_konus() -> void:
 		o.dg_goster()
 		o.kaydet()
 		o.npc_yon._son())
+
+
+var _bas_t := -1.0      # ilk zombi dibine gireli geçen süre
+var _ikinci_t := -1.0   # ikinci grubun gelmesine kalan
+
+
+## İkinci grup: Murat yetişince, oyuncudan uzak girişlerden
+func _ikinci() -> void:
+	var n := 0
+	for d in 60:
+		if n >= 5:
+			break
+		var p: Array = o.veri.dalga[randi() % o.veri.dalga.size()]
+		var x := float(p[0]) + randf_range(-1.4, 1.4)
+		var z := float(p[1]) + randf_range(-1.4, 1.4)
+		if Vector2(x - o.px, z - o.pz).length() < 6.5 or not o.bos_mu(x, z, 0.3) or yol(x, z) == Vector2.ZERO:
+			continue
+		o.zombi_yon.yarat(x, z, 5.0)["ch"] = true
+		n += 1
+	o.ipucu("Devamı geliyor! Murat’tan ayrılma.")
+
+
+## Dövüşte düştün: çanta düşmez, baştan başlanmaz. Olduğun yerde ayağa kalkıp devam.
+func dus() -> void:
+	var tw := o.create_tween()
+	tw.tween_property(o.oyuncu, "otur", 1.0, 0.35)
+	tw.tween_interval(1.0)
+	tw.tween_callback(kalk)
+	tw.tween_property(o.oyuncu, "otur", 0.0, 0.35)
+
+
+func kalk() -> void:
+	o.can = o.can_max()
+	o.enerji = 100.0
+	o.aclik = maxf(o.aclik, 60.0)
+	o.su = maxf(o.su, 60.0)
+	o.olu = false
+	if int(o.mag) + int(o.envanter.get("sarjor", 0)) * 8 + int(o.envanter.get("mermi", 0)) <= 0:
+		o.envanter["sarjor"] = 1
+	for q in o.zombi_yon.liste:   # dibindekiler geri savrulsun, nefes alacak kadar
+		var v := Vector2(q.x - o.px, q.z - o.pz)
+		if v.length() > 3.0:
+			continue
+		var n := v.normalized() if v.length() > 0.05 else Vector2.RIGHT.rotated(randf() * TAU)
+		for k in 9:
+			if not o.bos_mu(q.x + n.x * 0.25, q.z + n.y * 0.25, 0.25):
+				break
+			q.x += n.x * 0.25
+			q.z += n.y * 0.25
+		q.hit = 0.2
+		q["yavas"] = 2.5
+		q["cd"] = maxf(float(q.get("cd", 0.0)), 1.2)
+	o.hud.duyur("Ayağa kalktın", "Daha bitmedi. Kaldığın yerden devam.", 2.6)
+	if o.pusu_yon.mk != null:
+		o.hud.yukselen(o.pusu_yon.mx, o.pusu_yon.mz, "Kalk! Yanındayım!", Color("#ffe9b0"), 2.3)
 
 
 func _dalga() -> void:
@@ -287,12 +356,14 @@ func kare(dt: float) -> void:
 		return
 	o.tod = GECE
 	if not o._bayrak.has("inisDalga"):
-		if o.can < o.can_max() * 0.28:
-			o.can = o.can_max() * 0.28
 		_t += dt
+		if _ikinci_t > 0.0:
+			_ikinci_t -= dt
+			if _ikinci_t <= 0.0:
+				_ikinci()
 		if not _cikti and _t > 8.0:
 			_dalga()
-		elif _cikti and o.zombi_yon.liste.is_empty():
+		elif _cikti and o.zombi_yon.liste.is_empty() and _ikinci_t <= 0.0 and o.pusu_yon.mk != null:
 			o._bayrak["inisDalga"] = 1
 			o.hud.duyur("Dalga bitti", "", 2.4)
 			o.kaydet()
@@ -320,6 +391,7 @@ func kare(dt: float) -> void:
 	if o.pz < 1.7 and absf(o.px - 10.0) < 1.8:
 		if o._bayrak.has("inisDalga") and _balta() and _mur() == 2:
 			o._bayrak["inisBit"] = 1
+			o._bayrak["inisOl"] = o.oldurulen
 			o.tod = SAFAK
 			o.call_deferred("_bolgeye_git", "sessiz_vadi", 0.0, 0.0, 0.0, -1.0, true)
 		else:

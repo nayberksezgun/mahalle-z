@@ -69,7 +69,7 @@ func durum(id: String) -> int:
 	match id:
 		"ilkGece": return 1 if o.gun >= 2 else 0
 		"hafta", "ay": return o.gun
-		"z1", "z50", "z250": return o.oldurulen
+		"z1", "z50", "z250": return o.oldurulen - int(b.get("inisOl", 0))   # iniş dövüşündekiler sayılmaz: vadiye geçer geçmez başarım çıkıyordu
 		"balik1", "balik25": return _s("fish")
 		"odun": return _s("odun")
 		"yemek": return _s("cook")
