@@ -188,7 +188,7 @@ func _yayin_kare(dt: float) -> void:
 	if _yt <= 0.0:
 		_yt = 11.0
 		_dalga += 1
-		for q in _saldir(p, mini(2 + _dalga, 5), 13.0, 19.0, 3.0, "kosan" if _dalga % 3 == 0 else ""):
+		for q in _saldir(p, mini(mini(2 + _dalga, 5), 10 - _yakin(p, 26.0)), 13.0, 19.0, 3.0, "kosan" if _dalga % 3 == 0 else ""):
 			q["dalgaz"] = 1
 	if _yay >= 1.0:
 		_yay = 0.0

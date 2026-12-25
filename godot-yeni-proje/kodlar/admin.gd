@@ -404,6 +404,7 @@ const TESTLER := [
 		["g355", "Sarnıç: dalgalı taşlar, vanaları azdan çoğa kapatma, su çekilince mozaik, kamış nefeslik (su altında hava %28 yavaş biter)"],
 		["g356", "Atlas’ın kayıtları 5-9 oyunda: Kurt Deresi, Sisli Koru, Karanlık Koru, Çamlıbel, Sarnıç"],
 		["g357", "Finalde yardım: Yıldız’ın hortumu, Fikret’in mermisi, Nafiz’in tüfeği; kapanış kartlarında yeni kişiler. Halime artık suda değil iskelede"],
+		["g358", "Üç yeni başarım: Dokuz Kayıt, Yol Üstü Dostlar, Haritada Olmayan"],
 		["g180", "Köprü bitince yanında artık boşuna BAK çıkmıyor; yatakta UYU, sandıkta AÇ, tezgâhta ÜRET yazıyor"],
 		["g181", "Tezgâhta silah, alet, zırh ve çanta yaparken karakter masaya geçip çekiçle dövüyor, bitince müziksiz, sessizce alıyor"],
 		["g182", "Üretim sırasında yürüyünce ya da hasar alınca iş yarım kalıyor, malzeme eksilmiyor"],

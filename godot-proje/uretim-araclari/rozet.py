@@ -9,6 +9,8 @@ def ayna(L): return [r + r[:-1][::-1] for r in L]
 def ay(x, y): return ('w' if math.hypot(x - 6, y - 5.5) > 4.6 or math.hypot(x - 9, y - 3.8) < 5.4 else 'f') if math.hypot(x - 6, y - 5.5) <= 5.8 and math.hypot(x - 9, y - 3.8) > 4.4 else '.'
 def nokta(f): return [''.join(f(x, y) for x in range(13)) for y in range(12)]
 S = {
+ 'fener': ayna(["....www", "...w...", "...wwww", "..wwwww", "...wfff", "...wfff", "...wffw", "...wfww", "...wffw", "..wwwww", "..woooo", "..wwwww"]),
+ 'goz': ayna([".......", "......w", "...wwwf", "..wffff", ".wffwww", "wffwooo", "wffwowo", ".wffwww", "..wffff", "...wwwf", "......w", "......."]),
  'ay': nokta(ay),
  'gunes': ayna(["......w", "..w...w", "...w...", "....www", "...wfff", "ww.wfff", "...wfff", "....www", "...w...", "..w...w", "......w", "......."]),
  'takvim': [".ww.....ww...", "wwwwwwwwwwwww", "wfffffffffffw", "wwwwwwwwwwwww", "woowoowoowoow", "wwwwwwwwwwwww", "woowoowoowoow", "wwwwwwwwwwwww", "woowoowffwffw", "wwwwwwwffwffw", "woowoowoowoow", "wwwwwwwwwwwww"],
@@ -34,7 +36,8 @@ S = {
 KAD = {'b': ('#5a2f18', '#a5673a', '#d99a5e', '#ffd2a0'), 'g': ('#3e4448', '#8b9499', '#bcc6ca', '#f2f7f8'), 'a': ('#6a4410', '#c98f22', '#f0c040', '#fff0a8')}
 L = [('ilkGece', 'ay', 'b', '#4d6fa8'), ('hafta', 'gunes', 'g', '#4d6fa8'), ('ay', 'takvim', 'a', '#4d6fa8'), ('z1', 'zombi', 'b', '#5f8a3e'), ('z50', 'tirmik', 'g', '#8f3030'), ('z250', 'zombi', 'a', '#8f3030'),
      ('balik1', 'balik', 'b', '#2f7d8c'), ('balik25', 'olta', 'g', '#2f7d8c'), ('odun', 'balta', 'b', '#6f5a2c'), ('yemek', 'tencere', 'g', '#a5602c'), ('yagma', 'sandik', 'g', '#6f5a2c'), ('ev', 'ev', 'b', '#7a4a30'), ('tasev', 'tasev', 'a', '#7a4a30'),
-     ('acik', 'cadir', 'b', '#4f6a44'), ('elif', 'kalp', 'g', '#a04a5e'), ('kopru', 'kopru', 'g', '#7a4a30'), ('arac', 'direksiyon', 'g', '#3f5f86'), ('kayit1', 'kaset', 'b', '#6a4f86'), ('kayit4', 'dalga', 'a', '#6a4f86'), ('gezgin', 'pusula', 'a', '#2f7d6a'), ('kapilar', 'kapi', 'a', '#59636a'), ('sv10', 'yildiz', 'g', '#a5802c')]
+     ('acik', 'cadir', 'b', '#4f6a44'), ('elif', 'kalp', 'g', '#a04a5e'), ('kopru', 'kopru', 'g', '#7a4a30'), ('arac', 'direksiyon', 'g', '#3f5f86'), ('kayit1', 'kaset', 'b', '#6a4f86'), ('kayit4', 'dalga', 'a', '#6a4f86'), ('gezgin', 'pusula', 'a', '#2f7d6a'), ('kapilar', 'kapi', 'a', '#59636a'), ('sv10', 'yildiz', 'g', '#a5802c'),
+     ('kayit9', 'kaset', 'a', '#6a4f86'), ('yolustu', 'fener', 'g', '#a5602c'), ('gizli', 'goz', 'a', '#2f4a5a')]
 W, H, M = 31, 38, 15
 def ciz(glif, kad, kur):
     im = Image.new('RGBA', (W, H)); p = im.load(); k0, k1, k2, k3 = map(h, KAD[kad]); c = h(kur); koyu = tuple(int(q * .68) for q in c); acik = tuple(min(255, int(q * 1.28)) for q in c); dis = (28, 20, 14)

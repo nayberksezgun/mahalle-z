@@ -37,7 +37,17 @@ func _kur() -> void:
 	_dugme = _dugme_kur("ÇANI ÇAL", _can)
 
 
+## Hapishane’den sonra Fikret kafileyi Çamlıbel’e çıkarır, burada yalnız masa kalır
+func _tasindi() -> bool:
+	return b() >= 5 and (int(o._bayrak.get("cam", 0)) >= 1 or int(o.gorev.get("hapishane:kemal.7", 0)) >= 2)
+
+
 func _basla() -> void:
+	if _tasindi():
+		_ix("not", _masa() + Vector2(0, 1.0), 1.8, func() -> String: return "MASADAKİ NOT", func() -> void:
+			Ses.cal("paper", 0.8)
+			_konus([["NOT", "“Yirmi yedi kişi yukarı çıktık. Çamlıbel’deyiz. Geç kalan bu kâğıdı okuyup patikayı izlesin. — F.”"]]))
+		return
 	_kisi("fikret", F, _masa() + Vector2(1.5, 0.5), 0.0, "m", "npc_fikret")
 	_ates(_yer("ates"))
 	for i in 4:
@@ -222,6 +232,8 @@ func gorev() -> Dictionary:
 
 
 func tamam() -> Dictionary:
+	if _tasindi():
+		return {"t": "Boş kamp", "h": "Fikret kafileyi Çamlıbel’e çıkarmış."}
 	return {"t": "Sisli Koru tamam", "h": "Adaya tekne süren kaptan hapishanede."}
 
 

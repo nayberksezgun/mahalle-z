@@ -25,6 +25,9 @@ const LISTE := [
 	["arac", "Yola Düştük", "Kamyoneti çalıştır.", 1, 50],
 	["kayit1", "Kardeşin Sesi", "Atlas’ın ilk kaydını dinle.", 1, 40],
 	["kayit4", "İz Sürücü", "Atlas’ın 4 kaydını dinle.", 4, 100],
+	["kayit9", "Dokuz Kayıt", "Atlas’ın bütün kayıtlarını dinle.", 9, 250],
+	["yolustu", "Yol Üstü Dostlar", "Değirmendere, Sarıkaya, Belediye ve Çamlıbel’de yardım et.", 4, 160],
+	["gizli", "Haritada Olmayan", "Üç gizli yerin işini bitir.", 3, 200],
 	["gezgin", "Dört Yol", "Korkuteli, Panematikos, Fabrika ve Hapishane’yi gör.", 4, 80],
 	["kapilar", "Kapılar Açık", "Hapishanedeki işi bitir.", 1, 120],
 	["sv10", "Eski Toprak", "10. seviyeye ulaş.", 10, 60],
@@ -78,7 +81,9 @@ func durum(id: String) -> int:
 		"kopru": return 5 if b.has("brg") else int(b.get("brgS", 0))
 		"arac": return int(b.get("arc", 0))
 		"kayit1": return 1 if b.has("rec1") else 0
-		"kayit4": return range(1, 10).filter(func(i): return b.has("rec%d" % i)).size()
+		"kayit4", "kayit9": return range(1, 10).filter(func(i): return b.has("rec%d" % i)).size()
+		"yolustu": return [["deg", 6], ["sar", 4], ["bel", 4], ["cam", 4]].filter(func(q): return int(b.get(q[0], 0)) >= q[1]).size()
+		"gizli": return [["kko", 2], ["yab", 4], ["srn", 3]].filter(func(q): return int(b.get(q[0], 0)) >= q[1]).size()
 		"gezgin": return BOLGE4.filter(func(k): return o.harita_yon.gezilen.any(func(q): return int(q) == k)).size()
 		"kapilar": return 1 if int(o.gorev.get("hapishane:kemal.7", 0)) >= 2 else 0
 		"sv10": return o.lvl
