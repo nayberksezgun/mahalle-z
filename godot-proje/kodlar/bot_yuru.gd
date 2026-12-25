@@ -758,27 +758,6 @@ func _vadi() -> void:
 	if not await _bekle_bayrak("ms", 4, 240.0, true):
 		_sorun("Murat Elif'in izine götürmedi: murat (%.1f,%.1f)" % [o.pusu_yon.mx, o.pusu_yon.mz])
 	_yaz("Murat yaralandı, görev: " + str(o.ana_gorev().t))
-	for e in [["odun", 10], ["dal", 4], ["tas", 3], ["kumas", 4]]:
-		await _topla(e[0], e[1])
-	for e in [["dal", 4], ["odun", 10]]:
-		await _topla(e[0], e[1])
-	await _kur("home")
-	if not await _bekle_bayrak("ms", 5, 60.0):
-		_sorun("baraka kuruldu ama Murat yatmadı")
-	for i in 40:
-		await _kare(6)
-		if o.ic and not get_tree().paused:
-			break
-	if not o.ic:
-		_sorun("baraka kuruldu ama içeri girilmedi")
-	await _kare(20)
-	if o._gece() > 0.3:
-		_sorun("barakada sabah olmadı")
-	if o.pusu_yon.mk == null or not o.pusu_yon.mk.visible or o.pusu_yon.mk.otur < 0.5:
-		_sorun("sabah oldu, Murat uyanmadı")
-	o.insa_yon.cik()
-	await _kare(10)
-	_yaz("baraka tamam, görev: " + str(o.ana_gorev().t))
 	await _git(o.kamp_yon.elif_x, o.kamp_yon.elif_z + 6.0, 3.0, "Elif", true)
 	for i in 120:
 		if o.kamp_yon.ks >= 2:
@@ -804,6 +783,14 @@ func _vadi() -> void:
 		_sorun("Elif teslim edilemedi")
 	if int(o._bayrak.get("cmp", 0)) == 0:
 		await _konus("hatice")
+	if o._bayrak.has("evG"):
+		for tur in 2:
+			for e in [["odun", 10], ["dal", 4], ["tas", 3], ["kumas", 4]]:
+				await _topla(e[0], e[1])
+		await _kur("home")
+		if o.insa_yon.say("home") == 0:
+			_sorun("baraka kurulamadı")
+		_yaz("baraka tamam, görev: " + str(o.ana_gorev().t))
 	await _konus("cemal")
 	await _konus("murat")
 	_yaz("kamp bitti, görev: " + str(o.ana_gorev().t))

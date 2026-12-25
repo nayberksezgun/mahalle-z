@@ -78,8 +78,26 @@ func titre(ms: int, guc := 0.6) -> void:
 func _ready() -> void:
 	ThemeDB.fallback_font = load("res://kodlar/hud.gd").yazi_tipi(700)   # yazı tipi verilmeyen yazı da oyunun yazısıyla çıksın
 	yukle()
+	get_tree().node_added.connect(_kaydir_gecir)
 	get_tree().root.size_changed.connect(_pencere_oran)
 	_pencere_oran()
+
+
+## Listeler parmak nereye basarsa bassın kaysın: kaydırma kutusunun içindeki kart ve düğmeler dokunuşu kutuya da geçirir
+func _kaydir_gecir(n: Node) -> void:
+	if not n is Control:
+		return
+	if n is ScrollContainer:
+		n.scroll_deadzone = 10   # ufak titreme dokunuşu kaydırmaya çevirmesin
+		return
+	if n is Range or n is LineEdit or n is TextEdit or (n as Control).mouse_filter != Control.MOUSE_FILTER_STOP:
+		return
+	var u := n.get_parent()
+	while u is Control:
+		if u is ScrollContainer:
+			(n as Control).mouse_filter = Control.MOUSE_FILTER_PASS
+			return
+		u = u.get_parent()
 
 
 ## Geniş ekranda (PC) telefon sütunu gibi ortada dar göster (web ile aynı); telefonda tam ekran.

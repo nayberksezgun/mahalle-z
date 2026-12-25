@@ -17,6 +17,7 @@ const FOOD_F := {"pBalik": 40, "pHamsi": 25, "pIstavrit": 30, "pCipura": 35, "pP
 var o: Node3D
 var liste: Array = []     # sahipsiz köpekler
 var pet: Dictionary = {}
+var _cik_t := 0.0
 
 
 func kur(oyun: Node3D) -> void:
@@ -68,7 +69,39 @@ func _yarat(x: float, z: float, tip: int, ton: int) -> Dictionary:
 		"kok": kok, "govde": H.g, "bas": H.b, "bas_y": H.by, "kuyruk": H.k, "bac": H.bac, "golge": g, "bite": 0.0, "ad": ""}
 
 
+## Bir eşyanın içinde kaldıysa en yakın boş yere çıkar
+func _cikar(d: Dictionary) -> void:
+	if o.ic or o.bos_mu(d.x, d.z, 0.3):
+		return
+	for i in range(1, 160):
+		var p := Vector2(d.x, d.z) + Vector2.from_angle(i * 0.8) * (0.25 + i * 0.03)
+		if o.bos_mu(p.x, p.y, 0.32) and not o.suda_mi(p.x, p.y):
+			d.x = p.x
+			d.z = p.y
+			return
+
+
+## Hedefe yürür; önü kapalıysa bir süre yandan dolaşır
 func _git(d: Dictionary, tx: float, tz: float, sp: float, dt: float) -> void:
+	var x0: float = d.x
+	var z0: float = d.z
+	d["dolT"] = float(d.get("dolT", 0.0)) - dt
+	if d.dolT > 0.0:
+		var h := Vector2(tx - x0, tz - z0).rotated(float(d.dolA)).normalized() * 2.0
+		_adim(d, x0 + h.x, z0 + h.y, sp, dt)
+	else:
+		_adim(d, tx, tz, sp, dt)
+	if d.mv > 0.0 and Vector2(d.x - x0, d.z - z0).length() < sp * dt * 0.35:
+		d["tak"] = float(d.get("tak", 0.0)) + dt
+		if d.tak > 0.25:
+			d["tak"] = 0.0
+			d["dolT"] = 0.5 + randf() * 0.6
+			d["dolA"] = (1.3 + randf() * 0.7) * (1.0 if randf() < 0.5 else -1.0)
+	else:
+		d["tak"] = 0.0
+
+
+func _adim(d: Dictionary, tx: float, tz: float, sp: float, dt: float) -> void:
 	var dx := tx - float(d.x)
 	var dz := tz - float(d.z)
 	var ln := maxf(0.001, sqrt(dx * dx + dz * dz))
@@ -94,6 +127,11 @@ func _git(d: Dictionary, tx: float, tz: float, sp: float, dt: float) -> void:
 func kare(dt: float) -> void:
 	if o.olu:
 		return
+	_cik_t -= dt
+	if _cik_t <= 0.0:
+		_cik_t = 0.5
+		for d in liste + ([] if pet.is_empty() else [pet]):
+			_cikar(d)
 	if not pet.is_empty():
 		_pet_kare(pet, dt)
 	for d in liste.duplicate():

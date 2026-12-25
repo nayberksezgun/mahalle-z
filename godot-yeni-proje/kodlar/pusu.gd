@@ -223,7 +223,7 @@ func _temizle() -> void:
 
 
 # ------------------------------------------------------------ yoldaşlık
-## _bayrak.ms: 1 kampa götürüyor, 2 kampta, 3 Elif izine götürüyor, 4 yaralı (baraka lazım), 5 barakada yatıyor, 6 bitti
+## _bayrak.ms: 1 kampa götürüyor, 2 kampta, 3 Elif izine götürüyor, 4 yaralı, kampa topallıyor, 5 (eski kayıtlar) barakada yatıyor, 6 bitti
 var _takil := 0.0
 var _son_uzak := 0.0
 var _seslen := 0.0
@@ -331,21 +331,14 @@ func _sohbet(L: Array, son: Callable) -> void:
 		o.npc_yon._son())
 
 
+## Elif'in izinde bacağını keser. Oyuncuyu tek başına Elif'e yollar, kendisi topallayarak kampa döner.
 func _yaralan() -> void:
 	var pn: String = str(Oturum.ad).to_upper()
-	o.tod = 0.8
 	mk.move = 0.0
-	_sohbet([["MURAT", "Hava karardı… Bu karanlıkta iz seçilmiyor."], ["MURAT", "Ah! Bacağım! Keskin bir sac… Yürüyemiyorum doğru dürüst."], [pn, "Geri dönemeyiz. Elif dışarıda."], ["MURAT", "Bu halde seni de yavaşlatırım. Şuraya oturup bekleyeyim. Sen malzemeyi topla, yakına bir baraka kur. Al, çantamda bez var."]], func() -> void:
+	_sohbet([["MURAT", "Ah! Bacağım!.. Otların içinde sac kalmış, enkazdan kopmuş."], [pn, "Derin kesmiş. Kımıldama, sarıyorum."], ["MURAT", "Sus, dinle… Duyuyor musun? Biri bağırıyor. Bu Elif!"], ["MURAT", "Bu bacakla yetişemem. Sen git, ne olur. “Beni abin gönderdi” de, sana güvenir."], ["MURAT", "Ben topallaya topallaya kampa dönerim. Çantamdaki sargıyı da al, sana lazım olur."]], func() -> void:
 		o._bayrak["ms"] = 4
-		for i in 60:   # çalının içine değil, yanındaki açık yere oturur
-			var p := Vector2(mx, mz) + Vector2.from_angle(i * 0.9) * i * 0.06
-			if o.bos_mu(p.x, p.y, 0.45) and not o._calida(p.x, p.y) and p.distance_to(Vector2(o.px, o.pz)) > 1.0:
-				mx = p.x
-				mz = p.y
-				break
-		o._bayrak["murOtur"] = [mx, mz]
-		o.ver("kumas", 4)
-		o.hud.duyur("Yeni görev: Baraka kur", "10 odun, 4 dal, 4 kumaş, 3 taş. Odun için Taş Balta yap.", 5.0))
+		o.ver("bandaj", 2)
+		o.hud.duyur("Elif’e koş", "Ses uçak enkazından geliyor. Murat gelemiyor, tek başınasın.", 4.6))
 
 
 ## Murat barakanın içinde: yer yatağında uyur, sabah olunca doğrulup oturur
@@ -436,30 +429,6 @@ func _baraka_gir(ev: Dictionary) -> void:
 		sabah.call()
 
 
-## Yaralı Murat, malzeme toplanırken olduğu yerde oturur; yeri kayıtta tutulur
-func _otur_bekle(dt: float) -> void:
-	if mk.otur <= 0.0:
-		var y = o._bayrak.get("murOtur")
-		if y is Array and y.size() == 2:
-			mx = float(y[0])
-			mz = float(y[1])
-		else:
-			o._bayrak["murOtur"] = [mx, mz]
-		mk.tool_id = ""
-		mk.gun_a = 0.0
-	mk.otur = move_toward(mk.otur, 1.0, maxf(dt * 2.5, 0.01))
-	var gd := Vector2(o.px - mx, o.pz - mz).length()
-	if gd < 9.0:
-		yaw = lerp_angle(yaw, atan2(o.px - mx, o.pz - mz), minf(1.0, dt * 3.0))
-	_seslen -= dt
-	if gd < 3.0 and _seslen <= 0.0:
-		_seslen = 14.0
-		o.hud.yukselen(mx, mz, ["Buradayım, bir yere gitmem.", "Barakayı yakına kur, yürüyemem.", "Bacağım zonkluyor…"][randi() % 3], Color("#ffe9b0"), 2.4)
-	_ciz()
-	mk.position.y = 0.16 * mk.otur - (mk._bacak.x + mk._bacak.y) * 0.98 * mk.otur
-	mk.position.z -= 0.1 * mk.otur
-
-
 func _yoldas(dt: float) -> void:
 	var s := _ms()
 	if s == 0 or s == 6 or o.kamp_yon == null:
@@ -467,7 +436,7 @@ func _yoldas(dt: float) -> void:
 	var elf := int(o._bayrak.get("elf", 0))
 	if elf >= 2:
 		# Elif bulundu: Murat kampa döndü
-		if elf == 2 and s == 5 and not m.is_empty():
+		if elf == 2 and s in [4, 5] and not m.is_empty():
 			_temizle()   # kampa dönmek için yola çıktı
 		if elf == 3:
 			_temizle()
@@ -508,44 +477,20 @@ func _yoldas(dt: float) -> void:
 			_yaralan()
 			return
 	elif s == 4:
-		# bacağı yaralı: yere oturup bekler, baraka kurulunca topallayarak gelir
-		var ev := _ev()
-		if ev.is_empty():
-			_otur_bekle(dt)
-			return
-		var kapi := Vector2(float(ev.x), float(ev.z) + float(o.INSA.EV_YARI[clampi(int(ev.kul), 0, 2)].y) + 0.9)
-		if mk.otur > 0.0:
-			mk.otur = 0.0
-			mk.tool_id = "zipkinAtici"
-			mk.gun_a = 0.75
-			o.hud.yukselen(mx, mz, "Baraka hazır mı? Geliyorum!", Color("#ffe9b0"), 2.6)
-		var ed := Vector2(mx, mz).distance_to(kapi)
-		var yan := Vector2(o.px, o.pz).distance_to(kapi) < 9.0
-		if ed > 16.0 and Vector2(o.px - mx, o.pz - mz).length() > 18.0:   # uzakta kaldıysa ekranın dışından yaklaşır
-			for i in 24:
-				var p := kapi + Vector2.from_angle(1.57 + (i / 2 + 1) * 0.26 * (1.0 if i % 2 else -1.0)) * 14.0
-				if o.bos_mu(p.x, p.y, 0.3) and o._acik_alan(p.x, p.y) and p.distance_to(Vector2(o.px, o.pz)) > 11.0:
-					mx = p.x
-					mz = p.y
-					break
-		if ed > 1.6:
-			var once := Vector2(mx, mz)
-			_git(kapi.x, kapi.y, 2.3, dt)
-			_takil = _takil + dt if once.distance_to(Vector2(mx, mz)) < 0.7 * dt else 0.0
-			if _takil > 1.5:   # ağaca takıldı
-				_takil = 0.0
-				for k in range(2, 12):
-					var p := once.move_toward(kapi, k * 0.5)
-					if o.bos_mu(p.x, p.y, 0.3):
-						mx = p.x
-						mz = p.y
-						break
-		if ed < 4.0 and yan:
-			_ciz()
-			_sohbet([["MURAT", "Elin hızlıymış. Sağ ol… Tut kolumdan, içeri girelim."]], func() -> void:
-				o._bayrak["ms"] = 5
-				get_tree().create_timer(0.1).timeout.connect(_baraka_gir.bind(ev)))
-			return
+		# bacağı yaralı: topallayarak kampa döner (eski kayıtta baraka bekliyorduysa o da kalkar)
+		mk.otur = 0.0
+		var kp := Vector2(float(km.x), float(km.z)) if not km.is_empty() else Vector2(mx, mz)
+		var once := Vector2(mx, mz)
+		_git(kp.x, kp.y, 1.5, dt)
+		_takil = _takil + dt if once.distance_to(Vector2(mx, mz)) < 0.5 * dt else 0.0
+		_ciz()
+		mk.position.y -= absf(sin(mk.walk * 0.5)) * 0.07   # aksar
+		if Vector2(mx, mz).distance_to(kp) < 1.6 or _takil > 2.0 or Vector2(o.px - mx, o.pz - mz).length() > 17.0:
+			_temizle()
+			_kamp_murat_goster(true)
+			o._bayrak["ms"] = 6
+			o.dg_goster()
+		return
 	elif s == 5:
 		var e2 := _ev()   # Murat içeride; dışarıdan görünmez
 		mk.visible = false

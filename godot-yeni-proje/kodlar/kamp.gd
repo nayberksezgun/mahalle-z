@@ -144,7 +144,7 @@ func kare(dt: float) -> void:
 	if not var_mi or o.olu:
 		return
 	var e := _b("elf")
-	if e == 1 and _b("elfH") == 1 and not (_b("ms") >= 2 and _b("ms") <= 4):
+	if e == 1 and _b("elfH") == 1 and not (_b("ms") >= 2 and _b("ms") <= 3):
 		_kusatma(dt)
 	elif e == 2:
 		var dx: float = o.px - elif_x
@@ -280,7 +280,13 @@ func _kusatma(dt: float) -> void:
 var _ks_n := -1
 
 
+var _bulundu := false
+
+
 func _elif_bulundu() -> void:
+	if _bulundu:
+		return
+	_bulundu = true
 	elif_k.visible = true
 	elif_g.visible = true
 	var pn: String = str(Oturum.ad).to_upper()
@@ -359,11 +365,11 @@ func konus(n: Dictionary) -> void:
 						o.ver("bandaj", 2)
 						o.ver("konserve", 1)
 						o.hud.duyur("Harita parçası alındı", "Atlas’ın izi kasabadan geçiyor.", 3.2)
-						dlg.dizi([[ad, "Allah kavuştursun evladım… Al, bu harita parçası sende dursun."], [ad, "Yayını sen de dinlemek istersen kasabadaki binalarda bir radyo bul. Dolap ve raflara bak."], [ad, "Atlas’ın yayını şehirden geliyormuş derler. Bandajla biraz yiyecek de al, yolun uzun. Ali’yle takas yapabilir, Zeynep’e de yardım edebilirsin."]], _bitir)],
+						dlg.dizi([[ad, "Allah kavuştursun evladım… Al, bu harita parçası sende dursun."], [ad, "Yayını sen de dinlemek istersen kasabadaki binalarda bir radyo bul. Dolap ve raflara bak."], [ad, "Atlas’ın yayını şehirden geliyormuş derler. Bandajla biraz yiyecek de al, yolun uzun. Ali’yle takas yapabilir, Zeynep’e de yardım edebilirsin."]] + _ev_soz(ad), _ev_ver)],
 					["Bunu konuşmayalım.", func() -> void:
 						o._bayrak["cmp"] = 2
 						o.xp_ekle(20)
-						dlg.dizi([[ad, "Anlıyorum… Kimse kimseye güvenmiyor artık."], [ad, "(fısıldar) Kara Bayrak da o yayını dinliyor. Eski fabrikayı üs yapmışlar. Atlas’a ulaşmadan onlara yakalanma."], [ad, "Yayını duymak istersen kasabadaki binalarda bir radyo bul. Dolap ve raflara bak."]], _bitir)],
+						dlg.dizi([[ad, "Anlıyorum… Kimse kimseye güvenmiyor artık."], [ad, "(fısıldar) Kara Bayrak da o yayını dinliyor. Eski fabrikayı üs yapmışlar. Atlas’a ulaşmadan onlara yakalanma."], [ad, "Yayını duymak istersen kasabadaki binalarda bir radyo bul. Dolap ve raflara bak."]] + _ev_soz(ad), _ev_ver)],
 				], _bitir))
 		elif o.kg_yon.hatice(ad, dlg, _bitir):
 			return
@@ -424,6 +430,23 @@ func konus(n: Dictionary) -> void:
 		return
 	var A: Array = ZLN if id == "zeynep" else ALN
 	dlg.soyle(ad, A[randi() % A.size()], [], _bitir)
+
+
+## Kendi barakanı kurma işi: Elif döndükten sonra Hatice verir (kampta yatak yok, dönecek bir yerin olsun)
+func _ev_soz(ad: String) -> Array:
+	if o.insa_yon.say("home") > 0:
+		return []
+	return [[ad, "Bir de şu var: Kampta boş yatak kalmadı. Buraya yakın bir yere kendine baraka kur. Atlas’ı ararken dönüp uyuyacağın bir yer olsun."], [ad, "Bezle odunun bir kısmı bizden. Elif’i getirene az bile."]]
+
+
+func _ev_ver() -> void:
+	if o.insa_yon.say("home") == 0 and not o._bayrak.has("evG"):
+		o._bayrak["evG"] = 1
+		o.ver("kumas", 4)
+		o.ver("odun", 5)
+		o.hud.duyur("Yeni görev: Baraka kur", "10 odun, 4 dal, 4 kumaş, 3 taş. Tezgâh düğmesi > İnşa.", 5.0)
+	o.dg_goster()
+	_bitir()
 
 
 # ------------------------------------------------------------ takas

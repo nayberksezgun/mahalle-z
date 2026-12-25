@@ -2429,8 +2429,6 @@ func ana_gorev() -> Dictionary:
 				return {"t": "Murat’ı takip et", "h": "Seni Hatice Hanım’ın kampına götürüyor. Geride kalırsan bekler."}
 			if ms == 3 and ef == 1:
 				return {"t": "Murat’ı takip et", "h": "Elif’in izlerine götürüyor."}
-			if ms == 4 and ef == 1:
-				return {"t": "Baraka kur", "h": "Murat yaralı, oturup seni bekliyor. 10 odun, 4 dal, 4 kumaş, 3 taş topla. Odun için Taş Balta lazım."}
 			if ef == 1 and int(_bayrak.get("elfH", 0)) == 0:
 				return {"t": "Kampa git", "h": "Hatice Hanım’la konuş, kızı Elif kayıp. Yeri haritada sarı işaretli."}
 			if ef == 1 and _bayrak.has("elfK") and kamp_yon != null and kamp_yon.ks == 1:
@@ -2441,6 +2439,8 @@ func ana_gorev() -> Dictionary:
 				return {"t": "Elif’i kampa götür", "h": "Elif seni takip ediyor. Hatice Hanım’a götür. Zombilerden uzak dur."}
 			if int(_bayrak.get("cmp", 0)) == 0:
 				return {"t": "Hatice Hanım’la konuş", "h": "Atlas hakkında bir şey biliyor. Kampta, haritada sarı işaretli."}
+			if int(_bayrak.get("cem", 0)) == 0 and _bayrak.has("evG") and insa_yon.say("home") == 0:
+				return {"t": "Baraka kur", "h": "Kampa yakın bir yere. 10 odun, 4 dal, 4 kumaş, 3 taş; tezgâh düğmesi > İnşa. Sonra Cemal Amca’yla konuş."}
 			if int(_bayrak.get("cem", 0)) == 0:
 				return {"t": "Cemal Amca ile konuş", "h": "Atlas’ın nereye gittiğini biliyor. Kampta."}
 			var ders: Dictionary = ders_yon.gorev()
@@ -4448,13 +4448,11 @@ func ana_hedef() -> Vector2:
 		return Vector2.INF
 	var ef := int(_bayrak.get("elf", 0))
 	if ef == 1:
-		if int(_bayrak.get("ms", 0)) == 4:
-			return Vector2.INF
 		return npc.call("hatice") if int(_bayrak.get("elfH", 0)) == 0 else Vector2(46.0, 111.0)
 	if ef == 2 or int(_bayrak.get("cmp", 0)) == 0:
 		return npc.call("hatice")
 	if int(_bayrak.get("cem", 0)) == 0:
-		return npc.call("cemal")
+		return npc.call("cemal") if not _bayrak.has("evG") or insa_yon.say("home") > 0 else Vector2.INF
 	if not ders_yon.gorev().is_empty() and (int(_bayrak.get("sil", 0)) > 0 or (int(_bayrak.get("kg", 0)) == 0 and not _bayrak.has("brg"))):
 		match int(_bayrak.get("sil", 0)):
 			0: return npc.call("ali")

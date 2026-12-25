@@ -478,12 +478,18 @@ func _ust_ciz() -> void:
 	ust.add_child(x)
 
 
+var _son_sekme: Array = []
+
+
 func _ciz() -> void:
 	_goster()
 	_kamera(sekme == 0)
 	var hedef: ScrollContainer = sc_b if sekme == 0 else sc_p
 	if icerik.get_parent() != hedef:
 		icerik.reparent(hedef)
+	if [sekme, kat] != _son_sekme:   # başka bölüme geçince liste baştan başlasın
+		_son_sekme = [sekme, kat]
+		hedef.scroll_vertical = 0
 	_ust_ciz()
 	for c in icerik.get_children():
 		c.queue_free()

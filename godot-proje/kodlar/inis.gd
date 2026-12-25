@@ -190,7 +190,7 @@ func murat_konus() -> void:
 		]
 		yeni = 1
 		if not _balta():
-			L.append(["MURAT", "Seni kampa götürürüm. Ama önce kendine bi balta yap, lazım olur. Vadide odunsuz barınak kurulmaz."])
+			L.append(["MURAT", "Seni kampa götürürüm. Ama önce kendine bi balta yap, lazım olur. Vadide baltasız odun yok, odunsuz ateş yok."])
 			L.append(["MURAT", "Yerden üç dal, iki taş topla yeter. Ben patikanın başında bekliyorum, yapınca gel."])
 	if yeni == 1 and _balta():
 		L.append(["MURAT", "Hah, sağlam balta. İşini görür."])
