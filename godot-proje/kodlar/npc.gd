@@ -89,7 +89,7 @@ func kur(oyun: Node3D) -> void:
 		gl.position = Vector3(n.x, 0, n.z)
 	izleyici = o.hud.etiket(12, 800)
 	izleyici.position = Vector2(66, 70)
-	izleyici.size = Vector2(300, 60)
+	izleyici.size = Vector2(166, 60)   # mini haritanın düğmelerine değmesin
 	izleyici.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	izleyici.visible = false
 	o.hud.kok.add_child(izleyici)

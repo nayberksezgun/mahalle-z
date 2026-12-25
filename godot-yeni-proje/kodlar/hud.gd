@@ -226,8 +226,8 @@ func _xp_cubugu() -> void:
 	xp_yazi = etiket(11, 900, Color("#f0c86a"))
 	xp_yazi.anchor_left = 1.0
 	xp_yazi.anchor_right = 1.0
-	xp_yazi.offset_left = -137
-	xp_yazi.offset_right = -77
+	xp_yazi.offset_left = -153
+	xp_yazi.offset_right = -93
 	xp_yazi.offset_top = UST + 27
 	xp_yazi.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	xp_yazi.mouse_filter = Control.MOUSE_FILTER_IGNORE

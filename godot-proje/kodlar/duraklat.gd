@@ -24,8 +24,8 @@ func kur(o: Node) -> void:
 	d.focus_mode = Control.FOCUS_NONE
 	d.anchor_left = 1.0
 	d.anchor_right = 1.0
-	d.offset_left = -130
-	d.offset_right = -84
+	d.offset_left = -146
+	d.offset_right = -100
 	d.offset_top = 4
 	d.offset_bottom = 46
 	d.pressed.connect(ac)

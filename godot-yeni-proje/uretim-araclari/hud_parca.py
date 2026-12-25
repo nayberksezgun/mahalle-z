@@ -79,7 +79,7 @@ for k, o in IK.items():   # koyu kenar: her zeminde okunsun
     for x, y in ((0, 1), (2, 1), (1, 0), (1, 2)): koy(q, m, x, y)
     koy(q, o, 1, 1); kay(q, 'd_' + k)
 o, d = t(106, 13); tahta(o, 0, 0, 106, 13, 1, 3); kay(o, 'serit')
-o, d = t(39, 39); X = Y = 19; daire(d, X, Y, 19, O); daire(d, X, Y, 18, P['wd2']); d.arc((1, 1, 37, 37), 170, 300, fill=P['wd3']); d.arc((1, 1, 37, 37), 10, 110, fill=P['wd1']); daire(d, X, Y, 17, O); daire(d, X, Y, 16, (0, 0, 0, 0)); kay(o, 'harita')
+o, d = t(47, 47); X = Y = 23; daire(d, X, Y, 23, O); daire(d, X, Y, 22, P['wd2']); d.arc((1, 1, 45, 45), 170, 300, fill=P['wd3']); d.arc((1, 1, 45, 45), 10, 110, fill=P['wd1']); daire(d, X, Y, 21, O); daire(d, X, Y, 20, (0, 0, 0, 0)); kay(o, 'harita')
 o, d = t(23, 21); tahta(o, 4, 3, 15, 13, 1, 5); [d.rectangle((8, 6 + i * 3, 15, 6 + i * 3), fill=P['crm3']) for i in range(3)]; kay(o, 'menu')
 o, d = t(119, 23); tahta(o, 0, 0, 119, 23, 2, 12); kay(o, 'kemer')
 for ad, k in (('yuva', None), ('yuva_sec', P['warn'])):

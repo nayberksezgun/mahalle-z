@@ -2377,7 +2377,7 @@ func _dg_kur() -> void:
 		if (e is InputEventScreenTouch and e.pressed) or (e is InputEventMouseButton and e.pressed):
 			dg_acik = not dg_acik
 			dg_goster())
-	dg_chip.offset_top = 88
+	dg_chip.offset_top = 102
 	dg_chip.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	dg_chip.add_theme_font_size_override("font_size", 11)
 	hud.kok.add_child(dg_chip)
@@ -4451,7 +4451,7 @@ func ana_hedef() -> Vector2:
 		return Vector2(fg.p[0], fg.p[1]) if fg.has("p") else Vector2.INF
 	if bolge != "sessiz_vadi":
 		var yg := ana_gorev()
-		if yg.has("p") and bolge in ["hapishane", "kurtbeli", "burgaz", "tesis", "korkuteli", "fabrika", "panematikos"]:
+		if yg.has("p"):
 			return Vector2(yg.p[0], yg.p[1])
 		return arac_yon.hedef() if arac_yon != null and arac_yon.var_mi and str(yg.get("t", "")).ends_with("bölgesine git") else Vector2.INF
 	if int(_bayrak.get("murF", 0)) == 0:

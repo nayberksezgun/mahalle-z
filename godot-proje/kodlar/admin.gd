@@ -425,6 +425,8 @@ const TESTLER := [
 		["g376", "Finalden sonra “Dünyada kal”: Rasim iskeleye geliyor, halata tutununca Yeşilköy"],
 		["g377", "Yeşilköy: Nurcan’la konuş, dinamoyu çalıştır, üç dalga; sabah bir ödül seç. Her gece zorlaşıyor, 5. gecede kıran"],
 		["g378", "Sessiz Vadi: Bakkal’da veresiye defteri, Kapıcı Dairesi’nde muhtarın anonsu; çantadan Oku"],
+		["g379", "Yeni harita: mini haritada görev yeri dışarıdaysa kenarda sarı ok, peşindeki zombi kırmızı nokta. Büyük haritaya dokun: yeşil bayrak dikilir, mini haritada yön ve mesafe çıkar; bayrağa dokununca kalkar."],
+		["g380", "Büyük haritayı yakınlaştır: dükkân ve kurum adları yazar. Yan bölgelerde (Belediye, Çamlıbel...) görev yeri haritada ve sağ üstte metreyle görünür."],
 		["g180", "Köprü bitince yanında artık boşuna BAK çıkmıyor; yatakta UYU, sandıkta AÇ, tezgâhta ÜRET yazıyor"],
 		["g181", "Tezgâhta silah, alet, zırh ve çanta yaparken karakter masaya geçip çekiçle dövüyor, bitince müziksiz, sessizce alıyor"],
 		["g182", "Üretim sırasında yürüyünce ya da hasar alınca iş yarım kalıyor, malzeme eksilmiyor"],
