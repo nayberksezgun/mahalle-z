@@ -313,6 +313,8 @@ func konus(n: Dictionary) -> void:
 		return
 	if o.coban_yon != null and o.coban_yon.konus(n):
 		return
+	if o.yan_yon != null and o.yan_yon.konus(n):
+		return
 	if o.degir_yon != null and o.degir_yon.konus(n):
 		return
 	if o.sanat_yon != null and o.sanat_yon.konus(n):

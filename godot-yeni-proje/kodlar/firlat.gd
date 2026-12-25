@@ -1,18 +1,21 @@
 extends Node3D
 ## Fırlatılan eşyalar: un bombası (unlu çuval ateşi görünce patlar) ve dikkat dağıtıcı (taş dolu teneke, zombiler sese gider).
+## El sireni (Belediye ödülü) atılmaz, harcanmaz: ayağının dibine kurulur, 12 sn öter, 45 sn sonra yeniden kurulur.
 ## Çantadan "Fırlat" ya da hızlı slottan. En yakın öndeki zombiye, yoksa baktığın yöne atılır.
 const EFEKT := preload("res://kodlar/efekt.gd")
 const ESYA := preload("res://kodlar/esya.gd")
-const ATILAN := {"unBomba": "UN BOMBASI", "sesBomba": "DİKKAT DAĞITICI"}
+const ATILAN := {"unBomba": "UN BOMBASI", "sesBomba": "DİKKAT DAĞITICI", "elSireni": "EL SİRENİ"}
 const MENZIL := 8.5
 const YARICAP := 3.6
 static var _bekle := 0
+static var _siren := 0
 var o: Node3D
 var id := ""
 var bas: Vector3
 var son: Vector3
 var t := 0.0
 var _yandi := false
+var _say := -1.0
 
 
 static func at(oyun: Node3D, ne: String) -> bool:
@@ -21,7 +24,20 @@ static func at(oyun: Node3D, ne: String) -> bool:
 	if oyun.ic or oyun.olu:
 		oyun.ipucu("Burada fırlatılmaz.")
 		return false
+	if ne == "elSireni" and Time.get_ticks_msec() < _siren:
+		oyun.ipucu("El sireni soğuyor: %d sn." % ceili((_siren - Time.get_ticks_msec()) / 1000.0))
+		return false
 	_bekle = Time.get_ticks_msec() + 700
+	if ne == "elSireni":
+		_siren = Time.get_ticks_msec() + 45000
+		var s: Node3D = (load("res://kodlar/firlat.gd") as GDScript).new()
+		s.o = oyun
+		s.id = ne
+		s.bas = Vector3(oyun.px + oyun.fx * 0.7, 0.35, oyun.pz + oyun.fz * 0.7)
+		s.son = s.bas
+		oyun.add_child(s)
+		oyun.ipucu("Siren kuruldu. Uzaklaş, sürü ona gelsin.")
+		return true
 	oyun.envanter[ne] = int(oyun.envanter[ne]) - 1
 	if int(oyun.envanter[ne]) <= 0:
 		oyun.envanter.erase(ne)
@@ -62,6 +78,9 @@ func _ready() -> void:
 
 func _process(dt: float) -> void:
 	t += dt
+	if id == "elSireni":
+		_siren_kare()
+		return
 	if t < 0.55:
 		var u := t / 0.55
 		position = bas.lerp(son, u) + Vector3(0, sin(u * PI) * 1.9, 0)
@@ -78,6 +97,23 @@ func _process(dt: float) -> void:
 		EFEKT.patla(o, son.x, son.z, Color(0.93, 0.90, 0.80, 0.75), 26, 0.5, 3.4, 0.24, 0.8, -0.6)
 	elif t > 0.95:
 		_patla()
+		queue_free()
+
+
+func _siren_kare() -> void:
+	position.y = 0.35 + absf(sin(t * 14.0)) * 0.05
+	if int(t / 1.3) != int(_say):
+		_say = t / 1.3
+		Ses.cal("alarmZ", clampf(1.0 - Vector2(o.px - son.x, o.pz - son.z).length() / 45.0, 0.15, 0.8), 1.25)
+		for q in o.zombi_yon.liste:
+			var d := Vector2(q.x - son.x, q.z - son.z).length()
+			if q.has("insan") or d > 24.0 or Vector2(q.x - o.px, q.z - o.pz).length() < 1.8:
+				continue
+			q.ch = false
+			q.snd = {"x": son.x + randf_range(-1.0, 1.0), "z": son.z + randf_range(-1.0, 1.0), "t": 4.0}
+			if d < 2.6:
+				q["dur"] = 1.0
+	if t > 12.0:
 		queue_free()
 
 

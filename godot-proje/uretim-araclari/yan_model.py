@@ -308,7 +308,7 @@ def modeller():
     M = {'yaHizar': hizar(), 'yaCokuk': cokukyol(), 'yaAsma': asma(), 'yaIn': inmagara(), 'yaBelediye': konakbel(), 'yaAnit': anit(), 'yaKorkuluk': korkuluk(), 'yaSaman': saman(), 'yaAgil': agil(), 'yaVerici': vericibina(), 'yaSuDeg': sudegirmen(), 'yaCark0': cark(False), 'yaCark1': cark(), 'yaKapak': kapak(), 'yaKapakK': kapakk(), 'yaKanat': kanat(), 'yaKol': kol(), 'yaUn': uncuval(), 'yaSedir': sedir(), 'yaTasKopru': taskopru(), 'yaRuzgar': ruzgar(), 'yaRuzgarA': ruzgar(False), 'yaRuzgarB': ruzgar(True, False), 'yaKiler0': kiler(), 'yaKiler1': kiler(True), 'yaKemer': kemer(), 'yaSarnic': sarnic(), 'yaLahit': lahit()}
     for ad, f in (('yaMaden', maden), ('yaMantar', mantarlar), ('yaAnten', anten)): M[ad], M[ad + 'L'] = f()
     for ad, f, n in (('yaKutukEv', kutukev, 3), ('yaBostan', bostan, 3), ('yaDevAgac', devagac, 2), ('yaYayla', yaylaevi, 2), ('yaKerpic', kerpic, 3), ('yaPeri', peri, 3), ('yaSutun', sutun, 3)): M.update({'%s%d' % (ad, s): f(s) for s in range(n)})
-    return M
+    import yan_esya_model; M.update(yan_esya_model.modeller()); return M
 
 
 if __name__ == '__main__': yaz_glb(modeller(), sys.argv[1])

@@ -730,7 +730,7 @@ func kare(dt: float, tt: float) -> void:
 				dogur(true)
 		kamp_kur()
 	var nt: float = o._gece()
-	var hedef := 2 + mini(4, zorluk()) + (1 if o.gun > 4 else 0) + (1 if nt > 0.5 else 0)
+	var hedef := 2 + mini(4, zorluk()) + (1 if o.gun > 4 else 0) + (1 if nt > 0.5 else 0) + (3 if o.bolge == "belediye" else 0)   # Belediye: büyük şehir, kalabalık
 	son_dogma -= dt
 	var zsay := liste.filter(func(u): return not u.has("insan")).size()
 	if zsay < hedef and son_dogma <= 0.0 and not Oturum.kapali(o.bolge) and not o.bolge in ["ogretici", "inis", "kurtbeli", "tesis"]:
@@ -851,6 +851,20 @@ func kare(dt: float, tt: float) -> void:
 			else:
 				q.fx = lerpf(q.fx, 0.0, 0.2)
 				q.fz = lerpf(q.fz, -1.0, 0.2)
+		elif q.snd != null and q.snd.has("yol"):   # belli bir yolu izler (Belediye sürüsü)
+			var yl: PackedVector2Array = q.snd.yol
+			var yi: int = q.snd.i
+			while yi < yl.size() and Vector2(q.x, q.z).distance_to(yl[yi]) < 1.6:
+				yi += 1
+			q.snd.i = yi
+			if yi >= yl.size():
+				q.snd = null
+				q["dur"] = randf_range(6.0, 14.0)
+			else:
+				var yv := (yl[yi] - Vector2(q.x, q.z)).normalized()
+				vx = yv.x
+				vz = yv.y
+				sp = float(q.snd.hiz)
 		elif q.snd != null and q.snd.t > 0.0:
 			q.snd.t -= dt
 			var sx: float = q.snd.x - q.x

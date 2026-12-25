@@ -6,6 +6,7 @@ const WSP := {
 	"tavsan": {"n": "Tavşan", "hp": 2.0, "fl": 5.5, "run": 4.6, "xp": 6},
 	"geyik": {"n": "Geyik", "hp": 7.0, "fl": 9.0, "run": 5.4, "xp": 16},
 	"domuz": {"n": "Yaban Domuzu", "hp": 9.0, "fl": 0.0, "run": 4.8, "xp": 24, "dmg": 14.0, "ag": 4.2},
+	"kurt": {"n": "Aç köpek", "hp": 7.0, "fl": 0.0, "run": 4.7, "xp": 12, "dmg": 9.0},   # Kurt Deresi: ateşten korkar, ölmez kaçar
 }
 const HEDEF := {
 	"sessiz_vadi": {"tavsan": 3, "geyik": 1, "domuz": 0},
@@ -41,7 +42,7 @@ func kur(oyun: Node3D) -> void:
 
 
 func _node(sp: String) -> Dictionary:
-	var H: Dictionary = Modeller.hayvan(sp)
+	var H: Dictionary = Modeller.hayvan(sp) if sp != "kurt" else Modeller.hayvan("kopek%d" % [0, 1, 3][randi() % 3], Color(0.62, 0.58, 0.56))
 	return {"kok": H.kok, "govde": H.g, "bas": H.b, "bas_y": H.by, "bacaklar": H.bac}
 
 
@@ -91,7 +92,7 @@ func _git(a: Dictionary, tx: float, tz: float, sp: float, dt: float) -> void:
 
 
 func kare(dt: float) -> void:
-	for a in liste:
+	for a in liste.duplicate():
 		var S: Dictionary = WSP[a.sp]
 		a.tm -= dt
 		a.cd -= dt
@@ -105,7 +106,10 @@ func kare(dt: float) -> void:
 		var hareket: bool = o.mv > (0.6 if o.egiliyor else 0.2)
 		a.mv = 0.0
 		var devam := true
-		if a.sp == "domuz":
+		if a.sp == "kurt":
+			devam = false
+			_kurt(a, S, d, dx, dz, dt)
+		elif a.sp == "domuz":
 			if a.st != "charge" and (a.ag or d < float(S.ag) * (0.5 if o.egiliyor else (1.0 if hareket else 0.6))):
 				a.st = "charge"
 				a.tm = 8.0
@@ -154,6 +158,11 @@ func kare(dt: float) -> void:
 				if a.tm <= 0.0 or Vector2(a.tx - a.x, a.tz - a.z).length() < 0.15:
 					a.st = "idle"
 					a.tm = 1.0 + randf() * 3.0
+		if a.has("git"):
+			a.nd.kok.queue_free()
+			a.golge.queue_free()
+			liste.erase(a)
+			continue
 		# çizim
 		var nd: Dictionary = a.nd
 		var kok: Node3D = nd.kok
@@ -171,6 +180,44 @@ func kare(dt: float) -> void:
 		var tint := Color(1, 0.5, 0.5) if a.hit > 0.0 else Color(1, 1, 1)
 		kok.scale = Vector3.ONE * (1.06 if a.hit > 0.0 else 1.0)
 		var _t := tint
+
+
+## Aç köpekler: ışığın kıyısında döner, karanlıkta kalana saldırır. Canı azalan kaçar gider.
+func _kurt(a: Dictionary, S: Dictionary, d: float, dx: float, dz: float, dt: float) -> void:
+	if a.has("kac"):
+		a.kac -= dt
+		_git(a, a.x - dx / d * 6.0, a.z - dz / d * 6.0, 5.4, dt)
+		if a.kac <= 0.0 or d > 30.0:
+			a["git"] = 1
+		return
+	if a.hit > 0.0 and a.hp <= 2.5:
+		a["kac"] = 5.0
+		o.xp_ekle(int(S.xp))
+		Ses.cal("bark", 0.6, 1.5)
+		return
+	a["hav"] = float(a.get("hav", randf_range(1.0, 5.0))) - dt
+	if a.hav <= 0.0:
+		a.hav = randf_range(3.0, 8.0)
+		if d < 22.0:
+			Ses.cal("bark", clampf(0.7 - d / 40.0, 0.1, 0.6), 0.8)
+	if o.ic or o.olu or (o.yan_yon != null and o.yan_yon.has_method("korunakli") and o.yan_yon.korunakli()):
+		if d < 6.0:
+			_git(a, a.x - dx / d * 5.0, a.z - dz / d * 5.0, 3.8, dt)
+		elif d > 9.5:
+			_git(a, o.px, o.pz, 3.2, dt)
+		else:
+			var y: float = a.get_or_add("yon", 1.0 if randf() < 0.5 else -1.0)
+			_git(a, a.x - dz / d * y * 4.0, a.z + dx / d * y * 4.0, 1.7, dt)
+		return
+	if d > 1.05:
+		_git(a, o.px, o.pz, S.run, dt)
+	else:
+		a.fx = dx / d
+		a.fz = dz / d
+	if d < 1.2 and a.cd <= 0.0:
+		a.cd = 1.3
+		Ses.cal("bark", 0.8)
+		o.hasar_al(S.dmg)
 
 
 ## Yakın dövüş (zombi vur ile aynı kural). true: bir hayvana vuruldu.
@@ -193,7 +240,7 @@ func vur(T: Dictionary, dmg: float, rch: float) -> bool:
 		if o.bos_mu(a.x + dx * k, a.z + dz * k, 0.3) and not _su(a.x + dx * k, a.z + dz * k):
 			a.x += dx * k
 			a.z += dz * k
-		if a.hp <= 0.0:
+		if a.hp <= 0.0 and a.sp != "kurt":
 			_oldur(a)
 	return any
 

@@ -7,7 +7,7 @@ const UI := preload("res://kodlar/ui.gd")
 const ESYA := preload("res://kodlar/esya.gd")
 const HARITA := preload("res://kodlar/harita.gd")
 const YOL := preload("res://kodlar/yol.gd")
-const YAN_ACIK := {"degirmendere": "Yol üstü (isteğe bağlı): derenin aşağısında bir değirmenin bacası tütüyor.", "sarikaya": "Yol üstü (isteğe bağlı): bozkırda terk edilmiş bir köy. Ağıldan çıngırak sesi geliyor."}
+const YAN_ACIK := {"degirmendere": "Yol üstü (isteğe bağlı): derenin aşağısında bir değirmenin bacası tütüyor.", "sarikaya": "Yol üstü (isteğe bağlı): bozkırda terk edilmiş bir köy. Ağıldan çıngırak sesi geliyor.", "belediye": "Yol üstü (isteğe bağlı): koca bir şehir, bol yağma, bol zombi. İtfaiye istasyonunda ışık var."}
 const GEREK := {"demir": 6, "disli": 1, "bakir": 1, "kumas": 2}
 const DEPO := 5
 const VADI := Vector2(10.6, 73.6)   # Ana Cadde’nin batı ucu
@@ -276,9 +276,19 @@ func siradaki() -> String:
 		return "panematikos"
 	if int(g.get("fabrika:u0.2", 0)) < 2 or int(g.get("fabrika:u1.2", 0)) < 2:
 		return "fabrika"
+	if not _hapis_basladi():
+		if int(o._bayrak.get("krd", 0)) < 5:
+			return "kurt_deresi"
+		if int(o._bayrak.get("sis", 0)) < 5:
+			return "sisli_koru"
 	if int(g.get("hapishane:kemal.7", 0)) < 2 or not o._bayrak.has("su_bitti"):
 		return "hapishane"
 	return ""
+
+
+## Kurt Deresi ve Sisli Koru eklenmeden önce Hapishane’ye varmış kayıtlar geri döndürülmez
+func _hapis_basladi() -> bool:
+	return o.bolge.begins_with("hapis") or o._bayrak.has("su_bitti") or o.gorev.keys().any(func(k): return str(k).begins_with("hapishane:"))
 
 
 ## Boşsa gidilebilir, doluysa neden gidilemediği
@@ -290,9 +300,17 @@ func engel(bolge: String) -> String:
 		"korkuteli":
 			return "" if o._bayrak.has("rec1") else "Önce kasabadaki telsiz odasında Atlas’ın kaydını bul."
 		"hapishane":
-			return "" if int(g.get("fabrika:u0.2", 0)) >= 2 and int(g.get("fabrika:u1.2", 0)) >= 2 else "Hapishane yolunu Kara Bayrak tutuyor. Önce Fabrika’daki işini bitir."
+			if int(g.get("fabrika:u0.2", 0)) < 2 or int(g.get("fabrika:u1.2", 0)) < 2:
+				return "Hapishane yolunu Kara Bayrak tutuyor. Önce Fabrika’daki işini bitir."
+			return "" if int(o._bayrak.get("sis", 0)) >= 5 or _hapis_basladi() else "Hapishanenin yerini bilen biri lazım. Önce Atlas’ın izini sür: Kurt Deresi, Sisli Koru."
+		"kurt_deresi":
+			return "" if int(g.get("fabrika:u0.2", 0)) >= 2 and int(g.get("fabrika:u1.2", 0)) >= 2 else "Yolu Kara Bayrak tutuyor. Önce Fabrika’daki işini bitir."
+		"sisli_koru":
+			return "" if int(o._bayrak.get("krd", 0)) >= 5 else "Sisin içinde yol bulunmaz. Önce Kurt Deresi’ndeki izi takip et."
 		"panematikos":
 			return "" if int(g.get("korkuteli:u2.4", 0)) >= 2 else "Önce Korkuteli’de trafoyu çalıştır, kaydı dinle."
+		"belediye":
+			return "" if int(g.get("panematikos:u1.5", 0)) >= 2 else "Şehrin yolu Panematikos’tan geçiyor. Önce oradaki işini bitir."
 		"sarikaya":
 			return "" if int(g.get("korkuteli:u2.4", 0)) >= 2 else "Yolu Korkuteli’den geçiyor. Önce oradaki işini bitir."
 		"degirmendere":

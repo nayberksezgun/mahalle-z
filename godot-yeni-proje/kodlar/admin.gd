@@ -392,6 +392,11 @@ const TESTLER := [
 		["g343", "Sarıkaya bölümü: Çoban Durmuş, toz fırtınası, beş koyunu ağıla getirme, yel çarkının gösterdiği kiler, mektup"],
 		["g344", "Keçe çarık: çantada durdukça gürültü çemberi küçülür, Panematikos’ta uyuyanlar daha geç uyanır"],
 		["g345", "Durmuş Korkuteli’ye indiyse Taş Han’ın önünde üç koyunla; kaldıysa Sarıkaya’da sedir ve günlük peynir"],
+		["g346", "Belediye bölümü: İtfaiyeci Yıldız, üç kollu siren, sürüyü sesle çekip hastaneye girme, seçim, üs"],
+		["g347", "El sireni: çantadan Kur ya da hızlı slot; 12 sn öter, zombiler ona gider, 45 sn sonra yeniden kurulur"],
+		["g348", "Kurt Deresi bölümü (zorunlu): Ayşe Nine, çırayla ateşten ateşe, aç köpekler, röle kulesi, Ramo’nun telsizi, yayını koruma, boş bardak"],
+		["g349", "Sisli Koru bölümü (zorunlu): Muhtar Fikret, çanla dört kayıp, ağaç ev, yoklama, tenekeli iplerin yönünden gelen saldırı"],
+		["g350", "Hapishane yolu artık Kurt Deresi ve Sisli Koru’dan sonra açılıyor; Hapishane’ye varmış eski kayıtlar etkilenmiyor"],
 		["g180", "Köprü bitince yanında artık boşuna BAK çıkmıyor; yatakta UYU, sandıkta AÇ, tezgâhta ÜRET yazıyor"],
 		["g181", "Tezgâhta silah, alet, zırh ve çanta yaparken karakter masaya geçip çekiçle dövüyor, bitince müziksiz, sessizce alıyor"],
 		["g182", "Üretim sırasında yürüyünce ya da hasar alınca iş yarım kalıyor, malzeme eksilmiyor"],
@@ -781,6 +786,17 @@ func _test_ciz() -> void:
 					o.gorev["fabrika:u1.1"] = 2
 					o.aletler.append({"id": "ocakBalyoz", "dur": 180.0})
 				o._bolgeye_git("fabrika", kb7[2], kb7[3], 0.0, -1.0, false))
+		for yb in [["Belediye: baştan", "belediye", "bel", 0, 122.0, 79.0, {}], ["Belediye: sirenler hazır", "belediye", "bel", 2, 100.0, 116.0, {"belK": [0, 1, 2]}], ["Belediye: seçim", "belediye", "bel", 3, 124.0, 79.0, {"belK": [0, 1, 2]}],
+			["Kurt Deresi: baştan", "kurt_deresi", "krd", 0, 54.0, 128.0, {}], ["Kurt Deresi: ateşler", "kurt_deresi", "krd", 1, 64.0, 126.0, {"krdA": 1}], ["Kurt Deresi: kule", "kurt_deresi", "krd", 2, 152.0, 134.0, {"krdA": 5}], ["Kurt Deresi: yayın", "kurt_deresi", "krd", 3, 155.0, 122.0, {"krdA": 5, "krdAku": 1, "krdRamo": 2}],
+			["Sisli Koru: baştan", "sisli_koru", "sis", 0, 38.0, 126.0, {}], ["Sisli Koru: kayıplar", "sisli_koru", "sis", 1, 48.0, 127.0, {}], ["Sisli Koru: beşinci ses", "sisli_koru", "sis", 2, 104.0, 122.0, {"sisB": [0, 1, 2, 3]}], ["Sisli Koru: yoklama", "sisli_koru", "sis", 3, 50.0, 127.0, {"sisB": [0, 1, 2, 3]}],
+			]:
+			_dugme(g, yb[0], func() -> void:
+				for kb in o._bayrak.keys():
+					if str(kb).begins_with(yb[2]):
+						o._bayrak.erase(kb)
+				o._bayrak[yb[2]] = yb[3]
+				o._bayrak.merge(yb[6], true)
+				o._bolgeye_git(yb[1], yb[4], yb[5], 0.0, -1.0, false))
 		for kb11 in [["Sarıkaya: baştan", 0, 42.0, 68.0, {}], ["Sarıkaya: koyunlar", 1, 40.0, 67.0, {}], ["Sarıkaya: kiler", 2, 63.0, 62.0, {"sarK": [0, 1, 2, 3, 4], "sarT": 1}], ["Sarıkaya: mektup", 3, 41.0, 67.0, {"sarK": [0, 1, 2, 3, 4], "sarT": 1}]]:
 			_dugme(g, kb11[0], func() -> void:
 				for kb in o._bayrak.keys():

@@ -117,7 +117,9 @@ var burun_yon: Node3D        # Hapishane burnu: ışıldaklar, köpekler, telsiz
 var sanat_yon: Node3D        # Panematikos: uyuyanlar, gramofon, kaçış gecesi
 var celik_yon: Node3D        # Fabrika: makineler, hain, gece savunması
 var coban_yon: Node3D        # Sarıkaya: toz fırtınası, koyunlar, kiler (sürü indiyse Korkuteli’de de)
-var toz := 0.0               # toz fırtınası 0..1
+var toz := 0.0               # toz fırtınası 0..1 (Sisli Koru’da sis)
+var toz_renk := Vector3(0.66, 0.50, 0.30)
+var yan_yon: Node3D          # Belediye, Kurt Deresi, Sisli Koru, Çamlıbel ve gizli yerler (yan_bolum.gd)
 var degir_yon: Node3D        # Değirmendere: su çarkı, Halime
 var kasaba_yon: Node3D       # Korkuteli: ışık panoları ve sürü
 var kilit := false           # ara sahne: oyuncu yürüyemez
@@ -323,6 +325,11 @@ func _ready() -> void:
 		coban_yon = preload("res://kodlar/coban.gd").new()
 		add_child(coban_yon)
 		coban_yon.kur(self)
+	var ybl := str(preload("res://kodlar/yan_bolum.gd").BOLUM.get(bolge, ""))
+	if ybl != "" and ResourceLoader.exists(ybl):
+		yan_yon = load(ybl).new()
+		add_child(yan_yon)
+		yan_yon.kur(self)
 	if bolge == "degirmendere":
 		degir_yon = preload("res://kodlar/degirmen.gd").new()
 		add_child(degir_yon)
@@ -2388,11 +2395,15 @@ func ana_gorev() -> Dictionary:
 		"fabrika":
 			if celik_yon != null and celik_yon.b() < 12:
 				return celik_yon.gorev()
-			return _yol_gorevi({"t": "Fabrika tamam", "h": "Kurt Deresi’nin yolu çökmüş. Deniz, Atlas’ın hapishaneden de geçtiğini söylüyor."})
+			return _yol_gorevi({"t": "Fabrika tamam", "h": "Atlas’ın son yayını Kurt Deresi’ndeki kuleden gelmiş."})
 		"panematikos":
 			if sanat_yon != null and not kk.call("u1.5"):
 				return sanat_yon.gorev()
 			return _yol_gorevi({"t": "Panematikos tamam", "h": "Hastalar Burgaz’a götürülmüş: B-7. Kara Bayrak da bu kodu arıyor, izleri Fabrika’ya çıkıyor."})
+		"belediye", "kurt_deresi", "sisli_koru", "camlibel", "karanlik_koru", "yaban_tepe", "sarnic":
+			if yan_yon == null:
+				return {}
+			return yan_yon.gorev() if yan_yon.b() < yan_yon.SON else _yol_gorevi(yan_yon.tamam())
 		"degirmendere":
 			if degir_yon != null and degir_yon.b() < 6:
 				return degir_yon.gorev()
@@ -4185,9 +4196,9 @@ func _isik() -> void:
 		if disari:
 			sis = maxf(sis, float(hv.y) * (1.0 - nt * 0.35)) + 0.25 * minf(sis, float(hv.y))
 	if toz > 0.0 and not ici:   # toz fırtınası: ortalık sarı, uzak görünmez
-		fog = fog.lerp(Vector3(0.66, 0.50, 0.30) * (1.0 - nt * 0.72), toz)
-		sun = sun.lerp(sun * Vector3(0.70, 0.56, 0.40), toz)
-		amb = amb.lerp(amb * Vector3(1.05, 0.90, 0.68), toz)
+		fog = fog.lerp(toz_renk * (1.0 - nt * 0.72), toz)
+		sun = sun.lerp(sun * (Vector3(0.70, 0.56, 0.40) if toz_renk.x > toz_renk.z else Vector3(0.55, 0.58, 0.60)), toz)
+		amb = amb.lerp(amb * (Vector3(1.05, 0.90, 0.68) if toz_renk.x > toz_renk.z else Vector3(0.96, 1.02, 1.04)), toz)
 	var sim: float = hava_yon.simsek if hava_yon != null else 0.0
 	if sim > 0.0 and not ici:
 		amb += Vector3(0.75, 0.82, 1.0) * sim

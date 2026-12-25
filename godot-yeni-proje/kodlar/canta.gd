@@ -16,7 +16,7 @@ const YEMEK := {
 	"curuk": [5, 0, 0, 20, "Çürümüştü! Midem bulandı."], "curukBalik": [5, 0, 0, 20, "Çürümüştü! Midem bulandı."],
 	"etCig": [14, 0, 0, 16, "Çiğ et… midem bulandı. Pişirmek daha iyi."], "etPis": [50, 0, 0, 0, ""], "etKuru": [32, 0, 0, 0, ""],
 	"pBalik": [45, 0, 0, 0, ""], "pHamsi": [25, 0, 0, 0, ""], "pIstavrit": [35, 0, 0, 0, ""], "pCipura": [50, 0, 0, 0, ""], "pPalamut": [60, 0, 0, 0, ""], "pLufer": [75, 0, 0, 0, ""],
-	"ekmek": [38, 0, 0, 0, ""], "peynir": [30, 0, 0, 0, ""],
+	"ekmek": [38, 0, 0, 0, ""], "peynir": [30, 0, 0, 0, ""], "ihlamur": [0, 30, 40, 0, "Boğazım açıldı. Ellerim ısındı."],
 	"bandaj": [0, 0, 35, 0, ""], "ilkYardim": [0, 0, 60, 0, ""],
 }
 
@@ -917,7 +917,7 @@ func _detay() -> void:
 				_msg(ne))
 		h.add_child(tu)
 	if FIRLAT.ATILAN.has(sec):
-		var fr := UI.dugme("Fırlat", true, 38, 13)
+		var fr := UI.dugme("Kur" if sec == "elSireni" else "Fırlat", true, 38, 13)
 		fr.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		fr.pressed.connect(func() -> void:
 			var ne := sec
