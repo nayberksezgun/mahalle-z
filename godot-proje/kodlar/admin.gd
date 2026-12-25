@@ -385,6 +385,10 @@ const TESTLER := [
 		["g336", "Yan bölgeler yeni: Karanlık Koru (dev ağaçlar, maden, parlayan mantarlar), Çamlıbel (yayla evleri, ağıl, gölet)"],
 		["g337", "Yan bölgeler yeni: Yaban Tepe (verici kulesi), Değirmendere (su değirmeni, iki taş köprü)"],
 		["g338", "Yan bölgeler yeni: Sarıkaya (kerpiç evler, peri bacaları), Sarnıç (sütunlu yol, su kemeri, sarnıç)"],
+		["g339", "Değirmendere bölümü: kamyonetle gidiş, Halime, su kapağı (İsmail), derede üç kanat, öğütme gecesi, söyle/sakla seçimi"],
+		["g340", "Değirmen üs oldu: sedirde uyu, her gün 2 ekmek + 1 un bombası, çark dönüyor"],
+		["g341", "Un bombası ve dikkat dağıtıcı: çantadan Fırlat ya da hızlı slot; un patlar, teneke zombileri çeker"],
+		["g342", "Finalde Halime: söylediysen iskelede çuval veriyor, sakladıysan iki bomba yolluyor"],
 		["g180", "Köprü bitince yanında artık boşuna BAK çıkmıyor; yatakta UYU, sandıkta AÇ, tezgâhta ÜRET yazıyor"],
 		["g181", "Tezgâhta silah, alet, zırh ve çanta yaparken karakter masaya geçip çekiçle dövüyor, bitince müziksiz, sessizce alıyor"],
 		["g182", "Üretim sırasında yürüyünce ya da hasar alınca iş yarım kalıyor, malzeme eksilmiyor"],
@@ -774,6 +778,18 @@ func _test_ciz() -> void:
 					o.gorev["fabrika:u1.1"] = 2
 					o.aletler.append({"id": "ocakBalyoz", "dur": 180.0})
 				o._bolgeye_git("fabrika", kb7[2], kb7[3], 0.0, -1.0, false))
+		for kb10 in [["Değirmendere: baştan", 0, 66.0, 57.0, {}], ["Değirmendere: kanatlar", 2, 74.0, 60.0, {}], ["Değirmendere: öğütme", 3, 60.0, 34.0, {"degK": [0, 1, 2]}], ["Değirmendere: Halime’ye haber", 5, 60.0, 35.0, {"degK": [0, 1, 2], "degUn": 3}]]:
+			_dugme(g, kb10[0], func() -> void:
+				for kb in o._bayrak.keys():
+					if str(kb).begins_with("deg"):
+						o._bayrak.erase(kb)
+				o._bayrak["rec1"] = 1
+				o._bayrak["deg"] = kb10[1]
+				o._bayrak.merge(kb10[4], true)
+				o._bolgeye_git("degirmendere", kb10[2], kb10[3], 0.0, -1.0, false))
+		_dugme(g, "Un bombası ×5, dikkat dağıtıcı ×5", func() -> void:
+			o.ver("unBomba", 5)
+			o.ver("sesBomba", 5))
 		for kb6 in [["Korkuteli: baştan", 0, 95.5, 161.0], ["Korkuteli: cami", 3, 82.5, 100.5], ["Korkuteli: eczane", 5, 96.0, 60.0], ["Korkuteli: Hasan Usta", 8, 91.6, 30.0], ["Korkuteli: son gece", 10, 93.0, 17.5], ["Korkuteli: hal", 11, 62.0, 151.0]]:
 			_dugme(g, kb6[0], func() -> void:
 				o._bayrak["kas"] = kb6[1]

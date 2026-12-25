@@ -90,6 +90,7 @@ func kur(oyun: Node3D) -> void:
 		_ix("anahtar", 154.2, 85.0, 1.7, func() -> String: return "GİŞEYE BAK" if b() == 2 and not bv("anahtar") else "", func() -> void: _al("anahtar", "Dümen anahtarı biletlerin altındaymış."))
 		_ix("makine", 177.4, 86.0, 2.2, func() -> String: return ("MAKİNEYİ ÇALIŞTIR" if _parca_n() == 3 else "VAPUR") if b() == 2 else "", _makine)
 		_ix("doktor", 169.8, 86.6, 2.2, func() -> String: return "DR. NEVİN: YARAYI SAR" if b() == 9 and geldi("nevin") and o._bayrak.has("pnNevin") and _dok_bek <= Time.get_ticks_msec() and o.can < o.can_max() * 0.8 else "", _doktor)
+		_ix("halime", 157.6, 91.2, 2.2, func() -> String: return "HALİME: UN ÇUVALI AL" if b() == 9 and _hal != null and _hal_n < _no else "", _un_al)
 		_ix("fisek", 160.9, 86.8, 2.4, func() -> String: return "İŞARET FİŞEĞİNİ ATEŞLE" if b() == 9 and int(o.envanter.get("fisek", 0)) > 0 else "", _fisek)
 	else:
 		_ix("tekne", KIYI.x + 0.6, KIYI.y, 2.4, func() -> String: return "TEKNEYLE ADAYA DÖN" if b() >= 3 and b() <= 6 else "", func() -> void: o._bolgeye_git("burgaz", 162.0, 86.0, 1.0, 0.0, false))
@@ -496,6 +497,40 @@ func _dalga_basla() -> void:
 	_bek = 2.0
 	_isi = 0.0
 	_ilerle(9, "Vapuru koru", "Kazan ısınana kadar üç dalga.", 0)
+	_halime()
+
+
+## Değirmendere bittiyse: kocasını söylediysen Halime çuvallarıyla gelir, sakladıysan yalnız çuvalları yollar
+var _hal: Node3D = null
+var _hal_n := 0
+
+
+func _halime() -> void:
+	if int(o._bayrak.get("deg", 0)) < 6 or _hal != null:
+		return
+	if int(o._bayrak.get("degSoz", 1)) == 1:
+		_hal = _kisi("ciftci_k")
+		_hal.position = Vector3(157.6, 0, 90.4)
+		_hal.yaw = 0.0
+		_hal.poz()
+		_hal_n = 0
+		o.ipucu("HALİME: “Haber ettin, geldim. Çuvallar burada, her dalgada gel al.”")
+	else:
+		_un_ver(2)
+		o.ipucu("Halime iki un bombası yollamış. Not: “İsmail dönerse diye yerimdeyim.”")
+
+
+func _un_ver(n: int) -> void:
+	var v: int = o.ver("unBomba", n)
+	if v < n:
+		o.yere_birak("unBomba", n - v)
+	Ses.cal("pick", 0.9)
+
+
+func _un_al() -> void:
+	_hal_n = _no
+	_un_ver(2)
+	o.ipucu("HALİME: “Fitili yanık, elinde tutma. Kalabalığa at!”")
 
 
 var _dok_bek := 0

@@ -16,9 +16,11 @@ const YEMEK := {
 	"curuk": [5, 0, 0, 20, "Çürümüştü! Midem bulandı."], "curukBalik": [5, 0, 0, 20, "Çürümüştü! Midem bulandı."],
 	"etCig": [14, 0, 0, 16, "Çiğ et… midem bulandı. Pişirmek daha iyi."], "etPis": [50, 0, 0, 0, ""], "etKuru": [32, 0, 0, 0, ""],
 	"pBalik": [45, 0, 0, 0, ""], "pHamsi": [25, 0, 0, 0, ""], "pIstavrit": [35, 0, 0, 0, ""], "pCipura": [50, 0, 0, 0, ""], "pPalamut": [60, 0, 0, 0, ""], "pLufer": [75, 0, 0, 0, ""],
+	"ekmek": [38, 0, 0, 0, ""],
 	"bandaj": [0, 0, 35, 0, ""], "ilkYardim": [0, 0, 60, 0, ""],
 }
 
+const FIRLAT := preload("res://kodlar/firlat.gd")
 var o: Node3D
 var panel: PanelContainer
 var icerik: VBoxContainer
@@ -914,6 +916,14 @@ func _detay() -> void:
 				ac()
 				_msg(ne))
 		h.add_child(tu)
+	if FIRLAT.ATILAN.has(sec):
+		var fr := UI.dugme("Fırlat", true, 38, 13)
+		fr.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		fr.pressed.connect(func() -> void:
+			var ne := sec
+			kapat()
+			FIRLAT.at(o, ne))
+		h.add_child(fr)
 	if sec == "mesale":
 		var my := UI.dugme("Yak", true, 38, 13)
 		my.size_flags_horizontal = Control.SIZE_EXPAND_FILL
@@ -946,7 +956,7 @@ func _detay() -> void:
 			dq = mini(have, dq + 1)
 			_ciz())
 		h.add_child(dp)
-	var b1 := UI.dugme("At ×%d" % dq if have > 1 else "At", false, 38, 13)
+	var b1 := UI.dugme(("Bırak" if FIRLAT.ATILAN.has(sec) else "At") + (" ×%d" % dq if have > 1 else ""), false, 38, 13)
 	b1.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	b1.pressed.connect(func() -> void:
 		_birak(dq)
@@ -1519,7 +1529,9 @@ func _slot_dokun(i: int) -> void:
 		_secici_ac(i)
 		return
 	if t.has("c"):
-		if o.envanter.get(t.c, 0) > 0:
+		if FIRLAT.ATILAN.has(t.c) and o.envanter.get(t.c, 0) > 0:
+			FIRLAT.at(o, str(t.c))
+		elif o.envanter.get(t.c, 0) > 0:
 			kullan(str(t.c))
 		else:
 			o.ipucu("%s kalmadı." % _ad(str(t.c)))
@@ -1673,6 +1685,9 @@ func _secici_ac(i: int) -> void:
 			secenek.append(t)
 	for c in ["bandaj", "su"]:
 		secenek.append({"c": c})
+	for c in FIRLAT.ATILAN:
+		if int(o.envanter.get(c, 0)) > 0:
+			secenek.append({"c": c})
 	for c in YEMEK:   # çantadaki doyurucu yemekler: yürürken yenebilir
 		if not c in ["bandaj", "su"] and int(o.envanter.get(c, 0)) > 0 and float(YEMEK[c][3]) <= 0.0 and not c in ["pirinc", "makarna", "yumurta"]:
 			secenek.append({"c": c})

@@ -311,6 +311,8 @@ func konus(n: Dictionary) -> void:
 		return
 	if o.celik_yon != null and o.celik_yon.konus(n):
 		return
+	if o.degir_yon != null and o.degir_yon.konus(n):
+		return
 	if o.sanat_yon != null and o.sanat_yon.konus(n):
 		return
 	if o.suru_yon != null:

@@ -116,6 +116,7 @@ var ada_yon: Node3D          # Burgaz görevleri
 var burun_yon: Node3D        # Hapishane burnu: ışıldaklar, köpekler, telsiz
 var sanat_yon: Node3D        # Panematikos: uyuyanlar, gramofon, kaçış gecesi
 var celik_yon: Node3D        # Fabrika: makineler, hain, gece savunması
+var degir_yon: Node3D        # Değirmendere: su çarkı, Halime
 var kasaba_yon: Node3D       # Korkuteli: ışık panoları ve sürü
 var kilit := false           # ara sahne: oyuncu yürüyemez
 var kam_hedef := Vector2.INF # ara sahne: kameranın baktığı yer
@@ -316,6 +317,10 @@ func _ready() -> void:
 		var yna: Node3D = preload("res://kodlar/ada.gd").new()
 		add_child(yna)
 		yna.kur(self)
+	if bolge == "degirmendere":
+		degir_yon = preload("res://kodlar/degirmen.gd").new()
+		add_child(degir_yon)
+		degir_yon.kur(self)
 	if bolge == "burgaz":
 		var ada: Node3D = preload("res://kodlar/ada.gd").new()
 		add_child(ada)
@@ -2382,6 +2387,10 @@ func ana_gorev() -> Dictionary:
 			if sanat_yon != null and not kk.call("u1.5"):
 				return sanat_yon.gorev()
 			return _yol_gorevi({"t": "Panematikos tamam", "h": "Hastalar Burgaz’a götürülmüş: B-7. Kara Bayrak da bu kodu arıyor, izleri Fabrika’ya çıkıyor."})
+		"degirmendere":
+			if degir_yon != null and degir_yon.b() < 6:
+				return degir_yon.gorev()
+			return _yol_gorevi({"t": "Değirmendere tamam", "h": "Değirmen artık üssün. Sedirde uyu, her gün ekmek al."})
 		"korkuteli":
 			if kasaba_yon != null and kasaba_yon.b() < 14:
 				return kasaba_yon.gorev()

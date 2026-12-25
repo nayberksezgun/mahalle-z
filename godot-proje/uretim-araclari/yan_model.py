@@ -175,10 +175,49 @@ def vericibina():
 def sudegirmen():
     """su değirmeni: taş bina, dev ahşap çark, tahta oluk"""
     v = Voxel(.1); W, D = 2.8, 5.0; v.box(-W, 0, -D, W, 2.6, 0, MOZ('#8f8a7c', 2)); v.box(-W, 2.6, -D, W, 4.4, 0, TAHTA('#7a5636', 3)); besik(v, W, D, 4.4, 2.2, CA['m'](4), 1, .6, TAHTA('#6a4a30', 5), 0); kapi(v, -.6, 1.2, 2.0, 0, '#5a3a24'); [cam(v, x, 3.0, 0, .7, .8, kep='#4a6a5a', cer='#e2dac6') for x in (-1.9, 1.2)]; cam(v, 1.4, 1.0, 0, .7, .7, kep=None, cer=AH); baca(v, -W + .7, -D + 1, 5.0, 7.0)
-    cx, cy, cz, R = W + .75, 2.2, -2.5, 2.1
-    for q in range(100): t = q / 100 * 6.283; [v.box(x, cy + math.sin(t) * r - .07, cz + math.cos(t) * r - .07, x + .12, cy + math.sin(t) * r + .07, cz + math.cos(t) * r + .07, '#5a4028') for x in (cx - .5, cx + .4) for r in (R, R - .4)]
-    for q in range(12): t = q / 12 * 6.283; [v.line((x, cy, cz), (x, cy + math.sin(t) * R, cz + math.cos(t) * R), '#6a4c34', 1) for x in (cx - .45, cx + .4)]; a, b = math.sin(t), math.cos(t); v.box(cx - .5, cy + a * (R - .2) - .18, cz + b * (R - .2) - .18, cx + .5, cy + a * (R - .2) + .18, cz + b * (R - .2) + .18, lambda i, j, k: hexc('#4c5a34' if hs(i, j, k) > .8 else '#7a5a3c'))
-    boru(v, (W - .1, cy, cz), (cx + .8, cy, cz), .2, '#3a2a1c'); v.box(cx + .6, 0, cz - .3, cx + .9, cy + .3, cz + .3, MOZ('#77736a', 6)); v.box(cx - .4, 4.5, -8.0, cx + .4, 4.6, cz - .3, TAHTA('#7a5a3c', 7)); [v.box(x, 4.6, -8.0, x + .1, 4.9, cz - .3, '#6a4c34') for x in (cx - .4, cx + .3)]; v.box(cx - .3, 4.6, -8.0, cx + .3, 4.75, cz - .3, '#5f9fb0'); [v.box(x, 0, z, x + .15, 4.5, z + .15, AH) for x in (cx - .4, cx + .25) for z in (-7.8, -6.2)]; doldur(v); return v
+    cx, cy, cz = W + .75, 2.2, -2.5; boru(v, (W - .1, cy, cz), (cx + .95, cy, cz), .16, '#3a2a1c'); v.box(cx + .75, 0, cz - .35, cx + 1.1, cy + .3, cz + .35, MOZ('#77736a', 6)); v.box(W, 0, -D, W + .15, .35, 0, MOZ('#77736a', 7)); doldur(v); return v
+
+
+def cark(tam=True):
+    """dönen su çarkı (ayrı parça): kök göbekte, x ekseninde döner. tam=False: üç kanadı kopuk"""
+    v = Voxel(.1); R = 2.05
+    for q in range(110):
+        t = q / 110 * 6.283; [v.box(x, math.sin(t) * r - .07, math.cos(t) * r - .07, x + .12, math.sin(t) * r + .07, math.cos(t) * r + .07, '#5a4028' if r > 1.8 else '#6a4c34') for x in (-.5, .4) for r in (R, R - .5)]
+    for q in range(12):
+        t = q / 12 * 6.283; a, b = math.sin(t), math.cos(t); [v.line((x, 0, 0), (x, a * R, b * R), '#6a4c34', 1) for x in (-.45, .4)]
+        if tam or q not in (1, 2, 7): v.box(-.5, a * (R - .2) - .2, b * (R - .2) - .2, .5, a * (R - .2) + .2, b * (R - .2) + .2, lambda i, j, k: hexc('#4c5a34' if hs(i, j, k) > .82 else '#7a5a3c'))
+    boru(v, (-.55, 0, 0), (.55, 0, 0), .28, '#3a2a1c'); return v
+
+
+def kapak():
+    """su kapağı: taş ayaklar, ahşap çatkı, el çarkı (levha ayrı: yaKapakK)"""
+    v = Voxel(.1); [v.box(x, 0, -.5, x + .7, 1.0, .5, MOZ('#8f8a7c', 3)) for x in (-1.95, 1.25)]; [v.box(x, 0, -.15, x + .25, 2.9, .1, DIK('#5a4028', 4)) for x in (-1.3, 1.05)]; v.box(-1.5, 2.7, -.2, 1.5, 3.0, .15, TAHTA('#6a4a30', 5)); v.box(-1.3, 1.5, -.12, 1.3, 1.65, .08, AH)
+    v.box(-.06, 1.6, .1, .06, 2.8, .2, '#4a4640')
+    for q in range(24): t = q / 24 * 6.283; v.box(math.cos(t) * .42 - .05, 2.1 + math.sin(t) * .42 - .05, .22, math.cos(t) * .42 + .05, 2.1 + math.sin(t) * .42 + .05, .32, '#a83a30')
+    [v.line((-math.cos(t) * .4, 2.1 - math.sin(t) * .4, .26), (math.cos(t) * .4, 2.1 + math.sin(t) * .4, .26), '#7a2a24', 1) for t in (0, 1.05, 2.1)]; return v
+
+
+def kapakk(): v = Voxel(.1); v.box(-1.05, 0, -.1, 1.05, 1.4, .1, TAHTA('#7a5a3c', 6, 4)); [v.box(x, 0, .1, x + .15, 1.4, .15, '#5f676a') for x in (-.8, .65)]; return v
+
+
+def kanat(): v = Voxel(.05); v.box(-.5, .02, -.22, .5, .1, .22, lambda i, j, k: hexc('#5c6a3c' if hs(i // 3, 1, k // 3) > .8 else '#8a6844') * (.75 if k % 4 == 0 else .9 + .2 * hs(i // 5, 0, k // 4))); [v.box(x, .1, -.22, x + .06, .14, .22, '#5f676a') for x in (-.36, .3)]; return v
+
+
+def kol(): v = Voxel(.05); v.box(-.25, 0, -.2, .25, .5, .2, MOZ('#8f8a7c', 2)); v.box(-.1, .5, -.1, .1, .75, .1, '#4a4640'); v.line((0, .7, 0), (.45, 1.5, 0), '#6d777a', 2); v.box(.38, 1.42, -.08, .56, 1.62, .1, '#a83a30'); return v
+
+
+def sedir():
+    """değirmen duvarının dibinde sundurmalı sedir"""
+    v = Voxel(.05); v.box(-.55, 0, -1.0, .55, .34, 1.0, TAHTA('#7a5636', 3, 5)); v.box(-.5, .34, -.95, .5, .48, .95, '#cfc7ae'); v.box(-.52, .44, -.35, .52, .54, .97, lambda i, j, k: hexc(('#8a3a30', '#c9a24a', '#3f6a5a')[(k // 4) % 3]) * (.86 + .2 * hs(i // 3, j, k // 2))); v.box(-.36, .48, -.9, .36, .6, -.5, '#e8e2cc')
+    [v.box(x, 0, z, x + .08, 1.9 + (.35 if z < 0 else 0), z + .08, AH) for x in (-.75, .67) for z in (-1.2, 1.12)]
+    for k in range(50): v.box(-.85, 2.25 - k * .008, -1.3 + k * .05, .85, 2.3 - k * .008, -1.25 + k * .05, lambda i, j, kk: hexc(('#a83a30', '#d8cfb4')[(i // 5) % 2]) * (.88 + .16 * hs(i // 3, 0, kk // 3)))
+    return v
+
+
+def uncuval(n=3):
+    v = Voxel(.05); C = lambda q: (lambda i, j, k: hexc('#d8cfb4') * (.8 + .22 * hs(i // 3, j // 2, k // 3, q)) * (.78 if j % 9 == 0 else 1))
+    for q, (x, y, z) in enumerate(((-.4, 0, 0), (.4, 0, .05), (0, .42, 0), (.1, 0, .6), (-.7, 0, .55))[:n + 2]): v.box(x - .36, y, z - .24, x + .36, y + .4, z + .24, C(q)); v.box(x + .3, y + .12, z - .1, x + .42, y + .28, z + .1, '#b9a878'); v.box(x - .14, y + .14, z + .24, x + .14, y + .28, z + .26, '#7a5a3c')
+    return v
 
 
 def taskopru(L_=7.0):
@@ -252,7 +291,7 @@ def lahit():
 
 
 def modeller():
-    M = {'yaHizar': hizar(), 'yaCokuk': cokukyol(), 'yaAsma': asma(), 'yaIn': inmagara(), 'yaBelediye': konakbel(), 'yaAnit': anit(), 'yaKorkuluk': korkuluk(), 'yaSaman': saman(), 'yaAgil': agil(), 'yaVerici': vericibina(), 'yaSuDeg': sudegirmen(), 'yaTasKopru': taskopru(), 'yaRuzgar': ruzgar(), 'yaKemer': kemer(), 'yaSarnic': sarnic(), 'yaLahit': lahit()}
+    M = {'yaHizar': hizar(), 'yaCokuk': cokukyol(), 'yaAsma': asma(), 'yaIn': inmagara(), 'yaBelediye': konakbel(), 'yaAnit': anit(), 'yaKorkuluk': korkuluk(), 'yaSaman': saman(), 'yaAgil': agil(), 'yaVerici': vericibina(), 'yaSuDeg': sudegirmen(), 'yaCark0': cark(False), 'yaCark1': cark(), 'yaKapak': kapak(), 'yaKapakK': kapakk(), 'yaKanat': kanat(), 'yaKol': kol(), 'yaUn': uncuval(), 'yaSedir': sedir(), 'yaTasKopru': taskopru(), 'yaRuzgar': ruzgar(), 'yaKemer': kemer(), 'yaSarnic': sarnic(), 'yaLahit': lahit()}
     for ad, f in (('yaMaden', maden), ('yaMantar', mantarlar), ('yaAnten', anten)): M[ad], M[ad + 'L'] = f()
     for ad, f, n in (('yaKutukEv', kutukev, 3), ('yaBostan', bostan, 3), ('yaDevAgac', devagac, 2), ('yaYayla', yaylaevi, 2), ('yaKerpic', kerpic, 3), ('yaPeri', peri, 3), ('yaSutun', sutun, 3)): M.update({'%s%d' % (ad, s): f(s) for s in range(n)})
     return M

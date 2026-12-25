@@ -22,3 +22,13 @@
 - [x] Hapishanenin iç odaları (A Blok, B Blok, mutfak, Müdür Katı, Atölye)
 - [x] Eldeki oltalar ve çivili tuzak (3 boyutlu model)
 - [x] Hikâyede geçmeyen 10 yan bölgenin haritası ve tekneleri
+
+## Ana yolun arasına yan bölgeler (25 Aralık kararı: hikâye çizgisel, keşif yol kenarında)
+Kural: doldurma görev yok; her yan haritada bir kişi, kısa bir hikâye ve ana hikâyede işe yarayan bir ödül.
+- [ ] Değirmendere (Sessiz Vadi → Korkuteli, isteğe bağlı): oyunda, kullanıcı bakacak. Halime, su çarkı, üs, un bombası
+- [ ] Sarıkaya (Korkuteli → Panematikos, isteğe bağlı): küçük loot köyü
+- [ ] Belediye (Panematikos → Fabrika, isteğe bağlı): büyük, tehlikeli loot şehri
+- [ ] Kurt Deresi ve Sisli Koru (Fabrika → Hapishane, zorunlu hikâye; taslak HIKAYE-parseller.md 5 ve 6)
+- [ ] Çamlıbel (Hapishane → Burgaz, isteğe bağlı): adadan önceki son üs
+- [ ] Gizli yerler (not ya da telsizle bulunur): Karanlık Koru, Yaban Tepe, Sarnıç
+- [ ] Yeşilköy: finalden sonrası için saklı
