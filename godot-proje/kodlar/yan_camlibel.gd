@@ -3,7 +3,7 @@ extends "res://kodlar/yan_bolum.gd"
 ## _bayrak.cam: 0 Fikret’le konuş · 1 altı feneri yak, kafile gelene kadar yanık tut · 2 dürbün (kayıt 8, yedinci bina) · 3 fenerler için karar · 4 bitti
 ## camSoz: 1 fenerler her gece yansın, 2 sönsün · camGun: ortak kazan
 const F := "MUHTAR FİKRET"
-const KISI := [["fikret", F, "m", "npc_fikret", Vector2(82.6, 81.6)], ["zehra", "ZEHRA", "f", "cif", Vector2(77.6, 82.0)], ["cevat", "CEVAT USTA", "m", "ins", Vector2(85.6, 83.6)], ["nalan", "NALAN ÖĞRETMEN", "f", "npc_sevgi", Vector2(109.4, 63.4)], ["omer", "ÖMER", "m", "isz", Vector2(76.4, 85.4)]]
+const KISI := [["fikret", F, "m", "npc_fikret", Vector2(82.6, 81.6)], ["zehra", "ZEHRA", "f", "cif", Vector2(79.0, 81.4)], ["cevat", "CEVAT USTA", "m", "ins", Vector2(85.6, 83.6)], ["nalan", "NALAN ÖĞRETMEN", "f", "npc_sevgi", Vector2(109.4, 63.4)], ["omer", "ÖMER", "m", "isz", Vector2(76.4, 85.4)]]
 const DURBUN := Vector2(111.4, 62.0)
 const SEDIR := Vector2(87.4, 87.0)
 const KAZAN := Vector2(80.0, 82.2)

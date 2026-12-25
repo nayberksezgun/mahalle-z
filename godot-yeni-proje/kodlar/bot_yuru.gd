@@ -1325,7 +1325,8 @@ func _hapis() -> void:
 					await _konus("kemal")
 				elif _g(7) < 2:
 					for n in o.npc_yon.liste:
-						await _gorev(n, n.gorlar[7])
+						if n.gorlar.size() > 7:
+							await _gorev(n, n.gorlar[7])
 				else:
 					_sv_rapor("hapishane")
 					_yaz("OZET hapishane sorun=%d saat=%s mektup=%d" % [sorun, o.gorev.get("hapis_b:halil", 0), _var("mektup")])

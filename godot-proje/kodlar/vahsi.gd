@@ -92,7 +92,17 @@ func _git(a: Dictionary, tx: float, tz: float, sp: float, dt: float) -> void:
 	a.walk += dt * 6.0 * sp / 1.25
 
 
+var _cik_t := 0.0
+
+
 func kare(dt: float) -> void:
+	_cik_t -= dt
+	if _cik_t <= 0.0:   # ağacın, kayanın içinde kalan çıksın
+		_cik_t = 1.0
+		for a in liste:
+			var p: Vector2 = o.bosa(a.x, a.z, 0.3)
+			a.x = p.x
+			a.z = p.y
 	for a in liste.duplicate():
 		var S: Dictionary = WSP[a.sp]
 		a.tm -= dt

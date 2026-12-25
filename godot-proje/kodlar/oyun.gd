@@ -1250,6 +1250,17 @@ func bos_mu(x: float, z: float, r: float) -> bool:
 	return true
 
 
+## (x, z) kapalıysa en yakın boş yer (yoksa kendisi)
+func bosa(x: float, z: float, r: float, uzak := 5.0) -> Vector2:
+	if bos_mu(x, z, r):
+		return Vector2(x, z)
+	for i in range(1, int(uzak / 0.02)):
+		var p := Vector2(x, z) + Vector2.from_angle(i * 0.7) * (0.1 + i * 0.02)
+		if bos_mu(p.x, p.y, r) and not suda_mi(p.x, p.y):
+			return p
+	return Vector2(x, z)
+
+
 func denizde(x: float, z: float) -> bool:
 	var i := floori(x * 2.0)
 	var j := floori(z * 2.0)
@@ -2048,6 +2059,8 @@ func ipucu(s: String) -> void:
 
 
 func alet() -> Dictionary:
+	if alet_i < 0 or alet_i >= aletler.size():   # liste kısaldıysa ele dön
+		alet_i = 0
 	return aletler[alet_i]
 
 
@@ -2110,7 +2123,7 @@ func _ogr_liste() -> Array:
 		{"t": "Baltayla ağaç kes: 10 odun topla", "h": "Baltayı seç, ağaca yaklaş, vur.", "chk": func() -> bool: return e.call("odun") >= 10, "pr": func() -> String: return "Odun %d/10" % mini(10, e.call("odun"))},
 		{"t": "Kamp ateşi kur", "h": "İnşa > Kamp Ateşi (5 odun + 3 taş).", "chk": func() -> bool: return insa_yon.say("fire") > 0, "pr": func() -> String: return "Odun %d/5 · Taş %d/3" % [mini(5, e.call("odun")), mini(3, e.call("tas"))]},
 		{"t": "Yumurtayı ateşte pişir", "h": "Ateşe yaklaş, PİŞİR'e bas.", "chk": func() -> bool: return tut_g("cooked") > 0, "pr": func() -> String: return ""},
-		{"t": "Baraka yerleştir", "h": "İnşa > Baraka. Ekrana sürükleyerek yerini seç.", "chk": func() -> bool: return insa_yon.say("home") > 0, "pr": func() -> String: return "Odun %d/10 · Dal %d/4" % [mini(10, e.call("odun")), mini(4, e.call("dal"))]},
+		{"t": "Baraka yerleştir", "h": "Tezgâh düğmesi > İnşa > Baraka. Ekrana sürükleyerek yerini seç.", "chk": func() -> bool: return insa_yon.say("home") > 0, "pr": func() -> String: return "Odun %d/10 · Dal %d/4 · Taş %d/3 · Kumaş %d/4" % [mini(10, e.call("odun")), mini(4, e.call("dal")), mini(3, e.call("tas")), mini(4, e.call("kumas"))]},
 		{"t": "Barakanın kapısına yürü, içeri gir", "h": "Kapıya yaklaş, GİR'e bas.", "chk": func() -> bool: return ic, "pr": func() -> String: return ""},
 		{"t": "Zombiyi yürüyerek vur", "h": "Kuzeyde zombiler var. Yaklaşınca otomatik vurur.", "chk": func() -> bool: return tut_g("auto") > 0, "pr": func() -> String: return ""},
 		{"t": "Tabancayla ateş et", "h": "Tabanca çantana eklendi. Alet seç, büyük düğmeye bas.", "chk": func() -> bool: return tut_g("shot") > 0, "pr": func() -> String: return ""},
@@ -2164,6 +2177,9 @@ func tut_gorev() -> Dictionary:
 
 ## Öğretici: dövüş bölümü başlayınca zombileri doğur, tabancayı ver
 func _ogr_asama(i: int) -> void:
+	if i == 9 and int(envanter.get("kumas", 0)) < 4:   # öğretici alanında kumaş yok
+		ver("kumas", 4 - int(envanter.get("kumas", 0)))
+		ipucu("Baraka için 4 kumaş çantana eklendi.")
 	if i == 11 and not _ogr_zombi:
 		_ogr_zombi = true
 		for q in [[20.0, 10.0], [26.0, 9.0], [30.0, 12.0]]:
@@ -2224,6 +2240,11 @@ func tut_tick() -> void:
 	if olu or not tut_aktif() or (giris != null and giris.aktif):
 		return
 	var i := int(_bayrak.get("tutI", 0))
+	if bolge == "ogretici" and i >= 11 and not ic and zombi_yon.liste.is_empty():   # hepsi öldüyse ya da kaybolduysa dövüş adımları takılmasın
+		for k in 20:
+			var p := Vector2(px, pz) + Vector2.from_angle(-PI * 0.5 + randf_range(-1.2, 1.2)) * 9.0
+			if bos_mu(p.x, p.y, 0.4) and zombi_yon.liste.size() < 2:
+				zombi_yon.yarat(p.x, p.y, 3.0)
 	if _tut_l[i].chk.call():
 		_bayrak["tutI"] = i + 1
 		xp_ekle(15)

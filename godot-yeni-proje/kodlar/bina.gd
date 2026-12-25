@@ -124,9 +124,30 @@ func gir(b: Dictionary) -> void:
 		q["bina"] = int(b.bi)
 		_zn.append(q)
 	o.isinla(IX + float(b.W) / 2.0, IZ + float(b.D) - 1.0)
+	_yagma_ulas(b)
 	o.fx = 0.0
 	o.fz = -1.0
 	o.hud.duyur("Bina", "", 1.0)
+
+
+## Eşyanın arkasında kalan dolap da açılabilsin: yarıçapı, gidilebilen en yakın yere kadar büyür
+func _yagma_ulas(b: Dictionary) -> void:
+	var q := {}
+	var sira := [Vector2i(roundi((o.px - IX) * 4.0), roundi((o.pz - IZ) * 4.0))]
+	q[sira[0]] = 1
+	while not sira.is_empty():
+		var c: Vector2i = sira.pop_back()
+		for k in [Vector2i(1, 0), Vector2i(-1, 0), Vector2i(0, 1), Vector2i(0, -1)]:
+			var n: Vector2i = c + k
+			if not q.has(n) and bos(IX + n.x * 0.25, IZ + n.y * 0.25, 0.22):
+				q[n] = 1
+				sira.append(n)
+	for l in b.yl:
+		var en := 99.0
+		for n in q:
+			en = minf(en, Vector2(IX + n.x * 0.25 - l.x, IZ + n.y * 0.25 - l.z).length())
+		if en < 4.0:
+			l["r"] = maxf(float(l.r), en + 0.2)
 
 
 func cik() -> void:
@@ -163,7 +184,8 @@ func cik() -> void:
 	if kok != null:
 		kok.queue_free()
 		kok = null
-	o.isinla(float(b.ex), float(b.ez))
+	var cik_: Vector2 = o.bosa(float(b.ex), float(b.ez), o.YARICAP)   # kapının önü kapalıysa (park etmiş araba) yanına
+	o.isinla(cik_.x, cik_.y)
 	o.fx = 0.0
 	o.fz = 1.0
 

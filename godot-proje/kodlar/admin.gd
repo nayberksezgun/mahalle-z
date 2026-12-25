@@ -434,6 +434,7 @@ const TESTLER := [
 		["g390", "Ölünce: eski seni indir, çantanın üstüne yürü, eşyalar kendiliğinden geri gelir. İki kez ölünce ilk çanta silinmiyor"],
 		["g391", "Ayarlar > Ses sekmesi: müzik, efekt, ortam ve genel ses ayrı ayrı"],
 		["g387", "Uçak enkazı ve Elif artık kampın dibinde değil, güneybatı ormanında (Işınlan > Uçak enkazı); Murat yolu bulup götürüyor, ayak izleri oraya gidiyor"],
+		["g392", "Öğretici baştan sona bitiyor: baraka adımında 4 kumaş veriliyor, dövüş adımında zombi kalmazsa yenisi geliyor"],
 		["g180", "Köprü bitince yanında artık boşuna BAK çıkmıyor; yatakta UYU, sandıkta AÇ, tezgâhta ÜRET yazıyor"],
 		["g181", "Tezgâhta silah, alet, zırh ve çanta yaparken karakter masaya geçip çekiçle dövüyor, bitince müziksiz, sessizce alıyor"],
 		["g182", "Üretim sırasında yürüyünce ya da hasar alınca iş yarım kalıyor, malzeme eksilmiyor"],

@@ -71,14 +71,11 @@ func _yarat(x: float, z: float, tip: int, ton: int) -> Dictionary:
 
 ## Bir eşyanın içinde kaldıysa en yakın boş yere çıkar
 func _cikar(d: Dictionary) -> void:
-	if o.ic or o.bos_mu(d.x, d.z, 0.3):
+	if o.ic:
 		return
-	for i in range(1, 160):
-		var p := Vector2(d.x, d.z) + Vector2.from_angle(i * 0.8) * (0.25 + i * 0.03)
-		if o.bos_mu(p.x, p.y, 0.32) and not o.suda_mi(p.x, p.y):
-			d.x = p.x
-			d.z = p.y
-			return
+	var p: Vector2 = o.bosa(d.x, d.z, 0.3)
+	d.x = p.x
+	d.z = p.y
 
 
 ## Hedefe yürür; önü kapalıysa bir süre yandan dolaşır
