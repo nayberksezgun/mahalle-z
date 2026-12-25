@@ -756,7 +756,8 @@ func _korur() -> void:
 	_uzak = 0.85
 	await _bekle(1.2)
 	_konus([[KOR, "%d kişi. Tek tek saydım." % sayi()], [KOR, "Hiçbirinin adı hiçbir kayıtta yok. Ama o kâğıtlarda benimki var."], [KOR, "Ver onları. Vapur kalksın, kimse arkanızdan bakmaz."],
-		["ATLAS", "Verirsek yaşarız. Ama başka bir vadide yine başlarlar."], ["DENİZ", "Verici hazır. Ama iskeleye bağlı, vapur açılana kadar birinin burada tutması lazım."]], _secim)
+		["ATLAS", "Verirsek yaşarız. Ama başka bir vadide yine başlarlar."], ["DENİZ", "Belgeleri vapurdan ben okurum. Ama telsizim karşı kıyıya yetmez, sesi iskeledeki büyük verici taşıyacak."],
+		["DENİZ", "Onun elektriği vapurdan geliyor. Biz kalkınca biri kolu elle çevirmeli, yoksa yayın susar."]], _secim)
 
 
 func _secim() -> void:
@@ -764,7 +765,7 @@ func _secim() -> void:
 
 
 func _emin(n: int) -> void:
-	_sor("SEN", "Herkes kurtulacak. Kimse bilmeyecek." if n == 1 else "Herkes bilecek. Birimiz iskelede kalacak.", [["Kararım bu", func() -> void:
+	_sor("SEN", "Herkes kurtulacak. Kimse bilmeyecek." if n == 1 else "Herkes bilecek. Ama birimiz iskelede kalıp kolu çevirecek.", [["Kararım bu", func() -> void:
 		o._bayrak["fin_son"] = n
 		_ilerle(11, "", "", 0)
 		if n == 1: _son1()
@@ -790,11 +791,12 @@ func _son2() -> void:
 			_kr[i].poz()
 		Ses.cal("teneke", 0.9)
 		await _bekle(1.4)
-		await _konus_bekle([[KOR, "Ne yaptığınızı bilmiyorsunuz."], ["ATLAS", "Bu vericiyi biri tutacak. Vapur açılana kadar."], ["SEN", "Hayır. Seni bulmak için geldim ben."], ["ATLAS", "Buldun ya. Bu sefer sen önden git, kardeşim."]])
+		await _konus_bekle([[KOR, "Ne yaptığınızı bilmiyorsunuz."], ["ATLAS", "Herkes dinlerken vapura dokunamaz. Yayın susarsa açık denize varmadan sizi geri çevirir."],
+			["ATLAS", "Kolu ben çeviririm."], ["SEN", "Hayır. Ben kalırım."], ["ATLAS", "Beni bulmaya geldin, buldun. Şimdi onları götür, kardeşim."]])
 		await _yelken(false)
-		await _konus_bekle([["ELİF", "Atlas abi neden el sallıyor?"], ["SEN", "Bizi uğurluyor."], ["DENİZ", "“…yayın sürüyor. Bizi duyan varsa, kayda alsın.”"]])
+		await _konus_bekle([["ELİF", "Atlas abi neden gelmiyor?"], ["SEN", "Kolu çeviriyor. Yayın susmasın diye."], ["DENİZ", "“…yayın sürüyor. Bizi duyan varsa, kayda alsın.”"], [TK, "Açık denizdeyiz. Artık bize yetişemezler."]])
 		await _karart(1.0, 1.4)
-		await _halat()
+		await _rasim()
 		_kapanis())
 
 
@@ -867,12 +869,15 @@ func _yelken(atlas: bool) -> void:
 	ben.visible = true
 	_ben = ben
 	if not atlas:   # iskelede kalan
-		var a := _kisi("npc_atlas_e")
-		a.position = Vector3(172.0, 0.36, 86.0)
-		a.yaw = 1.3
-		a.poz()
-		_ek(o, "vpTelsiz").position = Vector3(171.0, 0.36, 86.2)
-		_kr.append(a)
+		Modeller.glb_ekle("res://varliklar/verici.glb")
+		_atlas = _kisi("npc_atlas_e")
+		_atlas.position = Vector3(KOL.x - 0.62, 0.36, KOL.y + 0.05)
+		_atlas.yaw = PI / 2.0
+		for q in [["vpTelsiz", 0.0, KOL + Vector2(0.75, -0.55)], ["vpTelsizL", 0.95, KOL + Vector2(0.75, -0.55)], ["vpDinamo", 0.0, KOL], ["vpDinamoL", 0.95, KOL]]:
+			_ek(o, q[0], q[1]).position = Vector3(q[2].x, 0.36, q[2].y)
+		_kol = _ek(o, "vpKol")
+		_kol.position = Vector3(KOL.x, 0.36 + 0.88, KOL.y + 0.26)
+		_ceviriyor = true
 	_sahne = true
 	_uzak = 1.25
 	o.kam_hedef = Vector2(174.5, 84.6)
@@ -902,31 +907,65 @@ func _kam13() -> void:
 	tr.queue_free()
 
 
-func _halat() -> void:
+## Kolu çevirir: kol döner, sağ eli onu izler
+const KOL := Vector2(172.6, 86.0)
+var _atlas: Node3D
+var _kol: Node3D
+var _ceviriyor := false
+var _heli: Node3D
+var _kol_a := 0.0
+
+
+func _kol_kare(dt: float) -> void:
+	_kol_a += dt * 5.2
+	_kol.rotation.z = -_kol_a
+	_atlas.atk_var = true
+	_atlas.atk = -1.12 - cos(_kol_a) * 0.26
+	_atlas.atk_y = 0.0
+	_atlas.atk_z = 0.0
+	_atlas.crouch = 0
+	_atlas.poz()
+
+
+## Vapur açılınca Rasim gelir, Atlas halata tutunur
+func _rasim() -> void:
 	_izle_vapur = false
-	for k in _kr:
-		k.visible = false
-	_uzak = 0.95
-	o.kam_hedef = Vector2(173.0, 85.0)
-	o.cam_x = 173.0
-	o.cam_z = 85.0
-	var h := _ek(o, "vpHalat")
-	h.position = Vector3(172.4, 0.9, 86.0)
-	var s := AudioStreamPlayer.new()
-	s.stream = load("res://varliklar/ses/heli_5.wav")
-	s.volume_db = -9.0
-	add_child(s)
-	s.play()
-	var tw := create_tween().set_loops(6)
-	tw.tween_property(h, "rotation:z", 0.10, 0.9).set_trans(Tween.TRANS_SINE)
-	tw.tween_property(h, "rotation:z", -0.08, 0.9).set_trans(Tween.TRANS_SINE)
-	await _bekle(0.3)
+	_uzak = 0.9
+	o.kamera_carpan = 0.9
+	if o.lamba_yon != null:   # iskele elektriğini vapurdan alıyordu
+		for l in o.lamba_yon.liste:
+			if l.x > 166.0:
+				l.i = 0
+		o.lamba_yon.yenile()
+	o.kam_hedef = Vector2(172.4, 85.4)
+	o.cam_x = 172.4
+	o.cam_z = 85.4
 	await _karart(0.0, 1.0)
-	await _bekle(1.6)
-	await _konus_bekle([["RASİM", "“İkinci kez gelecek kadar cesur değilim demiştim.”"], ["RASİM", "“Yalan söylemişim.”"]])
 	await _bekle(1.2)
-	await _karart(1.0, 1.6)
-	create_tween().tween_property(s, "volume_db", -50.0, 1.5)
+	await _konus_bekle([["DENİZ", "“Atlas, açık denizdeyiz. Kolu bırakabilirsin.”"]])
+	_ceviriyor = false
+	_atlas.atk_var = false
+	_atlas.poz()
+	await _bekle(0.7)
+	var h = preload("res://kodlar/final_heli.gd").new()
+	h.baslat(o, _atlas.position.x, _atlas.position.z + 0.15, 0.36)
+	while not h.hazir():
+		_atlas.yaw = lerp_angle(_atlas.yaw, PI, 0.06)
+		_atlas.poz()
+		await get_tree().process_frame
+	await _konus_bekle([["RASİM", "“İkinci kez gelecek kadar cesur değilim demiştim.”"], ["RASİM", "“Yalan söylemişim. Tutun!”"]])
+	h.tutun(_atlas)
+	await _bekle(0.9)
+	h.git_t = 0.0
+	await _bekle(1.4)
+	_heli = h   # kamera helikopterle gider
+	_uzak = 1.3
+	await _bekle(2.2)
+	await _konus_bekle([["ATLAS", "“Vapura yetişir miyiz?”"], ["RASİM", "“Kahveye bile yetişiriz.”"]])
+	await _karart(1.0, 1.4)
+	_heli = null
+	h.queue_free()
+	_atlas.visible = false
 
 
 func _ekran(yol: String) -> TextureRect:
@@ -950,7 +989,7 @@ func _ekran(yol: String) -> TextureRect:
 # ---------------- 11-12: kapanış ----------------
 func kartlar() -> Array:
 	var s2 := int(o._bayrak.get("fin_son", 1)) == 2
-	var L: Array = [["npc_atlas_e", "ATLAS", "Yalıçam’da bir balkonda oturuyor. Telsizi hâlâ açık, ama artık kimseye seslenmiyor." if not s2 else "Adı yayının ilk satırında okundu. O sabah iskelede yalnız bir halat sallanıyordu."],
+	var L: Array = [["npc_atlas_e", "ATLAS", "Yalıçam’da bir balkonda oturuyor. Telsizi hâlâ açık, ama artık kimseye seslenmiyor." if not s2 else "Vapur Yalıçam’a yanaştığında rıhtımda bekliyordu. Kolu çevirdiği eli bir hafta ağrıdı."],
 		["murat_e", "MURAT", "Bir balıkçı teknesinde çalışıyor. Arbaletini hâlâ yatağının altında tutuyor."],
 		["npc_elif_k", "ELİF", "Okula başladı. Saklambaçta onu hâlâ kimse bulamıyor."],
 		["npc_hatice_k", "HATİCE HANIM", "Yalıçam’da yeni bir kamp kurdu. Bu sefer kapısında kilit yok."]]
@@ -1173,6 +1212,13 @@ func _process(dt: float) -> void:
 			_uzak_ayar = false
 	if _sahne:
 		_uzak_ayar = true
+	if _ceviriyor:
+		_kol_kare(dt)
+	if _heli != null and is_instance_valid(_heli):
+		var hp: Vector3 = _heli._n.position
+		o.kam_hedef = Vector2(hp.x + 0.4, hp.z - (hp.y - 2.0) * 0.55 + 0.6)
+		o.cam_x = lerpf(o.cam_x, o.kam_hedef.x, 1.0 - exp(-dt * 2.2))
+		o.cam_z = lerpf(o.cam_z, o.kam_hedef.y, 1.0 - exp(-dt * 2.2))
 	if _ben != null:
 		_ben.position = Vector3(9.9, 1.8, 1.0)
 		_ben.yaw = 1.2
