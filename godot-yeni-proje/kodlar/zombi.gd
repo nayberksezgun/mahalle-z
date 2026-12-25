@@ -666,7 +666,8 @@ func _oldur(q: Dictionary) -> void:
 	liste.erase(q)
 	if not q.get("dost", false):
 		o.oldurulen += 1
-	o.xp_ekle(int(q.xp) if q.has("insan") else (60 if q.has("old") else int(TUR[q.get("tur", "normal")][3])))
+	if not q.has("npcV") or not q.get("dost", false):   # insanların öldürdüğünden tecrübe gelmez
+		o.xp_ekle(int(q.xp) if q.has("insan") else (60 if q.has("old") else int(TUR[q.get("tur", "normal")][3])))
 	if not q.has("insan"):
 		o.npc_yon.oldurme()
 	o.jadd("ask", 1)
@@ -998,6 +999,7 @@ func kare(dt: float, tt: float) -> void:
 				q.ch = true
 			else:
 				continue
+		var hn = null if q.has("insan") else o.sav_yon.hedef(q, d, dt)   # yanındaki insan (oyuncudan yakınsa ona saldırır)
 		if q.has("insan"):
 			pass
 		elif d < sense * (0.6 if q.has("kus") and not q.ch else float(q.get("dyz", 1.0))):   # kuşatmadaki zombi avına bakar, seni geç fark eder
@@ -1018,6 +1020,19 @@ func kare(dt: float, tt: float) -> void:
 			vz = r[1]
 			sp = r[2]
 			q.ch = q.ai == "hostile"
+		elif hn != null:
+			var hf: Vector2 = o.sav_yon._yer(hn) - Vector2(q.x, q.z)
+			var hu := maxf(hf.length(), 0.001)
+			if hu > 0.98:
+				vx = hf.x / hu
+				vz = hf.y / hu
+				sp = q.spd * lerpf(1.0, 1.4, nt)
+			else:
+				q.fx = lerpf(q.fx, hf.x / hu, 0.3)
+				q.fz = lerpf(q.fz, hf.y / hu, 0.3)
+				if q.cd <= 0.0 and q.hit <= 0.0:
+					q.cd = 1.1
+					o.sav_yon.vur(hn)
 		elif q.has("kop"):   # köprünün öbür başı: barikata dayanır, karşıya geçemez
 			var ox: float = q.kop.x - q.x
 			var oz: float = q.kop.y - q.z
@@ -1141,13 +1156,13 @@ func kare(dt: float, tt: float) -> void:
 				if e < 0.36 and e > 0.0:
 					vx += ex * 0.9
 					vz += ez * 0.9
-		if q.side_t > 0.0 and q.ch and not q.has("kop"):
+		if q.side_t > 0.0 and (q.ch or hn != null) and not q.has("kop"):
 			q.side_t -= dt
 			vx = cos(q.side_a)
 			vz = sin(q.side_a)
-		if q.ch and not sersem and q.get("tur", "") == "ciglik":
+		if hn == null and q.ch and not sersem and q.get("tur", "") == "ciglik":
 			_ciglik(q, dt, d)
-		if q.get("tur", "") == "kiran" and not sersem and not q.has("kop"):
+		if hn == null and q.get("tur", "") == "kiran" and not sersem and not q.has("kop"):
 			_kiran(q, dt, d)
 		if (q.hit > 0.0 and q.get("tur", "") != "kiran") or d < 0.6 or q.get("dur", 0.0) > 0.0:
 			sp = 0.0
@@ -1188,7 +1203,7 @@ func kare(dt: float, tt: float) -> void:
 			if q.ai == "hostile" and not q.gun and d < 0.8 and q.cd <= 0.0 and q.hit <= 0.0 and not Oturum.gorunmez:
 				q.cd = 0.9
 				o.hasar_al(float(q.dmg))
-		elif d < 0.8 and q.cd <= 0.0 and q.get("tur", "") != "kiran" and (q.hit <= 0.0 or _agir(q)) and not Oturum.gorunmez:
+		elif hn == null and d < 0.8 and q.cd <= 0.0 and q.get("tur", "") != "kiran" and (q.hit <= 0.0 or _agir(q)) and not Oturum.gorunmez:
 			q.cd = 1.1
 			var ark: bool = kusat and (-dx * o.fx - dz * o.fz) / d < -0.3   # arkadan gelen daha çok vurur
 			o.hasar_al((float(TUR[q.get("tur", "normal")][2]) + (zorluk() - 1) * 2.6) * (1.35 if Oturum.gercekci() else 1.0) * (1.4 if ark else 1.0))

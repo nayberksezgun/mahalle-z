@@ -98,6 +98,7 @@ var _zehir_t := 0.0
 var kirli_t := 0.0
 var zombi_yon: Node
 var npc_yon: Node
+var sav_yon: Node      # insanlar ve zombiler: savunma
 var kamp_yon: Node
 var ders_yon: Node      # kampta sapan, ağ, kapak dersi
 var cit_yon: Node
@@ -229,6 +230,9 @@ func _ready() -> void:
 	npc_yon = NPC.new()
 	add_child(npc_yon)
 	npc_yon.kur(self)
+	sav_yon = preload("res://kodlar/savunma.gd").new()
+	add_child(sav_yon)
+	sav_yon.kur(self)
 	kamp_yon = KAMP.new()
 	add_child(kamp_yon)
 	kamp_yon.kur(self)
@@ -5183,6 +5187,7 @@ func _process(delta: float) -> void:
 		pusu_yon.kare(dt)
 		inis_yon.kare(dt)
 		cit_yon.kare(dt)
+	sav_yon.kare(dt)
 	canli_yon.kare(dt)
 	bina_yon.kare(dt)
 	_mizrak_kare(dt)

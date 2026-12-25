@@ -238,7 +238,7 @@ func kare(dt: float) -> void:
 	for n in liste:
 		var dx: float = o.px - n.x
 		var dz: float = o.pz - n.z
-		if dx * dx + dz * dz < 25.0:
+		if dx * dx + dz * dz < 25.0 and not n.has("sv"):   # dövüşürken zombiye bakar
 			var a := atan2(dx, dz)
 			n.yaw = lerp_angle(n.yaw, a, minf(1.0, dt * 4.0))
 		var k: Node3D = n.node
