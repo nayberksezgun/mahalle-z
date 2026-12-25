@@ -4525,7 +4525,7 @@ func ana_hedef() -> Vector2:
 		return Vector2.INF
 	var ef := int(_bayrak.get("elf", 0))
 	if ef == 1:
-		return npc.call("hatice") if int(_bayrak.get("elfH", 0)) == 0 else Vector2(46.0, 111.0)
+		return npc.call("hatice") if int(_bayrak.get("elfH", 0)) == 0 else SUSLER.UCAK + Vector2(0.75, 2.25)
 	if ef == 2 or int(_bayrak.get("cmp", 0)) == 0:
 		return npc.call("hatice")
 	if int(_bayrak.get("cem", 0)) == 0:

@@ -284,7 +284,7 @@ func _dalga() -> void:
 
 # ------------------------------------------------------------ Atlas'ın eski izleri (Sessiz Vadi)
 ## Elif bulunduktan sonra: enkazdan köprüye giden, kurumuş çamurda kalmış silik izler
-const ENKAZ := Vector2(42.4, 111.4)
+const ENKAZ := preload("res://kodlar/susler.gd").UCAK + Vector2(-2.5, 2.8)
 const KOPRU := Vector2(39.0, 101.6)
 var _atlas_t := 0.0
 var _atlas_var := false

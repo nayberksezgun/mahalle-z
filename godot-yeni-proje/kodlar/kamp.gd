@@ -3,6 +3,7 @@ extends Node
 ## Durum _bayrak: elf (1 ara, 2 yanımda, 3 kampta), elfH, cmp (1 tanıyor, 2 tanımıyor), cem, mZip, mh, tst, zq, zqD, zsD
 
 const KARAKTER := preload("res://kodlar/karakter.gd")
+const UCAK := preload("res://kodlar/susler.gd").UCAK
 const ELFH := ["Elif uçak enkazının oralara gitmiştir. “Büyük adam geri gelecek” diye hep oraya bakar.", "Küçük ayak izlerini izle, Elif’inkiler. Büyük ve derin olanlar zombinin, onları takip etme!", "Elif enkazın gölgesinde saklanmayı çok sever. Yaklaşırken yüksek sesle bağırma, korkar."]
 const MLN := ["Nöbet bende, rahat ol.", "Geceleri etraf çok sessiz oluyor. Sessizlik kötü.", "Zombi görünce önce ben bağırırım."]
 const ZLN := ["Kolum hâlâ ağrıyor ama… yaşıyoruz, değil mi?", "Dün gece çok korktum. Çocuklar uyuyamadı.", "Biraz su var mı? Yok mu? Neyse…"]
@@ -65,12 +66,12 @@ func _elif_kur() -> void:
 	var e := _b("elf")
 	var cx := 60.0
 	var cz := 115.0
-	var hx := 47.4   # uçağın önü: kuşatma bitince buraya iner
-	var hz := 111.4
+	var hx := UCAK.x + 2.15   # uçağın önü: kuşatma bitince buraya iner
+	var hz := UCAK.y + 2.65
 	for c in [[0.0, 0.0], [-2.6, 0.0], [0.0, 0.8], [-3.4, 0.6], [1.4, 1.2]]:
-		if o.bos_mu(47.4 + c[0], 111.4 + c[1], 0.3):
-			hx = 47.4 + c[0]
-			hz = 111.4 + c[1]
+		if o.bos_mu(hx + c[0], hz + c[1], 0.3):
+			hx += c[0]
+			hz += c[1]
 			break
 	if e == 3:
 		elif_x = cx - 0.3
@@ -115,29 +116,37 @@ func _iz_ciz() -> void:
 	var m2 := StandardMaterial3D.new()
 	m2.albedo_color = Color("#3a1a14")
 	m2.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-	var s0 := Vector2(50.0, 109.0)
-	var e1 := Vector2(elif_x, elif_z)
-	var e2 := Vector2(36.0, 129.0)
-	for tr in [[e1, 0.5, m1, 0.0], [e2, 0.5, m2, 1.0]]:
-		var ex: Vector2 = tr[0]
-		var L := s0.distance_to(ex)
-		var n := int(L / 0.85)
-		var dir := (ex - s0).normalized()
-		var nor := Vector2(-dir.y, dir.x)
-		for i in range(int(n * (0.3 if tr[3] > 0.0 else 0.0)), n):
-			var t := float(i) / n
-			var sw := sin(t * 9.0) * 1.6 * minf(1.0, t * 5.0)
-			var p := s0 + (ex - s0) * t + nor * sw + nor * (0.2 if i % 2 == 0 else -0.2)
-			if not o.bos_mu(p.x, p.y, 0.2):
+	var s0 := Vector2(55.0, 119.5)   # kampın batı ağzı
+	for tr in [[Vector2(elif_x, elif_z), m1, 0.0], [Vector2(42.0, 105.5), m2, 0.35]]:   # büyük izler: zombininki, boşa çıkar
+		var yol: Array = o.inis_yon._yol_bul(s0, tr[0])
+		if yol.size() < 2:
+			continue
+		var kalan_ := 0.0
+		var n := 0
+		var top := 0.0
+		for i in range(1, yol.size()):
+			var a: Vector2 = yol[i - 1]
+			var b: Vector2 = yol[i]
+			var boy := a.distance_to(b)
+			if boy < 0.001:
 				continue
-			var mi := MeshInstance3D.new()
-			var bm := BoxMesh.new()
-			bm.size = Vector3(0.12, 0.02, 0.26) if tr[3] == 0.0 else Vector3(0.2, 0.02, 0.4)
-			mi.mesh = bm
-			mi.material_override = tr[2]
-			mi.position = Vector3(p.x, 0.04, p.y)
-			mi.rotation.y = -atan2(dir.y, dir.x) + PI / 2.0 + sin(t * 9.0) * 0.25
-			iz_kok.add_child(mi)
+			var dir := (b - a) / boy
+			while kalan_ < boy:
+				n += 1
+				var p := a + dir * kalan_ + Vector2(-dir.y, dir.x) * (0.18 if n % 2 == 0 else -0.18)
+				kalan_ += 0.85
+				if top + kalan_ < 6.0 * float(tr[2]):
+					continue
+				var mi := MeshInstance3D.new()
+				var bm := BoxMesh.new()
+				bm.size = Vector3(0.12, 0.02, 0.26) if tr[2] == 0.0 else Vector3(0.2, 0.02, 0.4)
+				mi.mesh = bm
+				mi.material_override = tr[1]
+				mi.position = Vector3(p.x, 0.04, p.y)
+				mi.rotation.y = -atan2(dir.y, dir.x) + PI / 2.0
+				iz_kok.add_child(mi)
+			kalan_ -= boy
+			top += boy
 
 
 func kare(dt: float) -> void:
@@ -185,8 +194,8 @@ func kare(dt: float) -> void:
 
 
 # Elif enkazın tepesinde, zombiler çevresinde. Hepsi ölünce iner. (ks: 0 yok, 1 kuşatma, 2 iniyor, 3 yerde)
-const DAM := Vector3(46.3, 1.74, 109.05)
-const YUVA := [[43.3, 110.7], [44.6, 110.65], [46.2, 111.7], [47.8, 110.7], [49.2, 110.2]]
+const DAM := Vector3(UCAK.x + 1.05, 1.74, UCAK.y + 0.3)
+const YUVA := [[-1.95, 1.95], [-0.65, 1.9], [0.95, 2.95], [2.55, 1.95], [3.95, 1.45]]   # uçağa göre
 var ks := 0
 var kus: Array = []
 var _ks_t := 0.0
@@ -229,11 +238,11 @@ func _kusatma(dt: float) -> void:
 		elif_k.yaw = 0.25
 		elif_k.poz()
 		for y in YUVA:
-			_kus_ekle(y[0], y[1], Vector2(y[0], y[1]))
+			_kus_ekle(UCAK.x + y[0], UCAK.y + y[1], UCAK + Vector2(y[0], y[1]))
 	if ks == 1:
 		_ks_t += dt
 		_ks_ses -= dt
-		if d < 19.0 and not o._bayrak.has("elfK"):
+		if d < 14.0 and not o._bayrak.has("elfK"):
 			o._bayrak["elfK"] = 1
 			o.hud.duyur("Elif uçağın tepesinde", "Zombiler etrafını sarmış. Arkadan sessizce yaklaş, teker teker hallet.", 5.0)
 			o.dg_goster()
@@ -248,8 +257,8 @@ func _kusatma(dt: float) -> void:
 			o.dg_goster()
 		if n <= 2 and not _ks_ek:   # gürültü ormandakileri de çeker
 			_ks_ek = true
-			for p in [[39.0, 114.5], [50.5, 118.0]]:
-				_kus_ekle(p[0], p[1])
+			for p in [[9.0, -4.5], [-4.0, -7.0]]:
+				_kus_ekle(UCAK.x + p[0], UCAK.y + p[1])
 			o.ipucu("Gürültüye ormandan da geliyorlar!")
 			_ks_n = -1
 			return

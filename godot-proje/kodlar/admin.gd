@@ -433,6 +433,7 @@ const TESTLER := [
 		["g389", "Bina içinde (Bakkal vb.) tabanca ve bütün silahlar çalışıyor; içeride atılan mızrak geri alınıyor"],
 		["g390", "Ölünce: eski seni indir, çantanın üstüne yürü, eşyalar kendiliğinden geri gelir. İki kez ölünce ilk çanta silinmiyor"],
 		["g391", "Ayarlar > Ses sekmesi: müzik, efekt, ortam ve genel ses ayrı ayrı"],
+		["g387", "Uçak enkazı ve Elif artık kampın dibinde değil, güneybatı ormanında (Işınlan > Uçak enkazı); Murat yolu bulup götürüyor, ayak izleri oraya gidiyor"],
 		["g180", "Köprü bitince yanında artık boşuna BAK çıkmıyor; yatakta UYU, sandıkta AÇ, tezgâhta ÜRET yazıyor"],
 		["g181", "Tezgâhta silah, alet, zırh ve çanta yaparken karakter masaya geçip çekiçle dövüyor, bitince müziksiz, sessizce alıyor"],
 		["g182", "Üretim sırasında yürüyünce ya da hasar alınca iş yarım kalıyor, malzeme eksilmiyor"],
@@ -689,7 +690,7 @@ func _test_ciz() -> void:
 	icerik.add_child(ust)
 	_bolum("Hızlı geçiş ve eşya", "tgit", func(g: Control) -> void:
 		_dugme(g, "Başlangıç", func() -> void: o.isinla(o.veri.start.x, o.veri.start.z))
-		_dugme(g, "Uçak enkazı", func() -> void: o.isinla(46.0, 113.0))
+		_dugme(g, "Uçak enkazı", func() -> void: o.isinla(14.5, 125.5))
 		for yr in [["Meydan", 56.0, 27.4], ["Hastane", 56.0, 10.6], ["İtfaiye", 75.0, 9.4], ["Çarşı", 40.0, 39.4], ["Pazar", 58.6, 42.0], ["Otogar", 73.0, 41.6], ["Karantina noktası", 30.5, 59.0]]:
 			_dugme(g, "Şehir: " + yr[0], func() -> void: o.isinla(yr[1], yr[2]))
 		_dugme(g, "Eski Belediye", func() -> void: o.isinla(40.5, 11.0))

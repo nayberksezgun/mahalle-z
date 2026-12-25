@@ -293,6 +293,34 @@ for t in range(5200):
     if yolm[i, j] or DOLU[i, j] or plz[i, j] or H1[int(z), int(x)] > 0: continue
     if t < 700: CAL.append([round(x, 2), round(z, 2), round(r.random() * 6.28, 2), round(r.uniform(.75, 1.25), 2), round(r.uniform(.88, 1.06), 2), r.randrange(3)])
     else: OT += int(x * 100).to_bytes(2, 'little') + int(z * 100).to_bytes(2, 'little') + bytes([r.randrange(70, 190), r.randrange(110, 180), r.randrange(3), 0])
+# --- uçak enkazı kampın dibinden (45.25, 108.75) güneybatı ormanına taşındı; ötekilerin yeri değişmesin diye en sonda. Kod tarafı: kodlar/susler.gd UCAK
+UC, r2 = (12.6, 120.75), random.Random(2512)
+def hucre(x0, z0, x1, z1, v): E[round(z0 * 2):round(z1 * 2), round(x0 * 2):round(x1 * 2)] = v
+def ucakta(x, z, p=.9): return UC[0] - 4.2 - p < x < UC[0] + 6 + p and UC[1] - 2.6 - p < z < UC[1] + 3.4 + p
+hucre(44, 108, 49, 111.5, 0); hucre(21, 117, 24, 120.5, 0)
+for y in YER:      # çobanın çadırı kulübesinin doğusuna
+    if y[0] == 'vdCadir0' and abs(y[1] - 22.4) < .1: y[1], y[2] = 31.0, 116.8; hucre(29.5, 115, 32.5, 118.5, 1)
+YERI = [n for n in NODES if ucakta(n[2], n[3]) or (29 < n[2] < 33 and 114.6 < n[3] < 119)]      # kayıtlar ağacı sırasıyla tutuyor: silinmez, yeri değişir
+for n in YERI: hucre(math.floor(n[2] * 2 - .5) / 2, math.floor(n[3] * 2 - .5) / 2, math.floor(n[2] * 2 + .5) / 2 + .5, math.floor(n[3] * 2 + .5) / 2 + .5, 0)
+hucre(UC[0] - 3.5, UC[1] - 1.75, UC[0] + 3.5, UC[1] + 1.25, 1); hucre(UC[0] + 4, UC[1] - .25, UC[0] + 6, UC[1] + .75, 1)
+BOS = [(42.4, 109.0), (45.4, 110.9), (47.9, 108.2), (44.6, 106.9), (48.6, 112.6), (41.6, 112.2), (22.8, 119.4), (21.4, 115.4), (24.2, 124.2), (16.6, 113.8), (12.4, 114.6), (28.4, 121.6)]
+for n in YERI + [None] * max(0, 6 - len(YERI)):
+    x, z = BOS.pop(0); q = math.floor(x * 2) / 2, math.floor(z * 2) / 2; hucre(*q, q[0] + .5, q[1] + .5, 1)
+    if n is None: NODES.append(['tree', r2.choice(CAM), x, z, round(r2.random() * 6.28, 2), round(r2.uniform(.95, 1.35), 2), 6])
+    else: n[2], n[3] = x, z
+YUK = [q for q in YUK if not (q[0].startswith('tree') and 1 < q[1] < 29 and 124 < q[2] < 134.5)]      # önü açık: kamera güneyden bakıyor
+for n in NODES:      # uçağın önünde oyuncuyu kapatan ağaçlar geriye, ormanın içine
+    if n[0] == 'tree' and 7 < n[2] < 22 and 124 < n[3] < 131: hucre(math.floor(n[2] * 2 - .5) / 2, math.floor(n[3] * 2 - .5) / 2, math.floor(n[2] * 2 + .5) / 2 + .5, math.floor(n[3] * 2 + .5) / 2 + .5, 0); n[2], n[3] = yakin(r2.uniform(31, 39), r2.uniform(120, 126), .5, 8); hucre(math.floor(n[2] * 2) / 2, math.floor(n[3] * 2) / 2, math.floor(n[2] * 2) / 2 + .5, math.floor(n[3] * 2) / 2 + .5, 1)
+print('ucak icin yeri degisen', len(YERI))
+for q in YG['yerler']:
+    if q['kind'] == 'wreck': q['x'], q['z'] = round(UC[0] + .74, 2), round(UC[1] + 2.37, 2)
+for p in PIC:
+    if ucakta(p[2], p[3], .3) or (29 < p[2] < 33 and 114.6 < p[3] < 119): p[2], p[3] = yakin(p[2] + (9 if p[2] < 25 else 4), p[3] - 3, .4, 8)
+CAL = [c for c in CAL if not ucakta(c[0], c[1], .4) and not (29.2 < c[0] < 32.8 and 114.8 < c[1] < 118.8)]
+OT = bytearray(b''.join(bytes(OT[i:i + 8]) for i in range(0, len(OT), 8) if not ucakta(int.from_bytes(OT[i:i + 2], 'little') / 100, int.from_bytes(OT[i + 2:i + 4], 'little') / 100, 0)))
+ESK['crate'] = dict(x=round(UC[0] + .74, 2), z=round(UC[1] + 2.37, 2))
+json.dump(YG, open(W('yagma.json'), 'w'), separators=(',', ':'), ensure_ascii=False)
+ES2 = E.copy(); ES2[int(84 * 2):int(101 * 2), int(37.9 * 2):int(40.3 * 2)] = 0; A = acikla((int(133 * 2), int(72 * 2)), ES2); acik('ucak', UC[0] + 2, UC[1] + 2.6, .6); acik('coban', 27, 118, .6); acik('cadir', 31, 119.2, .6)
 json.dump(CAL, open(W('sessiz_vadi_cali.json'), 'w'), separators=(',', ':')); open(W('ot/sessiz_vadi.bin'), 'wb').write(OT)
 d = dict(ESK); d.update(nodes=NODES, pickups=PIC, deco=[], signs=[], fires=[], boats=[dict(x=8.4, z=102.6, dock=False, start=True, sea=True)], kapi=KAPI, yer=YER, yuk=YUK, adlar=ADLAR, vadi=KD)
 json.dump(d, open(W('sessiz_vadi.json'), 'w'), separators=(',', ':'), ensure_ascii=False, default=float); E.tofile(W('sessiz_vadi_engel.bin')); np.zeros((R2, R2), 'u1').tofile(W('sessiz_vadi_deniz.bin')); (HD * 2).astype('u1').tofile(W('sessiz_vadi_yukselti.bin'))

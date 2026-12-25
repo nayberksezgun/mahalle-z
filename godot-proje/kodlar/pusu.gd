@@ -225,6 +225,7 @@ func _temizle() -> void:
 # ------------------------------------------------------------ yoldaşlık
 ## _bayrak.ms: 1 kampa götürüyor, 2 kampta, 3 Elif izine götürüyor, 4 yaralı, kampa topallıyor, 5 (eski kayıtlar) barakada yatıyor, 6 bitti
 var _takil := 0.0
+var _yolu: Array = []   # öndeyken izlediği yol
 var _son_uzak := 0.0
 var _seslen := 0.0
 
@@ -298,7 +299,13 @@ func _onden(hx: float, hz: float, dt: float) -> void:
 		return
 	if hd < 0.5:
 		return
-	_git(hx, hz, 2.9, dt)
+	var h := Vector2(hx, hz)
+	if _yolu.is_empty() or _yolu[-1].distance_to(h) > 1.5 or Vector2(mx, mz).distance_to(_yolu[0]) > 4.0:
+		_yolu = o.inis_yon._yol_bul(Vector2(mx, mz), h)
+	while _yolu.size() > 1 and Vector2(mx, mz).distance_to(_yolu[0]) < 0.8:
+		_yolu.pop_front()
+	var ara: Vector2 = _yolu[0] if not _yolu.is_empty() else h
+	_git(ara.x, ara.y, 2.9, dt)
 	_takil += dt
 	if _takil > 2.0:
 		# ağaca / kayaya takıldıysa hedefe doğru boş bir noktaya atla
@@ -472,7 +479,7 @@ func _yoldas(dt: float) -> void:
 		var hx: float = o.kamp_yon.elif_x
 		var hz: float = o.kamp_yon.elif_z
 		_onden(hx, hz, dt)
-		if Vector2(hx - mx, hz - mz).length() < 15.0 and Vector2(o.px - mx, o.pz - mz).length() < 7.0:
+		if Vector2(hx - mx, hz - mz).length() < 12.0 and Vector2(o.px - mx, o.pz - mz).length() < 7.0:
 			_ciz()
 			_yaralan()
 			return

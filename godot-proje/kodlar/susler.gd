@@ -8,6 +8,7 @@ const YENI := preload("res://kodlar/yeni_bina.gd")
 const DUVAR := 0.3
 
 
+const UCAK := Vector2(12.6, 120.75)   # Sessiz Vadi: Atlas'ın düştüğü uçak, güneybatı ormanında (yeri: uretim-araclari/vadi_harita.py)
 var o: Node3D
 var yikik: Array = []
 var yanik: Array = []      # yanık araç yerleri (duman için)
@@ -39,8 +40,8 @@ func kur(oyun: Node3D) -> void:
 		_maske(im, a[0], a[1], a[2], -4.75, 4.05, 0.86)
 		_tir(a)
 	if o.bolge == "sessiz_vadi" and Modeller.var_mi("ucak"):   # Murat'ın düştüğü uçak: eski kutu enkazın yerine
-		im.fill_rect(Rect2i(int(40.2 * PK), int(105.9 * PK), int(12.0 * PK), int(6.0 * PK)), Color.WHITE)
-		_enkaz(Vector3(45.25, 0, 108.75))
+		im.fill_rect(Rect2i(int((UCAK.x - 5.05) * PK), int((UCAK.y - 2.85) * PK), int(12.0 * PK), int(6.0 * PK)), Color.WHITE)
+		_enkaz(Vector3(UCAK.x, 0, UCAK.y))
 	var tx := ImageTexture.create_from_image(im)
 	for c in o.get_children():
 		for q in ([c] if c is MeshInstance3D else c.get_children()):
