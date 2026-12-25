@@ -486,7 +486,7 @@ func _izgara_ciz(c: Control) -> void:
 		var punto := 12 if gor else 20
 		var y0 := r.position.y + r.size.y / 2.0 - (sat.size() - 1) * 7.0 + punto * 0.36
 		for s in sat.size():
-			c.draw_string(f, Vector2(r.position.x, y0 + s * 14.0), sat[s], HORIZONTAL_ALIGNMENT_CENTER, r.size.x, punto, Color("#fff3d2") if mevcut else Color(MUREKKEP, 1.0 if gor else 0.5))
+			c.draw_string(f, Vector2(r.position.x, y0 + s * 14.0), sat[s], HORIZONTAL_ALIGNMENT_CENTER, r.size.x, 9 if sat[s].length() > 10 else punto, Color("#fff3d2") if mevcut else Color(MUREKKEP, 1.0 if gor else 0.5))
 		if mevcut:   # kırmızı kalemle işaretli
 			c.draw_arc(r.get_center(), r.size.x * 0.52, 0.2, TAU + 0.05, 30, Color("#b32c1b"), 2.5, true)
 

@@ -727,6 +727,7 @@ func _korur() -> void:
 	o.fx = 1.0
 	o.fz = 0.0
 	_sahne = true
+	_sinema()   # Korur sahnesinde can çubukları ve düğmeler görünmesin
 	_uzak = 1.15
 	o.kam_hedef = Vector2(176.0, 87.5)
 	_bot = Node3D.new()
