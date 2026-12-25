@@ -389,6 +389,9 @@ const TESTLER := [
 		["g340", "Değirmen üs oldu: sedirde uyu, her gün 2 ekmek + 1 un bombası, çark dönüyor"],
 		["g341", "Un bombası ve dikkat dağıtıcı: çantadan Fırlat ya da hızlı slot; un patlar, teneke zombileri çeker"],
 		["g342", "Finalde Halime: söylediysen iskelede çuval veriyor, sakladıysan iki bomba yolluyor"],
+		["g343", "Sarıkaya bölümü: Çoban Durmuş, toz fırtınası, beş koyunu ağıla getirme, yel çarkının gösterdiği kiler, mektup"],
+		["g344", "Keçe çarık: çantada durdukça gürültü çemberi küçülür, Panematikos’ta uyuyanlar daha geç uyanır"],
+		["g345", "Durmuş Korkuteli’ye indiyse Taş Han’ın önünde üç koyunla; kaldıysa Sarıkaya’da sedir ve günlük peynir"],
 		["g180", "Köprü bitince yanında artık boşuna BAK çıkmıyor; yatakta UYU, sandıkta AÇ, tezgâhta ÜRET yazıyor"],
 		["g181", "Tezgâhta silah, alet, zırh ve çanta yaparken karakter masaya geçip çekiçle dövüyor, bitince müziksiz, sessizce alıyor"],
 		["g182", "Üretim sırasında yürüyünce ya da hasar alınca iş yarım kalıyor, malzeme eksilmiyor"],
@@ -778,6 +781,14 @@ func _test_ciz() -> void:
 					o.gorev["fabrika:u1.1"] = 2
 					o.aletler.append({"id": "ocakBalyoz", "dur": 180.0})
 				o._bolgeye_git("fabrika", kb7[2], kb7[3], 0.0, -1.0, false))
+		for kb11 in [["Sarıkaya: baştan", 0, 42.0, 68.0, {}], ["Sarıkaya: koyunlar", 1, 40.0, 67.0, {}], ["Sarıkaya: kiler", 2, 63.0, 62.0, {"sarK": [0, 1, 2, 3, 4], "sarT": 1}], ["Sarıkaya: mektup", 3, 41.0, 67.0, {"sarK": [0, 1, 2, 3, 4], "sarT": 1}]]:
+			_dugme(g, kb11[0], func() -> void:
+				for kb in o._bayrak.keys():
+					if str(kb).begins_with("sar"):
+						o._bayrak.erase(kb)
+				o._bayrak["sar"] = kb11[1]
+				o._bayrak.merge(kb11[4], true)
+				o._bolgeye_git("sarikaya", kb11[2], kb11[3], 0.0, -1.0, false))
 		for kb10 in [["Değirmendere: baştan", 0, 66.0, 57.0, {}], ["Değirmendere: kanatlar", 2, 74.0, 60.0, {}], ["Değirmendere: öğütme", 3, 60.0, 34.0, {"degK": [0, 1, 2]}], ["Değirmendere: Halime’ye haber", 5, 60.0, 35.0, {"degK": [0, 1, 2], "degUn": 3}]]:
 			_dugme(g, kb10[0], func() -> void:
 				for kb in o._bayrak.keys():

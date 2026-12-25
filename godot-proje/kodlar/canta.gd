@@ -16,7 +16,7 @@ const YEMEK := {
 	"curuk": [5, 0, 0, 20, "Çürümüştü! Midem bulandı."], "curukBalik": [5, 0, 0, 20, "Çürümüştü! Midem bulandı."],
 	"etCig": [14, 0, 0, 16, "Çiğ et… midem bulandı. Pişirmek daha iyi."], "etPis": [50, 0, 0, 0, ""], "etKuru": [32, 0, 0, 0, ""],
 	"pBalik": [45, 0, 0, 0, ""], "pHamsi": [25, 0, 0, 0, ""], "pIstavrit": [35, 0, 0, 0, ""], "pCipura": [50, 0, 0, 0, ""], "pPalamut": [60, 0, 0, 0, ""], "pLufer": [75, 0, 0, 0, ""],
-	"ekmek": [38, 0, 0, 0, ""],
+	"ekmek": [38, 0, 0, 0, ""], "peynir": [30, 0, 0, 0, ""],
 	"bandaj": [0, 0, 35, 0, ""], "ilkYardim": [0, 0, 60, 0, ""],
 }
 

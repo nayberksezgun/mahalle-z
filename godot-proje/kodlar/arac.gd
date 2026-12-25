@@ -7,7 +7,7 @@ const UI := preload("res://kodlar/ui.gd")
 const ESYA := preload("res://kodlar/esya.gd")
 const HARITA := preload("res://kodlar/harita.gd")
 const YOL := preload("res://kodlar/yol.gd")
-const YAN_ACIK := {"degirmendere": "Yol üstü (isteğe bağlı): derenin aşağısında bir değirmenin bacası tütüyor."}
+const YAN_ACIK := {"degirmendere": "Yol üstü (isteğe bağlı): derenin aşağısında bir değirmenin bacası tütüyor.", "sarikaya": "Yol üstü (isteğe bağlı): bozkırda terk edilmiş bir köy. Ağıldan çıngırak sesi geliyor."}
 const GEREK := {"demir": 6, "disli": 1, "bakir": 1, "kumas": 2}
 const DEPO := 5
 const VADI := Vector2(10.6, 73.6)   # Ana Cadde’nin batı ucu
@@ -293,6 +293,8 @@ func engel(bolge: String) -> String:
 			return "" if int(g.get("fabrika:u0.2", 0)) >= 2 and int(g.get("fabrika:u1.2", 0)) >= 2 else "Hapishane yolunu Kara Bayrak tutuyor. Önce Fabrika’daki işini bitir."
 		"panematikos":
 			return "" if int(g.get("korkuteli:u2.4", 0)) >= 2 else "Önce Korkuteli’de trafoyu çalıştır, kaydı dinle."
+		"sarikaya":
+			return "" if int(g.get("korkuteli:u2.4", 0)) >= 2 else "Yolu Korkuteli’den geçiyor. Önce oradaki işini bitir."
 		"degirmendere":
 			return "" if o._bayrak.has("rec1") else "Önce kasabadaki telsiz odasında Atlas’ın kaydını bul."
 		"fabrika":

@@ -741,6 +741,10 @@ func kare(dt: float, tt: float) -> void:
 	# duyma menzili (web: sense)
 	var gur := (0.4 if o.mv > 0.0 else 0.28) if o.egiliyor else (1.0 if o.mv > 0.0 else 0.8)
 	var sense := (lerpf(6.5, 10.0, nt) * gur + (3.0 if o.kosuyor else 0.0) + (4.0 if o.gurultu_t > 0.0 else 0.0))
+	if o.envanter.has("keceCarik"):   # keçe çarık: adımlar daha az duyulur
+		sense *= 0.78
+	if o.toz > 0.0:   # Sarıkaya’nın toz fırtınası
+		sense *= lerpf(1.0, 0.38, o.toz)
 	o.hud.gurultu(sense)
 	if Oturum.meslek_id() == "isz":
 		sense *= 0.85

@@ -26,7 +26,7 @@
 ## Ana yolun arasına yan bölgeler (25 Aralık kararı: hikâye çizgisel, keşif yol kenarında)
 Kural: doldurma görev yok; her yan haritada bir kişi, kısa bir hikâye ve ana hikâyede işe yarayan bir ödül.
 - [ ] Değirmendere (Sessiz Vadi → Korkuteli, isteğe bağlı): oyunda, kullanıcı bakacak. Halime, su çarkı, üs, un bombası
-- [ ] Sarıkaya (Korkuteli → Panematikos, isteğe bağlı): küçük loot köyü
+- [ ] Sarıkaya (Korkuteli → Panematikos, isteğe bağlı): oyunda, kullanıcı bakacak. Çoban Durmuş, toz fırtınası, kiler, keçe çarık
 - [ ] Belediye (Panematikos → Fabrika, isteğe bağlı): büyük, tehlikeli loot şehri
 - [ ] Kurt Deresi ve Sisli Koru (Fabrika → Hapishane, zorunlu hikâye; taslak HIKAYE-parseller.md 5 ve 6)
 - [ ] Çamlıbel (Hapishane → Burgaz, isteğe bağlı): adadan önceki son üs

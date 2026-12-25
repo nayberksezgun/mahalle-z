@@ -349,12 +349,12 @@ func _ses_kare(dt: float) -> void:
 		return
 	if not bv("ders"):
 		o._bayrak["pn_ders"] = 1
-		_konus([["SEN", "Ayakta uyuyorlar. Hepsi yatağının başında."], ["SEN", "Çömelirsem duymazlar. Cama ve kuru yaprağa basmamalıyım."]])
+		_konus([["SEN", "Ayakta uyuyorlar. Hepsi yatağının başında."], ["SEN", "Çömelirsem duymazlar. Cama ve kuru yaprağa basmamalıyım."]] + ([["SEN", "Sarıkaya’nın muhtarı da bunların arasında olmalı."]] if int(o._bayrak.get("sar", 0)) >= 3 else []))
 		return
 	var art := 0.0
 	var yuru: bool = o.mv > 0.0
 	if yuru:
-		art = 0.50 if o.kosuyor else (0.012 if o.egiliyor else 0.09)
+		art = (0.50 if o.kosuyor else (0.012 if o.egiliyor else 0.09)) * (0.5 if o.envanter.has("keceCarik") else 1.0)
 		var en := 99.0
 		for q in _uyku:
 			if q.uyu:

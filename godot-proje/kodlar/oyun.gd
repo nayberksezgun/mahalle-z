@@ -116,6 +116,8 @@ var ada_yon: Node3D          # Burgaz görevleri
 var burun_yon: Node3D        # Hapishane burnu: ışıldaklar, köpekler, telsiz
 var sanat_yon: Node3D        # Panematikos: uyuyanlar, gramofon, kaçış gecesi
 var celik_yon: Node3D        # Fabrika: makineler, hain, gece savunması
+var coban_yon: Node3D        # Sarıkaya: toz fırtınası, koyunlar, kiler (sürü indiyse Korkuteli’de de)
+var toz := 0.0               # toz fırtınası 0..1
 var degir_yon: Node3D        # Değirmendere: su çarkı, Halime
 var kasaba_yon: Node3D       # Korkuteli: ışık panoları ve sürü
 var kilit := false           # ara sahne: oyuncu yürüyemez
@@ -317,6 +319,10 @@ func _ready() -> void:
 		var yna: Node3D = preload("res://kodlar/ada.gd").new()
 		add_child(yna)
 		yna.kur(self)
+	if bolge in ["sarikaya", "korkuteli"]:
+		coban_yon = preload("res://kodlar/coban.gd").new()
+		add_child(coban_yon)
+		coban_yon.kur(self)
 	if bolge == "degirmendere":
 		degir_yon = preload("res://kodlar/degirmen.gd").new()
 		add_child(degir_yon)
@@ -2391,6 +2397,10 @@ func ana_gorev() -> Dictionary:
 			if degir_yon != null and degir_yon.b() < 6:
 				return degir_yon.gorev()
 			return _yol_gorevi({"t": "Değirmendere tamam", "h": "Değirmen artık üssün. Sedirde uyu, her gün ekmek al."})
+		"sarikaya":
+			if coban_yon != null and coban_yon.b() < 4:
+				return coban_yon.gorev()
+			return _yol_gorevi({"t": "Sarıkaya tamam", "h": "Muhtarın mektubu kuzeydeki sanatoryumu gösteriyor."})
 		"korkuteli":
 			if kasaba_yon != null and kasaba_yon.b() < 14:
 				return kasaba_yon.gorev()
@@ -4174,6 +4184,10 @@ func _isik() -> void:
 			sis = maxf(sis, vp * 1.9)
 		if disari:
 			sis = maxf(sis, float(hv.y) * (1.0 - nt * 0.35)) + 0.25 * minf(sis, float(hv.y))
+	if toz > 0.0 and not ici:   # toz fırtınası: ortalık sarı, uzak görünmez
+		fog = fog.lerp(Vector3(0.66, 0.50, 0.30) * (1.0 - nt * 0.72), toz)
+		sun = sun.lerp(sun * Vector3(0.70, 0.56, 0.40), toz)
+		amb = amb.lerp(amb * Vector3(1.05, 0.90, 0.68), toz)
 	var sim: float = hava_yon.simsek if hava_yon != null else 0.0
 	if sim > 0.0 and not ici:
 		amb += Vector3(0.75, 0.82, 1.0) * sim
@@ -4183,8 +4197,8 @@ func _isik() -> void:
 	RenderingServer.global_shader_parameter_set("mz_sun", sun)
 	RenderingServer.global_shader_parameter_set("mz_amb", amb)
 	RenderingServer.global_shader_parameter_set("mz_fog_color", fog)
-	RenderingServer.global_shader_parameter_set("mz_fog_near", 16.0 - 3.5 * sis)
-	RenderingServer.global_shader_parameter_set("mz_fog_far", 34.0 - 5.0 * sis)
+	RenderingServer.global_shader_parameter_set("mz_fog_near", lerpf(16.0 - 3.5 * sis, 11.5, 0.0 if ici else toz))
+	RenderingServer.global_shader_parameter_set("mz_fog_far", lerpf(34.0 - 5.0 * sis, 21.0, 0.0 if ici else toz))
 	ortam.background_color = Color(fog.x, fog.y, fog.z)
 	if tesis_yon != null:
 		tesis_yon.isik(get_process_delta_time())

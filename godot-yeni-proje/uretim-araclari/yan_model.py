@@ -249,12 +249,26 @@ def peri(s=0):
     return v
 
 
-def ruzgar():
-    """su çeken bozkır yel çarkı ve deposu"""
-    v = Voxel(.1); H = 7.5; [v.line((x * 1.1, 0, z * 1.1), (x * .25, H, z * .25), '#7a5a4a', 1) for x in (-1, 1) for z in (-1, 1)]
-    for y in (1.6, 3.2, 4.8, 6.2): a = 1.1 - .85 * y / H; [v.line(p, q, '#7a5a4a', 1) for p, q in (((-a, y, -a), (a, y, -a)), ((-a, y, a), (a, y, a)), ((-a, y, -a), (-a, y, a)), ((a, y, -a), (a, y, a)))]
-    for q in range(12): t = q / 12 * 6.283; [v.box(math.cos(t + d) * r - .08, H + math.sin(t + d) * r - .08, .4, math.cos(t + d) * r + .08, H + math.sin(t + d) * r + .08, .5, ('#b9c0c0', '#8f989c')[q % 2]) for r in [.4 + a * .12 for a in range(11)] for d in (0, .07, .14)]
-    v.box(-.1, H - .1, -1.8, .1, H + .1, .4, '#5a4a40'); v.box(-.05, H - .5, -2.6, .05, H + .5, -1.7, '#a83a30'); sil(v, 2.4, .2, 1.2, 0, 1.2, MOZ('#a08a5c', 4)); sil(v, 2.4, .2, 1.0, 1.0, 1.21, '#5f9fa8'); v.box(0, .9, .1, 1.6, 1.0, .2, '#7a6a5c'); return v
+def ruzgar(bas=True, govde=True):
+    """su çeken bozkır yel çarkı ve deposu. bas/govde ayrı çizilebilir: ilk çarkın başı rüzgâra döner (kök: göbek)"""
+    v = Voxel(.1); H = (7.5 if bas else 4.6) if govde else 0
+    if govde:
+        [v.line((x * 1.1, 0, z * 1.1), (x * .25, H, z * .25), '#7a5a4a', 1) for x in (-1, 1) for z in (-1, 1)]
+        for y in ((1.6, 3.2, 4.8, 6.2) if bas else (1.4, 2.8, 4.0)): a = 1.1 - .85 * y / H; [v.line(p, q, '#7a5a4a', 1) for p, q in (((-a, y, -a), (a, y, -a)), ((-a, y, a), (a, y, a)), ((-a, y, -a), (-a, y, a)), ((a, y, -a), (a, y, a)))]
+        sil(v, 2.4, .2, 1.2, 0, 1.2, MOZ('#a08a5c', 4)); sil(v, 2.4, .2, 1.0, 1.0, 1.21, '#5f9fa8'); v.box(0, .9, .1, 1.6, 1.0, .2, '#7a6a5c')
+    if bas:
+        for q in range(12): t = q / 12 * 6.283; [v.box(math.cos(t + d) * r - .08, H + math.sin(t + d) * r - .08, .4, math.cos(t + d) * r + .08, H + math.sin(t + d) * r + .08, .5, ('#b9c0c0', '#8f989c')[q % 2]) for r in [.4 + a * .12 for a in range(11)] for d in (0, .07, .14)]
+        T = 1 if govde else 1.6; v.box(-.1, H - .1, -1.8 * T, .1, H + .1, .4, '#5a4a40'); v.box(-.05, H - .5 * T, -2.6 * T, .05, H + .5 * T, -1.7 * T, '#a83a30')
+        if not govde: [v.box(-.25 + .06 * q, H - .04, -2.6 * T - .06 * (8 - q) * 0 - .1 * (8 - q) - .0, .25 - .06 * q if q < 4 else .06, H + .08, -2.6 * T + .1 - .1 * (8 - q), '#c9452f') for q in range(4)]
+    return v
+
+
+def kiler(acik=False):
+    """köy kilerinin kapağı: yassı değirmi taş, demir halka; açıkken karanlık ağız ve merdiven"""
+    v = Voxel(.05); C = KAYA('#a08a5c', 5)
+    if acik: sil(v, 0, 0, .85, 0, .1, C); sil(v, 0, 0, .66, .05, .12, '#0f0c0a'); [v.box(x, .1, -.6, x + .07, .75, -.52, AH) for x in (-.25, .2)]; [v.box(-.25, y, -.6, .27, y + .05, -.54, '#6a4c34') for y in (.25, .5)]; sil(v, 1.35, .5, .72, 0, .16, C); v.box(1.25, .16, .4, 1.45, .2, .6, '#4a4640')
+    else: sil(v, 0, 0, .9, 0, .08, KAYA('#8f7a4c', 7)); sil(v, 0, 0, .74, .08, .22, C); [v.box(math.cos(q * .4) * .16 - .03, .22, math.sin(q * .4) * .16 - .03, math.cos(q * .4) * .16 + .03, .28, math.sin(q * .4) * .16 + .03, '#4a4640') for q in range(16)]
+    return v
 
 
 # ------------------------------------------------------------ sarnıç (antik kalıntı)
@@ -291,7 +305,7 @@ def lahit():
 
 
 def modeller():
-    M = {'yaHizar': hizar(), 'yaCokuk': cokukyol(), 'yaAsma': asma(), 'yaIn': inmagara(), 'yaBelediye': konakbel(), 'yaAnit': anit(), 'yaKorkuluk': korkuluk(), 'yaSaman': saman(), 'yaAgil': agil(), 'yaVerici': vericibina(), 'yaSuDeg': sudegirmen(), 'yaCark0': cark(False), 'yaCark1': cark(), 'yaKapak': kapak(), 'yaKapakK': kapakk(), 'yaKanat': kanat(), 'yaKol': kol(), 'yaUn': uncuval(), 'yaSedir': sedir(), 'yaTasKopru': taskopru(), 'yaRuzgar': ruzgar(), 'yaKemer': kemer(), 'yaSarnic': sarnic(), 'yaLahit': lahit()}
+    M = {'yaHizar': hizar(), 'yaCokuk': cokukyol(), 'yaAsma': asma(), 'yaIn': inmagara(), 'yaBelediye': konakbel(), 'yaAnit': anit(), 'yaKorkuluk': korkuluk(), 'yaSaman': saman(), 'yaAgil': agil(), 'yaVerici': vericibina(), 'yaSuDeg': sudegirmen(), 'yaCark0': cark(False), 'yaCark1': cark(), 'yaKapak': kapak(), 'yaKapakK': kapakk(), 'yaKanat': kanat(), 'yaKol': kol(), 'yaUn': uncuval(), 'yaSedir': sedir(), 'yaTasKopru': taskopru(), 'yaRuzgar': ruzgar(), 'yaRuzgarA': ruzgar(False), 'yaRuzgarB': ruzgar(True, False), 'yaKiler0': kiler(), 'yaKiler1': kiler(True), 'yaKemer': kemer(), 'yaSarnic': sarnic(), 'yaLahit': lahit()}
     for ad, f in (('yaMaden', maden), ('yaMantar', mantarlar), ('yaAnten', anten)): M[ad], M[ad + 'L'] = f()
     for ad, f, n in (('yaKutukEv', kutukev, 3), ('yaBostan', bostan, 3), ('yaDevAgac', devagac, 2), ('yaYayla', yaylaevi, 2), ('yaKerpic', kerpic, 3), ('yaPeri', peri, 3), ('yaSutun', sutun, 3)): M.update({'%s%d' % (ad, s): f(s) for s in range(n)})
     return M
