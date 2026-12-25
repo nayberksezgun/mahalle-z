@@ -674,7 +674,7 @@ func _savas_kare(dt: float) -> void:
 				_nob.t = randf_range(2.4, 3.4)
 				o.zombi_yon.ates_izi(_nob.k, en.x, en.z)
 				Ses.cal("shot", 0.45)
-				o.zombi_yon.hasar_ver(en, 1.2)
+				o.zombi_yon.hasar_ver(en, 1.2, true)
 	if _dalga >= 1 and _uyku.is_empty() and not _sahne:
 		_sahne = true
 		_konus([["YUSUF", "Durdu. Merdiven boş."], ["YUSUF", "Hepsinin adını Nevin bilir. Sabah gömeriz. Sen bizi kurtardın."]], _gece_bitti.bind(2))

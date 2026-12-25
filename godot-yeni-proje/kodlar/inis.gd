@@ -2,6 +2,7 @@ extends Node
 ## Küçük iniş alanı (20x20): zombi dalgası, ilk balta, Sessiz Vadi'ye dönüşü olmayan patika.
 
 const GECE := 0.9      # iniş alanında hep gece
+const SINIR := Vector2(10.0, 2.1)   # patikanın başı
 const SAFAK := 0.04    # vadiye varınca gün ağarıyor
 const BALTALAR := ["tasBalta", "demirBalta", "yanginBalta"]
 var o: Node3D
@@ -59,7 +60,7 @@ func gorev() -> Dictionary:
 	if not _balta():
 		return {"t": "Taş Balta yap", "h": "İlk görev: Murat bir balta yapmanı istedi. Dal %d/3 · Taş %d/2. Yerden topla, sonra sağ alttaki tezgâh düğmesi." % [mini(3, _say("dal")), mini(2, _say("tas"))]}
 	if _mur() == 1:
-		return {"t": "Baltayı Murat’a göster", "h": "Hazırsın. Yanına git, yola çıkın."}
+		return {"t": "Baltayı Murat’a göster", "h": "Kuzeydeki patikanın başında bekliyor. Yanına git, yola çıkın."}
 	return {"t": "Murat’la kuzeye yürü", "h": "Patika yarıda bitiyor. Ormanın içinden kuzeye devam et. Geri dönüş yok."}
 
 
@@ -78,7 +79,7 @@ func _murat_gel() -> void:
 	var P: Node = o.pusu_yon
 	P._murat_kur()
 	var yer := Vector2(10.0, 2.2)
-	var bas := Vector2(10.0, 1.6) if _mur() == 0 else Vector2(o.px, o.pz - 1.8)
+	var bas := Vector2(10.0, 1.6) if _mur() <= 1 else Vector2(o.px, o.pz - 1.8)
 	for i in 60:
 		var a := i * 0.7
 		var q := bas + Vector2(cos(a), sin(a)) * i * 0.06
@@ -113,11 +114,16 @@ func _murat_kare(dt: float) -> void:
 	if not best.is_empty():
 		if bd < 14.0 and P.cd <= 0.0:
 			P.cd = 0.85
-			o.zombi_yon.hasar_ver(best, 9.0)
+			o.zombi_yon.hasar_ver(best, 9.0, true)
 		P.yaw = atan2(best.x - P.mx, best.z - P.mz)
-	if _mur() == 2 and best.is_empty():
+	if _mur() == 1:   # balta için dal, taş toplanırken ayak altında dolaşmaz: patikanın başında, sınırda bekler
+		if Vector2(P.mx, P.mz).distance_to(SINIR) > 0.4:
+			_murat_yuru(SINIR, 2.9, dt)
+		elif best.is_empty():
+			P.yaw = lerp_angle(P.yaw, atan2(o.px - P.mx, o.pz - P.mz), minf(1.0, dt * 8.0))
+	elif _mur() == 2 and best.is_empty():
 		if gd < 5.0:
-			_murat_yuru(Vector2(10.0, 2.1), 2.9, dt)
+			_murat_yuru(SINIR, 2.9, dt)
 		elif _ses_t <= 0.0:
 			_ses_t = 6.0
 			o.hud.yukselen(P.mx, P.mz, "Bu taraftan, bekliyorum!", Color("#ffe9b0"), 2.0)
@@ -171,7 +177,7 @@ func murat_konus() -> void:
 		yeni = 1
 		if not _balta():
 			L.append(["MURAT", "Seni kampa götürürüm. Ama önce kendine bi balta yap, lazım olur. Vadide odunsuz barınak kurulmaz."])
-			L.append(["MURAT", "Yerden üç dal, iki taş topla yeter. Ben etrafı kollarım."])
+			L.append(["MURAT", "Yerden üç dal, iki taş topla yeter. Ben patikanın başında bekliyorum, yapınca gel."])
 	if yeni == 1 and _balta():
 		L.append(["MURAT", "Hah, sağlam balta. İşini görür."])
 		L.append(["MURAT", "Al şu mızrağı da, Elif’i ararken lazım olur. Hadi, kuzeye. Peşimden ayrılma."])

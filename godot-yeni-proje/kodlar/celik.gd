@@ -505,7 +505,7 @@ func _savas_kare(dt: float) -> void:
 			q.t = randf_range(2.2, 3.2)
 			o.zombi_yon.ates_izi(q.k, en.x, en.z)
 			Ses.cal("shot", 0.45)
-			o.zombi_yon.hasar_ver(en, 1.3)
+			o.zombi_yon.hasar_ver(en, 1.3, true)
 	var kalan := _gz()
 	if _no > 0 and not kalan.is_empty():
 		_takip += dt

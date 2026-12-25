@@ -158,7 +158,7 @@ func kare(dt: float) -> void:
 				else:
 					o.zombi_yon.iz(b.x, b.z, hedef.x, hedef.z)
 				Ses.cal("shot", 0.2)
-				o.zombi_yon.hasar_ver(hedef, 2.0)
+				o.zombi_yon.hasar_ver(hedef, 2.0, true)
 		b.bak = lerp_angle(b.bak, istek, minf(1.0, dt * 6.0))
 		b.k.yaw = b.bak
 		b.k.poz()

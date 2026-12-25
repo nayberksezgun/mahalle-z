@@ -13,7 +13,6 @@ var liste: Array = []       # canlılar
 var olenler: Array = []     # düşme animasyonundakiler
 var basladi := false
 var son_dogma := 0.0
-var oldurulen := 0
 var _gurultu_ipucu := false
 var olu := {}   # kamp id -> ölen üyelerin sıra numaraları (kayıt)
 var grup := {}   # kamp grubu -> {al, t0, uyeler, bayrak, ad}
@@ -264,7 +263,9 @@ func nisan(rng: float, cone: float):
 	return best
 
 
-func hasar_ver(q: Dictionary, dmg: float) -> void:
+## dost: vuran oyuncu değil (Murat, nöbetçi, arkadaş). Son vuruş onunsa öldürme oyuncunun sayısına yazılmaz.
+func hasar_ver(q: Dictionary, dmg: float, dost := false) -> void:
+	q["dost"] = dost
 	q.hp -= dmg
 	q.hit = 0.2
 	q.ch = true
@@ -285,6 +286,7 @@ func alev(dmg: float) -> void:
 			continue
 		if (dx * o.fx + dz * o.fz) / d < 0.55:
 			continue
+		q["dost"] = false
 		q.hp -= dmg
 		q.hit = 0.1
 		q.ch = true
@@ -344,6 +346,7 @@ func vur(T: Dictionary, dmg: float, rch: float) -> bool:
 			dmg *= 3.0
 			o.hud.yukselen(q.x, q.z, "SESSİZ VURUŞ", Color("#9ad07a"), 2.4)
 			Ses.cal("sapla", 1.0)
+		q["dost"] = false
 		q.hp -= dmg
 		q.hit = 0.2
 		q.ch = true
@@ -468,14 +471,15 @@ func _oldur(q: Dictionary) -> void:
 	EFEKT.olum(o, q.x, q.z, q.has("insan"))
 	Ses.cal("dusme", 0.6)
 	liste.erase(q)
-	oldurulen += 1
-	o.oldurulen = oldurulen
+	if not q.get("dost", false):
+		o.oldurulen += 1
 	o.xp_ekle(int(q.xp) if q.has("insan") else (60 if q.has("old") else int(TUR[q.get("tur", "normal")][3])))
 	if not q.has("insan"):
 		o.npc_yon.oldurme()
 	o.jadd("ask", 1)
 	o.hava_yon.sk_kullan("dovus")
-	o.dg_ekle("kill", 1)
+	if not q.get("dost", false):
+		o.dg_ekle("kill", 1)
 	q["dt"] = 0.0
 	olenler.append(q)
 	if q.has("insan"):

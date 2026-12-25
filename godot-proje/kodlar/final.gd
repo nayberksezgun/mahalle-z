@@ -697,7 +697,7 @@ func _silah_kare(dt: float) -> void:
 			var ok: bool = q.m == "murat"
 			o.zombi_yon.ates_izi(q.k, en.x, en.z, "zipkin" if ok else "mermi")
 			Ses.cal("yay" if ok else "shot", 0.55)
-			o.zombi_yon.hasar_ver(en, 1.6)
+			o.zombi_yon.hasar_ver(en, 1.6, true)
 
 
 # ---------------- 10: Korur ----------------

@@ -2409,7 +2409,7 @@ func ana_gorev() -> Dictionary:
 			if ms == 3 and ef == 1:
 				return {"t": "Murat’ı takip et", "h": "Elif’in izlerine götürüyor."}
 			if ms == 4 and ef == 1:
-				return {"t": "Baraka kur", "h": "Murat yaralı. 10 odun, 4 dal, 4 kumaş, 3 taş topla. Odun için Taş Balta lazım."}
+				return {"t": "Baraka kur", "h": "Murat yaralı, oturup seni bekliyor. 10 odun, 4 dal, 4 kumaş, 3 taş topla. Odun için Taş Balta lazım."}
 			if ef == 1 and int(_bayrak.get("elfH", 0)) == 0:
 				return {"t": "Kampa git", "h": "Hatice Hanım’la konuş, kızı Elif kayıp. Yeri haritada sarı işaretli."}
 			if ef == 1 and _bayrak.has("elfK") and kamp_yon != null and kamp_yon.ks == 1:
@@ -4787,9 +4787,14 @@ var _fps_dus := 0.0
 ## 3B görüntü telefonun tam çözünürlüğünde çizilmez (yazı ve düğmeler çizilir). Kare hızı düşerse
 ## çözünürlük kendiliğinden biraz iner, rahatlayınca geri çıkar.
 const PIKSEL := 1150000.0
+const PIKSEL_PC := 2100000.0   # bilgisayarda sütun dar: iki kat çözünürlükte çizilip küçültülür, kenarlar yumuşar
+var _pc := false
+var _fare := -1
 var _cz := 1.0          # 1 = tavan, 0.4'e kadar iner
 var _cz_t := 0.0
-var _cz_n := 0
+var _cz_l: Array[float] = []
+var _hz := 0.0          # ekranın yenileme hızı
+var _cz_sure := 7.5     # yeniden yükseltmeden önce beklenen rahat süre
 var _cz_once := 0.0     # son düşürmeden önceki kare hızı
 var _cz_kilit := 0.0
 var _cz_iyi := 0.0
@@ -4804,8 +4809,13 @@ func _olcek_uygula() -> void:
 	if get_window().content_scale_aspect == Window.CONTENT_SCALE_ASPECT_KEEP:   # bilgisayarda yalnız ortadaki sütun çizilir
 		var cs := Vector2(get_window().content_scale_size)
 		w = cs * minf(w.x / cs.x, w.y / cs.y)
-	var hedef: float = PIKSEL * _cz * (0.45 if _dg == 1 else 1.0) * (0.4 if _yazilim == 1 else 1.0)
-	var y := clampf(sqrt(hedef / maxf(1.0, w.x * w.y)), 0.3, 1.0)
+		if _fare < 0:   # tablet de geniş ekranlı: yalnız fareyle oynanan cihaz bilgisayar sayılır
+			_fare = 1 if not OS.has_feature("web") or bool(JavaScriptBridge.eval("matchMedia('(pointer: fine)').matches", true)) else 0
+		_pc = _fare == 1 and not OS.has_feature("mobile")
+	else:
+		_pc = false
+	var hedef: float = (PIKSEL_PC if _pc else PIKSEL) * _cz * (0.45 if _dg == 1 else 1.0) * (0.4 if _yazilim == 1 else 1.0)
+	var y := clampf(sqrt(hedef / maxf(1.0, w.x * w.y)), 0.3, 2.0 if _pc else 1.0)
 	if absf(y - get_viewport().scaling_3d_scale) < 0.001:
 		return
 	# çözünürlük değişince bir kare simsiyah çiziliyordu: o an son görüntü üstte tutulur
@@ -4837,6 +4847,12 @@ func _ekran_karti() -> void:
 	for k in ["swiftshader", "llvmpipe", "software", "basic render", "softpipe"]:
 		if ad.contains(k):
 			_yazilim = 1
+	# ekranın gerçek yenileme hızı (oyunun kare hızından bağımsız)
+	JavaScriptBridge.eval("window.mzHz=0;(function(){var L=[],s=0;function f(t){if(s)L.push(t-s);s=t;if(L.length<240)requestAnimationFrame(f);else{L.sort(function(a,b){return a-b});window.mzHz=1000/L[48];}}requestAnimationFrame(f);})()", true)
+	if _yazilim == 0 and Oturum.ayar.get("dg_oto", false) and not Oturum.ayar.has("dg_v2"):   # eskiden kısa bir takılma bile kalıcı düşük grafiğe geçiriyordu
+		Oturum.ayar["dg"] = false
+		Oturum.ayar["dg_oto"] = false
+	Oturum.ayar["dg_v2"] = true
 	if _yazilim == 1:
 		_cz = 0.42
 		if not Oturum.ayar.get("dg_oto", false):
@@ -4864,13 +4880,17 @@ func _grafik(dt: float) -> void:
 		return
 	_cz_kilit = maxf(0.0, _cz_kilit - dt)
 	_cz_t += dt
-	_cz_n += 1
+	_cz_l.append(dt)
 	if _cz_t >= 2.5:
-		var f := _cz_n / _cz_t
+		_cz_l.sort()   # ortanca: yükleme ya da kayıt anındaki tek tük takılma çözünürlüğü düşürmesin
+		var f: float = 1.0 / maxf(0.001, _cz_l[_cz_l.size() / 2])
+		var yavas: float = _cz_l[int(_cz_l.size() * 0.92)]
+		_cz_l.clear()
 		_cz_t = 0.0
-		_cz_n = 0
-		if f > 100.0 and Engine.max_fps == 0 and OS.has_feature("web"):   # 120-165 Hz ekran: iki karede bir çiz, işlemci boğulmasın
-			Engine.max_fps = roundi(f / 2.0) + 1
+		if OS.has_feature("web") and _hz <= 0.0:
+			_hz = float(JavaScriptBridge.eval("window.mzHz||0", true))
+		if _hz > 100.0 and Engine.max_fps == 0 and yavas > 1.35 / _hz:   # 120-240 Hz ekran yetişmiyorsa düzenli aralıkla çiz (her 2 ya da 3 karede bir)
+			Engine.max_fps = roundi(_hz / ceilf(_hz / 85.0)) + 1
 		if f < 20.0 and _cz > 0.45 and _cz_kilit <= 0.0 and _cz_once <= 0.0:   # çok ağır: basamak basamak bekleme
 			_cz_once = f
 			_cz = 0.56
@@ -4883,10 +4903,11 @@ func _grafik(dt: float) -> void:
 			_cz_once = 0.0
 		elif f < 42.0 and _cz > 0.42 and _cz_kilit <= 0.0:
 			_cz_once = f
+			_cz_sure = minf(120.0, _cz_sure * 2.0)
 			_cz *= 0.75
 			_olcek_uygula()
-		_cz_iyi = _cz_iyi + 2.5 if f > 56.0 else 0.0
-		if _cz_iyi >= 25.0 and _cz < 1.0:
+		_cz_iyi = _cz_iyi + 2.5 if f > minf(56.0, (Engine.max_fps if Engine.max_fps > 0 else 60) * 0.9) else 0.0
+		if _cz_iyi >= _cz_sure and _cz < 1.0:
 			_cz_iyi = 0.0
 			_cz = minf(1.0, _cz / 0.75)
 			_olcek_uygula()
