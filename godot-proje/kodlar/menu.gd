@@ -32,6 +32,12 @@ var _meslek_yuz: Array = []
 
 
 func _ready() -> void:
+	Oturum.kayit_kilit = false
+	if not Oturum.kayit_var():   # son oynanan yer silinmişse dolu olana geç
+		for y in range(1, Oturum.YUVA + 1):
+			if Oturum.kayit_var(y):
+				Oturum.yuva = y
+				break
 	Ses.menu_muzik()
 	if OS.has_feature("web"):
 		# menü çizildi: yükleme ekranı artık yakınlaşıp açılabilir
@@ -135,17 +141,7 @@ func _ana_kur2() -> void:
 	if Oturum.kayit_var():
 		var dv := UI.dugme("Devam et", true)
 		dv.pressed.connect(func() -> void:
-			if Oturum.kayit_profil():
-				var b: String = str(Oturum.kayit_oku().get("bolge", "sessiz_vadi"))
-				dv.disabled = true
-				await Oturum.perde_ac(Oturum.bolge_baslik(b))
-				if not await Oturum.bolge_hazirla(b):
-					Oturum.perde_kapat()
-					dv.text = "Bölge indirilemedi"
-					dv.disabled = false
-					return
-				Oturum.bolge_ad = b
-				get_tree().change_scene_to_file("res://sahneler/oyun.tscn"))
+			await _devam(dv))
 		# kaldığın yer: gün, seviye, bölge
 		var kd := Oturum.kayit_oku()
 		dv.custom_minimum_size.y = 60
@@ -164,8 +160,11 @@ func _ana_kur2() -> void:
 		dv.add_child(al)
 		v.add_child(dv)
 	var yeni := UI.dugme("Yeni oyun", not Oturum.kayit_var())
-	yeni.pressed.connect(_merkez_ac)
+	yeni.pressed.connect(_yeni_oyun)
 	v.add_child(yeni)
+	var ky := UI.dugme("Kayıtlar")
+	ky.pressed.connect(func() -> void: _kayitlar_ac())
+	v.add_child(ky)
 	var og := UI.dugme("Öğretici")
 	og.pressed.connect(func() -> void:
 		Oturum.ogretici = true
@@ -186,7 +185,7 @@ func _ana_kur2() -> void:
 	_bilgi = UI.etiket("", 12, Color("#c9bfa6"))
 	_bilgi.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	v.add_child(_bilgi)
-	var surum := UI.etiket("v0.2.245 · 2026-12-25", 11, Color("#f1e8d6"), 600)
+	var surum := UI.etiket("v0.2.246 · 2026-12-25", 11, Color("#f1e8d6"), 600)
 	surum.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	surum.modulate = Color(1, 1, 1, 0.8)
 	_golge(surum)
@@ -233,9 +232,75 @@ func _logo_dokun(ev: InputEvent) -> void:
 		_logo_t = t
 		if _logo_n >= 5:
 			_logo_n = 0
-			Oturum.admin_acik = true
-			Oturum.kaydet()
-			_bilgi.text = "Geliştirici paneli açıldı\n(oyunda sol üstteki ⚙)"
+			_admin_sor()
+
+
+func _admin_sor() -> void:
+	var sonuc := func(t: String) -> void:
+		_bilgi.text = "Geliştirici paneli açıldı\n(oyunda sol üstteki ⚙)" if Oturum.admin_dene(t) else "Şifre yanlış"
+	if Oturum.admin_acik:
+		_bilgi.text = "Geliştirici paneli zaten açık\n(oyunda sol üstteki ⚙)"
+	elif OS.has_feature("web"):
+		var r = JavaScriptBridge.eval("window.prompt('Geliştirici şifresi')")
+		if r != null:
+			sonuc.call(str(r))
+	else:
+		var p := ConfirmationDialog.new()
+		var e := LineEdit.new()
+		e.secret = true
+		p.title = "Geliştirici şifresi"
+		p.add_child(e)
+		p.confirmed.connect(func() -> void: sonuc.call(e.text))
+		add_child(p)
+		p.popup_centered(Vector2i(280, 110))
+
+
+# ---------------- kayıt yerleri ----------------
+var _yeni_yuva := 0
+
+
+func _yeni_oyun() -> void:
+	_yeni_yuva = Oturum.bos_yuva()
+	if _yeni_yuva > 0:
+		_merkez_ac()
+		return
+	var k := _kayitlar_ac("yeni")
+	k.secildi.connect(func(y: int) -> void:
+		_yeni_yuva = y
+		_merkez_ac())
+
+
+func _kayitlar_ac(kip := "") -> CanvasLayer:
+	var k := preload("res://kodlar/kayitlar.gd").new()
+	k.kip = kip
+	k.oyna.connect(func(y: int) -> void:
+		Oturum.yuva = y
+		Oturum.kaydet()
+		_devam(null))
+	k.kapandi.connect(func() -> void:
+		if kip == "":
+			get_tree().change_scene_to_file("res://sahneler/menu.tscn"))   # silinen/yüklenen kayıtlar menüde görünsün
+	add_child(k)
+	return k
+
+
+func _devam(dv: Button) -> void:
+	if not Oturum.kayit_profil():
+		return
+	var b: String = str(Oturum.kayit_oku().get("bolge", "sessiz_vadi"))
+	if dv != null:
+		dv.disabled = true
+	await Oturum.perde_ac(Oturum.bolge_baslik(b))
+	if not await Oturum.bolge_hazirla(b):
+		Oturum.perde_kapat()
+		if dv != null:
+			dv.text = "Bölge indirilemedi"
+			dv.disabled = false
+		else:
+			_bilgi.text = "Bölge indirilemedi"
+		return
+	Oturum.bolge_ad = b
+	get_tree().change_scene_to_file("res://sahneler/oyun.tscn")
 
 
 func _merkez_ac() -> void:
@@ -769,6 +834,9 @@ func _basla() -> void:
 	Oturum.devam = false
 	Oturum.ogretici = false
 	Oturum.bolge_ad = ""
+	if _yeni_yuva <= 0:
+		_yeni_yuva = maxi(1, Oturum.bos_yuva())
+	Oturum.yuva = _yeni_yuva
 	Oturum.kayit_sil()
 	Oturum.kaydet()
 	get_tree().change_scene_to_file("res://sahneler/oyun.tscn")

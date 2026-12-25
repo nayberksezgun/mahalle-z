@@ -38,6 +38,7 @@ var ayar := {"mus": true, "mvol": 0.7, "sfx": true, "amb": true, "auto": true, "
 # geliştirici paneli
 var giris := false   # yeni oyun açılışı (helikopter) oynasın mı
 var admin_acik := false
+const ADMIN_OZET := "ccbd6844d61e9b5c57f5c7c5d9a18b08b73055a5da7cea4e8c88b5f2053caca4"   # panel şifresinin özeti (şifrenin kendisi depoda yok)
 var god := false
 var sinirsiz_enerji := false
 var gorunmez := false
@@ -108,44 +109,91 @@ func meslek_id() -> String:
 	return MESLEKLER[meslek_i].id
 
 
+func admin_dene(sifre: String) -> bool:
+	if ("mahalle-z:" + sifre.strip_edges().to_lower()).sha256_text() != ADMIN_OZET:
+		return false
+	admin_acik = true
+	kaydet()
+	return true
+
+
 func yukle() -> void:
 	var c := ConfigFile.new()
 	if c.load(YOL) != OK:
 		return
 	for k in ayar.keys():
 		ayar[k] = c.get_value("ayar", k, ayar[k])
-	admin_acik = c.get_value("admin", "acik", false)
+	admin_acik = str(c.get_value("admin", "anahtar", "")) == ADMIN_OZET
+	yuva = clampi(int(c.get_value("kayit", "yuva", 1)), 1, YUVA)
 
 
 func kaydet() -> void:
 	var c := ConfigFile.new()
 	for k in ayar.keys():
 		c.set_value("ayar", k, ayar[k])
-	c.set_value("admin", "acik", admin_acik)
+	c.set_value("admin", "anahtar", ADMIN_OZET if admin_acik else "")
+	c.set_value("kayit", "yuva", yuva)
 	c.save(YOL)
 
 
 # ---- kayıt (oyun ilerlemesi) ----
-const KAYIT := "user://kayit.json"
+const YUVA := 3          # kayıt yeri sayısı
+var yuva := 1            # şu an oynanan kayıt yeri
+var kayit_kilit := false # yedek yüklendi: çalışan oyun üstüne yazmasın (menü açar)
 var ogretici := false   # öğretici alanı (kayıt yazılmaz)
 var devam := false   # menüden "Devam et" ile açıldı
 
 
-func kayit_var() -> bool:
-	return FileAccess.file_exists(KAYIT)
+func kayit_yolu(y := 0) -> String:
+	y = yuva if y <= 0 else y
+	return "user://kayit.json" if y == 1 else "user://kayit_%d.json" % y
 
 
-func kayit_oku() -> Dictionary:
-	if not kayit_var():
+func kayit_var(y := 0) -> bool:
+	return FileAccess.file_exists(kayit_yolu(y)) or FileAccess.file_exists(kayit_yolu(y) + ".yedek")
+
+
+func _json_oku(yol: String) -> Dictionary:
+	if not FileAccess.file_exists(yol):
 		return {}
-	var f := FileAccess.open(KAYIT, FileAccess.READ)
-	var d = JSON.parse_string(f.get_as_text())
-	return d if d is Dictionary else {}
+	var j := JSON.new()
+	return j.data if j.parse(FileAccess.get_file_as_string(yol)) == OK and j.data is Dictionary else {}
 
 
-func kayit_sil() -> void:
-	if kayit_var():
-		DirAccess.remove_absolute(ProjectSettings.globalize_path(KAYIT))
+## Kayıt bozuksa bir önceki oyun gününün yedeği okunur
+func kayit_oku(y := 0) -> Dictionary:
+	var d := _json_oku(kayit_yolu(y))
+	return d if not d.is_empty() else _json_oku(kayit_yolu(y) + ".yedek")
+
+
+func kayit_yaz(d: Dictionary, y := 0) -> bool:
+	var yol := kayit_yolu(y)
+	var eski := _json_oku(yol)
+	if not eski.is_empty() and int(eski.get("gun", 0)) != int(d.get("gun", 0)):   # her oyun günü bir yedek
+		var g := FileAccess.open(yol + ".yedek", FileAccess.WRITE)
+		if g:
+			g.store_string(JSON.stringify(eski))
+			g.close()
+	var f := FileAccess.open(yol, FileAccess.WRITE)
+	if f == null:
+		return false
+	f.store_string(JSON.stringify(d))
+	f.close()
+	return true
+
+
+func kayit_sil(y := 0) -> void:
+	for yol in [kayit_yolu(y), kayit_yolu(y) + ".yedek"]:
+		if FileAccess.file_exists(yol):
+			DirAccess.remove_absolute(ProjectSettings.globalize_path(yol))
+
+
+## İlk boş kayıt yeri; hepsi doluysa 0
+func bos_yuva() -> int:
+	for y in range(1, YUVA + 1):
+		if not kayit_var(y):
+			return y
+	return 0
 
 
 ## Devam et: karakter bilgilerini kayıttan yükle

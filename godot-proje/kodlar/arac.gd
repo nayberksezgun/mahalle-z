@@ -8,7 +8,7 @@ const ESYA := preload("res://kodlar/esya.gd")
 const HARITA := preload("res://kodlar/harita.gd")
 const YOL := preload("res://kodlar/yol.gd")
 const GIZLI := ["karanlik_koru", "yaban_tepe", "sarnic"]   # yolu bir notla bulunur; o zamana dek haritada "?"
-const YAN_ACIK := {"degirmendere": "Yol üstü (isteğe bağlı): derenin aşağısında bir değirmenin bacası tütüyor.", "sarikaya": "Yol üstü (isteğe bağlı): bozkırda terk edilmiş bir köy. Ağıldan çıngırak sesi geliyor.", "belediye": "Yol üstü (isteğe bağlı): koca bir şehir, bol yağma, bol zombi. İtfaiye istasyonunda ışık var.", "camlibel": "Yol üstü (isteğe bağlı): denizden önceki son yayla. Muhtar Fikret kafileyi oraya çıkarıyor.",
+const YAN_ACIK := {"yesilkoy": "Işığını geceleri ayakta tutan köy. Her gece bir öncekinden zor.", "degirmendere": "Yol üstü (isteğe bağlı): derenin aşağısında bir değirmenin bacası tütüyor.", "sarikaya": "Yol üstü (isteğe bağlı): bozkırda terk edilmiş bir köy. Ağıldan çıngırak sesi geliyor.", "belediye": "Yol üstü (isteğe bağlı): koca bir şehir, bol yağma, bol zombi. İtfaiye istasyonunda ışık var.", "camlibel": "Yol üstü (isteğe bağlı): denizden önceki son yayla. Muhtar Fikret kafileyi oraya çıkarıyor.",
 	"karanlik_koru": "Gizli yer: birinin kameralarla gözetlediği kara orman.", "yaban_tepe": "Gizli yer: Avcı Nafiz’in av sahası.", "sarnic": "Gizli yer: su haritasındaki eski sarnıç."}
 const GEREK := {"demir": 6, "disli": 1, "bakir": 1, "kumas": 2}
 const DEPO := 5
@@ -325,6 +325,8 @@ func engel(bolge: String) -> String:
 			return "" if int(g.get("korkuteli:u2.4", 0)) >= 2 else "Yolu Korkuteli’den geçiyor. Önce oradaki işini bitir."
 		"degirmendere":
 			return "" if o._bayrak.has("rec1") else "Önce kasabadaki telsiz odasında Atlas’ın kaydını bul."
+		"yesilkoy":
+			return "" if o._bayrak.has("bitti") else "Oradan henüz ses gelmedi. Belki her şey bitince."
 		"fabrika":
 			return "" if int(g.get("panematikos:u1.5", 0)) >= 2 else "Önce Panematikos’ta Dr. Nevin’in kaydını dinle."
 	return "Bu bölgenin yolu şimdilik kapalı."

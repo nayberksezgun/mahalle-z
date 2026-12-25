@@ -5,7 +5,7 @@ const KARAKTER := preload("res://kodlar/karakter.gd")
 const UI := preload("res://kodlar/ui.gd")
 const ATES := preload("res://kodlar/ates.gd")
 const BOLUM := {"belediye": "res://kodlar/yan_belediye.gd", "kurt_deresi": "res://kodlar/yan_kurt.gd", "sisli_koru": "res://kodlar/yan_sisli.gd", "camlibel": "res://kodlar/yan_camlibel.gd",
-	"karanlik_koru": "res://kodlar/yan_karanlik.gd", "yaban_tepe": "res://kodlar/yan_yaban.gd", "sarnic": "res://kodlar/yan_sarnic.gd"}
+	"karanlik_koru": "res://kodlar/yan_karanlik.gd", "yaban_tepe": "res://kodlar/yan_yaban.gd", "sarnic": "res://kodlar/yan_sarnic.gd", "yesilkoy": "res://kodlar/yan_yesil.gd"}
 var o: Node3D
 var K := ""
 var SON := 1

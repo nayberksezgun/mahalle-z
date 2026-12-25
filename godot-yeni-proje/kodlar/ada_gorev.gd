@@ -198,6 +198,8 @@ var atlas := {}
 
 
 func _atlas_kur() -> void:
+	if o._bayrak.has("bitti"):   # finalden sonra adada değil
+		return
 	var k: Node3D = load("res://kodlar/karakter.gd").new()
 	o.add_child(k)
 	k.kur("m", "siv")

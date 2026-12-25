@@ -827,6 +827,11 @@ func _alet_detay() -> void:
 		dc.custom_minimum_size.y = 10
 		_dayan_ekle(dc, float(t.dur) / float(d.max), 0.0)
 		v.add_child(dc)
+	var oz := preload("res://kodlar/silah.gd").yazi(str(t.id))
+	if oz != "":
+		var ol := UI.etiket(oz, 11, Color("#ffcf7a"), 700)
+		ol.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		v.add_child(ol)
 	var h := HBoxContainer.new()
 	h.add_theme_constant_override("separation", 6)
 	var kb := UI.dugme("Kuşan", true, 38, 13)
@@ -860,6 +865,24 @@ func _alet_detay() -> void:
 	_det_ekle(p)
 
 
+const NOT := {
+	"notVer": [["VERESİYE DEFTERİ", "“Kapıcı Hamdi: 3 ekmek, 2 çay. Ödeyecek, yarın.”"], ["VERESİYE DEFTERİ", "“Berber Nuri: borcu yok. Saçımı bedava kesti.”"], ["VERESİYE DEFTERİ", "“Uzun boylu yabancı: bir pil. Adını sordum, ‘Atlas’ dedi. Para vermedi, kapımın kilidini onardı.”"],
+		["VERESİYE DEFTERİ", "Son sayfa: “Herkesin borcu silindi. Kapıyı kilitlemeyin, ihtiyacı olan girsin.”"], ["SEN", "Demek burada pil almış. Kilidi de onarmış, tam ona göre."]],
+	"notMuh": [["MUHTARIN ANONSU", "“Sevgili hemşehrilerim, mahalleyi boşaltıyoruz.”"], ["MUHTARIN ANONSU", "“Otobüs otogardan kalkacak. Gelemeyen çay ocağında beklesin.”"], ["MUHTARIN ANONSU", "“Allah hepimizi korusun. — Muhtar”"],
+		["SEN", "Kâğıdın arkasına kurşun kalemle bir şey yazılmış."], ["MUHTARIN ANONSU", "“Otobüsün nereye gideceğini sordum. ‘Siz anonsu okuyun,’ dediler.”"]],
+}
+
+
+func _not_oku(k: String) -> void:
+	kapat()
+	o.get_tree().paused = true
+	o.npc_yon.dlg.dizi(NOT[k], func() -> void:
+		o.get_tree().paused = false
+		if not o._bayrak.has(k + "O"):
+			o._bayrak[k + "O"] = 1
+			o.xp_ekle(80))
+
+
 func _detay() -> void:
 	var p := VBoxContainer.new()
 	var v := VBoxContainer.new()
@@ -876,6 +899,12 @@ func _detay() -> void:
 		k.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		k.pressed.connect(func() -> void: kullan(sec))
 		h.add_child(k)
+	if NOT.has(sec):
+		var nb := UI.dugme("Oku", true, 38, 13)
+		nb.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		var kk := sec
+		nb.pressed.connect(func() -> void: _not_oku(kk))
+		h.add_child(nb)
 	if sec == "okulCanta":
 		var oc := UI.dugme("Sırtına tak", true, 38, 13)
 		oc.size_flags_horizontal = Control.SIZE_EXPAND_FILL
@@ -1378,6 +1407,11 @@ func _tarif_satiri(r: Dictionary, ata: Control) -> Control:
 	var ds := UI.etiket(("Seviye %d gerekli" % r.lvl) if kilit else ("Hurdacı Sabri’nin işini bitir, yapmayı o öğretsin." if ogren else r.ds), 11, Color("#b8ae94"), 500)
 	ds.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	v.add_child(ds)
+	var oz := preload("res://kodlar/silah.gd").yazi(str(r.sonuc)) if r.tur == "alet" and not kilit else ""
+	if oz != "":
+		var ol := UI.etiket(oz, 11, Color("#ffcf7a"), 700)
+		ol.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		v.add_child(ol)
 	var rt := RichTextLabel.new()
 	rt.bbcode_enabled = true
 	rt.fit_content = true

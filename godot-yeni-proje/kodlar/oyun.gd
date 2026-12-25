@@ -110,6 +110,7 @@ var inis_yon: Node
 var bina_yon: Node
 var susler_yon: Node
 var suru_yon: Node3D
+var sonra_yon: Node3D   # finalden sonra Rasim (sonrasi.gd)
 var final_yon: Node3D   # son bölüm (final.gd)
 var tesis_yon: Node3D   # Ana Merkez (tesis.gd)
 var ada_yon: Node3D          # Burgaz görevleri
@@ -359,6 +360,10 @@ func _ready() -> void:
 		final_yon = preload("res://kodlar/final.gd").new()
 		add_child(final_yon)
 		final_yon.kur(self)
+	if bolge == "burgaz":
+		sonra_yon = preload("res://kodlar/sonrasi.gd").new()
+		add_child(sonra_yon)
+		sonra_yon.kur(self)
 	if bolge == "tesis":
 		tesis_yon = preload("res://kodlar/tesis.gd").new()
 		add_child(tesis_yon)
@@ -2377,6 +2382,8 @@ func _dg_kur() -> void:
 
 ## Ana görev çipi (web: mainQ). Yalnız Godot'a taşınmış hikâye parçaları.
 func ana_gorev() -> Dictionary:
+	if sonra_yon != null and sonra_yon.acik():
+		return sonra_yon.gorev()
 	if final_yon != null and final_yon.aktif():
 		return final_yon.gorev()
 	var kk := func(x: String) -> bool: return int(gorev.get(on_ek() + x, 0)) >= 2
@@ -2399,7 +2406,7 @@ func ana_gorev() -> Dictionary:
 			if sanat_yon != null and not kk.call("u1.5"):
 				return sanat_yon.gorev()
 			return _yol_gorevi({"t": "Panematikos tamam", "h": "Hastalar Burgaz’a götürülmüş: B-7. Kara Bayrak da bu kodu arıyor, izleri Fabrika’ya çıkıyor."})
-		"belediye", "kurt_deresi", "sisli_koru", "camlibel", "karanlik_koru", "yaban_tepe", "sarnic":
+		"belediye", "kurt_deresi", "sisli_koru", "camlibel", "karanlik_koru", "yaban_tepe", "sarnic", "yesilkoy":
 			if yan_yon == null:
 				return {}
 			return yan_yon.gorev() if yan_yon.b() < yan_yon.SON else _yol_gorevi(yan_yon.tamam())
@@ -2888,7 +2895,7 @@ const YER_EK := ["dur", "gslot", "glv", "gd", "omur"]
 
 func kaydet() -> void:
 	_kayit_t = 0.0
-	if bolge == "ogretici" or olu or (giris != null and giris.aktif):
+	if bolge == "ogretici" or olu or Oturum.kayit_kilit or (giris != null and giris.aktif):
 		return
 	var dg: Array = []
 	for i in dugumler.size():
@@ -2921,9 +2928,7 @@ func kaydet() -> void:
 	bs[bolge] = {"dugum": dg, "alinan": es0, "birakilan": yeni, "yagma": yagma_yon.durum(), "insa": insa_yon.durum(), "harita": harita_yon.durum(), "olu": zombi_yon.olu, "y2": 1, "ada2": 1, "kas2": 1, "clk2": 1, "pan2": 1, "hps2": 1, "yan2": 1, "vd4": 1}
 	d["b"] = bs
 	d["gezilen"] = harita_yon.gezilen
-	var f := FileAccess.open(Oturum.KAYIT, FileAccess.WRITE)
-	if f:
-		f.store_string(JSON.stringify(d))
+	Oturum.kayit_yaz(d)
 
 
 ## Nehir aşağı alınmadan önceki kayıtlar: konumları yeni yerleşime taşı.
@@ -3526,6 +3531,14 @@ func _menzilli(T: Dictionary, tid: String) -> void:
 		zombi_yon.ates_izi(oyuncu, px + fx * bd, pz + fz * bd, "zipkin")
 		Ses.cal("yay", 1.0)
 		if hz != null:
+			if tid != "zipkinAtici":   # ok deler geçer: çizgideki arkadakiler
+				var kl := 1 if tid == "arbalet2" else 2
+				for q in zombi_yon.liste.duplicate():
+					var u := Vector2(q.x - px, q.z - pz)
+					var il := u.dot(Vector2(fx, fz))
+					if kl > 0 and q != hz and il > bd and il < bd + 4.0 and absf(u.x * fz - u.y * fx) < 0.5:
+						kl -= 1
+						zombi_yon.hasar_ver(q, dmg * 0.6)
 			zombi_yon.hasar_ver(hz, dmg)
 		_asinma()
 	elif T.has("sap"):
@@ -3606,6 +3619,8 @@ func _menzilli(T: Dictionary, tid: String) -> void:
 		zombi_yon.ates_izi(oyuncu, px + fx * bd2, pz + fz * bd2, "civi")
 		Ses.cal("dikis", 0.9)
 		if hz2 != null:
+			if not zombi_yon._agir(hz2):   # bacağa çivi: yavaşlar
+				hz2["yavas"] = 3.0
 			zombi_yon.hasar_ver(hz2, dmg)
 		if randf() < 0.4:
 			_asinma()
@@ -3732,8 +3747,9 @@ func vur() -> void:
 		tut_say("auto")
 		if T.has("ses"):
 			Ses.cal(str(T.ses), 0.9)
-		gurultu_t = maxf(gurultu_t, 1.8)
-		zombi_yon.ses(px, pz, 4.0 if tid == "el" else 9.0)
+		var sessiz: bool = zombi_yon.SILAH.tip(tid) == "sessiz"
+		gurultu_t = maxf(gurultu_t, 0.6 if sessiz else 1.8)
+		zombi_yon.ses(px, pz, 4.0 if tid == "el" or sessiz else 9.0)
 		_harca(9 if tid == "mizrak" or "Balta" in tid or "Kazma" in tid else 8)
 		_asinma()
 		return
@@ -3982,6 +3998,7 @@ func _yeni_gun() -> void:
 	insa_yon.gunluk()
 	Ses.cal("birds", 0.8)
 	yagma_yon.yeni_gun()
+	nehir_yon.yeni_gun()
 	hud.duyur("%d. Gün" % gun, "Sabah oldu.")
 	for i in _ilk_esya:   # yalnız haritanın kendi eşyası; oyuncunun bırakıp geri aldığı yeniden çıkmasın
 		var p: Dictionary = toplananlar[i]
@@ -4567,9 +4584,7 @@ func _bolge_yukle(ad: String, nx: float, nz: float, nfx: float, nfz: float) -> v
 	d["pz"] = nz
 	d["fx"] = nfx
 	d["fz"] = nfz
-	var f := FileAccess.open(Oturum.KAYIT, FileAccess.WRITE)
-	f.store_string(JSON.stringify(d))
-	f.close()
+	Oturum.kayit_yaz(d)
 	Oturum.devam = true
 	Oturum.giris = false
 	Oturum.bolge_ad = ad

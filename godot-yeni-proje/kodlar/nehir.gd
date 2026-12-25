@@ -4,7 +4,8 @@ extends CanvasLayer
 
 const ESYA := preload("res://kodlar/esya.gd")
 const UI := preload("res://kodlar/ui.gd")
-const GBLOK := {"kalas": 100, "kontrplak": 60, "civi": 50, "tas": 100, "celik": 20}
+const GBLOK := {"kalas": 50, "kontrplak": 30, "civi": 25, "tas": 50, "celik": 10}
+const KAMP_PAYI := {"kalas": 3, "kontrplak": 2, "tas": 3, "civi": 2}   # kamptakilerin her sabah getirdiği
 const ASAMA := 5
 
 var o: Node3D
@@ -354,7 +355,24 @@ func ses_v() -> float:
 	return clampf(1.0 - m / 22.0, 0.0, 1.0) + se * se * 1.1
 
 
+## Kamptakiler her sabah köprüye malzeme bırakır
+func yeni_gun() -> void:
+	if not var_mi or not o._bayrak.has("brgInfo") or o._bayrak.has("brg") or yapiliyor():
+		return
+	var L: Array = []
+	for k in KAMP_PAYI:
+		var n := mini(int(KAMP_PAYI[k]), ihtiyac(k) - int(bd().get(k, 0)))
+		if n > 0:
+			bd()[k] = int(bd().get(k, 0)) + n
+			L.append("%d %s" % [n, str(ESYA.ESYA[k][0]).to_lower()])
+	if not L.is_empty():
+		get_tree().create_timer(4.2).timeout.connect(func() -> void: o.hud.duyur("Kamptakiler köprüye malzeme bıraktı", ", ".join(L), 4.2))
+
+
 func _tick() -> void:
+	# malzeme kamptan tamamlandıysa (ya da eski kayıtta zaten yetiyorsa) inşaat kendiliğinden başlar
+	if var_mi and o._bayrak.has("brgInfo") and not o._bayrak.has("brg") and not yapiliyor() and calisma == 0.0 and not panel.visible and not o.get_tree().paused and hepsi_tamam():
+		_insaat_basla()
 	if not yapiliyor() or gunsaat() - float(o._bayrak.brgB) < 1.0:
 		return
 	var s := asama() + 1
@@ -572,9 +590,9 @@ func remzi_konus(n: Dictionary, dlg: Node, son: Callable) -> void:
 
 func _remzi_bilgi(ad: String, dlg: Node, son: Callable) -> void:
 	var ln := [
-		"Yarım iş olmaz. Toplam 100 kalas, 60 kontrplak, 50 çivi, 100 taş ve 20 çelik. Bunlardan az gelirse nehir ilk selde alır götürür.",
+		"Yarım iş olmaz. Toplam 50 kalas, 30 kontrplak, 25 çivi, 50 taş ve 10 çelik. Bunlardan az gelirse nehir ilk selde alır götürür.",
 		"Hepsini tek seferde yapmayız, beş bölüme böleriz. Her bölümün malzemesi köprünün başına gelince inşaat başlar, bir gün sürer. Kalasların oturması zaman ister.",
-		"Her bölüm için 20 kalas, 12 kontrplak, 10 çivi, 20 taş, 4 çelik. Ne bulursan köprünün başına bırak, çantanı boşalt.",
+		"Her bölüm için 10 kalas, 6 kontrplak, 5 çivi, 10 taş, 2 çelik. Ne bulursan köprünün başına bırak. Kamptakiler de her sabah bir şeyler getirir.",
 		"Kalas odundan, kontrplak kalas ve kumaştan, çelik demirden çıkar; hepsini tezgâhta yaparsın. Kumaş biterse Hatice’nin kampındaki Ali odunla takas ediyor.",
 		"Ben çekiç salladıkça ses gider, her bölümde bir şey çıkar karşımıza. Sen o işi hallettin mi ben de o günün bölümünü bitiririm.",
 	]
@@ -583,7 +601,7 @@ func _remzi_bilgi(ad: String, dlg: Node, son: Callable) -> void:
 		s.append([ad, t])
 	dlg.dizi(s, func() -> void:
 		o._bayrak["brgInfo"] = 1
-		o.hud.duyur("Köprü: 5 bölüm", "Her bölüm: 20 kalas · 12 kontrplak · 10 çivi · 20 taş · 4 çelik. Köprü başından bırak.", 6.0)
+		o.hud.duyur("Köprü: 5 bölüm", "Her bölüm: 10 kalas · 6 kontrplak · 5 çivi · 10 taş · 2 çelik. Köprü başından bırak.", 6.0)
 		son.call())
 
 

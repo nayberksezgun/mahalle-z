@@ -164,6 +164,7 @@ func ac(l: Dictionary) -> void:
 		for k in l.get("ek", {}):   # görev eşyası: ilk açılışta kesin çıkar
 			l.cont[k] = int(l.cont.get(k, 0)) + int(l.ek[k])
 	l.cont.erase("cakmak")
+	_not_koy(l)
 	_gorev_yardimi(l)
 	var rb: Dictionary = o._bayrak.get("rqB", {})
 	if int(o._bayrak.get("rq", 0)) == 1 and not rb.is_empty() and str(rb.k) == o.bolge and o.ic and int(o.bina_yon.aktif.get("bi", -1)) == int(rb.bi) \
@@ -247,6 +248,17 @@ func _ciz() -> void:
 		icerik.add_child(st[0])
 
 
+## Vadi'nin iki yazısı: bakkalın veresiye defteri, kapıcı dairesinde muhtarın son anonsu
+func _not_koy(l: Dictionary) -> void:
+	if o.bolge != "sessiz_vadi" or not o.ic or l.get("olum", false):
+		return
+	var k: String = {"Bakkal": "notVer", "Kapıcı Dairesi": "notMuh"}.get(str(o.bina_yon.aktif.get("nm", "")), "")
+	if k != "" and not o._bayrak.has(k) and int(o.envanter.get(k, 0)) == 0:
+		l.cont[k] = 1
+	elif k != "" and o._bayrak.has(k):
+		l.cont.erase(k)
+
+
 func _al(k: String) -> void:
 	var l: Dictionary = aktif
 	var c: Dictionary = l.cont
@@ -279,6 +291,9 @@ func _al(k: String) -> void:
 			c.erase(k)
 		if al == 0:
 			return
+		if k in ["notVer", "notMuh"]:
+			o._bayrak[k] = 1
+			o.hud.duyur(str(ESYA.ESYA[k][0]), "Çantandan açıp okuyabilirsin.", 3.0)
 	if l.cnt == 0:
 		l.cnt = 1
 		o.xp_ekle(15 if l.kind == "truck" else 6)

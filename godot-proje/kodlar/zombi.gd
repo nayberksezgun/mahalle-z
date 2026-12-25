@@ -8,7 +8,11 @@ const MESLEK := ["itf", "dok", "ins", "ask", "cif", "isz"]
 # web: LOOT.zombie (ağırlıklı tablo)
 const YAGMA := [["tohum", 2], ["bosKonserve", 1], ["kumas", 3], ["konserve", 1], ["civi", 2], ["bandaj", 1], ["su", 1], ["pil", 0.45], ["telefon", 0.35]]
 
+const SILAH := preload("res://kodlar/silah.gd")
 var o: Node3D               # oyun.gd
+var yeni_dovus := true      # kuşatma, arkadan vuruş, silah özellikleri (denge denemesi için kapatılabilir)
+var _kus_t := 0.0
+var _bulut: Array = []      # zehirlinin bıraktığı bulutlar [x, z, süre, sonraki duman]
 var liste: Array = []       # canlılar
 var olenler: Array = []     # düşme animasyonundakiler
 var basladi := false
@@ -39,7 +43,8 @@ func _bos(x: float, z: float) -> bool:
 
 
 ## Bölge zorluğu: hikâyede ilerledikçe zombiler ve haydutlar sertleşir
-const ZORLUK := {"korkuteli": 2, "panematikos": 3, "fabrika": 4, "burgaz": 5, "kurt_deresi": 5}
+const ZORLUK := {"degirmendere": 2, "korkuteli": 2, "sarikaya": 3, "panematikos": 3, "belediye": 3, "sarnic": 3, "fabrika": 4, "kurt_deresi": 4, "sisli_koru": 4,
+	"karanlik_koru": 4, "yaban_tepe": 4, "camlibel": 5, "burgaz": 5, "yesilkoy": 5}
 ## Haydutun seviyesi de bölge zorluğudur (vadi 1, Korkuteli 2, sonrası 3)
 ## tür: [can çarpanı, hız çarpanı, vuruş, tecrübe]
 const TUR := {"normal": [1.0, 1.0, 9.0, 10], "kosan": [0.7, 1.75, 7.0, 14], "zirhli": [2.4, 0.8, 13.0, 22], "zehir": [1.1, 0.95, 6.0, 16],
@@ -56,6 +61,8 @@ const TUR_AGIR := {
 func zorluk() -> int:
 	if o.bolge.begins_with("hapis"):
 		return 5
+	if o.bolge == "yesilkoy":   # geceler ilerledikçe
+		return clampi(2 + int(o._bayrak.get("yesN", 0)) / 2, 2, 5)
 	return int(ZORLUK.get(o.bolge, 1 if o.bolge in ["sessiz_vadi", "inis", "ogretici"] else 3))
 
 
@@ -88,7 +95,7 @@ func yarat(x: float, zz: float, hp := 3.0, cins := "", meslek := "", tur := "") 
 		k.olcek = 1.38
 		k.tint = Color(1.0, 0.66, 0.58)
 	var tv: Array = TUR[tur]
-	hp = snappedf(hp * float(tv[0]) * (1.0 + 0.18 * (zorluk() - 1)), 0.1)
+	hp = snappedf(hp * float(tv[0]) * (1.0 + 0.22 * (zorluk() - 1)), 0.1)
 	o.add_child(k)
 	k.kur(cins if cins != "" else ("m" if randf() < 0.5 else "f"), meslek if meslek != "" else MESLEK[randi() % MESLEK.size()], true, true)
 	var g := MeshInstance3D.new()
@@ -321,11 +328,98 @@ func ates_izi(k: Node3D, x1: float, z1: float, tur := "mermi", y1 := 0.95) -> vo
 			EFEKT.mermi(o, a, b)
 
 
+## Bir özelliğin yazısı aynı zombide bir kez çıkar
+func _oz_yaz(q: Dictionary, t: String, c := Color("#ffb45a")) -> void:
+	if not q.has("ozy"):
+		q["ozy"] = 1
+		o.hud.yukselen(q.x, q.z, t, c, 2.5)
+
+
+## Silahın özelliği (silah.gd). Hasar çarpanını döndürür; vuruştan önce çağrılır.
+func _oz_once(oz: String, q: Dictionary, dmg: float) -> float:
+	match oz:
+		"del":
+			if _agir(q):
+				_oz_yaz(q, "ZIRH DELİNDİ")
+				return 2.0
+		"kir":
+			if _agir(q):
+				_oz_yaz(q, "ZIRH KIRILDI")
+				return 1.35
+		"nokta":
+			if int(q.get("vs", 0)) % 4 == 3:
+				o.hud.yukselen(q.x, q.z, "CAN ALICI!", Color("#ff7a6a"), 2.5)
+				return 3.0
+		"bitir":
+			if q.hp - dmg > 0.0 and q.hp - dmg < float(q.max) / 3.0 and not q.has("old") and not q.has("boss"):
+				o.hud.yukselen(q.x, q.z, "BİTTİ", Color("#ff7a6a"), 2.5)
+				return maxf(1.0, q.hp / maxf(dmg, 0.01))
+	return 1.0
+
+
+func _sersem(q: Dictionary, s: float) -> void:
+	q["sers"] = maxf(float(q.get("sers", 0.0)), s)
+
+
+func _oz_sonra(oz: String, q: Dictionary, d: float) -> void:
+	var ux: float = (q.x - o.px) / maxf(d, 0.05)
+	var uz: float = (q.z - o.pz) / maxf(d, 0.05)
+	match oz:
+		"it":
+			if not _agir(q):
+				_git(q, ux * 0.45, uz * 0.45)
+		"savur":
+			if not _agir(q):
+				for i in 4:
+					_git(q, ux * 0.28, uz * 0.28)
+				_sersem(q, 0.35)
+				for p in liste:
+					if p != q and Vector2(p.x - q.x, p.z - q.z).length() < 0.75 and not _agir(p):
+						_sersem(p, 0.7)
+		"dusur":
+			if int(q.get("vs", 0)) % 3 == 0 and q.get("tur", "") != "kiran":
+				_sersem(q, 1.6)
+				q["yerde"] = 1.6
+				o.hud.yukselen(q.x, q.z, "YERE SERİLDİ", Color("#ffb45a"), 2.4)
+		"kanat":
+			q["kan"] = 5.0
+			_oz_yaz(q, "KANIYOR", Color("#ff7a6a"))
+		"kir":
+			if _agir(q):
+				_sersem(q, 0.3)
+		"sars":
+			o.sarsinti = maxf(o.sarsinti, 0.12)
+			for p in liste:
+				if Vector2(p.x - o.px, p.z - o.pz).length() < 2.6:
+					_sersem(p, 1.0)
+		"durdur":
+			_sersem(q, 0.45)
+		"sasirt":
+			if not _agir(q):
+				_sersem(q, 0.4)
+		"carp":
+			_sersem(q, 0.4)
+			var en = null
+			var ed := 2.2
+			for p in liste:
+				var pd := Vector2(p.x - q.x, p.z - q.z).length()
+				if p != q and pd < ed:
+					ed = pd
+					en = p
+			if en != null:
+				iz(q.x, q.z, en.x, en.z, Color(0.6, 0.85, 1.0))
+				_sersem(en, 0.8)
+				hasar_ver(en, 1.0)
+
+
 func vur(T: Dictionary, dmg: float, rch: float) -> bool:
+	var oz: String = SILAH.tip(str(o.alet().id)) if yeni_dovus else ""
 	var vuruldu := false
 	var ana := dmg
 	var kac := 0
 	var enfazla: int = int(T.genis) if T.has("genis") else 99 if zorluk() < 2 else (3 if T.has("chop") or T.has("reach") else 2)   # ileri bölgelerde bir savuruş herkesi biçmez
+	if oz == "yar":
+		enfazla += 1
 	var sira := liste.duplicate()
 	sira.sort_custom(func(a, b): return Vector2(a.x - o.px, a.z - o.pz).length_squared() < Vector2(b.x - o.px, b.z - o.pz).length_squared())
 	for q in sira:
@@ -343,9 +437,11 @@ func vur(T: Dictionary, dmg: float, rch: float) -> bool:
 		dmg = ana
 		var sinsi: bool = o.egiliyor and not q.ch and not (q.has("insan") and q.ai == "hostile")
 		if sinsi:   # fark ettirmeden arkadan vuruş
-			dmg *= 3.0
+			dmg *= 5.0 if oz == "sessiz" else 3.0
 			o.hud.yukselen(q.x, q.z, "SESSİZ VURUŞ", Color("#9ad07a"), 2.4)
 			Ses.cal("sapla", 1.0)
+		dmg *= _oz_once(oz, q, dmg)
+		q["vs"] = int(q.get("vs", 0)) + 1
 		q["dost"] = false
 		q.hp -= dmg
 		q.hit = 0.2
@@ -363,6 +459,10 @@ func vur(T: Dictionary, dmg: float, rch: float) -> bool:
 			q["sers"] = maxf(float(q.get("sers", 0.0)), float(T.sers))
 		if q.hp <= 0:
 			_oldur(q)
+		if liste.has(q) or oz in ["carp", "sars"]:
+			_oz_sonra(oz, q, d)
+		if yeni_dovus and q.get("tur", "") == "zirhli" and not T.has("genis") and not oz in ["del", "kir"]:   # zırhlı arkadakilere siper olur
+			break
 	return vuruldu
 
 
@@ -435,6 +535,8 @@ func _ciglik(q: Dictionary, dt: float, d: float) -> void:
 		if p != q and not p.has("insan") and not p.has("uyku") and Vector2(p.x - q.x, p.z - q.z).length() < 20.0 and n < 6:
 			p.ch = true
 			p.snd = null
+			if yeni_dovus:   # çığlık kızıştırır: 6 sn daha hızlı
+				p["kiz"] = 6.0
 			n += 1
 
 
@@ -450,7 +552,7 @@ func _kiran(q: Dictionary, dt: float, d: float) -> void:
 			Ses.cal("dusme", 1.0, 0.7)
 			o.EFEKT.toz(o, q.x + q.fx * 0.9, q.z + q.fz * 0.9)
 			if d < 1.75 and not o.olu:
-				o.hasar_al((float(TUR.kiran[2]) + (zorluk() - 1) * 1.5) * (1.35 if Oturum.gercekci() else 1.0))
+				o.hasar_al((float(TUR.kiran[2]) + (zorluk() - 1) * 2.6) * (1.35 if Oturum.gercekci() else 1.0))
 				var m := maxf(d, 0.05)
 				for i in 6:   # geri savur
 					o.hareket((o.px - q.x) / m * 0.2, (o.pz - q.z) / m * 0.2)
@@ -467,8 +569,99 @@ func _kiran(q: Dictionary, dt: float, d: float) -> void:
 	q.node.kol_yuk = clampf(1.0 - ku / 0.35, 0.0, 1.0) if ku > 0.0 else move_toward(q.node.kol_yuk, 0.0, dt * 7.0)
 
 
+## Kuşatma: peşindekiler vuramayacağın uzaklıkta çevreni sarar (koşanlar arkana dolanır), sonra hep birlikte dalar
+const HALKA := 2.15
+var _dal_t := 0.0        # süren dalış
+var _dal_bek := 0.0      # iki dalış arası
+var _halka_t := 0.0      # halkada bekleme
+
+
+func _kusat_kur() -> void:
+	var L := []
+	var yakin := 0
+	var n := 0
+	for q in liste:
+		if q.ch and not q.has("insan") and not q.has("kop") and not q.get("tur", "") in ["zirhli", "kiran", "surunen"]:
+			var d := Vector2(q.x - o.px, q.z - o.pz).length()
+			if d < 5.5:
+				n += 1
+				if d > 1.15:
+					L.append([d, q])
+				else:
+					yakin += 1
+		q.erase("kya")
+	if n < 3 or _dal_t > 0.0 or yakin >= 2 or L.size() < 2:   # tek tük gelen beklemez
+		_halka_t = 0.0
+		return
+	L.sort_custom(func(a, b): return a[0] < b[0])
+	var bos := [0, 1, 2, 3, 4, 5]
+	var bak := atan2(o.fz, o.fx)
+	var yerinde := 0
+	var sira := 0
+	for e in L:
+		if bos.is_empty():
+			break
+		var q: Dictionary = e[1]
+		var a0 := atan2(q.z - o.pz, q.x - o.px)
+		var ist: float = bak + PI if q.get("tur", "") == "kosan" or sira % 3 == 2 else a0
+		sira += 1
+		var en := 0
+		var ea := 99.0
+		for i in bos:
+			var f := absf(wrapf(bak + i * TAU / 6.0 - ist, -PI, PI))
+			if f < ea:
+				ea = f
+				en = i
+		bos.erase(en)
+		q["kya"] = bak + en * TAU / 6.0
+		if e[0] < HALKA + 0.7:
+			yerinde += 1
+	if yerinde > 0:
+		_halka_t += 0.3
+	if _dal_bek <= 0.0 and (yerinde >= mini(4, L.size()) and _halka_t > 0.5 or _halka_t > 1.7):
+		_dal_t = 1.5
+		_dal_bek = 3.2
+		_halka_t = 0.0
+		for e in L:
+			e[1].erase("kya")
+			e[1]["dalan"] = 1.5
+		Ses.zombi_ses("n", 0.9, 0.8)
+
+
+## Halkada yürüyüş: [yön, hız çarpanı]; doğrudan gelecekse boş
+func _kusat_yon(q: Dictionary, d: float) -> Array:
+	if not q.has("kya") or d < 1.5 or d > 5.0:   # üstüne gidersen beklemez, vurur
+		return []
+	var a0 := atan2(q.z - o.pz, q.x - o.px)
+	var da := wrapf(float(q.kya) - a0, -PI, PI)
+	var dis := Vector2(cos(a0), sin(a0))
+	var ic_ := clampf((d - HALKA) / 0.6, 0.0, 1.0)
+	if absf(da) < 0.3 and ic_ < 0.35:
+		return [-dis, 0.0]
+	return [(Vector2(-sin(a0), cos(a0)) * clampf(da * 2.0, -1.0, 1.0) - dis * ic_).normalized(), 1.25]
+
+
+## Zehirlinin öldüğü yerde kalan bulut: içine giren zehirlenir
+func _bulut_kare(dt: float) -> void:
+	for b in _bulut.duplicate():
+		b[2] -= dt
+		b[3] -= dt
+		if b[2] <= 0.0:
+			_bulut.erase(b)
+			continue
+		if b[3] <= 0.0:
+			b[3] = 0.28
+			EFEKT.patla(o, b[0] + randf_range(-0.5, 0.5), b[1] + randf_range(-0.5, 0.5), Color(0.55, 0.78, 0.25, 0.55), 5, 0.3, 0.7, 0.13, 0.9, -0.4)
+		if Vector2(b[0] - o.px, b[1] - o.pz).length() < 1.15 and not Oturum.god and not o.ic:
+			if o.zehir <= 0.0:
+				o.ipucu("Zehirli duman! Uzaklaş.")
+			o.zehir = maxf(o.zehir, 3.0)
+
+
 func _oldur(q: Dictionary) -> void:
 	EFEKT.olum(o, q.x, q.z, q.has("insan"))
+	if yeni_dovus and q.get("tur", "") == "zehir" and zorluk() >= 2 and not q.has("insan"):
+		_bulut.append([q.x, q.z, 4.5, 0.0])
 	Ses.cal("dusme", 0.6)
 	liste.erase(q)
 	if not q.get("dost", false):
@@ -759,6 +952,14 @@ func kare(dt: float, tt: float) -> void:
 	var dt0 := dt
 	var tt_yum := Time.get_ticks_msec() * 0.006
 	_sira_no += 1
+	var kusat: bool = yeni_dovus and zorluk() >= 2 and not o.bolge in ["kurtbeli", "tesis", "ogretici", "inis"]
+	_kus_t -= dt
+	if kusat and _kus_t <= 0.0:
+		_kus_t = 0.3
+		_kusat_kur()
+	_dal_t = maxf(0.0, _dal_t - dt)
+	_dal_bek = maxf(0.0, _dal_bek - dt)
+	_bulut_kare(dt)
 	var zi := 0
 	for q in liste.duplicate():
 		var dx: float = o.px - q.x
@@ -779,6 +980,16 @@ func kare(dt: float, tt: float) -> void:
 			q.golge.queue_free()
 			liste.erase(q)
 			continue
+		if q.get("kan", 0.0) > 0.0:   # kanama (çivili sopa, sac kıymığı)
+			var k0 := int(q.kan)
+			q["kan"] = float(q.kan) - dt
+			if int(q.kan) != k0:
+				q["dost"] = false
+				q.hp -= 0.45
+				EFEKT.kan(o, q.x, q.z, q.has("insan"))
+				if q.hp <= 0.0:
+					_oldur(q)
+					continue
 		if q.has("uyu") and o.sanat_yon != null and o.sanat_yon.uyur(q, dt, d):   # Panematikos: ayakta uyuyan hasta
 			continue
 		if q.has("uyku") and q.uyku:
@@ -830,6 +1041,21 @@ func kare(dt: float, tt: float) -> void:
 					vx = yl.x
 					vz = yl.y
 					q.side_t = 0.0
+			if kusat:
+				var ky2 := _kusat_yon(q, d)
+				if not ky2.is_empty():
+					vx = ky2[0].x
+					vz = ky2[0].y
+					sp *= ky2[1]
+				elif q.get("dalan", 0.0) > 0.0:
+					q["dalan"] = float(q.dalan) - dt
+					sp *= 1.5
+			if q.get("kiz", 0.0) > 0.0:
+				q["kiz"] = float(q.kiz) - dt
+				sp *= 1.3
+			if q.get("yavas", 0.0) > 0.0:
+				q["yavas"] = float(q.yavas) - dt
+				sp *= 0.5
 		elif q.has("kasS") and o.kasaba_yon != null:   # Korkuteli sürüsü: ışığa ya da yerine yürür
 			var ky: Array = o.kasaba_yon.yon(q)
 			vx = ky[0].x
@@ -964,7 +1190,10 @@ func kare(dt: float, tt: float) -> void:
 				o.hasar_al(float(q.dmg))
 		elif d < 0.8 and q.cd <= 0.0 and q.get("tur", "") != "kiran" and (q.hit <= 0.0 or _agir(q)) and not Oturum.gorunmez:
 			q.cd = 1.1
-			o.hasar_al((float(TUR[q.get("tur", "normal")][2]) + (zorluk() - 1) * 1.5) * (1.35 if Oturum.gercekci() else 1.0))
+			var ark: bool = kusat and (-dx * o.fx - dz * o.fz) / d < -0.3   # arkadan gelen daha çok vurur
+			o.hasar_al((float(TUR[q.get("tur", "normal")][2]) + (zorluk() - 1) * 2.6) * (1.35 if Oturum.gercekci() else 1.0) * (1.4 if ark else 1.0))
+			if ark:
+				o.hud.yukselen(o.px, o.pz, "ARKADAN!", Color("#ff8a6a"), 2.5)
 			if q.get("tur", "") == "zehir" and not Oturum.god:
 				o.zehir = maxf(o.zehir, 6.0)
 			Ses.cal("hit", 0.5)
@@ -1009,7 +1238,9 @@ func kare(dt: float, tt: float) -> void:
 		if k.lunge > 0.0 and not q.has("insan"):
 			k.position += Vector3(q.fx, 0, q.fz).normalized() * 0.22 * k.lunge
 		k.poz()
-		if k.surun:
+		if q.get("yerde", 0.0) > 0.0:   # levyeyle yere serilen
+			q["yerde"] = float(q.yerde) - dt
+		if k.surun or q.get("yerde", 0.0) > 0.25:
 			k.transform = _yat(k, 1.0)
 		elif q.hit > 0.0 and not _agir(q):   # darbe: gövde geriye savrulur
 			var sv2 := sin(clampf(q.hit / 0.2, 0.0, 1.0) * PI)

@@ -376,12 +376,13 @@ static func ayar_kutusu(kapat: Callable) -> PanelContainer:
 	var em := dugme("Emeği Geçenler")
 	em.pressed.connect(func() -> void: emegi_gecenler(p))
 	v.add_child(em)
-	var dx := dugme("Kaydı dışa aktar")
-	dx.pressed.connect(func() -> void: kayit_disa(dx))
+	var dx := dugme("Kaydı yedekle")
+	dx.pressed.connect(func() -> void:
+		var sn := p.get_tree().current_scene
+		if sn != null and sn.has_method("kaydet"):   # oyundayken son hâli yedeklensin
+			sn.kaydet()
+		load("res://kodlar/kayitlar.gd").yedekle(dx, Oturum.yuva))
 	v.add_child(dx)
-	var di := dugme("Kaydı içe aktar")
-	di.pressed.connect(func() -> void: kayit_ice(p))
-	v.add_child(di)
 	var hb := dugme("Hata bildir")
 	hb.pressed.connect(func() -> void: hata_bildir(hb))
 	v.add_child(hb)
@@ -417,67 +418,6 @@ static func hata_bildir(d: Button) -> void:
 	else:
 		DisplayServer.clipboard_set(t)
 		d.text = "Kopyalandı"
-
-
-## Kaydı panoya kopyala (+ web'de dosya olarak indir)
-static func kayit_disa(d: Button) -> void:
-	var f := FileAccess.open("user://kayit.json", FileAccess.READ)
-	if f == null:
-		d.text = "Kayıt yok"
-		return
-	var t := f.get_as_text()
-	DisplayServer.clipboard_set(t)
-	if OS.has_feature("web"):
-		JavaScriptBridge.download_buffer(t.to_utf8_buffer(), "mahalle-z-kayit.json", "application/json")
-	d.text = "Kopyalandı / indirildi"
-
-
-## Kayıt metnini yapıştırıp yükle
-static func kayit_ice(kaynak: Node) -> void:
-	var cl := CanvasLayer.new()
-	cl.layer = 100
-	cl.process_mode = Node.PROCESS_MODE_ALWAYS
-	var zemin := ColorRect.new()
-	zemin.color = Color(0.04, 0.04, 0.04, 0.95)
-	zemin.set_anchors_preset(Control.PRESET_FULL_RECT)
-	cl.add_child(zemin)
-	var vb := VBoxContainer.new()
-	vb.set_anchors_preset(Control.PRESET_FULL_RECT)
-	vb.offset_left = 20
-	vb.offset_right = -20
-	vb.offset_top = 60
-	vb.offset_bottom = -40
-	vb.add_theme_constant_override("separation", 10)
-	var b := etiket("Kaydı içe aktar", 20, KREM, 900)
-	b.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	vb.add_child(b)
-	var h := etiket("Dışa aktardığın kayıt metnini aşağıya yapıştır.", 12, Color("#9a9078"), 600)
-	h.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	h.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	vb.add_child(h)
-	var te := TextEdit.new()
-	te.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	te.placeholder_text = "{ ... }"
-	te.wrap_mode = TextEdit.LINE_WRAPPING_BOUNDARY
-	vb.add_child(te)
-	var ok := dugme("Yükle", true)
-	var kp := dugme("Vazgeç")
-	vb.add_child(ok)
-	vb.add_child(kp)
-	cl.add_child(vb)
-	kp.pressed.connect(cl.queue_free)
-	ok.pressed.connect(func() -> void:
-		var d = JSON.parse_string(te.text.strip_edges())
-		if not (d is Dictionary) or d.is_empty():
-			ok.text = "Geçersiz kayıt"
-			return
-		var f := FileAccess.open("user://kayit.json", FileAccess.WRITE)
-		f.store_string(JSON.stringify(d))
-		f.close()
-		var tr := kaynak.get_tree()
-		tr.paused = false
-		tr.change_scene_to_file("res://sahneler/menu.tscn"))
-	kaynak.get_tree().root.add_child(cl)
 
 
 static func emegi_gecenler(kaynak: Node) -> void:
