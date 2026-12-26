@@ -144,7 +144,7 @@ func _el_ciz() -> void:
 	var zombi := t < 0.65 or (t >= 0.66 and t < 0.67) or (t >= 0.68 and t < 0.69)
 	if dy >= 47.0:
 		return
-	var o := Vector2(dx + 15.0, dy + 22.0)
+	var o := Vector2(dx + 4.0, dy + 22.0)
 	var kol_a := Color("#767d6c") if zombi else Color("#dfe3e8")
 	var kol_b := Color("#9aa08f") if zombi else Color("#f4f6f8")
 	var kol_c := Color("#4a4f45") if zombi else Color("#a3aab3")
@@ -239,7 +239,7 @@ func _alevler() -> void:
 	for a in ALEV:
 		var sd: float = float(a[3])
 		var k := 0.5 + 0.5 * sin(_t * 9.0 + sd * 2.3) * cos(_t * 5.3 + sd)
-		var c := zr.position + Vector2(float(a[0]) * zr.size.x, float(a[1]) * zr.size.y)
+		var c := zr.position + Vector2((float(a[0]) - 0.074) * zr.size.x, float(a[1]) * zr.size.y)
 		var r: float = float(a[2]) * zr.size.x * (0.85 + 0.3 * k)
 		var g := r * 1.7   # yumuşak kenarlı parıltı
 		_fc.draw_texture_rect(_hale(), Rect2(c + Vector2(-g, -g - r * 0.35), Vector2(g, g) * 2.0), false, Color(1.0, 0.52, 0.16, (0.16 + 0.26 * k) * op))

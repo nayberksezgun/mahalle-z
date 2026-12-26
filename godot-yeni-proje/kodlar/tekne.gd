@@ -178,7 +178,7 @@ func _ust_dunya() -> void:
 	gm.texture_filter = BaseMaterial3D.TEXTURE_FILTER_NEAREST
 	var g := MeshInstance3D.new()
 	var qm := QuadMesh.new()
-	qm.size = Vector2(260, 100)
+	qm.size = Vector2(560, 100)
 	g.mesh = qm
 	g.material_override = gm
 	g.position = Vector3(0, 49, -132)
@@ -411,7 +411,7 @@ func _gset(ad: String, v: Variant) -> void:
 
 
 func _bak(p: Vector3, h: Vector3, f: float) -> void:
-	_cam.fov = f
+	Oturum.kamera_oran(_cam, f)
 	_cam.position = p
 	_cam.look_at(h)
 

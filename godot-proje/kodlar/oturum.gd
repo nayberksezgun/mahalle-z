@@ -38,7 +38,7 @@ var ayar := {"mus": true, "mvol": 0.7, "sfx": true, "amb": true, "svol": 1.0, "a
 # geliştirici paneli
 var giris := false   # yeni oyun açılışı (helikopter) oynasın mı
 var admin_acik := false
-const ADMIN_OZET := "ccbd6844d61e9b5c57f5c7c5d9a18b08b73055a5da7cea4e8c88b5f2053caca4"   # panel şifresinin özeti (şifrenin kendisi depoda yok)
+const ADMIN_OZET := "a1023c61b363ad3c85aa5e99c6b9778d4c2c41cf9eb93e468572316fb4b1f516"   # panel şifresinin özeti (şifrenin kendisi depoda yok)
 var god := false
 var sinirsiz_enerji := false
 var gorunmez := false
@@ -75,9 +75,30 @@ func titre(ms: int, guc := 0.6) -> void:
 		Input.vibrate_handheld(ms, guc)
 
 
+var _dilci: Translation
+
+
+## Ayar "dil": 0 Türkçe, 1 İngilizce (dil.gd)
+func dil_uygula() -> void:
+	if int(ayar.get("dil", 0)) == 1:
+		if _dilci == null:
+			var d = load("res://kodlar/dil.gd").new()
+			if not d.yukle():
+				return
+			_dilci = d
+			TranslationServer.add_translation(_dilci)
+		TranslationServer.set_locale("en")
+	else:
+		if _dilci != null:      # kalırsa motor yedek dil diye onu gösterir
+			TranslationServer.remove_translation(_dilci)
+			_dilci = null
+		TranslationServer.set_locale("tr")
+
+
 func _ready() -> void:
 	ThemeDB.fallback_font = load("res://kodlar/hud.gd").yazi_tipi(700)   # yazı tipi verilmeyen yazı da oyunun yazısıyla çıksın
 	yukle()
+	dil_uygula()
 	get_tree().node_added.connect(_kaydir_gecir)
 	get_tree().root.size_changed.connect(_pencere_oran)
 	_pencere_oran()
@@ -100,13 +121,63 @@ func _kaydir_gecir(n: Node) -> void:
 		u = u.get_parent()
 
 
+var yatay := false
+signal ekran_dondu
+var _dokunmatik := -1
+
+
+## Yol, uçuş, tekne sahnelerinin kamerası dikey ekrana göre kuruldu: yan ekranda yüksekliği esas al, biraz genişlet
+func kamera_oran(c: Camera3D, fov: float) -> void:
+	c.keep_aspect = Camera3D.KEEP_HEIGHT if yatay else Camera3D.KEEP_WIDTH
+	c.fov = rad_to_deg(2.0 * atan(tan(deg_to_rad(fov) * 0.5) * 1.42)) if yatay else fov
+
+
+## Ortadan bağlı uzun panel yan ekrana sığsın: üst ve alt kenarı ekrana çeker
+func panel_sigdir(p: Control, ust: float, alt: float) -> void:
+	var f := func() -> void:
+		if is_instance_valid(p):
+			p.offset_top = ust if not yatay else -200.0
+			p.offset_bottom = alt if not yatay else 200.0
+	dondukce(p, f)
+
+
+## f'yi şimdi ve ekran her döndüğünde çağırır; k sahneden çıkınca bırakır
+func dondukce(k: Node, f: Callable) -> void:
+	f.call()
+	ekran_dondu.connect(f)
+	k.tree_exiting.connect(func() -> void: ekran_dondu.disconnect(f), CONNECT_ONE_SHOT)
+
+
+## Yan ekranda yatay düzen: ayar "ekran" 0 kendiliğinden (yalnız telefon ve tablet), 1 hep dikey, 2 bilgisayarda da yatay
+func yatay_olur() -> bool:
+	var e := int(ayar.get("ekran", 0))
+	if e == 1:
+		return false
+	if e == 2 or OS.has_environment("MZ_YATAY"):
+		return true
+	if _dokunmatik < 0:
+		_dokunmatik = 1 if OS.has_feature("mobile") or (OS.has_feature("web") and bool(JavaScriptBridge.eval("matchMedia('(pointer: coarse)').matches && !matchMedia('(pointer: fine)').matches", true))) else 0
+	return _dokunmatik == 1
+
+
 ## Geniş ekranda (PC) telefon sütunu gibi ortada dar göster (web ile aynı); telefonda tam ekran.
 func _pencere_oran() -> void:
+	var once := yatay
+	_oran_uygula()
+	if once != yatay:
+		ekran_dondu.emit()
+
+
+func _oran_uygula() -> void:
 	var w := get_tree().root
 	var s := Vector2(w.size)
 	if s.y <= 0.0:
 		return
-	if s.x / s.y > 0.62:
+	yatay = s.x / s.y > 1.15 and yatay_olur()
+	if yatay:      # telefon yan çevrilince: solda çubuk, sağda düğmeler
+		w.content_scale_aspect = Window.CONTENT_SCALE_ASPECT_EXPAND
+		w.content_scale_size = Vector2i(844, 420)
+	elif s.x / s.y > 0.62:
 		w.content_scale_aspect = Window.CONTENT_SCALE_ASPECT_KEEP
 		w.content_scale_size = Vector2i(430, 844)
 	else:
@@ -141,6 +212,8 @@ func yukle() -> void:
 		return
 	for k in ayar.keys():
 		ayar[k] = c.get_value("ayar", k, ayar[k])
+	for k in (c.get_section_keys("ayar") if c.has_section("ayar") else PackedStringArray()):      # sonradan eklenen ayarlar (dil, ekran)
+		ayar[k] = c.get_value("ayar", k)
 	admin_acik = str(c.get_value("admin", "anahtar", "")) == ADMIN_OZET
 	yuva = clampi(int(c.get_value("kayit", "yuva", 1)), 1, YUVA)
 
@@ -236,7 +309,7 @@ func tam_ekran(ac: bool) -> void:
 # ---- bölgeler (haritadaki 4x4 ızgara; her bölge ayrı pakette, gerektiğinde indirilir) ----
 const BOLGELER := {5: ["burgaz", 192], 9: ["hapishane", 172], 0: ["sisli_koru", 174], 1: ["kurt_deresi", 180], 2: ["fabrika", 148], 3: ["panematikos", 128], 10: ["belediye", 160], 12: ["yesilkoy", 136], 4: ["karanlik_koru", 182], 6: ["sessiz_vadi", 136], 7: ["korkuteli", 176], 8: ["camlibel", 144], 11: ["yaban_tepe", 156], 13: ["degirmendere", 172], 14: ["sarikaya", 146], 15: ["sarnic", 164]}
 const YAN := ["sisli_koru", "kurt_deresi", "belediye", "yesilkoy", "karanlik_koru", "camlibel", "yaban_tepe", "degirmendere", "sarikaya", "sarnic"]   # hikâyede geçmeyen bölgeler (uretim-araclari/yan_harita.py)
-const PCK_SURUM := "27"
+const PCK_SURUM := "28"
 var bolge_ad := ""          # devam ederken / geçişte açılacak bölge ("" = Sessiz Vadi)
 var _pck_yuklu := {}
 var arac_gelis := false      # kamyonetle yeni gelindi
@@ -296,9 +369,37 @@ func _eski_paketleri_sil() -> void:
 			DirAccess.remove_absolute(ProjectSettings.globalize_path("user://" + f))
 
 
+## Ek paket: ilk açılışta gerekmeyen ortak dosyalar (taşıtlar, başka bölgelerin insanları, ikinci müzikler). Menüde arka planda iner.
+signal _ek_indi
+var _ek_iniyor := false
+
+
+func ek_hazir() -> bool:
+	return ResourceLoader.exists("res://varliklar/tasit.glb")
+
+
+func ek_hazirla() -> bool:
+	if ek_hazir():
+		return true
+	if _ek_iniyor:
+		await _ek_indi
+		return ek_hazir()
+	_ek_iniyor = true
+	var ok := await _paket_al("ek")
+	_ek_iniyor = false
+	_ek_indi.emit()
+	return ok
+
+
 func bolge_hazirla(ad0: String) -> bool:
+	if not ad0 in ["sessiz_vadi", "inis", "ogretici"] and not await ek_hazirla():
+		return false
 	if bolge_hazir(ad0):
 		return true
+	return await _paket_al(ad0)
+
+
+func _paket_al(ad0: String) -> bool:
 	var ad := "hapishane" if ad0.begins_with("hapis_") else ad0   # iç katlar hapishane paketinde
 	var yerel := "user://bolge_%s_%s.pck" % [ad, PCK_SURUM]
 	_eski_paketleri_sil()

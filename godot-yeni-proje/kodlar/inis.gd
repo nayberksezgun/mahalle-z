@@ -55,18 +55,18 @@ func _balta() -> bool:
 func gorev() -> Dictionary:
 	if not o._bayrak.has("inisDalga"):
 		if o.pusu_yon.mk != null:
-			return {"t": "Murat’la omuz omuza", "h": "Biri yetişti, arbaletiyle yanında. Birlikte temizleyin."}
+			return {"t": "Yağız’la omuz omuza", "h": "Biri yetişti, arbaletiyle yanında. Birlikte temizleyin."}
 		return {"t": "Hayatta kal", "h": "Rotor sesine gelen zombileri temizle."}
 	if _mur() == 0:
-		return {"t": "Murat’la konuş", "h": "Kuzeyden biri yetişti. Yanına git."}
+		return {"t": "Yağız’la konuş", "h": "Kuzeyden biri yetişti. Yanına git."}
 	if not _balta():
-		return {"t": "Taş Balta yap", "h": "İlk görev: Murat bir balta yapmanı istedi. Dal %d/3 · Taş %d/2. Yerden topla, sonra sağ alttaki tezgâh düğmesi." % [mini(3, _say("dal")), mini(2, _say("tas"))]}
+		return {"t": "Taş Balta yap", "h": "İlk görev: Yağız bir balta yapmanı istedi. Dal %d/3 · Taş %d/2. Yerden topla, sonra sağ alttaki tezgâh düğmesi." % [mini(3, _say("dal")), mini(2, _say("tas"))]}
 	if _mur() == 1:
-		return {"t": "Baltayı Murat’a göster", "h": "Kuzeydeki patikanın başında bekliyor. Yanına git, yola çıkın."}
-	return {"t": "Murat’la kuzeye yürü", "h": "Patika yarıda bitiyor. Ormanın içinden kuzeye devam et. Geri dönüş yok."}
+		return {"t": "Baltayı Yağız’a göster", "h": "Kuzeydeki patikanın başında bekliyor. Yanına git, yola çıkın."}
+	return {"t": "Yağız’la kuzeye yürü", "h": "Patika yarıda bitiyor. Ormanın içinden kuzeye devam et. Geri dönüş yok."}
 
 
-# ------------------------------------------------------------ Murat (ilk görev: balta)
+# ------------------------------------------------------------ Yağız (ilk görev: balta)
 ## _bayrak.inisMur: 0 tanışılmadı, 1 balta istedi, 2 balta tamam, vadiye götürüyor
 var _ses_t := 0.0
 var _yurur := 0.0
@@ -181,23 +181,23 @@ func murat_konus() -> void:
 	var yeni := _mur()
 	if yeni == 0:
 		L = [
-			["MURAT", "Rotor sesini duyunca kurtarmaya geldiler sandım."],
+			["YAĞIZ", "Rotor sesini duyunca kurtarmaya geldiler sandım."],
 			[pn, "Kimse gelmiyor. Bir pilota para verdim, yalvardım, beni bıraktı."],
-			["MURAT", "Yaşıyorsun, o yeter. Ben Murat. Neden geldin ki buraya?"],
+			["YAĞIZ", "Yaşıyorsun, o yeter. Ben Yağız. Neden geldin ki buraya?"],
 			[pn, "Kardeşim Atlas bu vadide kayboldu. Onu arıyorum."],
-			["MURAT", "Atlas mı… Bilmiyorum. Annem kuzeydeki kampta, belki o bilir."],
-			["MURAT", "Benim de kardeşim kayıp. Elif. Üç gecedir onu arıyorum, yerdeki izler hep benim."],
+			["YAĞIZ", "Atlas mı… Bilmiyorum. Annem kuzeydeki kampta, belki o bilir."],
+			["YAĞIZ", "Benim de kardeşim kayıp. Azra. Üç gecedir onu arıyorum, yerdeki izler hep benim."],
 		]
 		yeni = 1
 		if not _balta():
-			L.append(["MURAT", "Seni kampa götürürüm. Ama önce kendine bi balta yap, lazım olur. Vadide baltasız odun yok, odunsuz ateş yok."])
-			L.append(["MURAT", "Yerden üç dal, iki taş topla yeter. Ben patikanın başında bekliyorum, yapınca gel."])
+			L.append(["YAĞIZ", "Seni kampa götürürüm. Ama önce kendine bi balta yap, lazım olur. Vadide baltasız odun yok, odunsuz ateş yok."])
+			L.append(["YAĞIZ", "Yerden üç dal, iki taş topla yeter. Ben patikanın başında bekliyorum, yapınca gel."])
 	if yeni == 1 and _balta():
-		L.append(["MURAT", "Hah, sağlam balta. İşini görür."])
-		L.append(["MURAT", "Al şu mızrağı da, Elif’i ararken lazım olur. Hadi, kuzeye. Peşimden ayrılma."])
+		L.append(["YAĞIZ", "Hah, sağlam balta. İşini görür."])
+		L.append(["YAĞIZ", "Al şu mızrağı da, Azra’yı ararken lazım olur. Hadi, kuzeye. Peşimden ayrılma."])
 		yeni = 2
 	elif L.is_empty():
-		L = [["MURAT", "Baltasız olmaz. Üç dal, iki taş; tezgâh düğmesinden yaparsın."]] if yeni == 1 else [["MURAT", "Hadi, kuzeye. Kamp uzak değil."]]
+		L = [["YAĞIZ", "Baltasız olmaz. Üç dal, iki taş; tezgâh düğmesinden yaparsın."]] if yeni == 1 else [["YAĞIZ", "Hadi, kuzeye. Kamp uzak değil."]]
 	var eski := _mur()
 	o.get_tree().paused = true
 	o.npc_yon.dlg.dizi(L, func() -> void:
@@ -210,7 +210,7 @@ func murat_konus() -> void:
 			if not o._alet_var("mizrak"):
 				o.aletler.append({"id": "mizrak", "dur": float(o.ALETLER["mizrak"].max)})
 			o.xp_ekle(40)
-			o.hud.duyur("Murat’ı takip et", "Mızrak aldın. Kuzeye, vadiye iniyorsunuz.", 4.0)
+			o.hud.duyur("Yağız’ı takip et", "Mızrak aldın. Kuzeye, vadiye iniyorsunuz.", 4.0)
 		o.dg_goster()
 		o.kaydet()
 		o.npc_yon._son())
@@ -220,7 +220,7 @@ var _bas_t := -1.0      # ilk zombi dibine gireli geçen süre
 var _ikinci_t := -1.0   # ikinci grubun gelmesine kalan
 
 
-## İkinci grup: Murat yetişince, oyuncudan uzak girişlerden
+## İkinci grup: Yağız yetişince, oyuncudan uzak girişlerden
 func _ikinci() -> void:
 	var n := 0
 	for d in 60:
@@ -233,7 +233,7 @@ func _ikinci() -> void:
 			continue
 		o.zombi_yon.yarat(x, z, 5.0)["ch"] = true
 		n += 1
-	o.ipucu("Devamı geliyor! Murat’tan ayrılma.")
+	o.ipucu("Devamı geliyor! Yağız’dan ayrılma.")
 
 
 ## Dövüşte düştün: çanta düşmez, baştan başlanmaz. Olduğun yerde ayağa kalkıp devam.
@@ -283,7 +283,7 @@ func _dalga() -> void:
 
 
 # ------------------------------------------------------------ Atlas'ın eski izleri (Sessiz Vadi)
-## Elif bulunduktan sonra: enkazdan köprüye giden, kurumuş çamurda kalmış silik izler
+## Azra bulunduktan sonra: enkazdan köprüye giden, kurumuş çamurda kalmış silik izler
 const ENKAZ := preload("res://kodlar/susler.gd").UCAK + Vector2(-2.5, 2.8)
 const KOPRU := Vector2(39.0, 101.6)
 var _atlas_t := 0.0
@@ -376,7 +376,7 @@ func kare(dt: float) -> void:
 		o.ipucu("Tek kişinin izi. Ormandan çıkmış, bir şey aramış.")
 	elif not o._bayrak.has("dumanSoz") and _balta() and o.pz < 6.0:
 		o._bayrak["dumanSoz"] = 1
-		o.ipucu("Kuzeyde duman var. Murat’ın kampı orası olmalı.")
+		o.ipucu("Kuzeyde duman var. Yağız’ın kampı orası olmalı.")
 	_murat_kare(dt)
 	_mal_t -= dt
 	if _mal_t <= 0.0:
@@ -401,11 +401,11 @@ func kare(dt: float) -> void:
 				if not o._bayrak.has("inisDalga"):
 					o.ipucu("Önce zombileri temizle.")
 				elif _mur() == 0 or _balta():
-					o.ipucu("Önce Murat’la konuşayım.")
+					o.ipucu("Önce Yağız’la konuşayım.")
 				elif _say("dal") >= 3 and _say("tas") >= 2:
-					o.ipucu("Murat: Malzemen tamam, tezgâh düğmesinden baltanı yap da gidelim.")
+					o.ipucu("Yağız: Malzemen tamam, tezgâh düğmesinden baltanı yap da gidelim.")
 				else:
-					o.ipucu("Murat: Baltasız olmaz! Dal %d/3, taş %d/2. Yerden topla." % [mini(3, _say("dal")), mini(2, _say("tas"))])
+					o.ipucu("Yağız: Baltasız olmaz! Dal %d/3, taş %d/2. Yerden topla." % [mini(3, _say("dal")), mini(2, _say("tas"))])
 
 
 func _izler_yakin() -> bool:

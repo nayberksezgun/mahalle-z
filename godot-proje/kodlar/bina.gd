@@ -176,7 +176,7 @@ func cik() -> void:
 		o.yagma_yon.liste.erase(e)
 	b.erase("yl")
 	for p in o.toplananlar:   # içeride atılıp alınmayan mızrak kaybolmasın
-		if p.alive and p.kind == "mizrak" and p.has("dur") and float(p.x) < -100.0:
+		if p.alive and o.ALETLER.has(p.kind) and p.has("dur") and float(p.x) < -100.0:
 			o._mizrak_al(p)
 	Ses.cal("door", 0.9)
 	aktif = {}

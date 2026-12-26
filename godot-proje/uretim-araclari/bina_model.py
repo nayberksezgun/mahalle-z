@@ -36,14 +36,21 @@ def siva(c, ic, s=0, oran=.05):
 
 
 def yazi(v, t, xo, y, z, renk, b=.1, kayip=()):
-    """ortalı harfler; kayip: düşmüş harf sıraları (izleri kalır)"""
-    g = sum(len(HARF[h][0]) + 1 for h in t) - 1; x = round((xo - g * b / 2) / .1) * .1
-    for i, h in enumerate(t):
-        for r, sat in enumerate(HARF[h]):
-            for c, d in enumerate(sat):
-                if d == '1' and i not in kayip:
-                    v.box(x + c * b + .002, y + (4 - r) * b + .002, z + .002, x + (c + 1) * b - .002, y + (5 - r) * b - .002, z + .098, renk)
-        x += (len(HARF[h][0]) + 1) * b
+    """Okunmayan tabela: yazının yerinde boyayla karalanmış, yer yer dökülmüş çizgiler ve akmış boya (oyunda yazılı tabela istenmiyor)"""
+    import math
+    g = sum(len(HARF[h][0]) + 1 for h in t) - 1; x = round((xo - g * b / 2) / .1) * .1; T = sum(ord(h) for h in t) + int(abs(xo) * 7)
+    def nk(c, r):
+        if 0 <= c < g and -1 <= r < 5: v.box(x + c * b + .002, y + r * b + .002, z + .002, x + (c + 1) * b - .002, y + (r + 1) * b - .002, z + .098, renk)
+    for k, (h0, gen, f, s) in enumerate(((2.6, 1.9, .95, 0), (1.7, 1.5, .62, 2.2))):            # iki kat üst üste zikzak
+        o = None
+        for c in range(g):
+            r = int(round(h0 + gen * (2 / math.pi) * math.asin(math.sin(c * f + s + T)))); r = max(0, min(4, r))
+            if hs(c // 2, k, T) > .2 - .06 * k:
+                for q in range(min(r, o if o is not None else r), max(r, o if o is not None else r) + 1): nk(c, q)
+            o = r
+    for c in range(0, g, 3):                                                                        # akan boya
+        if hs(c, 9, T) > .72: nk(c, 0); nk(c, -1)
+
 
 
 def pencere(v, x, y, w, h, z, hal=0, cer='#d9d3c0'):

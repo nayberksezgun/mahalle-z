@@ -1,5 +1,5 @@
 extends Node
-## Yağmur, ıslaklık, üşüme, uykusuzluk (web: WX, P.wet, P.cold, P.slp) ve beceri seviyeleri (skLv / skUse).
+## Yağmur, uykusuzluk (web: WX, P.wet, P.cold, P.slp) ve beceri seviyeleri (skLv / skUse).
 
 const SKN := {"odun": "Ağaç kesme", "maden": "Madencilik", "balik": "Balıkçılık", "dovus": "Dövüş", "yemek": "Yemek pişirme"}
 const SKD := {"odun": "3. seviye: her vuruşta +1 odun.", "maden": "3. seviye: her vuruşta +1 taş/demir.", "balik": "2. seviye: bazen çift balık.", "dovus": "Her seviye: +4 en fazla can.", "yemek": "2. seviye: pişirirken bazen +1 balık."}
@@ -118,7 +118,7 @@ func kare(dt: float) -> void:
 		yagmur = not yagmur
 		t = (60.0 + randf() * 80.0) if yagmur else (180.0 + randf() * 220.0)
 		if yagmur and not ic:
-			o.hud.duyur("Yağmur başladı", "Dışarıda üşürsün. Ateşin yanına git.", 2.4)
+			o.hud.duyur("Yağmur başladı", "Zombiler seni daha zor duyar.", 2.4)
 	yag.emitting = yagmur and not ic
 	yagis = move_toward(yagis, 1.0 if yagmur else 0.0, dt / 7.0)
 	zemin_islak = move_toward(zemin_islak, 1.0 if yagmur else 0.0, dt / (14.0 if yagmur else 70.0))
@@ -136,11 +136,7 @@ func kare(dt: float) -> void:
 			simsek = 1.0 if i == 1 else 0.6
 			_sim_l.remove_at(i)
 	yag.global_position = Vector3(o.px, 9.0, o.pz + 2.0)
-	var gece: float = o._gece()
-	var oran: float = 0.0 if (ic or o.bolge == "inis") else ((0.7 if gece > 0.5 else 0.0) + (1.2 if yagmur else 0.0))
-	var sicak := _sicak_mi()
-	islak = clampf(islak + (5.0 if (yagmur and not ic) else (-6.0 if sicak else (-3.0 if ic else -1.2))) * dt, 0.0, 100.0)
-	uyku = minf(100.0, uyku + dt / 15.0)
+	uyku = minf(100.0, uyku + dt / 24.0)
 	var cap := 60.0 if uyku > 85.0 else (80.0 if uyku > 60.0 else 100.0)
 	if o.enerji > cap:
 		o.enerji = cap
@@ -149,30 +145,11 @@ func kare(dt: float) -> void:
 		o.ipucu("Uykusuzsun. Enerji barın artık tam dolmaz. Bir yatakta uyu.")
 	if uyku < 30.0:
 		_u6 = false
-	var dc: float = (-4.0 if sicak else (-2.5 if ic else (oran if oran > 0.0 else -1.5)))
-	dc *= 1.6 if (islak > 40.0 and oran > 0.0) else 1.0
-	if oran > 0.0 and Oturum.meslek_id() == "itf" and o.jlv() >= 2:
-		dc *= 0.6
-	if Oturum.gercekci() and dc > 0.0:
-		dc *= 1.5
-	usume = clampf(usume + dc * dt, 0.0, 100.0)
-	_ipucu_t -= dt
-	if usume > 70.0 and _ipucu_t <= 0.0:
-		o.ipucu("Üşüyorsun! Ateşin yanına git ya da içeri gir.")
-		_ipucu_t = 25.0
-	if usume >= 100.0:
-		o.can = maxf(1.0, o.can - dt * 0.9)
 	var s: Array = []
 	if o.kanama > 0.0:
 		s.append("KANIYOR")
-	if usume >= 100.0:
-		s.append("DONUYOR")
-	elif usume > 50.0:
-		s.append("SOĞUK")
 	if yagmur and not ic:
 		s.append("YAĞMUR")
-	if islak > 40.0:
-		s.append("ISLAK")
 	if uyku > 60.0:
 		s.append("UYKUSUZ")
 	if o.zehir > 0.0:
@@ -186,7 +163,6 @@ func kare(dt: float) -> void:
 func uyudu(gece: bool) -> void:
 	uyku = 0.0
 	_u6 = false
-	usume = minf(100.0, usume + (12.0 if not gece else 12.0))
 
 
 # ---- giyim / zırh (web: P.g, GEARN, armorVal) ----

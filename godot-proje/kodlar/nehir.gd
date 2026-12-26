@@ -382,7 +382,7 @@ func _tick() -> void:
 	var son := s >= ASAMA
 	if son:
 		o._bayrak["brg"] = 1
-		o._bayrak["rmzV"] = 1   # Remzi köprünün başında bekler, vedalaşıp kampa döner
+		o._bayrak["rmzV"] = 1   # Talha köprünün başında bekler, vedalaşıp kampa döner
 	_kopru_guncelle()
 	Ses.cal("level", 0.9)
 	o.xp_ekle(300 if son else 80)
@@ -452,8 +452,7 @@ func _panel_kur() -> void:
 	panel.anchor_bottom = 0.5
 	panel.offset_left = -180
 	panel.offset_right = 180
-	panel.offset_top = -280
-	panel.offset_bottom = 270
+	Oturum.panel_sigdir(panel, -280, 270)
 	add_child(panel)
 	var sc := ScrollContainer.new()
 	sc.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
@@ -570,11 +569,11 @@ func _insaat_basla() -> void:
 	panel.visible = false
 	o.get_tree().paused = false
 	Ses.cal("level", 0.9)
-	o.hud.duyur("%d. bölümün inşaatı başladı" % (asama() + 1), "Usta Remzi çakmaya başladı. Köprünün başından ayrılma.", 4.2)
+	o.hud.duyur("%d. bölümün inşaatı başladı" % (asama() + 1), "Usta Talha çakmaya başladı. Köprünün başından ayrılma.", 4.2)
 	o.kaydet()
 
 
-# ------------------------------------------------------------ Usta Remzi
+# ------------------------------------------------------------ Usta Talha
 func remzi_konus(n: Dictionary, dlg: Node, son: Callable) -> void:
 	var ad: String = n.ad
 	if int(o._bayrak.get("rmzV", 0)) == 1:
@@ -597,7 +596,7 @@ func _remzi_bilgi(ad: String, dlg: Node, son: Callable) -> void:
 		"Yarım iş olmaz. Toplam 50 kalas, 30 kontrplak, 25 çivi, 50 taş ve 10 çelik. Bunlardan az gelirse nehir ilk selde alır götürür.",
 		"Hepsini tek seferde yapmayız, beş bölüme böleriz. Her bölümün malzemesi köprünün başına gelince inşaat başlar, bir gün sürer. Kalasların oturması zaman ister.",
 		"Her bölüm için 10 kalas, 6 kontrplak, 5 çivi, 10 taş, 2 çelik. Ne bulursan köprünün başına bırak. Kamptakiler de her sabah bir şeyler getirir.",
-		"Kalas odundan, kontrplak kalas ve kumaştan, çelik demirden çıkar; hepsini tezgâhta yaparsın. Kumaş biterse Hatice’nin kampındaki Ali odunla takas ediyor.",
+		"Kalas odundan, kontrplak kalas ve kumaştan, çelik demirden çıkar; hepsini tezgâhta yaparsın. Kumaş biterse Cansel’in kampındaki Ali odunla takas ediyor.",
 		"Ben çekiç salladıkça ses gider, her bölümde bir şey çıkar karşımıza. Sen o işi hallettin mi ben de o günün bölümünü bitiririm.",
 	]
 	var s: Array = []

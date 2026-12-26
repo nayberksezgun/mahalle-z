@@ -395,7 +395,7 @@ static func ayar_kutusu(kapat: Callable) -> PanelContainer:
 	p.set_meta("v", v)
 	var boyla := func() -> void:
 		if sc.is_inside_tree():
-			sc.custom_minimum_size = Vector2(maxf(v.get_combined_minimum_size().x, 250.0), minf(v0.get_combined_minimum_size().y, sc.get_viewport_rect().size.y - 254.0))
+			sc.custom_minimum_size = Vector2(maxf(v.get_combined_minimum_size().x, 250.0), minf(v0.get_combined_minimum_size().y, sc.get_viewport_rect().size.y - (254.0 if not Oturum.yatay else 218.0)))
 	v0.minimum_size_changed.connect(boyla)
 	sc.tree_entered.connect(boyla.call_deferred)
 	var a: Dictionary = Oturum.ayar
@@ -409,11 +409,19 @@ static func ayar_kutusu(kapat: Callable) -> PanelContainer:
 		vs.add_child(_seviye(float(a.get(q[2], q[3])), ses.call(q[2])))
 	vs.add_child(etiket("Genel ses", 14, AH_YAZI if ahsap else KREM))
 	vs.add_child(_seviye(float(a.ses), ses.call("ses")))
+	v.add_child(satir("Dil", ac_kapa(int(a.get("dil", 0)) == 1, func(x: Variant) -> void:
+		Oturum.ayar["dil"] = 1 if x else 0
+		Oturum.kaydet()
+		Oturum.dil_uygula(), ["Türkçe", "English"])))
 	v.add_child(satir("Zorluk", ac_kapa(a.zor, ses.call("zor"), ["Normal", "Gerçekçi"])))
-	var za := etiket("Gerçekçi: yaralar kanar, yük yavaşlatır, mermi azdır, soğuk ve açlık sertleşir.", 11, AH_YAZI if ahsap else KREM, 700)
+	var za := etiket("Gerçekçi: yaralar kanar, yük yavaşlatır, mermi azdır, açlık sertleşir.", 11, AH_YAZI if ahsap else KREM, 700)
 	za.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	za.custom_minimum_size.x = 220
 	v.add_child(za)
+	v.add_child(satir("Yan çevirince", ac_kapa(int(a.get("ekran", 0)) != 1, func(x: Variant) -> void:
+		Oturum.ayar["ekran"] = (0 if DisplayServer.is_touchscreen_available() else 2) if x else 1
+		Oturum.kaydet()
+		Oturum._pencere_oran(), ["Dikey kal", "Yatay oyna"])))
 	v.add_child(satir("Otomatik vuruş", ac_kapa(a.auto, ses.call("auto"))))
 	if Oturum.titrer_mi() or OS.has_feature("editor"):
 		v.add_child(satir("Titreşim", ac_kapa(a.get("tit", true), func(x: Variant) -> void:
@@ -463,7 +471,7 @@ static func hata_bildir(d: Button) -> void:
 	var t := "Mahalle Z hata bildirimi\nSürüm: %s\nBölge: %s\n" % [str(Engine.get_meta("surum", "?")), str(Oturum.bolge_ad)]
 	if OS.has_feature("web"):
 		t += str(JavaScriptBridge.eval("'Cihaz: ' + navigator.userAgent + '\\nEkran: ' + screen.width + 'x' + screen.height + ' @' + devicePixelRatio + '\\nWebGL kaybi: ' + (localStorage.getItem('mz_ctx') || 0)", true))
-		JavaScriptBridge.eval("window.prompt('Bu metni kopyalayıp bize gönderin, ne yaparken olduğunu da yazın:', %s)" % JSON.stringify(t.replace("\n", " | ")), true)
+		JavaScriptBridge.eval("window.prompt(%s, %s)" % [JSON.stringify(d.tr("Bu metni kopyalayıp bize gönderin, ne yaparken olduğunu da yazın:")), JSON.stringify(t.replace("\n", " | "))], true)
 	else:
 		DisplayServer.clipboard_set(t)
 		d.text = "Kopyalandı"

@@ -34,6 +34,7 @@ func yer(cam: Camera3D, p: Vector3) -> void:
 
 
 func _yaz(s: String, y: float, boy: int, renk: Color) -> void:
+	s = tr(s)
 	var f := HUD.yazi_tipi(800)
 	var g := f.get_string_size(s, HORIZONTAL_ALIGNMENT_LEFT, -1, boy).x
 	draw_string_outline(f, Vector2(75 - g / 2.0, y), s, HORIZONTAL_ALIGNMENT_LEFT, -1, boy, 5, Color("#1c120c"))

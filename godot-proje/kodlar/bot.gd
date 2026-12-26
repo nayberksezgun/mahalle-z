@@ -153,7 +153,7 @@ func _vadi() -> void:
 	var k = o.kamp_yon
 	await _konus(_npc("hatice"))
 	if int(o._bayrak.get("elfH", 0)) != 1:
-		_sorun("Hatice Elif görevini vermiyor")
+		_sorun("Cansel Azra görevini vermiyor")
 	_isinlan(k.elif_x + 1.5, k.elif_z)
 	for i in 60:
 		await _kare(10)
@@ -165,17 +165,17 @@ func _vadi() -> void:
 	await _kare(5)
 	await _konusma()
 	if int(o._bayrak.get("elf", 0)) != 2:
-		_sorun("Elif bulunamıyor")
+		_sorun("Azra bulunamıyor")
 	await _konus(_npc("hatice"))
 	await _konus(_npc("hatice"))
 	if int(o._bayrak.get("elf", 0)) != 3 or int(o._bayrak.get("cmp", 0)) == 0:
-		_sorun("Elif teslimi / Atlas sorusu ilerlemiyor")
+		_sorun("Azra teslimi / Atlas sorusu ilerlemiyor")
 	await _konus(_npc("cemal"))
 	if int(o._bayrak.get("cem", 0)) != 1:
-		_sorun("Cemal Amca ipucu vermiyor")
+		_sorun("Mehmet Amca ipucu vermiyor")
 	await _konus(_npc("murat"))
 	if int(o._bayrak.get("mZip", 0)) != 1:
-		_sorun("Murat arbalet vermiyor")
+		_sorun("Yağız arbalet vermiyor")
 	for id in ["ali", "elif"]:
 		await _konus(_npc(id))
 	for i in k.ZQ.size():
@@ -281,7 +281,7 @@ func _kopru() -> void:
 		if n.get("gor") is Dictionary and n.gor.has("brg"):
 			remzi = n
 	if remzi.is_empty():
-		_sorun("Usta Remzi yok")
+		_sorun("Usta Talha yok")
 		return
 	await _konus(remzi)
 	var ix: Array = o.ix_liste.filter(func(q): return q.id == "kopru")

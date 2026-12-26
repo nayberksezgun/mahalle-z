@@ -50,7 +50,9 @@ func _process(dt: float) -> void:
 		o.get_tree().paused = true
 		o.npc_yon.dlg.dizi([["RASİM", "“İskeledeki, sensin değil mi? Herkes Yalıçam’da, sen hâlâ buradasın.”"], ["SEN", "Birinin ışıkları söndürmesi lazımdı."],
 			["RASİM", "“Söndürme. Yeşilköy’de biri üç gecedir ışık yakıp söndürüyor. Üç kısa, bir uzun.”"], ["SEN", "Atlas’ın işareti."],
-			["ATLAS", "“Ben öğretmedim onlara. Demek yayınları dinlemişler. Gider misin, kardeşim?”"], ["RASİM", "“Halat aşağıda. Kamyonetini de köye çektirdim.”"]], func() -> void:
+			["ATLAS", "“Ben öğretmedim onlara. Demek yayınları dinlemişler. Gider misin, kardeşim?”"], ["RASİM", "“Halat aşağıda. Kamyonetini de köye çektirdim.”"]] + ([["RASİM", "“Koltuğun altına da bak. Yine sende dursun. Getirirsin nasılsa.”"]] if o._bayrak.has("emV") else []), func() -> void:
+				if o._bayrak.has("emV") and o.emanet() == 0:
+					o.aletler.append({"id": "tabanca", "dur": 0.0})
 				o.get_tree().paused = false
 				o.dg_goster()
 				o.kaydet())

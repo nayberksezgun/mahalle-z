@@ -20,7 +20,7 @@ const LISTE := [
 	["ev", "Başını Sokacak Yer", "Bir baraka kur.", 1, 20],
 	["tasev", "Sağlam Duvarlar", "Taş Ev’e yükselt.", 1, 80],
 	["acik", "Yıldızların Altında", "Uyku tulumunda bir gece geçir.", 1, 25],
-	["elif", "Elif Evinde", "Elif’i kampa götür.", 1, 40],
+	["elif", "Azra Evinde", "Azra’yı kampa götür.", 1, 40],
 	["kopru", "Köprü Ayakta", "Köprünün onarımını bitir.", 5, 60],
 	["arac", "Yola Düştük", "Kamyoneti çalıştır.", 1, 50],
 	["kayit1", "Kardeşin Sesi", "Atlas’ın ilk kaydını dinle.", 1, 40],

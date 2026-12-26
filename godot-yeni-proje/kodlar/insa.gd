@@ -789,6 +789,19 @@ func tavuk_doldur() -> void:
 			tavuklar.append({"node": n, "x": x, "z": z, "fx": 0.0, "fz": 1.0, "t": randf() * 3.0, "kos": 0.0, "dx": 0.0, "dz": 0.0})
 
 
+## Dibine gelen zombiden kaçar
+func _zombi_dibinde(h: Dictionary) -> bool:
+	for q in o.zombi_yon.liste:
+		var f := Vector2(h.x - q.x, h.z - q.z)
+		if not q.has("insan") and f.length() < 2.6:
+			f = f.normalized().rotated(randf_range(-0.5, 0.5))
+			h.dx = f.x
+			h.dz = f.y
+			Ses.cal("cluck", 0.4)
+			return true
+	return false
+
+
 func _tavuk_kare(dt: float) -> void:
 	var gizli: bool = o.egiliyor
 	for h in tavuklar:
@@ -798,6 +811,8 @@ func _tavuk_kare(dt: float) -> void:
 		if h.kos > 0.0:
 			h.kos -= dt
 			sp = 2.6
+		elif randf() < dt * 4.0 and _zombi_dibinde(h):
+			h.kos = 1.2
 		elif d < 3.0 and not gizli:
 			h.dx = (h.x - o.px) / maxf(d, 0.1)
 			h.dz = (h.z - o.pz) / maxf(d, 0.1)
@@ -1052,7 +1067,7 @@ func _uyu(yatak = null) -> void:
 		o.hud.duyur("%d. Gün" % o.gun if gece else "İyi uyudun", "İyi uyudun. Can ve enerji doldu." if gece else "Can ve enerji doldu.", 3.0))
 
 
-## Uyku tulumu: her yerde uyutur ama yataktan az dinlendirir, açıkta üşütür
+## Uyku tulumu: her yerde uyutur ama yataktan az dinlendirir
 func tulumda_uyu() -> String:
 	var gece: bool = o._gece() > 0.3
 	if o.bolge == "inis" or o.bolge == "ogretici":
@@ -1071,13 +1086,11 @@ func tulumda_uyu() -> String:
 			o.basarim_yon.say("tulum")
 		o.enerji = maxf(o.enerji, 80.0)
 		o.hava_yon.uyudu(gece)
-		if acikta:
-			o.hava_yon.usume = minf(maxf(80.0, o.hava_yon.usume), o.hava_yon.usume + 35.0)
-		o.aclik = maxf(5.0, o.aclik - 28.0)
-		o.su = maxf(5.0, o.su - 28.0)
+		o.aclik = maxf(15.0, o.aclik - 14.0)
+		o.su = maxf(15.0, o.su - 14.0)
 		if gece:
 			o.sabah_ol()
-		o.hud.duyur("%d. Gün" % o.gun if gece else "Tulumda uyudun", "Biraz dinlendin." + (" Üşüdün, ateşe yaklaş." if acikta else ""), 3.0), true, true)
+		o.hud.duyur("%d. Gün" % o.gun if gece else "Tulumda uyudun", "Biraz dinlendin.", 3.0), true, true)
 	return ""
 
 
@@ -1089,11 +1102,14 @@ var s_aktif = null
 
 func _sandik_kur() -> void:
 	sp = UI.tahta_panel()
-	sp.anchor_right = 1.0
-	sp.offset_left = 8
-	sp.offset_right = -8
-	sp.offset_top = 112
-	sp.offset_bottom = 784
+	var sd := func() -> void:
+		sp.anchor_left = 0.5 if Oturum.yatay else 0.0
+		sp.anchor_right = 0.5 if Oturum.yatay else 1.0
+		sp.offset_left = 8 if not Oturum.yatay else -240
+		sp.offset_right = -8 if not Oturum.yatay else 240
+		sp.offset_top = 112 if not Oturum.yatay else 8
+		sp.offset_bottom = 784 if not Oturum.yatay else 356
+	Oturum.dondukce(sp, sd)
 	sp.visible = false
 	add_child(sp)
 	var vb := VBoxContainer.new()

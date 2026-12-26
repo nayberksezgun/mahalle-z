@@ -668,8 +668,8 @@ func _bar_ciz() -> void:
 	var x := roundf(_bar.size.x / 2.0) - 78.0
 	var y := _bar.size.y - 172.0
 	for q in [["pres", "PRES", 7.0], ["bant", "BANT", 18.0], ["dokum", "ÇELİK", 20.0]]:
-		_bar.draw_string_outline(f, Vector2(x, y - 3), q[1], HORIZONTAL_ALIGNMENT_LEFT, -1, 11, 4, Color("#1d120a"))
-		_bar.draw_string(f, Vector2(x, y - 3), q[1], HORIZONTAL_ALIGNMENT_LEFT, -1, 11, Color("#ffe9b0"))
+		_bar.draw_string_outline(f, Vector2(x, y - 3), tr(q[1]), HORIZONTAL_ALIGNMENT_LEFT, -1, 11, 4, Color("#1d120a"))
+		_bar.draw_string(f, Vector2(x, y - 3), tr(q[1]), HORIZONTAL_ALIGNMENT_LEFT, -1, 11, Color("#ffe9b0"))
 		_bar.draw_rect(Rect2(x, y, 42, 9), Color("#1d120a"))
 		var u: float = 1.0 - _bek[q[0]] / q[2]
 		_bar.draw_rect(Rect2(x + 2, y + 2, roundf(38.0 * u), 5), Color("#8fe06a") if u >= 1.0 else Color("#e08a30"))

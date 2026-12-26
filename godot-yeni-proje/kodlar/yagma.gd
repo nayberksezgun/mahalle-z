@@ -73,8 +73,7 @@ func kur(oyun: Node3D) -> void:
 	panel.anchor_bottom = 0.5
 	panel.offset_left = -176
 	panel.offset_right = 176
-	panel.offset_top = -230
-	panel.offset_bottom = 200
+	Oturum.panel_sigdir(panel, -230, 200)
 	add_child(panel)
 	var vb := VBoxContainer.new()
 	vb.add_theme_constant_override("separation", 8)
@@ -121,6 +120,30 @@ const KASAP := {"kasapRaf": [["deri", 4], ["ip", 2], ["kumas", 2], ["etKuru", 1]
 	"pompa": [["benzin", 3], ["yakit", 2], ["petSise", 1]]}
 
 
+## Bolluk ayarı: kutudan çıkan her parçanın kalma ihtimali (listede olmayan hep kalır). Görevlerin istediği
+## ip, pil, bakır, boru, dişli, yakıt kısılmaz; yemek ve su en çok kısılır, balık, av ve tarla işe yarasın.
+const KAL := {"konserve": 0.32, "su": 0.40, "makarna": 0.45, "pirinc": 0.5, "sebze": 0.6, "etKuru": 0.6, "cay": 0.4, "termos": 0.6, "bandaj": 0.45, "kumas": 0.6, "civi": 0.6, "demir": 0.75, "odun": 0.6, "tohum": 0.7}
+
+
+func _kis(got: Dictionary) -> void:
+	var gk := gorev_eksigi()
+	var giden := ""
+	for k in got.keys():
+		if not KAL.has(k) or k == gk:
+			continue
+		var kalan := 0
+		for i in int(got[k]):
+			if randf() < float(KAL[k]) * (0.8 if Oturum.gercekci() else 1.0):
+				kalan += 1
+		if kalan == 0:
+			giden = k
+			got.erase(k)
+		else:
+			got[k] = kalan
+	if got.is_empty() and giden != "" and randf() < 0.5:      # kutuların çoğu bomboş çıkmasın: yarısında ufak bir şey kalır
+		got["civi" if giden in ["konserve", "su", "makarna", "pirinc", "sebze", "etKuru", "cay", "termos"] and randf() < 0.5 else ("bosKonserve" if giden == "konserve" else ("petSise" if giden == "su" else giden))] = 1
+
+
 func zar(kind: String) -> Dictionary:
 	var tb: Array = KASAP[kind] if KASAP.has(kind) else tablo.get(kind, tablo.crate)
 	var top := 0.0
@@ -136,6 +159,7 @@ func zar(kind: String) -> Dictionary:
 				var c := (1 + randi() % 2) if a[0] in KATLI else 1
 				got[a[0]] = int(got.get(a[0], 0)) + c
 				break
+	_kis(got)
 	if kind == "kasapRaf" and not o._bayrak.has("satirB"):   # ilk açılan kasap tezgâhında satır kesin var
 		o._bayrak["satirB"] = 1
 		got["__tool"] = "satir"
@@ -177,6 +201,7 @@ func ac(l: Dictionary) -> void:
 			o.zombi_yon.ses(o.px, o.pz, 6.0)
 	if l.cont.is_empty():
 		_bitir(l)
+		o.ipucu("Boş. Biri senden önce bakmış.")
 		return
 	aktif = l
 	baslik.text = l.name if l.name != null else "Kutu"
@@ -338,7 +363,7 @@ func yeni_gun() -> void:
 			l.full = true
 			l.cont = null
 			continue
-		if not l.full and l.kind != "truck" and not l.get("start", false) and not l.get("once", false) and (not l.get("dyn", false) or l.has("yk")) and randf() < 0.3:
+		if not l.full and l.kind != "truck" and not l.get("start", false) and not l.get("once", false) and (not l.get("dyn", false) or l.has("yk")) and randf() < 0.15:
 			l.full = true
 
 

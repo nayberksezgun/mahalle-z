@@ -96,8 +96,7 @@ func _sahne() -> void:
 	ay.rotation = Vector3(-0.85, 0.9, 0)
 	_dunya.add_child(ay)
 	_cam = Camera3D.new()
-	_cam.fov = 46.0
-	_cam.keep_aspect = Camera3D.KEEP_WIDTH
+	Oturum.kamera_oran(_cam, 46.0)
 	_dunya.add_child(_cam)
 	_heli = (load("res://varliklar/heli/heli_5.glb") as PackedScene).instantiate()
 	_dunya.add_child(_heli)

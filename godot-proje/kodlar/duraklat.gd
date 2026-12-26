@@ -44,42 +44,51 @@ func kur(o: Node) -> void:
 	var b := UI.etiket("Duraklatıldı", 24, UI.AH_YAZI, 900)
 	b.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	v.add_child(b)
+	var gk := GridContainer.new()      # yan ekranda iki sütun
+	gk.add_theme_constant_override("h_separation", 10)
+	gk.add_theme_constant_override("v_separation", 10)
+	v.add_child(gk)
+	var gkd := func() -> void: gk.columns = 2 if Oturum.yatay else 1
+	Oturum.dondukce(gk, gkd)
 	var dev := UI.dugme("Devam et", true)
 	dev.pressed.connect(kapat)
-	v.add_child(dev)
+	gk.add_child(dev)
 	var sk := UI.dugme("Sıkıştım")
 	sk.pressed.connect(func() -> void:
 		if oyun.has_method("_serbest_yer"):
 			oyun._serbest_yer()
 		kapat())
-	v.add_child(sk)
+	gk.add_child(sk)
 	var gv := UI.dugme("Görevler")
 	gv.pressed.connect(_gorevler)
-	v.add_child(gv)
+	gk.add_child(gv)
 	var ak := UI.dugme("Atlas’ın kayıtları")
 	ak.pressed.connect(_kayitlar)
-	v.add_child(ak)
+	gk.add_child(ak)
 	var br := UI.dugme("Başarımlar")
 	br.pressed.connect(func() -> void: _liste_paneli("Başarımlar", oyun.basarim_yon.liste_doldur))
-	v.add_child(br)
+	gk.add_child(br)
 	var ay := UI.dugme("Ayarlar")
 	ay.pressed.connect(func() -> void:
 		ana.visible = false
 		ayar_p.visible = true)
-	v.add_child(ay)
+	gk.add_child(ay)
 	# iPhone Safari tam ekranı desteklemiyor: orada düğme hiç çıkmasın
 	if not (OS.has_feature("android") or OS.has_feature("ios")) and (not OS.has_feature("web") or bool(JavaScriptBridge.eval("!!(document.fullscreenEnabled || document.webkitFullscreenEnabled)", true))):
 		var tam := UI.dugme("Tam ekran")
 		tam.pressed.connect(func() -> void:
 			Oturum.tam_ekran(DisplayServer.window_get_mode() != DisplayServer.WINDOW_MODE_FULLSCREEN))
-		v.add_child(tam)
+		gk.add_child(tam)
 	var menu := UI.dugme("Menüye dön")
 	menu.pressed.connect(func() -> void:
 		get_tree().paused = false
 		if get_parent().has_method("kaydet"):
 			get_parent().kaydet()
 		get_tree().change_scene_to_file("res://sahneler/menu.tscn"))
-	v.add_child(menu)
+	gk.add_child(menu)
+	for db in gk.get_children():
+		db.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		db.custom_minimum_size.x = 278
 	var ap := UI.panel()
 	ap.add_child(v)
 	ana = _ortala(ap)
@@ -173,7 +182,7 @@ func _liste_paneli(baslik: String, doldur: Callable) -> void:
 		return
 	await get_tree().process_frame
 	if is_instance_valid(sc):
-		sc.custom_minimum_size.y = minf(470.0, ic.get_combined_minimum_size().y)
+		sc.custom_minimum_size.y = minf(470.0 if not Oturum.yatay else get_viewport().get_visible_rect().size.y - 150.0, ic.get_combined_minimum_size().y)
 
 
 func _yazi(ata: Control, t: String, punto := 13, renk := UI.KREM, kalin := 600) -> void:
@@ -191,6 +200,11 @@ func _gorevler() -> void:
 			_yazi(v, "ANA GÖREV", 11, Color("#ffd94d"), 900)
 			_yazi(v, str(ana_g.t), 15, UI.AH_YAZI, 800)
 			_yazi(v, str(ana_g.h), 12)
+		var bg: Dictionary = preload("res://kodlar/balik_gorev.gd").gorev(oyun)
+		if not bg.is_empty():
+			_yazi(v, "YAN GÖREV", 11, Color("#cfc09a"), 900)
+			_yazi(v, str(bg.n) + ("  " + str(bg.ek) if str(bg.ek) != "" else ""), 15, UI.AH_YAZI, 800)
+			_yazi(v, str(bg.h), 12)
 		var biten := 0
 		var acik := false
 		for k in Oturum.BOLGELER:

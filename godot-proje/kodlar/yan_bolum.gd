@@ -255,9 +255,9 @@ func _ok(h: Vector2, yazi: String, a := 1.0, renk := Color("#ffe9b0")) -> void:
 	var f: Font = o.hud.yazi_tipi(800)
 	_bar.draw_colored_polygon(PackedVector2Array([m + y * 21.0, m - y * 11.0 + d * 15.0, m - y * 4.0, m - y * 11.0 - d * 15.0]), Color("#1d120a", a))
 	_bar.draw_colored_polygon(PackedVector2Array([m + y * 16.0, m - y * 7.0 + d * 10.0, m - y * 2.0, m - y * 7.0 - d * 10.0]), Color(renk, a))
-	var w := f.get_string_size(yazi, HORIZONTAL_ALIGNMENT_LEFT, -1, 11).x
-	_bar.draw_string_outline(f, m + Vector2(-w / 2.0, 34), yazi, HORIZONTAL_ALIGNMENT_LEFT, -1, 11, 4, Color("#1d120a", a))
-	_bar.draw_string(f, m + Vector2(-w / 2.0, 34), yazi, HORIZONTAL_ALIGNMENT_LEFT, -1, 11, Color(renk, a))
+	var w := f.get_string_size(tr(yazi), HORIZONTAL_ALIGNMENT_LEFT, -1, 11).x
+	_bar.draw_string_outline(f, m + Vector2(-w / 2.0, 34), tr(yazi), HORIZONTAL_ALIGNMENT_LEFT, -1, 11, 4, Color("#1d120a", a))
+	_bar.draw_string(f, m + Vector2(-w / 2.0, 34), tr(yazi), HORIZONTAL_ALIGNMENT_LEFT, -1, 11, Color(renk, a))
 
 
 # ---------------- alt çubuk ----------------
@@ -270,8 +270,8 @@ func _cubuk(yazi: String, u: float, renk: Color, yrenk := Color("#ffe9b0")) -> v
 	var f: Font = o.hud.yazi_tipi(800)
 	var x := roundf(_bar.size.x / 2.0) - 70.0
 	var y := _bar.size.y - 172.0
-	_bar.draw_string_outline(f, Vector2(x + 1, y - 3), yazi, HORIZONTAL_ALIGNMENT_LEFT, -1, 11, 4, Color("#1d120a"))
-	_bar.draw_string(f, Vector2(x + 1, y - 3), yazi, HORIZONTAL_ALIGNMENT_LEFT, -1, 11, yrenk)
+	_bar.draw_string_outline(f, Vector2(x + 1, y - 3), tr(yazi), HORIZONTAL_ALIGNMENT_LEFT, -1, 11, 4, Color("#1d120a"))
+	_bar.draw_string(f, Vector2(x + 1, y - 3), tr(yazi), HORIZONTAL_ALIGNMENT_LEFT, -1, 11, yrenk)
 	_bar.draw_rect(Rect2(x, y, 116, 10), Color("#1d120a"))
 	_bar.draw_rect(Rect2(x + 2, y + 2, 112, 6), Color("#4a3220"))
 	_bar.draw_rect(Rect2(x + 2, y + 2, roundf(112.0 * clampf(u, 0.0, 1.0)), 6), renk)

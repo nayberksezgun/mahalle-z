@@ -12,7 +12,7 @@ var _meshler_ham := {}   # ad -> içe aktarılmış ham Mesh
 
 
 func _ready() -> void:
-	for yol in ["res://varliklar/objeler.glb", "res://varliklar/karakter.glb", "res://varliklar/yeni_objeler.glb", "res://varliklar/cali.glb", "res://varliklar/ek_objeler.glb", "res://varliklar/ot.glb", "res://varliklar/hayvanlar.glb", "res://varliklar/bostan.glb"]:
+	for yol in ["res://varliklar/objeler.glb", "res://varliklar/karakter.glb", "res://varliklar/yeni_objeler.glb", "res://varliklar/cali.glb", "res://varliklar/ek_objeler.glb", "res://varliklar/ot.glb", "res://varliklar/hayvanlar.glb", "res://varliklar/bostan.glb", "res://varliklar/golet.glb"]:
 		glb_ekle(yol)
 	_meshler_ham["tool_tabanca"] = _tabanca_mesh()
 	_aletleri_kur()
@@ -116,7 +116,7 @@ static func _tabanca_mesh() -> ArrayMesh:
 const ALET_ES := {
 	"tabanca": "tabanca", "zipkinAtici": "zipkinAtici", "tasBalta": "tasBalta", "tasKazma": "tasKazma",
 	"civili": "civili", "sopa": "sopa", "yanginBalta": "yanginBalta", "balyoz": "balyoz", "ocakBalyoz": "ocakBalyoz", "cop": "cop", "civiAtar": "civiAtar", "alevAtar": "alevAtar", "arbalet2": "arbalet2", "arbalet3": "arbalet3", "sapan": "sapan", "ag": "ag", "corap": "corap", "topuz": "topuz", "kiymik": "kiymik", "tirpan": "tirpan", "kalkan": "kalkan", "satir": "satir", "nester": "nester", "sungu": "sungu", "tahtaOlta": "tahtaOlta", "tasOlta": "tasOlta", "demirOlta": "demirOlta", "celikOlta": "celikOlta",
-	"cekic": "cekic", "zipkinSu": "zipkin", "bicak": "bicak", "mizrak": "mizrak", "levye": "levye", "beysbol": "beysbol",
+	"cekic": "cekic", "zipkinSu": "zipkin", "bicak": "bicak", "mizrak": "mizrak", "yaba": "yaba", "nacak": "nacak", "bola": "bola", "kanca": "kanca", "levye": "levye", "beysbol": "beysbol",
 	"demirBalta": "demirBalta", "demirKazma": "demirKazma",
 }
 

@@ -9,7 +9,7 @@ const IPUCU := [
 	"Fark edilmeden arkadan vurursan üç kat hasar verirsin.",
 	"Kirli suyu ateşte kaynat, sonra iç.",
 	"Silah sesi uzaktaki zombileri çeker.",
-	"Yağmurda ıslanınca üşürsün. Ateşin yanı ısıtır.",
+	"Kurduğun ateşin yanında canın yavaşça dolar.",
 	"Uykusuz kalırsan enerjin tam dolmaz. Yatakta uyu.",
 	"Alttaki silaha bir daha dokununca yumruğa geçersin.",
 	"Haritaya dokununca büyük harita açılır.",

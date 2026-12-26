@@ -28,7 +28,10 @@ func _ready() -> void:
 
 
 func _process(dt: float) -> void:
+	var u0 := fmod(_t, SURE)
 	_t += dt
+	if u0 < SURE - 0.3 and fmod(_t, SURE) >= SURE - 0.3 and is_visible_in_tree():   # söz değişirken telsiz hışırdar
+		Ses.cal("parazit", 0.3)
 	queue_redraw()
 
 
@@ -40,14 +43,14 @@ func _draw() -> void:
 	draw_texture_rect(_golge, Rect2(m - Vector2(175, 26), Vector2(350, 52)), false)
 	var r := RandomNumberGenerator.new()
 	r.seed = int(_t * 14.0) + 11
-	var s: String = SOZ[i]
+	var s: String = tr(SOZ[i])
 	if cizirti:
 		var q := ""
 		for c in s:
 			q += c if r.randf() > 0.55 else PARAZIT[r.randi() % PARAZIT.length()]
 		s = q
 	# ortalama gerçek söze göre: parazitte satır zıplamaz
-	var w := _f.get_string_size(SOZ[i], HORIZONTAL_ALIGNMENT_LEFT, -1, BOY).x
+	var w := _f.get_string_size(tr(SOZ[i]), HORIZONTAL_ALIGNMENT_LEFT, -1, BOY).x
 	draw_string_outline(_f, m + Vector2(-w / 2.0, 6), s, HORIZONTAL_ALIGNMENT_LEFT, w + 30.0, BOY, 5, Color(0.04, 0.05, 0.03, 0.85))
 	draw_string(_f, m + Vector2(-w / 2.0, 6), s, HORIZONTAL_ALIGNMENT_LEFT, w + 30.0, BOY, Color(YESIL, 0.7 if cizirti else 1.0))
 	# solda yayın ışığı, sağda ses çubukları; ikisi de ortadan eşit uzaklıkta

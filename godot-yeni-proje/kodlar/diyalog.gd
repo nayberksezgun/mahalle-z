@@ -8,7 +8,8 @@ const KARAKTER := preload("res://kodlar/karakter.gd")
 var kutu: PanelContainer
 var ad_l: Label
 var metin_l: Label
-var dugmeler: VBoxContainer
+var _sec_n := 1
+var dugmeler: GridContainer
 var yuz: Control
 var _yt: Texture2D
 
@@ -30,6 +31,7 @@ func _ready() -> void:
 	kutu.offset_top = -244
 	kutu.visible = false
 	add_child(kutu)
+	Oturum.ekran_dondu.connect(_duzen)
 	var v := VBoxContainer.new()
 	v.add_theme_constant_override("separation", 8)
 	kutu.add_child(v)
@@ -40,8 +42,9 @@ func _ready() -> void:
 	metin_l.add_theme_font_size_override("font_size", 15)
 	metin_l.add_theme_constant_override("line_spacing", 2)
 	v.add_child(metin_l)
-	dugmeler = VBoxContainer.new()
-	dugmeler.add_theme_constant_override("separation", 6)
+	dugmeler = GridContainer.new()
+	dugmeler.add_theme_constant_override("h_separation", 8)
+	dugmeler.add_theme_constant_override("v_separation", 6)
 	v.add_child(dugmeler)
 	# kutunun üst kenarına oturan portre ve isim tahtası
 	yuz = Control.new()
@@ -61,6 +64,18 @@ func _ready() -> void:
 	kutu.item_rect_changed.connect(_yerlestir)
 	kutu.visibility_changed.connect(_yerlestir)
 	_kagit(false)
+	_duzen()
+
+
+## Yan ekranda kutu alta oturur ve genişler
+func _duzen() -> void:
+	var y: bool = Oturum.yatay
+	kutu.offset_left = -270 if y else -190
+	kutu.offset_right = 270 if y else 190
+	kutu.offset_bottom = -14 if y else -244
+	kutu.offset_top = kutu.offset_bottom
+	metin_l.custom_minimum_size.x = 490 if y else 336
+	dugmeler.columns = 2 if y and _sec_n > 2 else 1
 
 
 ## Notlar, mektuplar ve kayıtlar kâğıtta; insanlar tahta kutuda konuşur
@@ -118,9 +133,9 @@ func _portre(ad: String) -> Texture2D:
 		f = ata.final_yon.yuz(ad)
 	if f == "" and ad == "ATLAS":
 		f = "npc_atlas_e"
-	if f == "" and ad == "MURAT":
+	if f == "" and ad == "YAĞIZ":
 		f = "murat_e"
-	elif ad == "ELİF":
+	elif ad == "AZRA":
 		f = "npc_elif_k"
 	elif ad == "RASİM":
 		f = "rasim_e"
@@ -147,11 +162,13 @@ func soyle(ad: String, metin: String, secenekler: Array, devam: Callable) -> voi
 	for c in dugmeler.get_children():
 		c.queue_free()
 	var liste: Array = secenekler if secenekler.size() > 0 else [["Devam", devam]]
+	_sec_n = liste.size()
 	for s in liste:
 		var b := Button.new()
 		b.text = s[0]
 		b.focus_mode = Control.FOCUS_NONE
 		b.custom_minimum_size.y = 40
+		b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		b.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 		b.add_theme_font_override("font", HUD.yazi_tipi(800))
 		b.add_theme_font_size_override("font_size", 14)
@@ -165,6 +182,7 @@ func soyle(ad: String, metin: String, secenekler: Array, devam: Callable) -> voi
 			_yerlestir()
 			f.call())
 		dugmeler.add_child(b)
+	_duzen()
 	_yerlestir.call_deferred()
 
 

@@ -39,7 +39,7 @@ func kur(oyun: Node3D) -> void:
 	for a in d.t:
 		_maske(im, a[0], a[1], a[2], -4.75, 4.05, 0.86)
 		_tir(a)
-	if o.bolge == "sessiz_vadi" and Modeller.var_mi("ucak"):   # Murat'ın düştüğü uçak: eski kutu enkazın yerine
+	if o.bolge == "sessiz_vadi" and Modeller.var_mi("ucak"):   # Yağız'ın düştüğü uçak: eski kutu enkazın yerine
 		im.fill_rect(Rect2i(int((UCAK.x - 5.05) * PK), int((UCAK.y - 2.85) * PK), int(12.0 * PK), int(6.0 * PK)), Color.WHITE)
 		_enkaz(Vector3(UCAK.x, 0, UCAK.y))
 	var tx := ImageTexture.create_from_image(im)

@@ -177,6 +177,11 @@ func _stat_seridi() -> void:
 const DURUM := {"KANIYOR": "kan", "DONUYOR": "don", "SOĞUK": "soguk", "YAĞMUR": "yagmur", "ISLAK": "islak", "UYKUSUZ": "uyku", "ZEHİRLİ": "zehir"}
 
 
+## Görev yazılarının başladığı yer: durum simgelerinin altı
+func gorev_ust() -> float:
+	return UST + (68 if _rakam else 55)
+
+
 func durumlar(l: Array) -> void:
 	_durum_k.position = Vector2(10, UST + (42 if _rakam else 29))
 	if l == _durum_l and (_durum_t > 0.0 or _durum_y == ""):

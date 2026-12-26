@@ -1,6 +1,6 @@
 extends Node
-## Kamp dersi: Ali sapanı, Murat ağ ile kapağı öğretir. Yalnız Sessiz Vadi.
-## _bayrak.sil: 0 yok, 1 sapan yap, 2 tenekeleri vur, 3 Murat'la konuş, 4 ağ + kapak, 5 bitti. silT vurulan tenekeler (bit), silA/silK ağ ve kapak denendi, silS "şimdi olmaz"
+## Kamp dersi: Ali sapanı, Yağız ağ ile kapağı öğretir. Yalnız Sessiz Vadi.
+## _bayrak.sil: 0 yok, 1 sapan yap, 2 tenekeleri vur, 3 Yağız'la konuş, 4 ağ + kapak, 5 bitti. silT vurulan tenekeler (bit), silA/silK ağ ve kapak denendi, silS "şimdi olmaz"
 
 var o: Node3D
 var hedefler: Array = []   # {x, z, d (teneke düğümü), i}
@@ -33,7 +33,7 @@ func gorev() -> Dictionary:
 		2:
 			return {"t": "Tenekeleri vur (%d/3)" % _vurulan(), "h": "Ali kampın güneyine üç teneke dizdi. Sapanı eline al, tenekeye dön, vur. Taş yerden toplanır."}
 		3:
-			return {"t": "Murat’la konuş", "h": "Kampta. Sana iki şey daha gösterecek."}
+			return {"t": "Yağız’la konuş", "h": "Kampta. Sana iki şey daha gösterecek."}
 		4:
 			var k: Array = []
 			if not o._bayrak.has("silA"):
@@ -177,7 +177,7 @@ func vuruldu(h: Dictionary) -> void:
 	o.dg_goster()
 	if _vurulan() >= 3:
 		o.xp_ekle(30)
-		_gec(3, "Üçü de devrildi", "Murat’la konuş, sana iki şey daha gösterecek.")
+		_gec(3, "Üçü de devrildi", "Yağız’la konuş, sana iki şey daha gösterecek.")
 
 
 # ------------------------------------------------------------ ağ ve kapak

@@ -1,5 +1,5 @@
 extends RefCounted
-## Elif'in kılığı: çocuk oranı (büyük baş), kemiklere takılan etek ve örgüler (uretim-araclari/ek_objeler.py elif_)
+## Azra'nın kılığı: çocuk oranı (büyük baş), kemiklere takılan etek ve örgüler (uretim-araclari/ek_objeler.py elif_)
 
 static func giydir(k: Node3D) -> void:
 	if k._sk == null:

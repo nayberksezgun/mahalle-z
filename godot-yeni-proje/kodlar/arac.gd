@@ -7,11 +7,16 @@ const UI := preload("res://kodlar/ui.gd")
 const ESYA := preload("res://kodlar/esya.gd")
 const HARITA := preload("res://kodlar/harita.gd")
 const YOL := preload("res://kodlar/yol.gd")
+const MOTOR := preload("res://kodlar/motor.gd")
+const SAL := preload("res://kodlar/sal.gd")
 const GIZLI := ["karanlik_koru", "yaban_tepe", "sarnic"]   # yolu bir notla bulunur; o zamana dek haritada "?"
 const YAN_ACIK := {"yesilkoy": "Işığını geceleri ayakta tutan köy. Her gece bir öncekinden zor.", "degirmendere": "Yol üstü (isteğe bağlı): derenin aşağısında bir değirmenin bacası tütüyor.", "sarikaya": "Yol üstü (isteğe bağlı): bozkırda terk edilmiş bir köy. Ağıldan çıngırak sesi geliyor.", "belediye": "Yol üstü (isteğe bağlı): koca bir şehir, bol yağma, bol zombi. İtfaiye istasyonunda ışık var.", "camlibel": "Yol üstü (isteğe bağlı): denizden önceki son yayla. Muhtar Fikret kafileyi oraya çıkarıyor.",
 	"karanlik_koru": "Gizli yer: birinin kameralarla gözetlediği kara orman.", "yaban_tepe": "Gizli yer: Avcı Nafiz’in av sahası.", "sarnic": "Gizli yer: su haritasındaki eski sarnıç."}
 const GEREK := {"demir": 6, "disli": 1, "bakir": 1, "kumas": 2}
 const DEPO := 5
+const ILK_YAZI := {"panematikos": "Yola kaya düşmüş. Hasan Usta motorunu veriyor.", "degirmendere": "Yol çökmüş. Dereden salla inilir.", "sarikaya": "Yol taşlık. Hasan Usta’nın traktörüyle gidilir.", "belediye": "Sanatoryumun ambulansıyla gidilir.",
+	"fabrika": "Köprü yok. Eski raydan drezinle gidilir.", "kurt_deresi": "Kamyonet geçmez. Bekçinin bisikletiyle gidilir.", "sisli_koru": "Sis çok yoğun. Yürüyerek gidilir.", "hapishane": "Dağdan eski teleferikle inilir.", "camlibel": "Cezaevi otobüsüyle gidilir.",
+	"karanlik_koru": "Yolu yok. Yürüyerek gidilir.", "yaban_tepe": "Yolu yok. Yürüyerek gidilir.", "sarnic": "Patikadan bisikletle gidilir."}
 const VADI := Vector2(10.6, 73.6)   # Ana Cadde’nin batı ucu
 ## parça: bayrak -> [ad, düğme yazısı, x, z, nerede]
 const PARCA := {
@@ -125,19 +130,30 @@ func _parca_ac() -> void:
 
 ## Park yeri: bölge başına bir kez seçilir. Arkasında yol olan yer yeğlenir ki kamyonet sürerek gelebilsin.
 func _yer() -> bool:
-	var ak := "arcP_" + str(o.bolge)
+	var ak := "arcR_" + str(o.bolge)
 	var ks = o._bayrak.get(ak)
 	if ks is Array and ks.size() == 2:
 		x = float(ks[0])
 		z = float(ks[1])
 		return true
-	if not _yer_bul(4.0) and not _yer_bul(0.0):
+	if not _yer_bul(4.0, true) and not _yer_bul(0.0, true) and not _yer_bul(0.0):
 		return false
 	o._bayrak[ak] = [x, z]
 	return true
 
 
-func _yer_bul(yol: float) -> bool:
+## Kamera güneyden bakar: önünde uzun ağaç varsa kamyonet de oyuncu da görünmez
+func _onu_acik(xx: float, zz: float) -> bool:
+	for d in o.dugumler:
+		if d.type == "tree" and d.alive and absf(d.x - xx) < 3.0 and d.z > zz and d.z < zz + 7.5:
+			return false
+	for y in o.veri.get("yuk", []):
+		if y is Array and str(y[0]).begins_with("tree") and absf(float(y[1]) - xx) < 3.0 and float(y[2]) > zz and float(y[2]) < zz + 7.5:
+			return false
+	return true
+
+
+func _yer_bul(yol: float, acik := false) -> bool:
 	var sx := float(o.veri.start.x)
 	var sz := float(o.veri.start.z)
 	for h in range(8, 60):
@@ -153,7 +169,7 @@ func _yer_bul(yol: float) -> bool:
 						break
 				if not ok:
 					break
-			if ok and o._acik_alan(xx, zz + 1.7):
+			if ok and (not acik or _onu_acik(xx, zz)) and o._acik_alan(xx, zz + 1.7):
 				x = xx
 				z = zz
 				if yol <= 0.0 or _bos_yol() >= yol:
@@ -291,6 +307,21 @@ func siradaki() -> String:
 ## Kurt Deresi ve Sisli Koru eklenmeden önce Hapishane’ye varmış kayıtlar geri döndürülmez
 func _hapis_basladi() -> bool:
 	return o.bolge.begins_with("hapis") or o._bayrak.has("su_bitti") or o.gorev.keys().any(func(k): return str(k).begins_with("hapishane:"))
+
+
+## Bu bölgeye ilk gidiş kendi taşıtıyla mı (yakıt gitmez)
+func baska_yol(bolge: String) -> bool:
+	if bolge == "hapishane" and not o._bayrak.has("krt_bitti") and int(o.gorev.get("hapishane:kemal", 0)) == 0 and not o._bayrak.has("kemal"):
+		return false      # önce kamyonetle Kurtbeli Gişeleri
+	return b("yol_" + bolge) == 0 and (bolge == "panematikos" or YOL.TASIT.has(bolge)) and not _gidildi(bolge)
+
+
+## Bu özellikten önceki kayıtlarda gidilmiş bölge
+func _gidildi(bolge: String) -> bool:
+	for k in Oturum.BOLGELER:
+		if Oturum.BOLGELER[k][0] == bolge and (o.harita_yon.gezilen.has(k) or o.harita_yon.gezilen.has(str(k)) or o.harita_yon.gezilen.has(float(k))):
+			return true
+	return bolge == o.bolge or o.gorev.keys().any(func(k): return str(k).begins_with(bolge + ":"))
 
 
 ## Boşsa gidilebilir, doluysa neden gidilemediği
@@ -459,12 +490,16 @@ func _bekle(s: float) -> void:
 	await get_tree().create_timer(s, true).timeout
 
 
-func _cal(dosya: String, dongu := false) -> void:
+func _ses_kur() -> void:
 	if _ses == null:
 		_ses = AudioStreamPlayer.new()
 		_ses.bus = "SFX"
 		_ses.volume_db = -5.0
 		add_child(_ses)
+
+
+func _cal(dosya: String, dongu := false) -> void:
+	_ses_kur()
 	var w: AudioStreamWAV = load("res://varliklar/ses/%s.wav" % dosya).duplicate()
 	if dongu:
 		w.loop_mode = AudioStreamWAV.LOOP_FORWARD
@@ -501,6 +536,7 @@ func _harita_kur() -> void:
 	k.offset_top = -300
 	k.offset_bottom = 172
 	harita.add_child(k)
+	var kagit := k
 	var bs := _murekkep("Nereye gidiyoruz?", 24, 900)
 	bs.position = Vector2(20, 24)
 	bs.size = Vector2(334, 32)
@@ -543,6 +579,25 @@ func _harita_kur() -> void:
 	kp.pressed.connect(kapat)
 	v.add_child(kp)
 	UI.ahsap = false
+	var dz := func() -> void:      # yan ekranda bölgeler solda, düğmeler sağda
+		var y: bool = Oturum.yatay
+		kagit.offset_left = -187 if not y else -380
+		kagit.offset_right = 187 if not y else 380
+		kagit.offset_top = -300 if not y else -200
+		kagit.offset_bottom = 172 if not y else 200
+		izgara.position = Vector2(26, 68) if not y else Vector2(38, 34)
+		izgara.size = Vector2(322, 300) if not y else Vector2(380, 332)
+		bs.position = Vector2(20, 24) if not y else Vector2(424, 24)
+		bs.size = Vector2(334, 32) if not y else Vector2(306, 32)
+		depo_l.position = Vector2(20, 376) if not y else Vector2(424, 68)
+		depo_l.size = Vector2(334, 22) if not y else Vector2(306, 22)
+		bilgi.position = Vector2(30, 400) if not y else Vector2(434, 94)
+		bilgi.size = Vector2(314, 60) if not y else Vector2(290, 80)
+		v.offset_left = -130 if not y else 70
+		v.offset_right = 130 if not y else 330
+		v.offset_top = 178 if not y else 8
+		v.offset_bottom = 342 if not y else 172
+	Oturum.dondukce(kagit, dz)
 
 
 func _izgara_ciz() -> void:
@@ -561,7 +616,7 @@ func _izgara_ciz() -> void:
 				izgara.draw_line(r.position + Vector2(minf(q, r.size.x), maxf(0.0, q - r.size.x)), r.position + Vector2(maxf(0.0, q - r.size.y), minf(q, r.size.y)), Color(0.35, 0.23, 0.1, 0.14), 1.0)
 				q += 7.0
 		izgara.draw_rect(r, Color(MUREKKEP, 0.9 if acik else 0.45), false, 2.0 if acik else 1.0)
-		var sat: PackedStringArray = HARITA.AD[k].split(" ") if acik or not ad0 in GIZLI else PackedStringArray(["?"])
+		var sat: PackedStringArray = tr(HARITA.AD[k]).split(" ") if acik or not ad0 in GIZLI else PackedStringArray(["?"])
 		var y0 := r.get_center().y - (sat.size() - 1) * 7.0 + 4.0
 		for s in sat.size():
 			izgara.draw_string(f, Vector2(r.position.x, y0 + s * 14.0), sat[s], HORIZONTAL_ALIGNMENT_CENTER, r.size.x, 9 if sat[s].length() > 10 else 11, Color("#fff3d2") if burada else Color(MUREKKEP, 1.0 if acik else 0.55))
@@ -570,7 +625,7 @@ func _izgara_ciz() -> void:
 
 
 func ucret(bolge: String) -> int:
-	return 0 if bolge == "sessiz_vadi" else 1
+	return 0 if bolge == "sessiz_vadi" or baska_yol(bolge) else 1
 
 
 func _harita_ciz() -> void:
@@ -595,7 +650,7 @@ func _harita_ciz() -> void:
 		elif y < ucret(ad0):
 			bilgi.text = "%s için benzin yok. Araba ve kamyonları ara, bidon çıkar. Vadiye benzinsiz de dönebilirsin." % n
 		else:
-			bilgi.text = "%s · %s" % [n, "1 yol benzin harcar." if ucret(ad0) > 0 else "Dönüş için benzin gerekmez."]
+			bilgi.text = "%s · %s" % [n, ILK_YAZI.get(ad0, "")] if baska_yol(ad0) else "%s · %s" % [n, "1 yol benzin harcar." if ucret(ad0) > 0 else "Dönüş için benzin gerekmez."]
 			if YAN_ACIK.has(ad0):
 				bilgi.text += "\n" + YAN_ACIK[ad0]
 			gider = true
@@ -633,6 +688,7 @@ func _yola_cik() -> void:
 	if mesgul or secili < 0:
 		return
 	var ad0: String = Oturum.BOLGELER[secili][0]
+	var ilk: bool = baska_yol(ad0)      # ilk gidiş kamyonetle değil: sal, traktör, motor…
 	if ad0 == o.bolge or engel(ad0) != "" or b("arcY") < ucret(ad0):
 		return
 	mesgul = true
@@ -642,21 +698,28 @@ func _yola_cik() -> void:
 	o.oyuncu.visible = false
 	o.golge.visible = false
 	gider_mi = true
-	_cal("arac_mars")
-	await _bekle(1.9)
-	_cal("arac_motor", true)
-	var tw := create_tween()
-	tw.tween_method(_sur, 0.0, 1.0, 2.0)
-	tw.parallel().tween_property(perde, "color:a", 1.0, 0.9).set_delay(1.1)
-	tw.parallel().tween_property(_ses, "pitch_scale", 1.7, 2.0)
-	await tw.finished
+	if ilk:
+		_ses_kur()
+		var ti := create_tween()
+		ti.tween_property(perde, "color:a", 1.0, 0.7)
+		await ti.finished
+	else:
+		_cal("arac_mars")
+		await _bekle(1.9)
+		_cal("arac_motor", true)
+		var tw := create_tween()
+		tw.tween_method(_sur, 0.0, 1.0, 2.0)
+		tw.parallel().tween_property(perde, "color:a", 1.0, 0.9).set_delay(1.1)
+		tw.parallel().tween_property(_ses, "pitch_scale", 1.7, 2.0)
+		await tw.finished
 	o.kaydet()   # konum eski bölgede kalsın: indirme başarısızsa bir şey kaybolmaz
 	var gercek := ad0
 	if ad0 == "hapishane" and not o._bayrak.has("krt_bitti") and int(o.gorev.get("hapishane:kemal", 0)) == 0 and not o._bayrak.has("kemal"):
+		ilk = false
 		gercek = "kurtbeli"   # yolun ortasında Kurtbeli Gişeleri: sürü
 	var ok := false
-	if YOL.var_mi(ad0) and b("yol_" + ad0) == 0 and DisplayServer.get_name() != "headless":
-		ok = await _yol_sahnesi(ad0, gercek)
+	if YOL.var_mi(gercek) and b("yol_" + gercek) == 0 and DisplayServer.get_name() != "headless":
+		ok = await _yol_sahnesi(gercek, gercek)
 	else:
 		perde_l.text = "%s yolunda…" % HARITA.AD[secili]
 		ok = await Oturum.bolge_hazirla(gercek)
@@ -674,7 +737,8 @@ func _yola_cik() -> void:
 		gider_mi = false
 		kapat()
 		return
-	o._bayrak["arcY"] = b("arcY") - ucret(ad0)
+	if not ilk:
+		o._bayrak["arcY"] = b("arcY") - ucret(ad0)
 	o.kaydet()
 	var tw2 := create_tween()
 	tw2.tween_property(_ses, "volume_db", -40.0, 0.5)
@@ -682,15 +746,22 @@ func _yola_cik() -> void:
 	var j = JSON.parse_string(FileAccess.get_file_as_string("res://veri/" + gercek + ".json"))
 	ad0 = gercek
 	Oturum.arac_gelis = true
+	if ilk:
+		o._bayrak["yol_" + ad0] = 1
+		o._bayrak["tasG"] = ad0
+		o.kaydet()
 	get_tree().paused = false
 	o._bolge_yukle(ad0, float(j.start.x), float(j.start.z), 0.0, 1.0)
 
 
 ## İlk gidişte yol sahnesi; bölge o oynarken iner
 func _yol_sahnesi(ad0: String, inecek: String) -> bool:
+	if not await Oturum.ek_hazirla():
+		perde_l.text = "Bölge indirilemedi.\nİnternetini kontrol et."
+		return false
 	_ses.stop()
 	perde_l.text = ""
-	var y := YOL.new()
+	var y = MOTOR.new() if ad0 == "panematikos" else (SAL.new() if ad0 == "degirmendere" else YOL.new())
 	y.kur(o, ad0)
 	var son := [false]
 	var indir := func() -> void:
@@ -737,6 +808,14 @@ func _gelis() -> void:
 	perde.visible = true
 	perde.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	perde.color.a = 1.0
+	if o._bayrak.has("tasG"):      # başka taşıtla geldi; kamyoneti biri getirmiş
+		o._bayrak.erase("tasG")
+		var tg := create_tween()
+		tg.tween_interval(0.3)
+		tg.tween_property(perde, "color:a", 0.0, 1.1)
+		tg.tween_callback(func() -> void: perde.visible = false)
+		o.hud.duyur(ad(o.bolge), str(YOL.GETIREN.get(o.bolge, "Kamyonet burada seni bekliyor.")), 4.6)
+		return
 	var boy := _bos_yol()
 	if DisplayServer.get_name() == "headless" or boy < 2.5:
 		var tw := create_tween()

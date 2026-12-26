@@ -23,7 +23,11 @@ const OZ := {
 	"ocakBalyoz": ["", "Çevresindeki beş zombiyi birden sersemletir."],
 	"tirpan": ["", "Biçer: önündeki dört zombiye birden vurur."],
 	"kalkan": ["", "Korur: önden gelen darbenin çoğunu keser."],
-	"mizrak": ["", "Fırlatılır: uzaktan vurur, yerden geri alırsın."],
+	"mizrak": ["", "Yakındakini dürter, uzaktakine fırlatılır. Yerden geri alırsın."],
+	"yaba": ["", "Yakındakini dürter, uzağa fırlatılır: iki zombiyi birden deler."],
+	"nacak": ["", "Yakında balta gibi iner, uzağa döne döne uçar. Yerden geri alırsın."],
+	"bola": ["", "Fırlat: bacağına dolanır, zombi yere serilir ve 4,5 saniye kalkamaz."],
+	"kanca": ["", "Uzaktaki zombiyi dibine çeker. İpi sende kalır."],
 	"tabanca": ["", "Gürültülü: uzaktan indirir ama herkesi çağırır."],
 	"sapan": ["", "Sessiz: boşa atılan taş zombileri oraya çeker."],
 	"ag": ["", "Bağlar: düştüğü yerdeki herkesi tutar."],
@@ -33,6 +37,31 @@ const OZ := {
 	"civiAtar": ["civile", "Çiviler: vurulan zombi yavaşlar."],
 	"alevAtar": ["", "Yakar: öndekiler tutuşur, bir süre yanar."],
 }
+
+
+## Vuruş hareketi: alet -> [sırayla yapılan hareketler, süre, silahın indiği an (0..1)]  (hareketler karakter.gd VUR)
+const HAR := {
+	"el": [["yumruk"], 0.32, 0.40], "sopa": [["yan", "yan", "ust", "yan"], 0.42, 0.45], "beysbol": [["yan"], 0.44, 0.45], "civili": [["yan", "yan", "ust", "yan"], 0.42, 0.45],
+	"levye": [["ust", "yan"], 0.40, 0.44], "cop": [["yan", "yan", "dur", "yan"], 0.36, 0.44], "bicak": [["dur", "yan", "dur", "yan"], 0.30, 0.42], "nester": [["dur", "yan"], 0.28, 0.42],
+	"kiymik": [["yan", "yan", "dur"], 0.30, 0.42], "satir": [["ust", "ust", "yan", "ust"], 0.42, 0.44], "corap": [["yan"], 0.36, 0.44], "topuz": [["ust", "yan"], 0.42, 0.44], "cekic": [["ust"], 0.42, 0.44],
+	"tirpan": [["yan"], 0.62, 0.46], "sungu": [["dur"], 0.42, 0.43], "mizrak": [["dur"], 0.42, 0.43],
+	"tasBalta": [["ust", "yan"], 0.46, 0.45], "demirBalta": [["ust", "yan"], 0.44, 0.45], "yanginBalta": [["ust", "yan"], 0.46, 0.45], "tasKazma": [["ust"], 0.48, 0.45], "demirKazma": [["ust"], 0.46, 0.45],
+	"yaba": [["dur"], 0.44, 0.43], "nacak": [["ust", "yan"], 0.38, 0.44], "bola": [["yan"], 0.36, 0.42], "kanca": [["ust"], 0.40, 0.44],
+	"balyoz": [["agir"], 0.70, 0.52], "ocakBalyoz": [["agir"], 0.74, 0.52],
+}
+
+
+static func hareket(id: String, sira: int) -> String:
+	var h: Array = HAR.get(id, [["yan"], 0.4, 0.45])[0]
+	return h[sira % h.size()]
+
+
+static func sure(id: String) -> float:
+	return HAR.get(id, [0, 0.36, 0])[1]
+
+
+static func inis(id: String) -> float:
+	return HAR.get(id, [0, 0, 0.44])[2]
 
 
 static func tip(id: String) -> String:

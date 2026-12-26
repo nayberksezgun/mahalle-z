@@ -121,6 +121,7 @@ func kur(oyun: Node3D) -> void:
 			elif o.bolge == "fabrika":   # makineler çalışınca yanar (celik.gd)
 				li.set_meta("ad", ad)
 				li.add_to_group("celL")
+	preload("res://kodlar/simge.gd").kur(o)      # dükkân simgeleri
 	var g2 := {}
 	for a in o.veri.yuk:   # tepelerdeki ağaçlar
 		o._gruba(g2, a[0], Transform3D(Basis(Vector3.UP, a[3]).scaled(Vector3.ONE * a[4]), Vector3(a[1], a[5] - 0.03, a[2])), Color.WHITE)

@@ -8,9 +8,26 @@ const HUD := preload("res://kodlar/hud.gd")
 const SOZ := {
 	"korkuteli": ["Koca kasaba. Çıt çıkmıyor.", "Yolun ortasında ateş yanıyor. Demek biri nöbet tutuyor.", "Atlas buradan geçti. Gören biri kalmıştır."],
 	"panematikos": ["Korkuteli arkamda kaldı. Yol gittikçe ıssızlaşıyor.", "Tepede eski bir sanatoryum var. Tek penceresi yanıyor.", "Işık yanıyorsa biri bekliyordur."],
-	"fabrika": ["Bacalar tütmüyor ama avluda ateş var.", "O bayrağı tanıyorum. Kara Bayrak benden önce gelmiş.", "Yüksek yerde telsiz çeker. Atlas’ı duyan biri varsa oradadır."],
-	"hapishane": ["“Geri dön” demişti. Lütfen demişti.", "Dönmüyorum, Atlas.", "Sen bu duvarlardan geçtiysen ben de geçerim."],
+	"fabrika": ["Kolu indir, kaldır. Raylar hâlâ sağlam, vagon değil ama gidiyor.", "Bacalar tütmüyor ama avluda ateş var.", "O bayrağı tanıyorum. Kara Bayrak benden önce gelmiş.", "Yüksek yerde telsiz çeker. Atlas’ı duyan biri varsa oradadır."],
+	"degirmendere": ["Yol çökmüş, kamyonet geçmez. Ama dere zaten oraya akıyor.", "Üç kütük, biraz ip… Tutar mı bilmem.", "Bacası tütüyor. Orada biri un öğütüyor."],
+	"sarikaya": ["Hasan Usta’nın traktörü. Saatte yirmi, ama her yere çıkıyor.", "Buralarda ot bile bitmez sanırdım. Koyun sesi geliyor.", "Rüzgâr dönüyor. Ufuk sarardı."],
+	"belediye": ["Sanatoryumun ambulansı çalışıyormuş. Sireni sakın elleme.", "Şehir. Üç yıldır ışığı yanmıyor derlerdi.", "Şu kulenin tepesinde kırmızı bir ışık var."],
+	"kurt_deresi": ["Bora’nın adamları köprüyü atmış, araba geçmiyor. Bekçinin bisikleti yeter.", "Vadi daraldı. Arkamda pati sesleri var.", "Tepede bir kule. Atlas oradan seslenmiş."],
+	"sisli_koru": ["Bu siste farı bile yutar. Yürüyeceğim.", "Bir çan çalıyor. Kim çalar bu saatte?", "Ağaçların arasında ayak izi var. Taze."],
+	"camlibel": ["Cezaevi otobüsü. Bu sefer kapısı açık.", "Yayla havası… Atlas’la çocukken gelirdik.", "Tepede altı fener asılı. Hepsi sönük."],
+	"karanlik_koru": ["Ayşe Nine’nin haritası buraya kadar. Gerisi karanlık.", "Ağaçta bir şey parladı. Mercek.", "Beni izliyorlar. O zaman ben de sessiz yürürüm."],
+	"yaban_tepe": ["Nafiz’in izi buradan geçiyor.", "Toprakta derin bir toynak var. Biri topal.", "Rüzgârı karşına al, derdi babam."],
+	"sarnic": ["Su haritasında yol yok, yalnız bir çizgi var.", "Sütunlar… Bin yıllık. Hâlâ su taşıyor.", "Aşağıdan damla sesi geliyor."],
+	"kurtbeli": ["Kurtbeli Gişeleri’nden geçmeden hapishaneye yol yok.", "Radyoda cızırtı… Sonra hiçbir şey.", "Yolda bu kadar boş araba… İnsanları nerede?"],
+	"hapishane": ["Teleferik hâlâ çalışıyor. Sisin üstüne çıktım.", "“Geri dön” demişti. Lütfen demişti.", "Dönmüyorum, Atlas.", "Sen bu duvarlardan geçtiysen ben de geçerim."],
 }
+## İlk gidişte neye binilir (yoksa kamyonet): her bölgeye ayrı yol
+const TASIT := {"degirmendere": "sal", "sarikaya": "traktor", "belediye": "ambulans", "fabrika": "drezin", "kurt_deresi": "bisiklet", "sisli_koru": "yaya", "hapishane": "teleferik",
+	"camlibel": "otobus", "karanlik_koru": "yaya", "yaban_tepe": "yaya", "sarnic": "bisiklet"}
+const TAS_HIZ := {"sal": 4.5, "traktor": 6.0, "ambulans": 15.0, "drezin": 8.0, "bisiklet": 5.5, "yaya": 1.55, "teleferik": 5.0, "otobus": 11.0, "kamyonet": 13.0}
+## Kamyonet nasıl geldi: varınca duyurulur
+const GETIREN := {"degirmendere": "Kamyoneti dere yolundan Ali’nin amcası getirdi.", "sarikaya": "Hasan Usta kamyoneti arkadan yolladı.", "panematikos": "Hasan Usta kamyoneti dağ yolundan dolaştırdı.", "belediye": "Yusuf kamyoneti şehrin girişine bıraktı.",
+	"fabrika": "Bora’nın adamları kamyoneti kapıya çekti.", "kurt_deresi": "Köprü onarılınca kamyonet de geldi.", "sisli_koru": "Kamyonet yolun başında bekliyor.", "hapishane": "Remzi kamyoneti gişelerden dolaştırıp getirdi.", "camlibel": "Kemal kamyoneti yaylaya çıkardı."}
 const SURE := 2.9      # bir satırın ekranda kaldığı süre
 const HIZ := 13.0
 var o: Node3D
@@ -25,6 +42,11 @@ var _nt := 0.0
 var _dunya: Node3D
 var _cam: Camera3D
 var _kamyonet: Node3D
+var tas := "kamyonet"
+var _kisi: Node3D
+var _tek: Array = []        # [tekerlek, yarıçap]
+var _kol: Node3D
+var _tg: Node
 var _ufuk: Node3D
 var _isik: MeshInstance3D
 var _huzme: MeshInstance3D
@@ -44,6 +66,7 @@ static func var_mi(ad: String) -> bool:
 func kur(oyun: Node3D, ad: String) -> void:
 	o = oyun
 	bolge = ad
+	tas = TASIT.get(ad, "kamyonet")
 	layer = 36
 	process_mode = Node.PROCESS_MODE_ALWAYS
 	o.add_child(self)
@@ -213,7 +236,7 @@ func _sahne(ad: String) -> void:
 	gm.texture_filter = BaseMaterial3D.TEXTURE_FILTER_NEAREST
 	var gok := MeshInstance3D.new()
 	var qm := QuadMesh.new()
-	qm.size = Vector2(190, 74)
+	qm.size = Vector2(520, 74)
 	gok.mesh = qm
 	gok.material_override = gm
 	gok.position = Vector3(0, 36, -128)
@@ -233,9 +256,10 @@ func _sahne(ad: String) -> void:
 	var s: Node = (load("res://varliklar/yol_sahne.glb") as PackedScene).instantiate()
 	_ufuk = Node3D.new()
 	_dunya.add_child(_ufuk)
-	var bul := func(n: String) -> Mesh: return (s.get_node(n) as MeshInstance3D).mesh
+	_tg = (load("res://varliklar/tasit.glb") as PackedScene).instantiate()
+	var bul := func(n: String) -> Mesh: return ((s if s.has_node(n) else _tg).get_node(n) as MeshInstance3D).mesh
 	var ub := MeshInstance3D.new()
-	ub.mesh = bul.call("ufuk_" + ad)
+	ub.mesh = bul.call("ufuk_" + ("hapishane" if ad == "kurtbeli" else ad))
 	var um := _mat(Color(1, 1, 1).lerp(alt, 0.25), false)   # uzaktaki pus elle: sis kapalı
 	um.emission_enabled = true
 	um.emission = alt
@@ -243,7 +267,7 @@ func _sahne(ad: String) -> void:
 	ub.material_override = um
 	_ufuk.add_child(ub)
 	_isik = MeshInstance3D.new()
-	_isik.mesh = bul.call("ufuk_%s_isik" % ad)
+	_isik.mesh = bul.call("ufuk_%s_isik" % ("hapishane" if ad == "kurtbeli" else ad))
 	_isik.material_override = _mat(Color(1, 1, 1), false, false)
 	_ufuk.add_child(_isik)
 	if ad == "hapishane":   # gezen projektör
@@ -261,30 +285,54 @@ func _sahne(ad: String) -> void:
 		_huzme.material_override = hm
 		_ufuk.add_child(_huzme)
 	# zemin ve yol
-	_kutu(Vector3(200, 0.1, 150), Vector3(0, -0.12, -58), _duz(_renk(Color("#6d7550"), Color("#6a6248"), Color("#3a4a38"), 0.0)), _dunya)
-	_kutu(Vector3(8.4, 0.1, 150), Vector3(0, -0.08, -58), _duz(Color("#6f634c")), _dunya)
-	_kutu(Vector3(6.6, 0.1, 150), Vector3(0, -0.05, -58), _duz(Color("#4b4a49")), _dunya)
-	var kb := BoxMesh.new()
-	kb.size = Vector3(0.2, 0.02, 1.8)
-	_serit(kb, _duz(Color("#b9b08e")), 18, 6.0, func(i: int) -> Array: return [0.0, 1.0, 0.0])
-	var yb := BoxMesh.new()   # asfalt yamaları, çatlaklar
-	yb.size = Vector3(1.0, 0.012, 1.3)
-	_serit(yb, _duz(Color("#3b3a3a")), 26, 4.1, func(i: int) -> Array: return [rng.randf_range(-3.0, 3.0), rng.randf_range(0.3, 1.2), float(rng.randi() % 2) * PI * 0.5])
+	_kutu(Vector3(520, 0.1, 150), Vector3(0, -0.12, -58), _duz(_renk(Color("#6d7550") if ad != "sarikaya" else Color("#a8864e"), Color("#6a6248"), Color("#3a4a38"), 0.0)), _dunya)
+	match tas:
+		"sal":      # dere
+			_kutu(Vector3(13.5, 0.1, 150), Vector3(0, -0.09, -58), _duz(Color("#5b4a36")), _dunya)
+			_kutu(Vector3(11.0, 0.1, 150), Vector3(0, -0.05, -58), _duz(_renk(Color("#3f7f8a"), Color("#6a6a78"), Color("#24405a"), dk)), _dunya)
+			var db := BoxMesh.new()
+			db.size = Vector3(1.5, 0.012, 0.12)
+			_serit(db, _duz(_renk(Color("#8fc0c4"), Color("#d8a88a"), Color("#6a88a4"), dk), false), 46, 2.3, func(_i: int) -> Array: return [rng.randf_range(-5.0, 5.0), rng.randf_range(0.4, 1.3), 0.0])
+		"drezin":      # ray
+			_kutu(Vector3(4.4, 0.1, 150), Vector3(0, -0.05, -58), _duz(Color("#6a655c")), _dunya)
+			var tr := BoxMesh.new()
+			tr.size = Vector3(2.8, 0.08, 0.34)
+			_serit(tr, _duz(Color("#4e3a28")), 76, 1.35, func(_i: int) -> Array: return [0.0, 1.0, 0.0])
+			for x in [-0.95, 0.95]:
+				_kutu(Vector3(0.09, 0.14, 150), Vector3(x, 0.08, -58), _duz(Color("#8a8f92")), _dunya)
+		"yaya", "bisiklet":      # patika
+			_kutu(Vector3(3.4, 0.1, 150), Vector3(0, -0.06, -58), _duz(_renk(Color("#8a7450"), Color("#8a6a50"), Color("#4a4a44"), 0.0)), _dunya)
+			var pb := BoxMesh.new()
+			pb.size = Vector3(0.7, 0.012, 0.9)
+			_serit(pb, _duz(Color("#6f5c40")), 40, 2.4, func(_i: int) -> Array: return [rng.randf_range(-1.5, 1.5), rng.randf_range(0.4, 1.2), 0.0])
+		"teleferik":
+			pass
+		_:
+			_kutu(Vector3(8.4, 0.1, 150), Vector3(0, -0.08, -58), _duz(Color("#6f634c")), _dunya)
+			_kutu(Vector3(6.6, 0.1, 150), Vector3(0, -0.05, -58), _duz(Color("#4b4a49")), _dunya)
+			var kb := BoxMesh.new()
+			kb.size = Vector3(0.2, 0.02, 1.8)
+			_serit(kb, _duz(Color("#b9b08e")), 18, 6.0, func(i: int) -> Array: return [0.0, 1.0, 0.0])
+			var yb := BoxMesh.new()   # asfalt yamaları, çatlaklar
+			yb.size = Vector3(1.0, 0.012, 1.3)
+			_serit(yb, _duz(Color("#3b3a3a")), 26, 4.1, func(i: int) -> Array: return [rng.randf_range(-3.0, 3.0), rng.randf_range(0.3, 1.2), float(rng.randi() % 2) * PI * 0.5])
 	var om := _mat(Color(0.9, 0.95, 0.85))
 	for i in 3:
 		var ot: Mesh = Modeller._meshler_ham.get("ot_%d" % i)
 		if ot != null:
 			_serit(ot, om, 60, 1.75, func(_i: int) -> Array: return [(4.4 + absf(rng.randfn(0.0, 5.0))) * (1.0 if rng.randf() < 0.5 else -1.0), rng.randf_range(0.9, 1.7), rng.randf() * TAU])
-	for i in 3:
+	var sik: bool = ad in ["panematikos", "kurt_deresi", "sisli_koru", "karanlik_koru", "hapishane"]
+	for i in 3 if ad != "sarikaya" else 0:
 		var ag: Mesh = Modeller._meshler_ham.get("yeniAgac_%d" % i)
 		if ag != null:
-			_serit(ag, om, 24 if ad == "panematikos" else 13, 4.4 if ad == "panematikos" else 8.0, func(_i: int) -> Array: return [(9.0 + rng.randf() * 22.0) * (1.0 if rng.randf() < 0.5 else -1.0), rng.randf_range(0.8, 1.35), rng.randf() * TAU])
+			_serit(ag, om, 24 if sik else 13, 4.4 if sik else 8.0, func(_i: int) -> Array: return [((9.0 if tas != "teleferik" else 1.0) + rng.randf() * 22.0) * (1.0 if rng.randf() < 0.5 else -1.0), rng.randf_range(0.8, 1.35), rng.randf() * TAU])
 	for i in 2:
 		var ka: Mesh = Modeller._meshler_ham.get("yeniKaya_%d" % i)
 		if ka != null:
 			_serit(ka, om, 8, 13.0, func(_i: int) -> Array: return [rng.randf_range(5.5, 11.0) * (1.0 if rng.randf() < 0.5 else -1.0), rng.randf_range(0.7, 1.2), rng.randf() * TAU])
-	_serit(bul.call("yolDirek"), om, 7, 16.0, func(i: int) -> Array: return [-5.6, 1.0, 0.0])
-	if ad in ["korkuteli", "fabrika"]:   # yol kenarında bırakılmış arabalar
+	if not tas in ["sal", "yaya", "teleferik"]:
+		_serit(bul.call("yolDirek"), om, 7, 16.0, func(i: int) -> Array: return [-5.6, 1.0, 0.0])
+	if ad in ["korkuteli", "fabrika", "kurtbeli"]:   # yol kenarında bırakılmış arabalar
 		var ar: Node = (load("res://varliklar/araclar.glb") as PackedScene).instantiate()
 		for q in [["oto_sedan_hurda", 5.4, 58.0], ["oto_minibus_yanik", 5.8, 104.0]]:
 			var am := (ar.get_node(q[0]) as MeshInstance3D).mesh
@@ -299,7 +347,7 @@ func _sahne(ad: String) -> void:
 	tb.material_override = _mat()
 	_tabela.add_child(tb)
 	var tl := Label3D.new()
-	tl.text = str(o.arac_yon.ad(ad)).replace("i", "İ").to_upper()
+	tl.text = ""      # okunur tabela yok
 	tl.font = HUD.yazi_tipi(900)
 	tl.font_size = 64
 	tl.pixel_size = 0.0084 if tl.text.length() < 10 else 0.0072
@@ -310,29 +358,31 @@ func _sahne(ad: String) -> void:
 	_tabela.add_child(tl)
 	_tabela.scale = Vector3.ONE * 1.25
 	s.free()
-	# kamyonet
-	_kamyonet = (load("res://varliklar/arac/kamyonet.glb") as PackedScene).instantiate()
-	_dunya.add_child(_kamyonet)
-	_kamyonet.rotation.y = PI * 0.5   # burnu ufka
-	for c in _kamyonet.get_children():
-		if c is MeshInstance3D:
-			c.material_override = _mat(Color(1.05, 1.05, 1.05))
-	_kamyonet.get_node("takoz").visible = false
-	_kamyonet.get_node("kaput").rotation.z = 0.0
-	for z in [-0.72, 0.72]:   # stop lambaları
-		_kutu(Vector3(0.06, 0.16, 0.22), Vector3(-1.98, 0.82, z), _duz(Color("#ff3a22") if _nt > 0.3 else Color("#8f2c22"), false), _kamyonet)
-	var gq := _kutu(Vector3(4.1, 0.02, 2.1), Vector3(0, 0.02, 0), _duz(Color(0, 0, 0, 0.35), false), _kamyonet)
-	(gq.material_override as StandardMaterial3D).transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
-	if _nt > 0.2:   # farlar
-		var sp := SpotLight3D.new()
-		sp.light_color = Color("#ffe2a4")
-		sp.light_energy = 9.0 * _nt
-		sp.spot_range = 34.0
-		sp.spot_angle = 30.0
-		sp.spot_attenuation = 0.7
-		sp.position = Vector3(0, 1.5, -1.6)
-		sp.rotation = Vector3(-0.09, 0, 0)
-		_dunya.add_child(sp)
+	if tas != "kamyonet":
+		_tasit_kur(func(n: String) -> Mesh: return (_tg.get_node(n) as MeshInstance3D).mesh)
+	else:
+		_kamyonet = (load("res://varliklar/arac/kamyonet.glb") as PackedScene).instantiate()
+		_dunya.add_child(_kamyonet)
+		_kamyonet.rotation.y = PI * 0.5   # burnu ufka
+		for c in _kamyonet.get_children():
+			if c is MeshInstance3D:
+				c.material_override = _mat(Color(1.05, 1.05, 1.05))
+		_kamyonet.get_node("takoz").visible = false
+		_kamyonet.get_node("kaput").rotation.z = 0.0
+		for z in [-0.72, 0.72]:   # stop lambaları
+			_kutu(Vector3(0.06, 0.16, 0.22), Vector3(-1.98, 0.82, z), _duz(Color("#ff3a22") if _nt > 0.3 else Color("#8f2c22"), false), _kamyonet)
+		var gq := _kutu(Vector3(4.1, 0.02, 2.1), Vector3(0, 0.02, 0), _duz(Color(0, 0, 0, 0.35), false), _kamyonet)
+		(gq.material_override as StandardMaterial3D).transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+		if _nt > 0.2:   # farlar
+			var sp := SpotLight3D.new()
+			sp.light_color = Color("#ffe2a4")
+			sp.light_energy = 9.0 * _nt
+			sp.spot_range = 34.0
+			sp.spot_angle = 30.0
+			sp.spot_attenuation = 0.7
+			sp.position = Vector3(0, 1.5, -1.6)
+			sp.rotation = Vector3(-0.09, 0, 0)
+			_dunya.add_child(sp)
 	var toz := CPUParticles3D.new()
 	toz.amount = 14
 	toz.lifetime = 0.9
@@ -345,6 +395,7 @@ func _sahne(ad: String) -> void:
 	toz.emission_shape = CPUParticles3D.EMISSION_SHAPE_BOX
 	toz.emission_box_extents = Vector3(0.8, 0.05, 0.1)
 	toz.position = Vector3(0, 0.12, 1.7)
+	toz.emitting = motorlu_mu()
 	toz.direction = Vector3(0, 0.35, 1)
 	toz.spread = 16.0
 	toz.initial_velocity_min = 3.0
@@ -355,6 +406,7 @@ func _sahne(ad: String) -> void:
 	_dunya.add_child(toz)
 	_ses = AudioStreamPlayer.new()
 	var w: AudioStreamWAV = load("res://varliklar/ses/arac_motor.wav").duplicate()
+	var motorlu: bool = tas in ["kamyonet", "traktor", "ambulans", "otobus"]
 	w.loop_mode = AudioStreamWAV.LOOP_FORWARD
 	w.loop_begin = 0
 	w.loop_end = int(w.get_length() * w.mix_rate)
@@ -362,9 +414,90 @@ func _sahne(ad: String) -> void:
 	_ses.bus = "SFX"
 	_ses.volume_db = -30.0
 	_ses.pitch_scale = 1.25
+	if not motorlu:
+		_ses.pitch_scale = 0.5
 	add_child(_ses)
-	_ses.play()
+	if motorlu:
+		_ses.play()
 	_kare(0.0)
+	_tg.free()
+
+
+func motorlu_mu() -> bool:
+	return tas in ["kamyonet", "traktor", "ambulans", "otobus"]
+
+
+## Kamyonet dışındaki taşıtlar (varliklar/tasit.glb, önü -z) ve üstündeki kişi
+func _tasit_kur(bul: Callable) -> void:
+	_kamyonet = Node3D.new()
+	_dunya.add_child(_kamyonet)
+	if tas != "yaya":
+		var g := MeshInstance3D.new()
+		g.mesh = bul.call(tas)
+		g.material_override = _mat(Color(1.05, 1.05, 1.05))
+		_kamyonet.add_child(g)
+	var TK := {"traktor": [["traktorArka", 0.8, 0.95, 0.8], ["traktorArka", 0.8, -0.95, 0.8], ["traktorOn", 0.4, 0.55, -1.4], ["traktorOn", 0.4, -0.55, -1.4]],
+		"ambulans": [["ambulansTeker", 0.42, 0.95, -1.7], ["ambulansTeker", 0.42, -0.95, -1.7], ["ambulansTeker", 0.42, 0.95, 1.5], ["ambulansTeker", 0.42, -0.95, 1.5]],
+		"otobus": [["otobusTeker", 0.5, 1.05, -2.4], ["otobusTeker", 0.5, -1.05, -2.4], ["otobusTeker", 0.5, 1.05, 2.2], ["otobusTeker", 0.5, -1.05, 2.2]],
+		"bisiklet": [["bisikletTeker", 0.34, 0.0, -0.55], ["bisikletTeker", 0.34, 0.0, 0.55]],
+		"drezin": [["drezinTeker", 0.35, 0.95, -0.9], ["drezinTeker", 0.35, -0.95, -0.9], ["drezinTeker", 0.35, 0.95, 0.9], ["drezinTeker", 0.35, -0.95, 0.9]]}
+	for q in TK.get(tas, []):
+		var t := MeshInstance3D.new()
+		t.mesh = bul.call(q[0])
+		t.material_override = _mat()
+		t.position = Vector3(q[2], q[1], q[3])
+		_kamyonet.add_child(t)
+		_tek.append([t, q[1]])
+	if tas == "drezin":
+		_kol = MeshInstance3D.new()
+		_kol.mesh = bul.call("drezinKol")
+		_kol.material_override = _mat()
+		_kol.position = Vector3(0, 1.4, 0)
+		_kamyonet.add_child(_kol)
+	if tas == "teleferik":      # halat ve direkler
+		_kutu(Vector3(0.07, 0.07, 150), Vector3(0, 4.42, -58), _duz(Color("#2a2c2e")), _kamyonet)
+		var dm := BoxMesh.new()
+		dm.size = Vector3(0.5, 9.0, 0.5)
+		_serit(dm, _duz(Color("#6a5f58")), 3, 44.0, func(_i: int) -> Array: return [2.2, 1.0, 0.0], 20.0)
+	if tas in ["bisiklet", "yaya", "drezin", "sal", "traktor", "teleferik"]:
+		_kisi = preload("res://kodlar/karakter.gd").new()
+		_kamyonet.add_child(_kisi)
+		_kisi.kur("f" if o.oyuncu.kadin else "m", Oturum.meslek_id(), false, true)
+		_kisi.yaw = PI
+		_kisi.position = {"bisiklet": Vector3(0, 0.02, 0.32), "yaya": Vector3.ZERO, "drezin": Vector3(0, 0.6, 0.95 + 0.35), "sal": Vector3(0.2, 0.4, 0.5), "traktor": Vector3(0, 1.02, 0.5), "teleferik": Vector3(0, 0.15, 0.2)}[tas]
+		if tas == "bisiklet":
+			_kisi.binek = "pedal"
+		elif tas == "traktor":
+			_kisi.binek = "motor"
+		elif tas == "drezin":
+			_kisi.binek = "kol"
+		elif tas == "sal":
+			_kisi.binek = "sirik"
+			_kutu(Vector3(0.06, 3.0, 0.06), Vector3(0.62, 1.0, -0.1), _duz(Color("#8b6844")), _kamyonet).rotation = Vector3(0.35, 0, -0.1)
+		for m in _kisi.find_children("*", "MeshInstance3D", true, false):      # gövde bu sahnenin ışığıyla boyanır
+			for i in (m.mesh.get_surface_count() if m.mesh != null else 0):
+				var sm = m.get_surface_override_material(i)
+				if sm is ShaderMaterial and sm.get_shader_parameter("tex") != null:
+					var pm := _mat()
+					pm.albedo_texture = sm.get_shader_parameter("tex")
+					pm.vertex_color_use_as_albedo = false
+					m.set_surface_override_material(i, pm)
+	var sp := SpotLight3D.new()
+	if _nt > 0.2 and tas in ["traktor", "ambulans", "otobus", "bisiklet"]:
+		sp.light_color = Color("#ffe2a4")
+		sp.light_energy = 8.0 * _nt
+		sp.spot_range = 32.0
+		sp.spot_angle = 28.0
+		sp.position = Vector3(0, 1.4, -2.0)
+		sp.rotation = Vector3(-0.09, 0, 0)
+		_dunya.add_child(sp)
+	elif _nt > 0.2:      # fener ışığı
+		var ol := OmniLight3D.new()
+		ol.light_color = Color("#ffcf8a")
+		ol.light_energy = 2.4 * _nt
+		ol.omni_range = 11.0
+		ol.position = Vector3(0.8, 1.9, -0.8)
+		_kamyonet.add_child(ol)
 
 
 ## Yol boyunca akan nesneler; hepsi tek çizim
@@ -386,7 +519,8 @@ func _serit(mesh: Mesh, m: Material, adet: int, aralik: float, f: Callable, bas 
 
 
 func _kare(dt: float) -> void:
-	var yol := _t * HIZ
+	Oturum.kamera_oran(_cam, 44.0)
+	var yol := _t * float(TAS_HIZ.get(tas, HIZ))
 	for q in _seritler:
 		for k in q[1].size():
 			var y: Array = q[1][k]
@@ -395,13 +529,16 @@ func _kare(dt: float) -> void:
 	_tabela.position = Vector3(5.2, 0, -58.0 + yol)
 	_tabela.visible = _tabela.position.z < 10.0
 	_ufuk.position = Vector3(sin(_t * 0.12) * 1.5, -0.1, -104.0 + minf(_t, 16.0) * 1.1)
-	var u := absf(sin(_t * 9.0)) * 0.018 + absf(sin(_t * 23.0)) * 0.01
-	_kamyonet.position = Vector3(0.75 + sin(_t * 0.7) * 0.12, u, 0)
-	_kamyonet.rotation = Vector3(sin(_t * 7.0) * 0.006, PI * 0.5 + sin(_t * 0.7 + 1.2) * 0.02, sin(_t * 5.0) * 0.005)
-	for i in 4:
-		_kamyonet.get_node("teker%d" % i).rotation.z = -yol / 0.375
-	_cam.position = Vector3(-0.9 + sin(_t * 0.25) * 0.35, 4.1 + u * 0.6, 9.4 - minf(_t, 10.0) * 0.07)
-	_cam.look_at(Vector3(0.2, 3.4, -12.0))
+	if tas == "kamyonet":
+		var u := absf(sin(_t * 9.0)) * 0.018 + absf(sin(_t * 23.0)) * 0.01
+		_kamyonet.position = Vector3(0.75 + sin(_t * 0.7) * 0.12, u, 0)
+		_kamyonet.rotation = Vector3(sin(_t * 7.0) * 0.006, PI * 0.5 + sin(_t * 0.7 + 1.2) * 0.02, sin(_t * 5.0) * 0.005)
+		for i in 4:
+			_kamyonet.get_node("teker%d" % i).rotation.z = -yol / 0.375
+		_cam.position = Vector3(-0.9 + sin(_t * 0.25) * 0.35, 4.1 + u * 0.6, 9.4 - minf(_t, 10.0) * 0.07)
+		_cam.look_at(Vector3(0.2, 3.4, -12.0))
+	else:
+		_tasit_kare(yol)
 	if _huzme != null:
 		var a := sin(_t * 0.55) * 0.9
 		_huzme.rotation.z = a
@@ -409,8 +546,59 @@ func _kare(dt: float) -> void:
 	elif bolge == "korkuteli" or bolge == "fabrika":   # ateş titrer
 		var p := 0.8 + 0.2 * sin(_t * 11.0) * sin(_t * 6.3)
 		(_isik.material_override as StandardMaterial3D).albedo_color = Color(p, p, p)
-	if not _son:
+	if not _son and motorlu_mu():
 		_ses.volume_db = lerpf(_ses.volume_db, -11.0, minf(1.0, dt * 2.0))
+
+
+func _tasit_kare(yol: float) -> void:
+	var sal := sin(_t * 1.1)
+	var y0 := 0.0
+	var don := Vector3(0, sin(_t * 0.7 + 1.2) * 0.02, 0)
+	var kam := Vector3(-0.9 + sin(_t * 0.25) * 0.35, 4.1, 9.4 - minf(_t, 10.0) * 0.07)
+	var bak := Vector3(0.2, 3.4, -12.0)
+	match tas:
+		"sal":
+			y0 = -0.02 + sal * 0.05
+			don = Vector3(sin(_t * 1.4) * 0.02, sal * 0.06, sin(_t * 1.7) * 0.025)
+		"teleferik":
+			y0 = 5.2 + sin(_t * 0.6) * 0.12
+			don = Vector3(sin(_t * 0.9) * 0.02, 0, sin(_t * 0.8) * 0.045)
+			kam = Vector3(-3.6 + sin(_t * 0.2) * 0.4, 9.2, 10.6)
+			bak = Vector3(0.6, 6.4, -12.0)
+		"yaya", "bisiklet":
+			kam = Vector3(-1.3 + sin(_t * 0.25) * 0.3, 3.0, 6.4)
+			bak = Vector3(0.3, 2.6, -12.0)
+			if tas == "bisiklet":
+				don.z = sin(_t * 5.0) * 0.03
+		"drezin":
+			y0 = 0.14 + absf(sin(_t * 9.0)) * 0.012
+			don = Vector3.ZERO
+			kam = Vector3(-2.2 + sin(_t * 0.25) * 0.3, 3.7, 7.6)
+		_:
+			y0 = absf(sin(_t * 9.0)) * 0.018
+			if tas == "otobus" or tas == "ambulans":
+				kam += Vector3(-1.6, 0.5, 2.6)
+	_kamyonet.position = Vector3(0.0 if tas == "drezin" else 0.35 + sin(_t * 0.7) * 0.12, y0, 0)
+	_kamyonet.rotation = don
+	for q in _tek:
+		q[0].rotation.x = -yol / float(q[1])
+	if _kisi != null:
+		match tas:
+			"yaya":
+				_kisi.walk = yol * 3.4
+				_kisi.move = 0.62
+			"bisiklet":
+				_kisi.walk = yol * 1.3
+			"drezin":
+				_kisi.walk = _t * 4.4
+				_kol.rotation.x = -sin(_t * 4.4) * 0.30
+			"sal":
+				_kisi.walk = _t * 1.5
+		_kisi.poz()
+		if tas == "bisiklet" or tas == "traktor":
+			_kisi.position.y = 0.02 if tas == "bisiklet" else 1.02
+	_cam.position = kam + Vector3(0, y0 * (0.0 if tas == "teleferik" else 0.6), 0)
+	_cam.look_at(bak)
 
 
 func _process(dt: float) -> void:

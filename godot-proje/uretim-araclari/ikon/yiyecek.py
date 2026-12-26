@@ -24,7 +24,8 @@ def balik(boy, yuk, sirt, karin, desen=None, kuyruk=5, pis=False, cy=16):
 cizgili = lambda a, e, g=-1: (lambda x, y, t: t+np.where((np.floor(x+y*e) % a) < 1, g, 0))
 pul = lambda x, y, t: t+np.where((np.floor(x)+2*np.floor(y)) % 4 < 1, -.7, 0)
 TUR = {'hamsi': (21, 3.2, 'mavi', 'krem', None, 3.6), 'istavrit': (24, 4.4, 'balik', 'krem', None, 4.6), 'cipura': (24, 7.2, 'beton', 'krem', pul, 5.5),
-       'palamut': (28, 5.4, 'mavi', 'krem', cizgili(3, .8), 5.8), 'lufer': (27, 6.2, 'camgobegi', 'krem', pul, 6), 'balik': (25, 5.4, 'zeytin', 'krem', pul, 5)}
+       'palamut': (28, 5.4, 'mavi', 'krem', cizgili(3, .8), 5.8), 'lufer': (27, 6.2, 'camgobegi', 'krem', pul, 6), 'balik': (25, 5.4, 'zeytin', 'krem', pul, 5),
+       'alabalik': (26, 5.0, 'camgobegi', 'turuncu', pul, 5.4), 'sazan': (26, 7.0, 'altin', 'bez', pul, 5.8), 'yayin': (30, 6.0, 'siyah', 'bez', None, 4.6)}
 def hamsicik(s, x, y, sirt=('mavi', 1), orta=('balik', 3), karin=('krem', 3), n=17):
     """incecik hamsi: n piksel boy, en kalın yeri 3 piksel; çatal kuyruk, iri göz"""
     x, y = int(x), int(y); m = np.zeros((N, N), bool)
@@ -35,12 +36,14 @@ def hamsicik(s, x, y, sirt=('mavi', 1), orta=('balik', 3), karin=('krem', 3), n=
     s.cizgi(m); s.c[m] = (*s._r(sirt), 255); R0 = (sirt[0], max(sirt[1]-1, 0))
     for i in range(5, n-2): s.nok(orta, (x+i, y)); s.nok(karin, (x+i, y+1))
     s.nok(R0, (x+8, y-1), (x+9, y-1), (x+12, y-1)); s.nok((sirt[0], 3), (x+6, y-1), (x+10, y-1)); s.nok(sirt, (x+n-2, y), (x+n-6, y), (x+n-6, y+1)); s.nok('#ece4d0', (x+n-4, y-1)); s.nok('#1f1a17', (x+n-3, y-1)); s.nok(R0, (x+n-1, y))
-@ikon('hamsi', 'istavrit', 'cipura', 'palamut', 'lufer', 'balik')
+@ikon('hamsi', 'istavrit', 'cipura', 'palamut', 'lufer', 'balik', 'alabalik', 'sazan', 'yayin')
 def cig(ad):
     if ad == 'hamsi':                                   # küçücük, ince: üç tane
         s = Ikon(); hamsicik(s, 9, 9); hamsicik(s, 5, 16); hamsicik(s, 10, 23); return s
     s = balik(*TUR[ad])
     if ad == 'istavrit': s.yol(('altin', 2), (8, 16), (20, 16), ustune=True)
+    if ad == 'alabalik': s.nok(('kirmizi', 2), (10, 15), (13, 17), (16, 15), (19, 17), (12, 13), (17, 13))
+    if ad == 'yayin': s.par(S([(27, 17), (30, 20), (29, 24)], .6), 'siyah', .5, .6); s.par(S([(26, 18), (27, 22), (25, 25)], .6), 'siyah', .5, .6)
     if ad == 'cipura': s.nok(('altin', 3), (22, 11), (23, 11)); s.nok(('altin', 2), (21, 11), (24, 12))
     return s
 @ikon('pHamsi', 'pIstavrit', 'pCipura', 'pPalamut', 'pLufer', 'pBalik')

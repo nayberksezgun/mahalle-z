@@ -39,6 +39,7 @@ func _ready() -> void:
 				Oturum.yuva = y
 				break
 	Ses.menu_muzik()
+	get_tree().create_timer(1.5).timeout.connect(func() -> void: Oturum.ek_hazirla())
 	if OS.has_feature("web"):
 		# menü çizildi: yükleme ekranı artık yakınlaşıp açılabilir
 		get_tree().create_timer(0.25).timeout.connect(func() -> void: JavaScriptBridge.eval("window.mzHazir && window.mzHazir()", true))
@@ -129,7 +130,10 @@ func _ana_kur2() -> void:
 	v.add_theme_constant_override("separation", 10)
 	v.alignment = BoxContainer.ALIGNMENT_CENTER
 	var logo := _logo(64)
-	v.add_child(logo)
+	var sl := VBoxContainer.new()      # başlık ve telsiz; yan ekranda solda durur
+	sl.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	sl.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	sl.add_child(logo)
 	var bosluk := Control.new()
 	bosluk.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	bosluk.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -137,7 +141,7 @@ func _ana_kur2() -> void:
 	var tl := preload("res://kodlar/telsiz.gd").new()
 	tl.set_anchors_preset(Control.PRESET_FULL_RECT)
 	bosluk.add_child(tl)
-	v.add_child(bosluk)
+	sl.add_child(bosluk)
 	if Oturum.kayit_var():
 		var dv := UI.dugme("Devam et", true)
 		dv.pressed.connect(func() -> void:
@@ -185,7 +189,7 @@ func _ana_kur2() -> void:
 	_bilgi = UI.etiket("", 12, Color("#c9bfa6"))
 	_bilgi.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	v.add_child(_bilgi)
-	var surum := UI.etiket("v0.2.253 · 2026-12-26", 11, Color("#f1e8d6"), 600)
+	var surum := UI.etiket("v0.2.254 · 2026-12-26", 11, Color("#f1e8d6"), 600)
 	surum.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	surum.modulate = Color(1, 1, 1, 0.8)
 	_golge(surum)
@@ -195,16 +199,51 @@ func _ana_kur2() -> void:
 	surum.offset_bottom = -8
 	surum.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(surum)
+	var db := Button.new()      # dil: sağ altta
+	db.text = "English" if int(Oturum.ayar.get("dil", 0)) == 0 else "Türkçe"
+	db.focus_mode = Control.FOCUS_NONE
+	db.add_theme_font_override("font", UI.HUD.yazi_tipi(800))
+	db.add_theme_font_size_override("font_size", 12)
+	for r in ["font_color", "font_hover_color", "font_pressed_color"]:
+		db.add_theme_color_override(r, Color("#2a1608"))
+	for n in ["normal", "hover", "pressed", "focus"]:
+		db.add_theme_stylebox_override(n, UI.HUD.tahta_etiket(n == "pressed"))
+	db.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
+	db.set_anchors_preset(Control.PRESET_BOTTOM_RIGHT)
+	db.offset_left = -80
+	db.offset_right = -8
+	db.offset_top = -38
+	db.offset_bottom = -8
+	db.pressed.connect(func() -> void:
+		Oturum.ayar["dil"] = 1 - int(Oturum.ayar.get("dil", 0))
+		Oturum.kaydet()
+		Oturum.dil_uygula()
+		get_tree().reload_current_scene())
+	db.set_meta("dil", true)
 	var mc := MarginContainer.new()
 	mc.set_anchors_preset(Control.PRESET_FULL_RECT)
-	mc.add_theme_constant_override("margin_left", 48)
-	mc.add_theme_constant_override("margin_right", 48)
-	mc.add_theme_constant_override("margin_top", 105)
-	mc.add_theme_constant_override("margin_bottom", 34)
-	v.alignment = BoxContainer.ALIGNMENT_BEGIN
-	v.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	mc.add_child(v)
+	var yan := BoxContainer.new()
+	yan.add_theme_constant_override("separation", 10)
+	yan.add_child(sl)
+	yan.add_child(v)
+	mc.add_child(yan)
+	mc.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	yan.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	sl.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	v.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	var dz := func() -> void:
+		var y: bool = Oturum.yatay
+		yan.vertical = not y
+		mc.add_theme_constant_override("margin_left", 48)
+		mc.add_theme_constant_override("margin_right", 48)
+		mc.add_theme_constant_override("margin_top", 105 if not y else 26)
+		mc.add_theme_constant_override("margin_bottom", 34)
+		v.custom_minimum_size.x = 0.0 if not y else 320.0
+		v.alignment = BoxContainer.ALIGNMENT_CENTER if y else BoxContainer.ALIGNMENT_BEGIN
+	Oturum.dondukce(mc, dz)
 	add_child(mc)
+	mc.visibility_changed.connect(func() -> void: db.visible = mc.visible)
+	add_child(db)
 	ana = mc
 	# açılışta tahtalar sırayla belirir
 	var si := 0
@@ -291,7 +330,7 @@ func _devam(dv: Button) -> void:
 	if dv != null:
 		dv.disabled = true
 	await Oturum.perde_ac(Oturum.bolge_baslik(b))
-	if not await Oturum.bolge_hazirla(b):
+	if not await Oturum.ek_hazirla() or not await Oturum.bolge_hazirla(b):
 		Oturum.perde_kapat()
 		if dv != null:
 			dv.text = "Bölge indirilemedi"
@@ -642,6 +681,8 @@ func _tahta_dugme(b: Button, secili: bool) -> void:
 func _onayla() -> void:
 	if _basildi:
 		return
+	if _isim.text.strip_edges() == "" and not _ad_iste():      # mühür adsız dosyaya vurulmaz
+		return
 	_basildi = true
 	_damga.visible = true
 	_damga.modulate.a = 0.0
@@ -693,7 +734,7 @@ func _isim_dokun(e: InputEvent) -> void:
 
 
 func _isim_sor() -> void:
-	var js := "window.prompt('Adın nedir?', %s)" % JSON.stringify(_isim.text)
+	var js := "window.prompt(%s, %s)" % [JSON.stringify(tr("Adın nedir?")), JSON.stringify(_isim.text)]
 	var r = JavaScriptBridge.eval(js)
 	_isim_son = Time.get_ticks_msec()
 	if r == null:
@@ -814,21 +855,24 @@ func _yenile() -> void:
 	_onizleme_ciz()
 
 
+## Ad boşsa kutuyu işaretler, adı sorar; ad yazıldıysa true
+func _ad_iste() -> bool:
+	_isim.placeholder_text = "Önce adını yaz!"
+	_isim.add_theme_color_override("font_placeholder_color", Color("#b3261e"))
+	var tw := create_tween()
+	for i in 3:
+		tw.tween_property(_isim, "modulate", Color(1, 0.45, 0.4), 0.12)
+		tw.tween_property(_isim, "modulate", Color.WHITE, 0.12)
+	if OS.has_feature("web"):
+		_isim_sor()
+	else:
+		_isim.grab_focus()
+	return _isim.text.strip_edges() != ""
+
+
 func _basla() -> void:
-	if _isim.text.strip_edges() == "":
-		# adsız başlanmaz: kutuyu işaretle, adı sor
-		_isim.placeholder_text = "Önce adını yaz!"
-		_isim.add_theme_color_override("font_placeholder_color", Color("#b3261e"))
-		var tw := create_tween()
-		for i in 3:
-			tw.tween_property(_isim, "modulate", Color(1, 0.45, 0.4), 0.12)
-			tw.tween_property(_isim, "modulate", Color.WHITE, 0.12)
-		if OS.has_feature("web"):
-			_isim_sor()
-		else:
-			_isim.grab_focus()
-		if _isim.text.strip_edges() == "":
-			return
+	if _isim.text.strip_edges() == "" and not _ad_iste():
+		return
 	Oturum.ad = _isim.text.strip_edges()
 	Oturum.giris = true
 	Oturum.devam = false

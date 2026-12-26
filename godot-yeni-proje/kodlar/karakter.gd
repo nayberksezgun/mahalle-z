@@ -51,7 +51,7 @@ func kur(cinsiyet: String, meslek: String, is_zombi := false, yeni_model := fals
 	zombi = is_zombi
 	var on := ("z_" + meslek) if zombi else (cinsiyet + "_" + meslek)
 	if not Modeller.var_mi(on + "_leg"):
-		on = ("z_" if zombi else (cinsiyet + "_")) + "siv"   # özel kişiler (Murat, Elif) için yedek görünüm
+		on = ("z_" if zombi else (cinsiyet + "_")) + "siv"   # özel kişiler (Yağız, Azra) için yedek görünüm
 	leg_l = _parca(on + "_leg")
 	leg_r = _parca(on + "_leg")
 	torso = _parca(on + "_torso")
@@ -65,6 +65,54 @@ func kur(cinsiyet: String, meslek: String, is_zombi := false, yeni_model := fals
 	if _yeni == null:
 		for p in [leg_l, leg_r, torso, arm_l, arm_r, head]:
 			p.material_overlay = Modeller.golge_mat()
+
+
+## Zombinin kılığı (zombi_giysi.gd): boya + başlık, saç, çanta
+const GIYSI := preload("res://kodlar/zombi_giysi.gd")
+const ZOMBI_SHADER := preload("res://shaderlar/mz_zombi.gdshader")
+var kilik := ""
+
+
+func _kilik_giy(model: String) -> void:
+	if _yeni == null:
+		return
+	var e: Array = []
+	var turlu: Array = GIYSI.TURLU.get(model, [])
+	if turlu.is_empty():
+		if not GIYSI.L.has(kilik):
+			return
+		e = GIYSI.L[kilik]
+	else:
+		var r: Array = turlu[randi() % turlu.size()]
+		var alt := Color(["#33363e", "#4a4436", "#3b3f4a", "#2a2a2e"][randi() % 4]) if model != "zirhli" else Color(r[1])
+		e = [Color(r[0]), Color(r[1]), alt, Color("#2a2420"), Color("#2a1e14"), 9 if model == "zirhli" and randf() < 0.5 else (4 if model == "kosan" else 0), "", "", "", 1.0]
+	var zm: Texture2D = load("res://varliklar/karakterler/zmaske_%s.png" % model)
+	for mi in _yeni.find_children("*", "MeshInstance3D", true, false):
+		for i in mi.mesh.get_surface_count():
+			var m := mi.get_surface_override_material(i) as ShaderMaterial
+			if m == null:
+				continue
+			m.shader = ZOMBI_SHADER
+			m.set_shader_parameter("zm", zm)
+			m.set_shader_parameter("desen", int(e[5]))
+			for q in [["k_ust", 0], ["k_iki", 1], ["k_alt", 2], ["k_ayak", 3], ["k_sac", 4]]:
+				var c: Color = e[q[1]]
+				var o2 := randf_range(0.88, 1.10)
+				m.set_shader_parameter(q[0], Vector3(c.r, c.g, c.b) * o2)
+			m.set_shader_parameter("k_sac_var", 1.0 if turlu.is_empty() else 0.0)
+			m.set_shader_parameter("k_no", randf())
+			m.set_shader_parameter("k_kes", 0.40 if str(e[6]) != "" else (0.44 if str(e[8]) != "" else 2.0))
+	if not turlu.is_empty():
+		return
+	olcek *= randf_range(0.95, 1.06) * (0.96 if float(e[9]) < 0.93 else 1.0)
+	_yeni.scale.x *= float(e[9])
+	_yeni.scale.z *= float(e[9])
+	var t0 := tint
+	for p in [["sapka", e[6], Color(1, 1, 1)], ["canta", e[7], Color(1, 1, 1)], ["sac", e[8] if str(e[6]) == "" else "", (e[4] as Color) * 3.6]]:
+		if str(p[1]) != "":
+			tint = (p[2] as Color) * 0.9 * t0
+			_kat_tak(p[0], p[1])
+	tint = t0
 
 
 ## Zombi için yeni voxel modellerinden birini seçer (ağırlıklı rastgele)
@@ -85,9 +133,11 @@ var kol_yuk := 0.0     # 0..1: iki kolu yukarı kaldırma (kıranın vuruş haz�
 func _zombi_model_tak() -> void:
 	if TUR_MODEL.has(zombi_tur):
 		_yeni_yol_tak("res://varliklar/karakterler/zombi_%s.glb" % TUR_MODEL[zombi_tur])
+		_kilik_giy(TUR_MODEL[zombi_tur])
 		return
 	if zombi_tur != "" and ResourceLoader.exists("res://varliklar/karakterler/zombi_%s.glb" % zombi_tur):
 		_yeni_yol_tak("res://varliklar/karakterler/zombi_%s.glb" % zombi_tur)
+		_kilik_giy(zombi_tur)
 		return
 	var top := 0
 	for z in ZOMBI_MODELLER:
@@ -139,6 +189,26 @@ var _kol_isaret := 1.0
 var _bacak := Vector2.ZERO
 var _cw := 0.0            # çömelme 0..1 (yumuşak geçiş)
 var _cw_t := 0
+# --- canlı hareket: dizler, dirsekler, gövde dönüşü; vuruşta bütün gövde çalışır ---
+var kos := 0.0           # 0 yürüyüş, 1 koşu
+var vt := -1.0           # vuruş ilerlemesi 0..1; -1 = vurmuyor
+var vtip := "yan"        # ust, agir, yan, dur (dürtme), yumruk
+var vyon := 1.0          # yan: 1 dıştan içe, -1 içten dışa; yumruk: hangi el
+var binek := ""          # motor, pedal (bisiklet), kol (drezin), sirik (sal)
+var yatis := 0.0         # motorda virajda yatma
+var olta := 0.0          # 0..1: iki elle olta tutuyor
+var olta_a := -0.75      # kamışın yukarı açısı
+var _alet_b = null       # aletin yönü (vuruşta elden bağımsız)
+var _ileri := 0.0        # vuruşta öne adım
+# [t, gövde dönüşü, eğilme, kol x, kol y, dirsek, alet x, öteki kol x, y, dirsek, adım]
+const VUR := {
+	"ust": [[0.30, 0.45, -0.12, -2.45, 0.15, 1.0, -2.5, -0.9, -0.2, 0.9, 0.0], [0.46, -0.35, 0.30, -1.20, -0.10, 0.12, 0.15, 0.25, 0.0, 0.6, 1.0], [0.62, -0.45, 0.34, -0.75, -0.20, 0.2, 0.55, 0.30, 0.0, 0.6, 1.0]],
+	"agir": [[0.36, 0.55, -0.20, -2.70, 0.20, 0.8, -2.8, -2.55, -0.55, 0.9, -0.3], [0.52, -0.25, 0.46, -1.05, -0.05, 0.05, 0.30, -1.10, -0.45, 0.1, 1.0], [0.72, -0.30, 0.52, -0.70, -0.10, 0.1, 0.70, -0.75, -0.40, 0.1, 1.0]],
+	"yan": [[0.28, 0.75, 0.00, -1.15, 0.85, 0.7, -0.5, -0.8, -0.3, 1.0, 0.0], [0.47, -0.45, 0.12, -1.35, -0.45, 0.08, 0.05, 0.35, 0.0, 0.7, 1.0], [0.62, -0.80, 0.14, -1.15, -0.95, 0.3, 0.10, 0.45, 0.0, 0.7, 0.8]],
+	"ters": [[0.28, -0.60, 0.05, -1.20, -1.00, 1.1, -0.4, 0.2, 0.0, 0.8, 0.0], [0.47, 0.30, 0.10, -1.35, 0.30, 0.08, 0.05, -0.5, -0.2, 0.9, 1.0], [0.62, 0.60, 0.08, -1.15, 0.85, 0.3, 0.10, -0.6, -0.2, 0.9, 0.8]],
+	"dur": [[0.30, 0.55, -0.05, 0.35, 0.00, 1.75, 0.0, -1.2, -0.35, 0.5, -0.4], [0.46, -0.45, 0.24, -1.42, 0.30, 0.05, 0.05, 0.2, 0.0, 0.9, 1.0], [0.62, -0.42, 0.22, -1.38, 0.28, 0.05, 0.05, 0.2, 0.0, 0.9, 1.0]],
+	"yumruk": [[0.24, 0.42, 0.02, 0.30, 0.00, 1.95, -1.0, -0.75, -0.35, 1.7, 0.0], [0.42, -0.55, 0.18, -1.50, 0.35, 0.05, -1.0, -0.65, -0.30, 1.8, 1.0], [0.58, -0.45, 0.14, -1.42, 0.30, 0.15, -1.0, -0.65, -0.30, 1.8, 0.8]],
+}
 var iki_el := false       # tabanca iki elle tutulsun
 var _kol_b := Basis.IDENTITY
 var _kol_acik := 0.0   # A-poz kollarını gövdeye yaklaştırma (rad); modelden ölçülür
@@ -204,7 +274,8 @@ func _tool_el() -> void:
 	var pl := _sk.get_bone_global_pose(la_i).origin
 	var dir := (ph - pl).normalized()
 	var pos: Vector3 = inv * (ph + dir * 0.07)
-	_tool_mi.transform = Transform3D((arm_r.transform.basis if swim else _kol_b) * Basis(Vector3.RIGHT, gun_a) * Basis.from_scale(Vector3.ONE / SC), pos)
+	var yn: Basis = arm_r.transform.basis * Basis(Vector3.RIGHT, gun_a) if swim else (_alet_b if _alet_b != null else _kol_b * Basis(Vector3.RIGHT, gun_a))
+	_tool_mi.transform = Transform3D(yn * Basis.from_scale(Vector3.ONE / SC), pos)
 
 
 ## Eldeki silahın namlu ucu (dünya konumu)
@@ -267,6 +338,17 @@ func _iskelet_poz(sw: float, kol_p: float, kol_n: float, hx: float, lean: float)
 		d["UpperArm.R"] = Basis(Vector3.RIGHT, 0.35 * otur) * Basis(Vector3.FORWARD, _kol_acik * _kol_isaret)
 	d["Head"] = Basis(Vector3.RIGHT, hx)
 	d["Spine"] = Basis(Vector3.RIGHT, lean)
+	_alet_b = null
+	_ileri = 0.0
+	if tirman <= 0.0 and not sandalye and otur <= 0.0 and not swim:
+		if _cw <= 0.0:
+			_yuru_poz(d, hx, lean)
+		if vt >= 0.0 and not zombi:
+			_vur_poz(d)
+		if olta > 0.0:
+			_olta_poz(d)
+		if binek != "":
+			_binek_poz(d)
 	var gcur := {}
 	for i in _sk.get_bone_count():
 		var pr := _sk.get_bone_parent(i)
@@ -279,6 +361,168 @@ func _iskelet_poz(sw: float, kol_p: float, kol_n: float, hx: float, lean: float)
 		else:
 			_sk.set_bone_pose_rotation(i, lb.get_rotation_quaternion())
 		gcur[i] = pb * lb
+
+
+## Yürüyüş: kollar bacakların tersine sallanır, dizler ve dirsekler kırılır, omuz ve kalça döner
+func _yuru_poz(d: Dictionary, hx: float, lean: float) -> void:
+	var m := clampf(move, 0.0, 1.0)
+	var k := kos if not zombi else 0.0
+	var aks := 0.0       # zombi: bir bacağını sürür
+	if zombi:
+		aks = 0.35 + 0.3 * float(get_instance_id() % 5) / 5.0
+	for e in [["L", 0.0], ["R", PI]]:
+		var t: float = walk + float(e[1])
+		var s := sin(t)
+		var c := cos(t)
+		var a := lerpf(0.52, 0.86, k) * m * (1.0 - (aks if e[0] == "R" else 0.0))
+		var ust := a * s - (0.05 + 0.16 * k) * m
+		var kir := (lerpf(0.85, 1.45, k) * maxf(0.0, -c) + 0.10) * m * (1.0 - (aks if e[0] == "R" else 0.0))
+		d["UpperLeg." + e[0]] = Basis(Vector3.RIGHT, ust)
+		d["LowerLeg." + e[0]] = Basis(Vector3.RIGHT, ust + kir)
+		d["Foot." + e[0]] = Basis(Vector3.RIGHT, (s * 0.34 + maxf(0.0, -c) * 0.35) * m)
+	var don := sin(walk) * lerpf(0.10, 0.20, k) * m
+	var yat := lean + (0.04 + 0.17 * k) * m
+	var yan := sin(walk) * (0.03 if not zombi else 0.09) * m
+	if zombi:
+		yat += 0.12 + 0.30 * lunge
+		var ks := float(get_instance_id() % 7) / 7.0 - 0.5
+		yan += ks * 0.22
+		d["Head"] = Basis(Vector3.BACK, ks * 0.7 + sin(walk * 0.5) * 0.10) * Basis(Vector3.RIGHT, hx)
+	var g := Basis(Vector3.UP, don) * Basis(Vector3.RIGHT, yat) * Basis(Vector3.BACK, yan)
+	d["Spine"] = g
+	if not zombi:
+		d["Head"] = Basis(Vector3.UP, don * 0.25) * Basis(Vector3.RIGHT, hx + yat * 0.25)
+	var ic := Basis(Vector3.FORWARD, _kol_acik * _kol_isaret)     # kolu gövdeye yaklaştırma
+	var id := Basis(Vector3.FORWARD, -_kol_acik * _kol_isaret)
+	if zombi:      # kollar önde, dirsek hafif kırık; vururken ileri atılır
+		for e in [["UpperArm.L", "LowerArm.L"], ["UpperArm.R", "LowerArm.R"]]:
+			var b: Basis = d[e[0]]
+			d[e[0]] = g * b
+			d[e[1]] = g * Basis(Vector3.RIGHT, -0.28 + 0.24 * lunge) * b
+		return
+	if iki_el or (atk_var and vt < 0.0):    # nişan: kollar eski açıyla, gövdeyle birlikte
+		d["UpperArm.L"] = Basis(Vector3.UP, don * 0.3) * (d["UpperArm.L"] as Basis)
+		if not iki_el:
+			_kol_yuru(d, "R", sin(walk), k, m, g, ic)
+		return
+	_kol_yuru(d, "R", sin(walk), k, m, g, ic)
+	if tool_id == "":
+		_kol_yuru(d, "L", -sin(walk), k, m, g, id)
+	else:       # alet elde: kol az sallanır, dirsek kırık, alet önde hazır
+		var a := -0.10 - sin(walk) * 0.22 * m
+		var f := 0.62 + 0.35 * k + 0.04 * sin(Time.get_ticks_msec() * 0.0019)
+		d["UpperArm.L"] = g * Basis(Vector3.RIGHT, a) * id
+		d["LowerArm.L"] = g * Basis(Vector3.RIGHT, a - f) * id
+		_alet_b = g * Basis(Vector3.RIGHT, a - f + gun_a)
+
+
+func _kol_yuru(d: Dictionary, yan: String, s: float, k: float, m: float, g: Basis, ac: Basis) -> void:
+	var a := s * lerpf(0.48, 0.85, k) * m - 0.02
+	var f := lerpf(0.18, lerpf(0.35, 1.45, k), m) + 0.25 * maxf(0.0, -s) * m
+	d["UpperArm." + yan] = g * Basis(Vector3.RIGHT, a) * ac
+	d["LowerArm." + yan] = g * Basis(Vector3.RIGHT, a - f) * ac
+
+
+func _binek_poz(d: Dictionary) -> void:
+	var ia := Basis(Vector3.FORWARD, -_kol_acik * _kol_isaret)
+	var ib := Basis(Vector3.FORWARD, _kol_acik * _kol_isaret)
+	var vur := vt >= 0.0      # bir eli gidonda, ötekiyle vurur
+	match binek:
+		"motor", "pedal":
+			var g := Basis(Vector3.RIGHT, 0.32) * Basis(Vector3.BACK, yatis * 0.35)
+			for e in [["L", 0.0, 1.0], ["R", PI, -1.0]]:
+				var p := sin(walk + float(e[1])) if binek == "pedal" else 0.0
+				var ac := Basis(Vector3.UP, 0.34 * float(e[2]) if binek == "motor" else 0.06 * float(e[2]))
+				d["UpperLeg." + e[0]] = ac * Basis(Vector3.RIGHT, -1.12 + p * 0.38)
+				d["LowerLeg." + e[0]] = ac * Basis(Vector3.RIGHT, 0.42 + p * 0.30)
+				d["Foot." + e[0]] = ac * Basis(Vector3.RIGHT, 0.05)
+			if not vur:
+				d["Spine"] = g
+				d["UpperArm.L"] = Basis(Vector3.UP, 0.20) * Basis(Vector3.RIGHT, -0.80) * ia
+				d["LowerArm.L"] = Basis(Vector3.UP, 0.05) * Basis(Vector3.RIGHT, -1.28) * ia
+				_alet_b = null
+				_kol_b = d["LowerArm.L"]
+			if not vur or vtip != "yumruk":
+				d["UpperArm.R"] = Basis(Vector3.UP, -0.20) * Basis(Vector3.RIGHT, -0.80) * ib
+				d["LowerArm.R"] = Basis(Vector3.UP, -0.05) * Basis(Vector3.RIGHT, -1.28) * ib
+			d["Head"] = Basis(Vector3.UP, yatis * -0.25) * Basis(Vector3.RIGHT, 0.05)
+		"kol":
+			var s := sin(walk)
+			d["Spine"] = Basis(Vector3.RIGHT, 0.28 + s * 0.22)
+			d["Head"] = Basis(Vector3.RIGHT, 0.1)
+			for e in [["L", 0.12, ia], ["R", -0.12, ib]]:
+				d["UpperArm." + e[0]] = Basis(Vector3.UP, e[1]) * Basis(Vector3.RIGHT, -0.95 + s * 0.45) * (e[2] as Basis)
+				d["LowerArm." + e[0]] = Basis(Vector3.UP, e[1]) * Basis(Vector3.RIGHT, -1.35 + s * 0.45) * (e[2] as Basis)
+		"sirik":
+			var s := sin(walk)
+			d["Spine"] = Basis(Vector3.UP, 0.25 * s) * Basis(Vector3.RIGHT, 0.18 + 0.12 * s)
+			d["UpperArm.L"] = Basis(Vector3.UP, 0.35) * Basis(Vector3.RIGHT, -1.25 + s * 0.5) * ia
+			d["LowerArm.L"] = Basis(Vector3.UP, 0.35) * Basis(Vector3.RIGHT, -1.75 + s * 0.5) * ia
+			d["UpperArm.R"] = Basis(Vector3.UP, 0.55) * Basis(Vector3.RIGHT, -0.70 + s * 0.4) * ib
+			d["LowerArm.R"] = Basis(Vector3.UP, 0.75) * Basis(Vector3.RIGHT, -1.20 + s * 0.4) * ib
+
+
+func _olta_poz(d: Dictionary) -> void:
+	var g := Basis(Vector3.UP, 0.18) * Basis(Vector3.RIGHT, (olta_a + 0.75) * 0.14)
+	var kal := clampf(-(olta_a + 0.35) * 0.55, -0.2, 1.3)      # kamış kalkınca eller de kalkar
+	var ia := Basis(Vector3.FORWARD, -_kol_acik * _kol_isaret)
+	var ib := Basis(Vector3.FORWARD, _kol_acik * _kol_isaret)
+	var H := {"Spine": g, "UpperArm.L": g * Basis(Vector3.UP, -0.25) * Basis(Vector3.RIGHT, -0.35 - kal * 0.8) * ia, "LowerArm.L": g * Basis(Vector3.UP, -0.30) * Basis(Vector3.RIGHT, -1.35 - kal * 0.6) * ia,
+		"UpperArm.R": g * Basis(Vector3.UP, 0.55) * Basis(Vector3.RIGHT, -0.70 - kal * 0.6) * ib, "LowerArm.R": g * Basis(Vector3.UP, 0.75) * Basis(Vector3.RIGHT, -1.45 - kal * 0.4) * ib}
+	for b in H:
+		var e: Basis = d[b] if d.has(b) else (d[str(b).replace("Lower", "Upper")] as Basis)
+		d[b] = e.slerp(H[b], olta)
+	var ab: Basis = _alet_b if _alet_b != null else _kol_b
+	_alet_b = ab.orthonormalized().slerp(Basis(Vector3.RIGHT, olta_a), olta)
+
+
+func _vur_poz(d: Dictionary) -> void:
+	var ad := vtip
+	if vtip == "yan" and vyon < 0.0:
+		ad = "ters"
+	var K: Array = VUR[ad]
+	var u := clampf(vt, 0.0, 1.0)
+	var w := smoothstep(0.0, 0.16, u) * (1.0 - smoothstep(0.66, 1.0, u))
+	var p: Array = K[0].duplicate()
+	if u >= K[2][0]:
+		p = K[2]
+	elif u > K[0][0]:
+		var i := 0 if u < K[1][0] else 1
+		var z: float = (u - K[i][0]) / (K[i + 1][0] - K[i][0])
+		z = z * z * (3.0 - 2.0 * z) if i == 1 else 1.0 - pow(1.0 - z, 2.2)      # iniş hızlı başlar
+		for q in p.size():
+			p[q] = lerpf(K[i][q], K[i + 1][q], z)
+	var g := Basis(Vector3.UP, p[1]) * Basis(Vector3.RIGHT, p[2])
+	var A := "L"
+	var B := "R"
+	var ay: float = p[4]
+	var by: float = p[8]
+	if vtip == "yumruk" and vyon < 0.0:      # öteki yumruk: aynası
+		A = "R"
+		B = "L"
+		g = Basis(Vector3.UP, -p[1]) * Basis(Vector3.RIGHT, p[2])
+		ay = -ay
+		by = -by
+	else:
+		by = -by if vtip != "agir" else by
+	var ia := Basis(Vector3.FORWARD, (-1.0 if A == "L" else 1.0) * _kol_acik * _kol_isaret)
+	var ib := Basis(Vector3.FORWARD, (-1.0 if B == "L" else 1.0) * _kol_acik * _kol_isaret)
+	var H := {"Spine": g, "Head": Basis(Vector3.UP, p[1] * 0.2) * Basis(Vector3.RIGHT, p[2] * 0.2),
+		"UpperArm." + A: g * Basis(Vector3.UP, ay) * Basis(Vector3.RIGHT, p[3]) * ia, "LowerArm." + A: g * Basis(Vector3.UP, ay) * Basis(Vector3.RIGHT, p[3] - p[5]) * ia,
+		"UpperArm." + B: g * Basis(Vector3.UP, by) * Basis(Vector3.RIGHT, p[7]) * ib, "LowerArm." + B: g * Basis(Vector3.UP, by) * Basis(Vector3.RIGHT, p[7] - p[9]) * ib}
+	var dur := 1.0 - clampf(move * 1.6, 0.0, 1.0)      # yerinde vururken öne adım
+	if _cw <= 0.0 and dur > 0.0:
+		var o1: float = p[10] * dur
+		H["UpperLeg.L"] = Basis(Vector3.RIGHT, 0.34 * o1)
+		H["LowerLeg.L"] = Basis(Vector3.RIGHT, 0.50 * o1)
+		H["UpperLeg.R"] = Basis(Vector3.RIGHT, -0.46 * o1)
+		H["LowerLeg.R"] = Basis(Vector3.RIGHT, 0.12 * o1)
+		_ileri = maxf(0.0, o1) * 0.16 * w
+	var ab: Basis = _alet_b if _alet_b != null else _kol_b
+	for b in H:
+		var e: Basis = d[b] if d.has(b) else (d[str(b).replace("Lower", "Upper")] as Basis)
+		d[b] = e.slerp(H[b], w)
+	_alet_b = ab.orthonormalized().slerp((g * Basis(Vector3.UP, ay) * Basis(Vector3.RIGHT, p[6])).orthonormalized(), w)
 
 
 const YENI_SHADER := preload("res://shaderlar/mz_model.gdshader")
@@ -491,6 +735,9 @@ func poz() -> void:
 		var lean: float = c.lean * 0.75 if cr else 0.0
 		_kol_b = Basis(Vector3.UP, ay) * Basis(Vector3.RIGHT, ra) * Basis(Vector3.BACK, az)
 		_iskelet_poz(sx_leg(sw * zk), ra, la, hx * 0.5, lean * 0.6)
+		_yeni.position.z = _ileri
+		if kos > 0.0 and cr == 0:
+			_yeni.position.y += absf(sin(walk)) * 0.05 * kos * mv
 		_tool_el()
 
 

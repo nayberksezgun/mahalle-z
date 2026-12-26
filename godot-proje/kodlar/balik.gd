@@ -26,10 +26,20 @@ var _zone: ColorRect
 var _mark: ColorRect
 var _pg: ColorRect
 const BH := 240.0
+var gor: Node3D             # olta_gor.gd: misina, şamandıra, sıçrayan balık
+var pasa := false           # Mehmet Çam'ın anlattığı yayın balığı oltada
+var tatli := true
+const KILO := {"hamsi": [0.02, 0.05], "istavrit": [0.1, 0.35], "cipura": [0.4, 1.6], "palamut": [0.8, 3.2], "lufer": [0.6, 4.0], "balik": [0.3, 1.2], "alabalik": [0.3, 1.9], "sazan": [0.8, 6.5], "yayin": [3.0, 14.0]}
+
+
+const GOREV := preload("res://kodlar/balik_gorev.gd")
 
 
 func kur(oyun: Node3D) -> void:
 	o = oyun
+	gor = preload("res://kodlar/olta_gor.gd").new()
+	o.add_child(gor)
+	gor.kur(o, self)
 	kat = CanvasLayer.new()
 	kat.layer = 33
 	o.add_child(kat)
@@ -192,7 +202,12 @@ func _rot_var() -> bool:
 
 
 # ------------------------------------------------------------ akış
+var _kilit := false      # balığı çıkarınca parmak kalkmadan yeniden atılmasın
+
+
 func vur(lv: int) -> void:
+	if _kilit and o.vur_basili:
+		return
 	if on:
 		if st == "wait":
 			st = "reel"
@@ -216,7 +231,10 @@ func _basla(w: Dictionary, lv: int) -> void:
 	var ln := maxf(0.001, sqrt(dx * dx + dz * dz))
 	o.fx = dx / ln
 	o.fz = dz / ln
-	bos = bool(w.get("start", false))
+	bos = false      # ilk göldeki "balık yok" şakası kalktı: her suda balık var
+	tatli = str(w.get("kind", "")) != "sea"
+	pasa = GOREV.pasa_mi(o)
+	gor.hedefle(float(w.x), float(w.z))
 	bait = _rot_var() and not bos
 	if bait:
 		_rot_al()
@@ -249,6 +267,12 @@ func bitir() -> void:
 
 
 func _balik_sec(lv: int) -> String:
+	if tatli:
+		var gece: bool = o._gece() > 0.4
+		var wt: Array = [["alabalik", 45], ["sazan", 35], ["balik", 20]]
+		if lv >= 2:
+			wt.append(["yayin", 22 if gece else 5])
+		return _sec(wt)
 	var ws: Array = [["hamsi", 50], ["istavrit", 50]]
 	if lv >= 2:
 		ws.append(["cipura", 30])
@@ -256,6 +280,10 @@ func _balik_sec(lv: int) -> String:
 		ws.append(["palamut", 22])
 	if lv >= 4:
 		ws.append(["lufer", 14])
+	return _sec(ws)
+
+
+func _sec(ws: Array) -> String:
 	var tot := 0.0
 	for w in ws:
 		tot += float(w[1])
@@ -264,10 +292,11 @@ func _balik_sec(lv: int) -> String:
 		r -= float(w[1])
 		if r <= 0.0:
 			return w[0]
-	return "hamsi"
+	return str(ws[0][0])
 
 
 func _cozum(ok: bool) -> void:
+	_kilit = true
 	if ok:
 		o.hava_yon.sk_kullan("balik")
 		o.dg_ekle("fish", 1)
@@ -276,16 +305,34 @@ func _cozum(ok: bool) -> void:
 			n += 1
 		if L >= 3 and randf() < (0.5 if L >= 4 else 0.35):
 			n += 1
-		if randf() < 0.35:
+		if randf() < 0.14 and not pasa:
 			var J: Array = [["bosKonserve", "Boş konserve"], ["kumas", "Eski kumaş"], ["civi", "Paslı çivi"], ["dal", "Çürük dal"]]
 			var j: Array = J[randi() % 4]
-			o.hud.duyur("Geri dönüşüm", str(j[1]) + " geri dönüşüme gitti.", 1.2)
+			o.ver(str(j[0]), 1)
+			gor.cikar(str(j[0]))
+			o.hud.duyur(str(j[1]), "Balık değil ama işe yarar.", 1.4)
 		else:
-			var fk := _balik_sec(mini(4, L + (1 if bait else 0)))
-			o.ver(fk, n)
+			var fk := "yayin" if pasa else _balik_sec(mini(4, L + (1 if bait else 0)))
+			var kg: float = 21.4 if pasa else snappedf(lerpf(KILO[fk][0], KILO[fk][1], pow(randf(), 2.2 - 0.25 * L)), 0.01)
+			gor.cikar(fk, n)
 			o.xp_ekle(4 + L * 2)
 			var ad: String = str(o.ESYALAR.get(fk, [fk])[0])
-			o.hud.duyur(("İki " + ad + "!") if n > 1 else (ad + " tuttun!"), "", 1.2)
+			var df: Dictionary = o._bayrak.get_or_add("bdef", {})
+			var yeni := not df.has(fk)
+			var rekor := not yeni and kg > float(df[fk])
+			if yeni or rekor:
+				df[fk] = kg
+			if pasa:
+				GOREV.tutuldu(o)
+				bitir()
+				return
+			o.ver(fk, n)
+			GOREV.say(o, n)
+			var yk := ("%d gram" % roundi(kg * 1000.0)) if kg < 1.0 else ("%.1f kilo" % kg).replace(".", ",")
+			o.hud.duyur(("İki " + ad.to_lower() + "!") if n > 1 else (ad + ", " + yk), "Yeni tür! Deftere yazdın (%d/9)." % df.size() if yeni else ("Rekorun bu!" if rekor else ""), 1.8)
+			if yeni:
+				o.xp_ekle(20)
+				Ses.cal("level", 0.7)
 		Ses.cal("craft", 0.8)
 		if randf() < 0.1 + L * 0.03:
 			if randf() < 0.6:
@@ -308,6 +355,10 @@ func _cozum(ok: bool) -> void:
 
 
 func kare(dt: float, _x = null) -> void:
+	if gor != null and o.oyuncu != null:
+		gor.kare(dt)
+	if not o.vur_basili:
+		_kilit = false
 	if not on:
 		return
 	var sw: Dictionary = su_yakin()
@@ -345,7 +396,9 @@ func kare(dt: float, _x = null) -> void:
 			Oturum.titre(80, 0.8)
 			cubuk.visible = true
 			ilerleme_zem.visible = true
-			_yazi_goster("BALIK VURDU! Basılı tut!")
+			_yazi_goster("BALIK VURDU! Basılı tut, balığı yeşilde tut" if not pasa else "PAŞA! Sıkı tut!")
+			if pasa:
+				zw = maxf(0.17, zw * 0.62)
 			_cubuk_ciz()
 		return
 	if st == "bite":
@@ -369,10 +422,10 @@ func _isir(dt: float) -> void:
 		tz = zw / 2.0 + randf() * (1.0 - zw)
 		tt = 0.5 + randf() * 1.1
 	var dz := tz - zc
-	var sp := 0.26 + 0.07 * L
+	var sp := 0.26 + 0.07 * L + (0.22 if pasa else 0.0)
 	zc += signf(dz) * minf(absf(dz), sp * dt)
 	var inz := absf(k - zc) < zw / 2.0
-	pg += dt / 5.0 if inz else -dt / 8.0
+	pg += dt / (5.0 if not pasa else 9.0) if inz else -dt / 8.0
 	bt += dt
 	_cubuk_ciz()
 	if pg >= 1.0:

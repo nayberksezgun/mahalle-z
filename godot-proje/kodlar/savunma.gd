@@ -3,9 +3,11 @@ extends Node
 ## Kimse ölmez (görevler onlara bağlı); saldırıya uğrayan silahını çeker, seslenir, zombiyi düşürür.
 
 const SILAH := {"u4": "tabanca", "u6": "yanginBalta", "u1": "levye", "u3": "cekic", "u5": "cekic", "u7": "levye", "u0": "tabanca", "u2": "satir",
-	"murat": "zipkinAtici", "murat_f": "zipkinAtici", "tarkan": "zipkin", "elif": "bicak"}
+	"murat": "zipkinAtici", "murat_f": "zipkinAtici", "tarkan": "zipkin", "elif": "bicak", "eskici": "satir"}
 const ATESLI := ["tabanca", "zipkinAtici", "civiAtar"]
 const SES := ["Geri dur!", "Üstüme geliyorlar!", "Yardım et!", "Buradalar!"]
+const SILAHB := preload("res://kodlar/silah.gd")
+const SAL := 0.45        # bir savuruş
 const EN_COK := 3         # bir insana aynı anda saldıran zombi
 const UZAK := 26.0        # oyuncudan bu kadar uzakta kavga işlenmez
 
@@ -19,6 +21,8 @@ func kur(oyun: Node3D) -> void:
 
 
 func _yer(n: Dictionary) -> Vector2:
+	if not is_instance_valid(n.get("node")):      # o arada gitmiş (eskici, sahnesi biten)
+		return Vector2.INF
 	var p: Vector3 = (n.node as Node3D).position
 	return Vector2(p.x, p.z)
 
@@ -114,7 +118,7 @@ func _insan(n: Dictionary, g: Array, dt: float) -> void:
 	if n.get("svV", 0.0) > 0.0:
 		n.svV = maxf(0.0, float(n.svV) - dt)
 		k.flash_ayarla(0.6 if n.svV > 0.0 else 0.0)
-	if n.id == "murat_f":   # Murat kendi atışını kendi yapar
+	if n.id == "murat_f":   # Yağız kendi atışını kendi yapar
 		return
 	if g.is_empty():
 		if n.has("sv"):
@@ -147,7 +151,9 @@ func _insan(n: Dictionary, g: Array, dt: float) -> void:
 			_hasar(q, 1.5)
 		elif not ates and g[1] < 1.6:
 			s.cd = randf_range(1.0, 1.3)
-			s.sal = 0.35
+			s.sal = SAL
+			s["no"] = int(s.get("no", 0)) + 1
+			k.vyon = -k.vyon
 			s.q = q
 	_poz(n, dt)
 
@@ -165,9 +171,10 @@ func _poz(n: Dictionary, dt: float) -> void:
 	var k: Node3D = n.node
 	var s: Dictionary = n.sv
 	k.yaw = float(n.yaw)
-	k.atk_var = true
+	k.atk_var = k.tool_id in ATESLI
 	k.atk_y = 0.0
 	k.atk_z = 0.0
+	k.vt = -1.0
 	if k.tool_id in ATESLI:
 		k.iki_el = true
 		k.atk = -1.5
@@ -175,13 +182,12 @@ func _poz(n: Dictionary, dt: float) -> void:
 	else:
 		if s.sal > 0.0:
 			s.sal = maxf(0.0, float(s.sal) - dt)
-			var u := 1.0 - float(s.sal) / 0.35
-			k.atk = lerpf(-1.2, -2.8, u / 0.4) if u < 0.4 else lerpf(-2.8, -0.4, (u - 0.4) / 0.6)
-			if u > 0.75 and s.q != null:
+			var u := 1.0 - float(s.sal) / SAL
+			k.vt = u
+			k.vtip = SILAHB.hareket(k.tool_id, int(s.get("no", 0)))
+			if u > 0.45 and s.q != null:
 				_hasar(s.q, 1.3)
 				s.q = null
-		else:
-			k.atk = -1.1   # silah önde, tetikte
 	k.poz()
 
 
@@ -191,6 +197,7 @@ func _birak(n: Dictionary) -> void:
 		k.tool_id = n.sv.tool
 		k.gun_a = n.sv.ga
 		k.atk_var = false
+		k.vt = -1.0
 		k.iki_el = false
 		k.flash_ayarla(0.0)
 		k.poz()

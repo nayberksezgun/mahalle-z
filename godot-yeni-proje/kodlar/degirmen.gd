@@ -430,8 +430,8 @@ func _bar_ciz() -> void:
 	var x := roundf(_bar.size.x / 2.0) - 70.0
 	var y := _bar.size.y - 172.0
 	var yazi := "%d. ÇUVAL%s" % [int(o._bayrak.get("degUn", 0)) + 1, " · ÇARK SIKIŞTI" if sikisti else ("" if donuyor else " · ÇARK DURUYOR")]
-	_bar.draw_string_outline(f, Vector2(x + 1, y - 3), yazi, HORIZONTAL_ALIGNMENT_LEFT, -1, 11, 4, Color("#1d120a"))
-	_bar.draw_string(f, Vector2(x + 1, y - 3), yazi, HORIZONTAL_ALIGNMENT_LEFT, -1, 11, Color("#ff9a7a") if sikisti else Color("#ffe9b0"))
+	_bar.draw_string_outline(f, Vector2(x + 1, y - 3), tr(yazi), HORIZONTAL_ALIGNMENT_LEFT, -1, 11, 4, Color("#1d120a"))
+	_bar.draw_string(f, Vector2(x + 1, y - 3), tr(yazi), HORIZONTAL_ALIGNMENT_LEFT, -1, 11, Color("#ff9a7a") if sikisti else Color("#ffe9b0"))
 	_bar.draw_rect(Rect2(x, y, 116, 10), Color("#1d120a"))
 	_bar.draw_rect(Rect2(x + 2, y + 2, 112, 6), Color("#4a3220"))
 	_bar.draw_rect(Rect2(x + 2, y + 2, roundf(112.0 * clampf(_un, 0.0, 1.0)), 6), Color("#e8dcb8") if donuyor else Color("#a08a5a"))

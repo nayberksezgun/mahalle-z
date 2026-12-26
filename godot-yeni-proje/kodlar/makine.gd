@@ -303,6 +303,7 @@ func _resim(ad: String, x: float, y: float, renk := Color.WHITE) -> void:
 
 
 func _yaz(s: String, x: float, y: float, boy: int, renk: Color, orta := true) -> void:
+	s = tr(s)
 	var f: Font = o.hud.yazi_tipi(800)
 	var g := f.get_string_size(s, HORIZONTAL_ALIGNMENT_LEFT, -1, boy).x
 	if orta:

@@ -1,10 +1,10 @@
 extends Node
-## Açılış sonrası: rotor sesine akan zombi sürüsü, sonra Murat yetişir (web: ambStart / spawnMurat / ambTick / ambTalk).
+## Açılış sonrası: rotor sesine akan zombi sürüsü, sonra Yağız yetişir (web: ambStart / spawnYağız / ambTick / ambTalk).
 
 const KARAKTER := preload("res://kodlar/karakter.gd")
 
 var o: Node3D
-var ph := -1          # -1 yok, 0 sürü, 1 Murat savaşıyor, 2 konuşuyor, 4 takip
+var ph := -1          # -1 yok, 0 sürü, 1 Yağız savaşıyor, 2 konuşuyor, 4 takip
 var t := 0.0
 var q := 0.0
 var m: Dictionary = {}
@@ -20,7 +20,7 @@ func kur(oyun: Node3D) -> void:
 	o = oyun
 	if o.bolge != "sessiz_vadi":
 		return
-	# eski kayıt: Murat’la tanışılmış ama Hatice’yle henüz konuşulmamış
+	# eski kayıt: Yağız’la tanışılmış ama Cansel’le henüz konuşulmamış
 	if int(o._bayrak.get("murF", 0)) == 1 and not o._bayrak.has("ms") and int(o._bayrak.get("elfH", 0)) == 0 and int(o._bayrak.get("elf", 1)) == 1:
 		o._bayrak["ms"] = 2
 	if int(o._bayrak.get("murF", 0)) == 0 and o._bayrak.has("pusuB"):
@@ -85,7 +85,7 @@ func _murat_kur() -> void:
 	o.add_child(mg)
 	mk.position = Vector3(mx, 0, mz)
 	mg.position = Vector3(mx, 0, mz)
-	m = {"id": "murat_f", "ad": "MURAT", "x": mx, "z": mz, "yaw": 0.0, "node": mk, "golge": mg, "ln": [], "kamp": true, "gorlar": []}
+	m = {"id": "murat_f", "ad": "YAĞIZ", "x": mx, "z": mz, "yaw": 0.0, "node": mk, "golge": mg, "ln": [], "kamp": true, "gorlar": []}
 	ph = 1
 	t = 0.0
 	o.hud.yukselen(mx, mz, "Dayan! Geliyorum!", Color("#ffe9b0"), 2.3)
@@ -122,7 +122,7 @@ func kare(dt: float) -> void:
 	if o.bolge != "sessiz_vadi" or o.olu or o.get_tree().paused or o.ic:
 		return
 	if ph < 0 and o._bayrak.has("inisBit") and int(o._bayrak.get("murF", 0)) == 0:
-		_murat_kur()   # iniş alanından gelince Murat karşılar
+		_murat_kur()   # iniş alanından gelince Yağız karşılar
 		return
 	if ph < 0:
 		_yoldas(dt)
@@ -183,28 +183,28 @@ func kare(dt: float) -> void:
 func _konus() -> void:
 	var pn: String = str(Oturum.ad).to_upper()
 	var L := [
-		["MURAT", "Rotor sesini duyunca kurtarmaya geldiler sandım."],
+		["YAĞIZ", "Rotor sesini duyunca kurtarmaya geldiler sandım."],
 		[pn, "Kimse gelmiyor. Bir pilota para verdim, yalvardım, beni bıraktı."],
-		["MURAT", "Yaşıyorsun, o yeter. Rotor sesi kampa kadar geldi, bütün zombiler buraya aktı. Neden geldin ki buraya?"],
+		["YAĞIZ", "Yaşıyorsun, o yeter. Rotor sesi kampa kadar geldi, bütün zombiler buraya aktı. Neden geldin ki buraya?"],
 		[pn, "Kardeşim Atlas bu vadide kayboldu. Onu arıyorum."],
-		["MURAT", "Atlas mı… Bilmiyorum. Annem kuzeydeki kampta, belki o bilir."],
+		["YAĞIZ", "Atlas mı… Bilmiyorum. Annem kuzeydeki kampta, belki o bilir."],
 	]
 	if o._bayrak.has("izSoz"):   # iniş alanındaki izleri gördüyse
 		L.append([pn, "Aşağıdaki açıklıkta ayak izi gördüm. Senin miydi?"])
-		L.append(["MURAT", "Benim. Kardeşim Elif kayıp, üç gecedir onu arıyorum."])
+		L.append(["YAĞIZ", "Benim. Kardeşim Azra kayıp, üç gecedir onu arıyorum."])
 	else:
-		L.append(["MURAT", "Benim de kardeşim kayıp. Elif. Üç gecedir onu arıyorum, aşağıdaki açıklığa kadar indim."])
-	L.append(["MURAT", "Birlikte gidelim, yalnız bırakmam seni. Al şu mızrağı, Elif’i ararken lazım olur."])
+		L.append(["YAĞIZ", "Benim de kardeşim kayıp. Azra. Üç gecedir onu arıyorum, aşağıdaki açıklığa kadar indim."])
+	L.append(["YAĞIZ", "Birlikte gidelim, yalnız bırakmam seni. Al şu mızrağı, Azra’yı ararken lazım olur."])
 	o.get_tree().paused = true
 	o.npc_yon.dlg.dizi(L, func() -> void:
 		o._bayrak["murF"] = 1
 		if not o._alet_var("mizrak"):
 			o.aletler.append({"id": "mizrak", "dur": float(o.ALETLER["mizrak"].max)})
-			o.ipucu("Murat sana bir mızrak verdi.")
+			o.ipucu("Yağız sana bir mızrak verdi.")
 		o.xp_ekle(40)
 		ph = -1
 		o._bayrak["ms"] = 1
-		o.hud.duyur("Yeni görev: Elif", "Murat’ı takip et, seni kampa götürüyor. Kız kardeşi kayıp.", 4.6)
+		o.hud.duyur("Yeni görev: Azra", "Yağız’ı takip et, seni kampa götürüyor. Kız kardeşi kayıp.", 4.6)
 		o.dg_goster()
 		o.npc_yon._son())
 
@@ -223,7 +223,7 @@ func _temizle() -> void:
 
 
 # ------------------------------------------------------------ yoldaşlık
-## _bayrak.ms: 1 kampa götürüyor, 2 kampta, 3 Elif izine götürüyor, 4 yaralı, kampa topallıyor, 5 (eski kayıtlar) barakada yatıyor, 6 bitti
+## _bayrak.ms: 1 kampa götürüyor, 2 kampta, 3 Azra izine götürüyor, 4 yaralı, kampa topallıyor, 5 (eski kayıtlar) barakada yatıyor, 6 bitti
 var _takil := 0.0
 var _yolu: Array = []   # öndeyken izlediği yol
 var _son_uzak := 0.0
@@ -244,7 +244,7 @@ func _kamp_murat() -> Dictionary:
 var _saklanan: Dictionary = {}
 
 
-## Yanımızda bir Murat varken kamptaki ikizini sakla
+## Yanımızda bir Yağız varken kamptaki ikizini sakla
 func _kamp_murat_goster(g: bool) -> void:
 	var n := _kamp_murat()
 	if n.is_empty():
@@ -338,17 +338,17 @@ func _sohbet(L: Array, son: Callable) -> void:
 		o.npc_yon._son())
 
 
-## Elif'in izinde bacağını keser. Oyuncuyu tek başına Elif'e yollar, kendisi topallayarak kampa döner.
+## Azra'nın izinde bacağını keser. Oyuncuyu tek başına Azra'ya yollar, kendisi topallayarak kampa döner.
 func _yaralan() -> void:
 	var pn: String = str(Oturum.ad).to_upper()
 	mk.move = 0.0
-	_sohbet([["MURAT", "Ah! Bacağım!.. Otların içinde sac kalmış, enkazdan kopmuş."], [pn, "Derin kesmiş. Kımıldama, sarıyorum."], ["MURAT", "Sus, dinle… Duyuyor musun? Biri bağırıyor. Bu Elif!"], ["MURAT", "Bu bacakla yetişemem. Sen git, ne olur. “Beni abin gönderdi” de, sana güvenir."], ["MURAT", "Ben topallaya topallaya kampa dönerim. Çantamdaki sargıyı da al, sana lazım olur."]], func() -> void:
+	_sohbet([["YAĞIZ", "Ah! Bacağım!.. Otların içinde sac kalmış, enkazdan kopmuş."], [pn, "Derin kesmiş. Kımıldama, sarıyorum."], ["YAĞIZ", "Sus, dinle… Duyuyor musun? Biri bağırıyor. Bu Azra!"], ["YAĞIZ", "Bu bacakla yetişemem. Sen git, ne olur. “Beni abin gönderdi” de, sana güvenir."], ["YAĞIZ", "Ben topallaya topallaya kampa dönerim. Çantamdaki sargıyı da al, sana lazım olur."]], func() -> void:
 		o._bayrak["ms"] = 4
 		o.ver("bandaj", 2)
-		o.hud.duyur("Elif’e koş", "Ses uçak enkazından geliyor. Murat gelemiyor, tek başınasın.", 4.6))
+		o.hud.duyur("Azra’ya koş", "Ses uçak enkazından geliyor. Yağız gelemiyor, tek başınasın.", 4.6))
 
 
-## Murat barakanın içinde: yer yatağında uyur, sabah olunca doğrulup oturur
+## Yağız barakanın içinde: yer yatağında uyur, sabah olunca doğrulup oturur
 var _yatak: Node3D
 var _ic_soz := false
 
@@ -411,7 +411,7 @@ func _ic_murat() -> void:
 		mk.transform = Transform3D(Basis(Vector3.RIGHT, -PI * 0.5).scaled(Vector3.ONE * s), y + Vector3(0, 0.12, 0.72))
 
 
-## Baraka hazır: içeri girilir, Murat yatar; geceyse oyuncu da yanında uyur, sabah birlikte uyanırlar
+## Baraka hazır: içeri girilir, Yağız yatar; geceyse oyuncu da yanında uyur, sabah birlikte uyanırlar
 func _baraka_gir(ev: Dictionary) -> void:
 	var kz := float(ev.z) + float(o.INSA.EV_YARI[clampi(int(ev.kul), 0, 2)].y) + 0.8
 	if o.bos_mu(float(ev.x), kz, 0.3):
@@ -423,8 +423,8 @@ func _baraka_gir(ev: Dictionary) -> void:
 	_ic_murat()
 	var sabah := func() -> void:
 		_ic_murat()
-		_sohbet([["MURAT", "Sabah olmuş… Bacağım tutuyor ama uzun yol yürüyemem."], ["MURAT", "Küçük izler uçak enkazına gidiyor. Elif’i bul, ne olur. Ben biraz toparlanıp kampa dönerim."]], func() -> void:
-			o.hud.duyur("Görev: Elif’i bul", "Kapıdan çık, küçük ayak izlerini izle.", 4.2))
+		_sohbet([["YAĞIZ", "Sabah olmuş… Bacağım tutuyor ama uzun yol yürüyemem."], ["YAĞIZ", "Küçük izler uçak enkazına gidiyor. Azra’yı bul, ne olur. Ben biraz toparlanıp kampa dönerim."]], func() -> void:
+			o.hud.duyur("Görev: Azra’yı bul", "Kapıdan çık, küçük ayak izlerini izle.", 4.2))
 	if o._gece() > 0.3:
 		o.uyku_yon.basla(Vector3(o.INSA.ODA_M.x - 0.6, 0.02, o.INSA.ODA_M.y - 0.05), true, func() -> void:
 			o.can = maxf(o.can, o.can_max() * 0.8)
@@ -442,7 +442,7 @@ func _yoldas(dt: float) -> void:
 		return
 	var elf := int(o._bayrak.get("elf", 0))
 	if elf >= 2:
-		# Elif bulundu: Murat kampa döndü
+		# Azra bulundu: Yağız kampa döndü
 		if elf == 2 and s in [4, 5] and not m.is_empty():
 			_temizle()   # kampa dönmek için yola çıktı
 		if elf == 3:
@@ -456,7 +456,7 @@ func _yoldas(dt: float) -> void:
 			_kamp_murat_goster(false)
 			_murat_koy(float(km.x), float(km.z))
 			o._bayrak["ms"] = 3
-			o.hud.duyur("Murat yol gösteriyor", "Onu takip et. Geride kalırsan bekler.", 3.8)
+			o.hud.duyur("Yağız yol gösteriyor", "Onu takip et. Geride kalırsan bekler.", 3.8)
 		return
 	_kamp_murat_goster(false)
 	if m.is_empty():
@@ -467,7 +467,7 @@ func _yoldas(dt: float) -> void:
 			return
 		if o._bayrak.has("inisMur") and not o._bayrak.has("vadiSoz"):
 			o._bayrak["vadiSoz"] = 1
-			o.hud.duyur("Murat’ı takip et", "Seni kampa götürüyor. Kız kardeşi Elif kayıp.", 4.6)
+			o.hud.duyur("Yağız’ı takip et", "Seni kampa götürüyor. Kız kardeşi Azra kayıp.", 4.6)
 		_onden(float(km.x), float(km.z), dt)
 		if Vector2(float(km.x) - mx, float(km.z) - mz).length() < 1.6:
 			_temizle()
@@ -499,7 +499,7 @@ func _yoldas(dt: float) -> void:
 			o.dg_goster()
 		return
 	elif s == 5:
-		var e2 := _ev()   # Murat içeride; dışarıdan görünmez
+		var e2 := _ev()   # Yağız içeride; dışarıdan görünmez
 		mk.visible = false
 		mg.visible = false
 		if not e2.is_empty():

@@ -920,8 +920,8 @@ func _bar_ciz() -> void:
 	var x := roundf(_bar.size.x / 2.0) - 70.0
 	var y := _bar.size.y - 172.0
 	for q in L:
-		_bar.draw_string_outline(f, Vector2(x + 1, y - 3), q[0], HORIZONTAL_ALIGNMENT_LEFT, -1, 11, 4, Color("#1d120a"))
-		_bar.draw_string(f, Vector2(x + 1, y - 3), q[0], HORIZONTAL_ALIGNMENT_LEFT, -1, 11, Color("#ffe9b0"))
+		_bar.draw_string_outline(f, Vector2(x + 1, y - 3), tr(q[0]), HORIZONTAL_ALIGNMENT_LEFT, -1, 11, 4, Color("#1d120a"))
+		_bar.draw_string(f, Vector2(x + 1, y - 3), tr(q[0]), HORIZONTAL_ALIGNMENT_LEFT, -1, 11, Color("#ffe9b0"))
 		_bar.draw_rect(Rect2(x, y, 116, 10), Color("#1d120a"))
 		_bar.draw_rect(Rect2(x + 2, y + 2, 112, 6), Color("#4a3220"))
 		_bar.draw_rect(Rect2(x + 2, y + 2, roundf(112.0 * clampf(q[1], 0.0, 1.0)), 6), q[2])

@@ -37,7 +37,7 @@ var slot_d: Array = []
 var secici: PanelContainer
 # web "bag6" yerleşimi (çanta sekmesi): üstte sahne, sağda kartlar, altta koyu levha
 var ust6: Control
-var alt6: VBoxContainer
+var alt6: BoxContainer
 var det6: PanelContainer
 var det_ic: VBoxContainer
 var kart6: VBoxContainer
@@ -199,6 +199,25 @@ func kur(oyun: Node3D) -> void:
 	_b6_kur()
 
 
+## Yan ekran: solda eşyalar, sağda durum ya da seçilen eşya; üretim ve inşa tam boy
+func _duzen() -> void:
+	var y: bool = Oturum.yatay
+	panel.anchor_top = 0.0 if y else 0.4
+	panel.offset_top = 8 if y else 0
+	panel.offset_bottom = -58 if y else -64
+	alt6.vertical = not y
+	alt6.anchor_top = 0.0 if y else 0.39
+	alt6.offset_top = 58 if y else 0
+	alt6.offset_bottom = -56 if y else 0
+	alt6.offset_left = 10 if y else 0
+	alt6.offset_right = -10 if y else 0
+	alt6.get_child(0).size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	alt6.get_child(0).size_flags_stretch_ratio = 1.25 if y else 1.0
+	det6.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	(det6.get_theme_stylebox("panel") as StyleBoxFlat).content_margin_bottom = 10 if y else 76
+	kart6.anchor_left = 0.57 if y else 0.52
+
+
 func _b6_kur() -> void:
 	ust6 = Control.new()
 	ust6.set_anchors_preset(Control.PRESET_FULL_RECT)
@@ -256,7 +275,8 @@ func _b6_kur() -> void:
 	kart6.add_theme_constant_override("separation", 8)
 	kart6.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	ust6.add_child(kart6)
-	alt6 = VBoxContainer.new()
+	alt6 = BoxContainer.new()
+	alt6.vertical = true
 	alt6.anchor_top = 0.39
 	alt6.anchor_right = 1.0
 	alt6.anchor_bottom = 1.0
@@ -291,6 +311,11 @@ func _b6_kur() -> void:
 	alt6.add_child(det6)
 	move_child(alt6, 0)
 	move_child(ust6, 0)
+	_duzen()
+	Oturum.ekran_dondu.connect(func() -> void:
+		_duzen()
+		if _acik:
+			_ciz())
 
 
 ## web üretim/inşa penceresi: çerçevesiz, yuvarlak köşeli koyu kartlar
@@ -351,6 +376,9 @@ func _goster() -> void:
 	panel.visible = _acik and not b6
 	ust6.visible = _acik and b6
 	alt6.visible = _acik and b6
+	kart6.visible = not Oturum.yatay or sec == ""
+	det6.self_modulate.a = 0.0 if Oturum.yatay and sec == "" else 1.0
+	det_ic.visible = not Oturum.yatay or sec != ""
 
 
 func _process(_dt: float) -> void:
@@ -360,7 +388,7 @@ func _process(_dt: float) -> void:
 		var ustte: bool = (o.duraklat != null and o.duraklat.kutu.visible) or (o.harita_yon != null and o.harita_yon.tam != null and o.harita_yon.tam.visible)
 		layer = 27 if ustte else 32
 		var n: int = o.canta_dolu_goz()
-		cap_l.text = "%d/%d" % [n, o.canta_boyu()]
+		cap_l.text = "%d/%d" % [n + o.emanet(), o.canta_boyu() + o.emanet()]
 		var ys := _yapilabilir_say()
 		var tp: int = ys[0] + ys[1]
 		uret_rozet.visible = tp > 0
@@ -431,7 +459,7 @@ func _ust_ciz() -> void:
 	for c in ust.get_children():
 		c.queue_free()
 	if sekme == 0:
-		sayi6.text = "%d/%d" % [o.canta_dolu_goz(), o.canta_boyu()]
+		sayi6.text = "%d/%d" % [o.canta_dolu_goz() + o.emanet(), o.canta_boyu() + o.emanet()]
 		return
 	if false:
 		var h := UI.etiket("Çanta", 22, UI.KREM, 800)
@@ -699,12 +727,12 @@ func _durum_karti() -> Control:
 func _canta_ciz() -> void:
 	var HV = o.hava_yon
 	var zr: int = HV.armor()
-	var sg := 100 - roundi(HV.usume)
+	var sg := 100 - roundi(HV.uyku)
 	kart6.add_child(_durum_karti())
 	var iki := HBoxContainer.new()
 	iki.add_theme_constant_override("separation", 6)
 	iki.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	for q in [["ZIRH", str(zr), Color("#9cb84a"), minf(1.0, zr / 35.0)], ["SICAKLIK", "%%%d" % sg, Color("#6fb2e0"), sg / 100.0]]:
+	for q in [["ZIRH", str(zr), Color("#9cb84a"), minf(1.0, zr / 35.0)], ["DİNÇLİK", "%%%d" % sg, Color("#6fb2e0"), sg / 100.0]]:
 		var kq := _kart6(q[0], q[1], q[2], 19, q[3])
 		kq.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		iki.add_child(kq)
@@ -766,7 +794,26 @@ func _canta_ciz() -> void:
 	tg.columns = 6
 	tg.add_theme_constant_override("h_separation", 7)
 	tg.add_theme_constant_override("v_separation", 7)
+	if o.emanet() == 1:   # 51. göz: Rasim'in tabancası
+		var ei: int = o.aletler.find_custom(func(t): return t.id == "tabanca")
+		var eg := HBoxContainer.new()
+		eg.add_theme_constant_override("separation", 8)
+		var eh := _hucre6("tabanca", "", ei == secT, ei == o.alet_i, qs.find(o.aletler[ei]) + 1)
+		eh.pressed.connect(func() -> void:
+			secT = -1 if secT == ei else ei
+			sec = ""
+			_ciz())
+		eh.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
+		eg.add_child(eh)
+		var ey := UI.etiket("Rasim’in emaneti\nKendi gözü var, çantada yer tutmaz", 11, Color("#f0d48a"), 700)
+		ey.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+		ey.size_flags_vertical = Control.SIZE_EXPAND_FILL
+		eg.add_child(ey)
+		icerik.add_child(eg)
+		icerik.move_child(eg, icerik.get_child_count() - 2)
 	for i in o.aletler.size():
+		if o.aletler[i].id == "tabanca":
+			continue
 		var t: Dictionary = o.aletler[i]
 		var d: Dictionary = ESYA.ALET[t.id]
 		var h := _hucre6(str(t.id), "", i == secT, i == o.alet_i, qs.find(t) + 1)
@@ -833,6 +880,10 @@ func _alet_detay() -> void:
 		dc.custom_minimum_size.y = 10
 		_dayan_ekle(dc, float(t.dur) / float(d.max), 0.0)
 		v.add_child(dc)
+	if t.id == "tabanca":
+		var em := UI.etiket("Rasim’in emaneti. Babasından kalma. Kendi gözü var, yer kaplamaz, atılmaz. İşin bitince geri verirsin.", 11, Color("#e8d9b0"), 700)
+		em.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		v.add_child(em)
 	var oz := preload("res://kodlar/silah.gd").yazi(str(t.id))
 	if oz != "":
 		var ol := UI.etiket(oz, 11, Color("#ffcf7a"), 700)
@@ -959,6 +1010,17 @@ func _detay() -> void:
 			kapat()
 			FIRLAT.at(o, ne))
 		h.add_child(fr)
+	if sec == "defineHaritasi":
+		var dh := UI.dugme("Haritaya bak", true, 38, 13)
+		dh.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		dh.pressed.connect(func() -> void:
+			var s0: String = o.kis_yon.define_ac()
+			if s0 != "":
+				_msg(s0)
+				return
+			kapat()
+			o.hud.duyur("Yer işaretlendi", "Haritadaki işarete git, kaz.", 3.4))
+		h.add_child(dh)
 	if sec == "mesale":
 		var my := UI.dugme("Yak", true, 38, 13)
 		my.size_flags_horizontal = Control.SIZE_EXPAND_FILL
@@ -1203,7 +1265,9 @@ func _yapilabilir_ciz() -> void:
 			ins_say += 1
 			_insa_satiri(k, sv)
 	if say_ + ins_say == 0:
-		sv.add_child(UI.etiket("Üzerindekilerle şu an üretebileceğin ya da kurabileceğin bir şey yok. Malzeme topla.", 12, Color("#b8ae94"), 500))
+		var yk := UI.etiket("Üzerindekilerle şu an üretebileceğin ya da kurabileceğin bir şey yok. Malzeme topla.", 12, Color("#b8ae94"), 500)
+		yk.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		sv.add_child(yk)
 
 
 const IB := {"home": "baraka", "kumes": "kumes", "fire": "kamp", "bed": "yatak", "chest": "sandik", "chest2": "sandik2", "garden": "bostan", "collector": "toplayici", "fence": "cit", "alarm": "alarm", "barikat": "barikat", "barikat3": "barikat3", "tuzak": "tuzak", "kapan": "kapan", "bench": "masa"}

@@ -23,6 +23,8 @@ const HEDEF := {
 
 var o: Node3D
 var liste: Array = []
+var lesler: Array = []      # zombinin devirdiği hayvan: başına çökerler {x, z, t, kok, golge, et}
+var _no := 0
 
 
 func kur(oyun: Node3D) -> void:
@@ -31,7 +33,15 @@ func kur(oyun: Node3D) -> void:
 	if o.bolge in ["inis", "kurtbeli", "tesis"]:
 		return
 	for sp in h:
-		for i in int(h[sp]):
+		var suru_k := -1      # geyik ve domuz sürüsü birlikte gezer
+		for i in int(h[sp]) + (1 if sp == "geyik" and int(h[sp]) > 0 else 0):
+			if suru_k >= 0 and sp != "tavsan":
+				var L: Dictionary = liste[suru_k]
+				var y: Vector2 = o.bosa(L.x + randf_range(-2.5, 2.5), L.z + randf_range(-2.5, 2.5), 0.4)
+				if not _su(y.x, y.y):
+					_yarat(sp, y.x, y.y)
+					liste.back()["lid"] = L.no
+				continue
 			for deneme in 12:
 				var x := randf_range(10.0, o.R2 / 2.0 - 10.0)
 				var z := randf_range(10.0, o.R2 / 2.0 - 10.0)
@@ -39,6 +49,7 @@ func kur(oyun: Node3D) -> void:
 					continue
 				if o.bos_mu(x, z, 0.5) and not _su(x, z):
 					_yarat(sp, x, z)
+					suru_k = liste.size() - 1
 					break
 
 
@@ -56,7 +67,8 @@ func _yarat(sp: String, x: float, z: float) -> void:
 	g.material_override = o._golge_mat(0.35)
 	o.add_child(g)
 	g.scale = Vector3.ONE * (0.6 if sp == "tavsan" else 1.1)
-	liste.append({"sp": sp, "x": x, "z": z, "fx": 0.0, "fz": 1.0, "hp": WSP[sp].hp, "walk": randf() * 6.0,
+	_no += 1
+	liste.append({"no": _no, "sp": sp, "x": x, "z": z, "fx": 0.0, "fz": 1.0, "hp": WSP[sp].hp, "walk": randf() * 6.0,
 		"mv": 0.0, "st": "idle", "tm": randf() * 3.0, "tx": x, "tz": z, "cd": 0.0, "hit": 0.0, "peck": 0.0, "ag": false,
 		"nd": nd, "golge": g})
 
@@ -103,6 +115,7 @@ func kare(dt: float) -> void:
 			var p: Vector2 = o.bosa(a.x, a.z, 0.3)
 			a.x = p.x
 			a.z = p.y
+	_les_kare(dt)
 	for a in liste.duplicate():
 		var S: Dictionary = WSP[a.sp]
 		a.tm -= dt
@@ -124,6 +137,8 @@ func kare(dt: float) -> void:
 		elif a.sp == "kurt":
 			devam = false
 			_kurt(a, S, d, dx, dz, dt)
+		elif a.sp == "domuz" and _domuz_zombi(a, dt):
+			devam = false
 		elif a.sp == "domuz":
 			if a.st != "charge" and (a.ag or d < float(S.ag) * (0.5 if o.egiliyor else (1.0 if hareket else 0.6))):
 				a.st = "charge"
@@ -145,16 +160,38 @@ func kare(dt: float) -> void:
 						o.hasar_al(dm)
 					devam = false
 		else:
-			var tehl: bool = a.ag or d < float(S.fl) * (0.32 if o.egiliyor else (1.0 if hareket else 0.5))
+			var ty := Vector2(o.px, o.pz)       # en yakın tehlike: oyuncu ya da zombi
+			var td := d
+			var tehl: bool = a.ag or d < float(S.fl) * (0.32 if o.egiliyor else (1.0 if hareket else 0.5)) or (o.gurultu_t > 3.0 and d < 20.0)
+			var zn = _zombi_yakin(a, dt)
+			if zn != null:
+				var zd := Vector2(zn.x - a.x, zn.z - a.z).length()
+				if zd < (4.5 if a.sp == "geyik" else 3.2):
+					tehl = true
+				if zd < td:
+					td = maxf(0.001, zd)
+					ty = Vector2(zn.x, zn.z)
 			if tehl and a.st != "flee":
 				a.st = "flee"
 				a.tm = 2.5 + randf() * 1.5
+				for b in liste:      # biri ürkerse sürü de kaçar
+					if b.no != a.no and b.sp == a.sp and b.st != "flee" and Vector2(b.x - a.x, b.z - a.z).length() < 8.0:
+						b.st = "flee"
+						b.tm = 2.2 + randf()
 			if a.st == "flee":
-				_git(a, a.x - dx / d * 6.0, a.z - dz / d * 6.0, S.run, dt)
-				if a.tm <= 0.0 and d > float(S.fl) * 0.9:
+				var kac := (Vector2(a.x, a.z) - ty) / td
+				if a.sp == "tavsan":       # zikzak
+					kac = kac.rotated(sin(float(a.walk) * 0.35) * 0.75)
+				_git(a, a.x + kac.x * 6.0, a.z + kac.y * 6.0, S.run, dt)
+				if a.tm <= 0.0 and td > float(S.fl) * 0.9:
 					a.st = "idle"
 					a.ag = false
 					a.tm = 1.0 + randf() * 2.0
+				devam = false
+			elif a.sp == "geyik" and d < 13.0 and hareket and not o.egiliyor:      # başını kaldırır, seni izler
+				a.peck = 0.0
+				a.fx = lerpf(a.fx, dx / d, minf(1.0, dt * 6.0))
+				a.fz = lerpf(a.fz, dz / d, minf(1.0, dt * 6.0))
 				devam = false
 		if devam:
 			if a.st == "idle" or a.st == "charge":
@@ -166,6 +203,11 @@ func kare(dt: float) -> void:
 						var an := randf() * TAU
 						a.tx = a.x + cos(an) * 3.0
 						a.tz = a.z + sin(an) * 3.0
+						if a.has("lid"):      # sürüden kopmaz
+							for b in liste:
+								if b.no == a.lid and Vector2(b.x - a.x, b.z - a.z).length() > 4.0:
+									a.tx = b.x + cos(an) * 1.8
+									a.tz = b.z + sin(an) * 1.8
 						a.st = "walk"
 						a.tm = 3.0
 			else:
@@ -183,18 +225,169 @@ func kare(dt: float) -> void:
 		var kok: Node3D = nd.kok
 		kok.position = Vector3(a.x, 0, a.z)
 		kok.rotation.y = atan2(a.fx, a.fz)
+		var kosar: bool = a.mv > 0.0 and a.st in ["flee", "charge"]
 		var bob: float = absf(sin(a.walk)) * 0.03 if a.mv > 0.0 else 0.0
-		nd.govde.position.y = bob
+		var one := 0.0
+		if kosar:      # dörtnala: ön ve arka ayaklar çift çift, gövde yaylanır
+			bob = maxf(0.0, sin(a.walk * 0.9)) * (0.20 if a.sp == "tavsan" else 0.11)
+			one = cos(a.walk * 0.9) * 0.16
+		kok.position.y = bob if kosar else 0.0
+		kok.rotation.x = one
+		nd.govde.position.y = 0.0 if kosar else bob
 		var pk: float = (sin(a.peck * 12.0) * 0.3 + 0.3) if a.peck > 0.0 else 0.0
-		nd.bas.position.y = float(nd.bas_y) + bob
-		nd.bas.rotation.x = pk * (1.9 if a.sp == "geyik" else 1.0)   # otlarken başını indirir
-		var sw: float = sin(a.walk) * 0.7 if a.mv > 0.0 else 0.0
-		for b in nd.bacaklar:
-			b[0].rotation.x = sw * float(b[1])
+		nd.bas.position.y = float(nd.bas_y) + (0.0 if kosar else bob)
+		var bak := sin(Time.get_ticks_msec() * 0.0009 + float(a.no) * 2.0) * 0.45 if a.mv <= 0.0 and a.peck <= 0.0 else 0.0
+		nd.bas.rotation = Vector3(pk * (1.9 if a.sp == "geyik" else 1.0) + (sin(a.walk * 2.0) * 0.07 if a.mv > 0.0 and not kosar else 0.0), bak, 0)   # otlarken başını indirir, dururken etrafa bakar
+		for i in nd.bacaklar.size():
+			var b: Array = nd.bacaklar[i]
+			if kosar:
+				b[0].rotation.x = sin(a.walk * 0.9 + (0.0 if i < 2 else 2.4) + (0.35 if i % 2 == 1 else 0.0)) * 0.95
+			else:
+				b[0].rotation.x = (sin(a.walk) * 0.5 if a.mv > 0.0 else 0.0) * float(b[1])
 		a.golge.position = Vector3(a.x, 0, a.z)
 		var tint := Color(1, 0.5, 0.5) if a.hit > 0.0 else Color(1, 1, 1)
 		kok.scale = Vector3.ONE * (1.06 if a.hit > 0.0 else 1.0) * (1.75 if a.sp == "topal" else 1.0)
 		var _t := tint
+
+
+func _zombi_yakin(a: Dictionary, dt: float):
+	a["zt"] = float(a.get("zt", randf() * 0.25)) - dt
+	if a.zt <= 0.0:
+		a.zt = 0.25
+		a["zn"] = -1
+		var bd := 6.0
+		for q in o.zombi_yon.liste:
+			if q.has("insan"):
+				continue
+			var u := Vector2(q.x - a.x, q.z - a.z).length()
+			if u < bd:
+				bd = u
+				a.zn = int(q.get("no", -1))
+	return o.zombi_yon.bul(int(a.zn)) if int(a.get("zn", -1)) >= 0 else null
+
+
+## Yaban domuzu kaçmaz: dibine gelen zombiye saldırır, devirip geçer
+func _domuz_zombi(a: Dictionary, dt: float) -> bool:
+	var z = _zombi_yakin(a, dt)
+	if z == null or a.ag:
+		return false
+	var f := Vector2(z.x - a.x, z.z - a.z)
+	var u := maxf(0.001, f.length())
+	if u > 4.5:
+		return false
+	if u > 0.9:
+		_git(a, z.x, z.z, 4.4, dt)
+	else:
+		a.fx = f.x / u
+		a.fz = f.y / u
+		if a.cd <= 0.0:
+			a.cd = 1.2
+			z["npcV"] = 1
+			var ch: bool = z.ch
+			o.zombi_yon.hasar_ver(z, 2.5, true)
+			z.ch = ch
+			if not o.zombi_yon._agir(z):
+				z["sav"] = f / u * 1.2
+				z["sers"] = 1.0
+	return true
+
+
+## Oyuncuyu fark etmemiş zombi: yakındaki hayvanı kovalar, leşin ya da yerdeki çiğ etin başına çöker.
+## Döner: gideceği yer (Vector2) ya da null; q.ye > 0 iken yer.
+func av(q: Dictionary, dt: float):
+	if float(q.get("ye", 0.0)) > 0.0:
+		q.ye = float(q.ye) - dt
+		return Vector2(q.x, q.z)
+	for k in ["kop", "kus", "kasS", "hst", "uyu", "ders", "dalgaz"]:
+		if q.has(k):
+			return null
+	if q.get("uyku", false) or q.get("snd") != null:
+		return null
+	q["avT"] = float(q.get("avT", randf() * 0.5)) - dt
+	if q.avT <= 0.0:
+		q.avT = 0.5
+		q.erase("avY")
+		var z := Vector2(q.x, q.z)
+		var bd := 5.5
+		for l in lesler:
+			var u := z.distance_to(Vector2(l.x, l.z))
+			if u < bd:
+				bd = u
+				q["avY"] = ["les", l.no]
+		for p in o.toplananlar:
+			if p.kind == "etCig" and p.alive:
+				var u2 := z.distance_to(Vector2(p.x, p.z))
+				if u2 < bd:
+					bd = u2
+					q["avY"] = ["et", p]
+		if not q.has("avY"):
+			for a in liste:
+				if a.sp in ["topal", "kurt"]:
+					continue
+				var u3 := z.distance_to(Vector2(a.x, a.z))
+				if u3 < bd:
+					bd = u3
+					q["avY"] = ["hay", a.no]
+	if not q.has("avY"):
+		return null
+	var h = null
+	if q.avY[0] == "et":
+		h = q.avY[1]
+	else:
+		for e in (lesler if q.avY[0] == "les" else liste):
+			if int(e.no) == int(q.avY[1]):
+				h = e
+				break
+	if h == null:
+		q.erase("avY")
+		return null
+	var y := Vector2(h.x, h.z)
+	var d := y.distance_to(Vector2(q.x, q.z))
+	match str(q.avY[0]):
+		"hay":
+			if d < 0.9 and q.cd <= 0.0:
+				q.cd = 1.1
+				h.hp -= 1.4
+				h.hit = 0.2
+				h.ag = h.sp != "domuz"
+				Ses.cal("hit", 0.2)
+				if h.hp <= 0.0:
+					_les(h)
+		"les", "et":
+			if q.avY[0] == "et" and not h.alive:
+				q.erase("avY")
+				return null
+			if d < 0.95:
+				q["ye"] = randf_range(5.0, 8.0)
+				if q.avY[0] == "et":      # yem: yerdeki çiğ eti yer, bitirir
+					h.alive = false
+					if h.mi:
+						h.mi.visible = false
+				else:
+					h.t = minf(float(h.t), 14.0)
+				Ses.cal("yemek", 0.25, 0.7)
+	return y
+
+
+## Zombinin devirdiği hayvan yan yatar, bir süre kalır
+func _les(a: Dictionary) -> void:
+	var kok: Node3D = a.nd.kok
+	kok.position.y = 0.16
+	kok.rotation.z = PI * 0.5
+	kok.scale = Vector3.ONE
+	o.canli_yon.leke(a.x, a.z, 0.7, true)
+	_no += 1
+	lesler.append({"no": _no, "x": a.x, "z": a.z, "t": 45.0, "kok": kok, "golge": a.golge})
+	liste.erase(a)
+
+
+func _les_kare(dt: float) -> void:
+	for l in lesler.duplicate():
+		l.t = float(l.t) - dt
+		if l.t <= 0.0:
+			l.kok.queue_free()
+			l.golge.queue_free()
+			lesler.erase(l)
 
 
 ## Aç köpekler: ışığın kıyısında döner, karanlıkta kalana saldırır. Canı azalan kaçar gider.

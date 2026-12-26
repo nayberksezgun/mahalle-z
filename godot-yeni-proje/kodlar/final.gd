@@ -1,6 +1,6 @@
 extends Node3D
 ## Final: "Son Vapur" (HIKAYE-final.md). Burgaz ile Sessiz Vadi arasında tek gece.
-## _bayrak.fin: 1 Tarkan'a git · 2 üç parça, makine · 3 kampa geç · 4 Hatice · 5 kamera direği · 6 telsiz · 7 kafile
+## _bayrak.fin: 1 Tarkan'a git · 2 üç parça, makine · 3 kampa geç · 4 Cansel · 5 kamera direği · 6 telsiz · 7 kafile
 ## · 8 rıhtımda toplanma · 9 üç dalga · 10 Korur · 11 kapanış · 12 bitti     _bayrak.fin_son: 1 belgeler verildi, 2 yayınlandı
 const HUD := preload("res://kodlar/hud.gd")
 const UI := preload("res://kodlar/ui.gd")
@@ -13,8 +13,8 @@ const EFEKT := preload("res://kodlar/efekt.gd")
 const DALGA := [8, 11, 14]
 const TK := "TARKAN KAPTAN"
 const KOR := "TÜMGENERAL KORUR"
-const YUZ := {"TÜMGENERAL KORUR": "npc_korur_e", "GÜVENLİK": "npc_bekci_e", "YAVER": "npc_ilhan_e", "DENİZ": "npc_deniz_k", "REİS BORA": "npc_bora_e", "HASAN USTA": "npc_hasan_e", "DR. NEVİN": "npc_nevin_k", "MAHKUM KEMAL": "npc_kemal_e", "HATİCE HANIM": "npc_hatice_k",
-	"CEMAL AMCA": "npc_cemal_e", "GÜLAY": "npc_gulay_k", "PERİHAN": "npc_perihan_k", "ÇAYCI NİYAZİ": "npc_niyazi_e", "TARKAN KAPTAN": "npc_tarkan_e", "RASİM": "rasim_e", "ALİ": "npc_ali_e", "ZEYNEP": "npc_zeynep_k", "YUSUF": "npc_yusuf_e", "MURAT": "murat_e", "ELİF": "npc_elif_k", "ATLAS": "npc_atlas_e"}
+const YUZ := {"TÜMGENERAL KORUR": "npc_korur_e", "GÜVENLİK": "npc_bekci_e", "YAVER": "npc_ilhan_e", "DENİZ": "npc_deniz_k", "REİS BORA": "npc_bora_e", "HASAN USTA": "npc_hasan_e", "DR. NEVİN": "npc_nevin_k", "MAHKUM KEMAL": "npc_kemal_e", "CANSEL HANIM": "npc_hatice_k",
+	"MEHMET ÇAM": "npc_cemal_e", "GÜLAY": "npc_gulay_k", "PERİHAN": "npc_perihan_k", "ÇAYCI NİYAZİ": "npc_niyazi_e", "TARKAN KAPTAN": "npc_tarkan_e", "RASİM": "rasim_e", "ALİ": "npc_ali_e", "ZEYNEP": "npc_zeynep_k", "YUSUF": "npc_yusuf_e", "YAĞIZ": "murat_e", "AZRA": "npc_elif_k", "ATLAS": "npc_atlas_e"}
 
 var o: Node3D
 var _hazir := false
@@ -160,9 +160,9 @@ func yuz(ad: String) -> String:
 func gorev() -> Dictionary:
 	if o.bolge == "sessiz_vadi":
 		match b():
-			3, 4: return {"t": "Kampa haber ver", "h": "Hatice Hanım’la konuş. Az vakit var.", "p": _npc_yer("hatice", KAMP)}
+			3, 4: return {"t": "Kampa haber ver", "h": "Cansel Hanım’la konuş. Az vakit var.", "p": _npc_yer("hatice", KAMP)}
 			5: return {"t": "Bizi izleyen göz", "h": "KAM 01 kampın içinde, direğin tepesinde. Sök.", "p": [DIREK.x, DIREK.y]}
-			6: return {"t": "Herkesi çağır", "h": "Telsizin başına geç." + ("" if bv("cemal") else " Cemal Amca gelmek istemiyor, onunla konuş."), "p": [TELSIZ.x, TELSIZ.y]}
+			6: return {"t": "Herkesi çağır", "h": "Telsizin başına geç." + ("" if bv("cemal") else " Mehmet Amca gelmek istemiyor, onunla konuş."), "p": [TELSIZ.x, TELSIZ.y]}
 			7: return {"t": "Kafile", "h": "Herkesi batıdaki kıyıya götür. Geride kalanı bekle.", "p": [KIYI.x, KIYI.y]}
 		return {}
 	match b():
@@ -300,24 +300,24 @@ func konus(n: Dictionary) -> bool:
 	match str(n.id):
 		"hatice":
 			if a <= 4:
-				_konus([["HATİCE HANIM", "Bu yüz… Atlas mı bu?"], ["ATLAS", "Benim, Hatice abla."], ["HATİCE HANIM", "Sana ekmek ayırmıştım. Kırk gün oldu, taş gibidir şimdi."], ["SEN", "Bu gece gidiyoruz. Hepimiz. Şafakta burası kalmayacak."],
-					["HATİCE HANIM", "Peki. Kimseyi korkutmadan toplarım. Sen şu direğe bak, Ali kaç gündür ‘orada bir göz var’ diyor."]], func() -> void: _ilerle(5, "Yeni görev", "Bizi izleyen göz"))
+				_konus([["CANSEL HANIM", "Bu yüz… Atlas mı bu?"], ["ATLAS", "Benim, Cansel abla."], ["CANSEL HANIM", "Sana ekmek ayırmıştım. Kırk gün oldu, taş gibidir şimdi."], ["SEN", "Bu gece gidiyoruz. Hepimiz. Şafakta burası kalmayacak."],
+					["CANSEL HANIM", "Peki. Kimseyi korkutmadan toplarım. Sen şu direğe bak, Ali kaç gündür ‘orada bir göz var’ diyor."]], func() -> void: _ilerle(5, "Yeni görev", "Bizi izleyen göz"))
 			elif a == 5:
-				_konus([["HATİCE HANIM", "Çocuklar uyumasın diye saklambaç dedim. Sen direğe bak."]])
+				_konus([["CANSEL HANIM", "Çocuklar uyumasın diye saklambaç dedim. Sen direğe bak."]])
 			elif a == 6:
-				_konus([["HATİCE HANIM", "Telsiz masanın yanında. Kime söz verdiysen şimdi çağır."]])
+				_konus([["CANSEL HANIM", "Telsiz masanın yanında. Kime söz verdiysen şimdi çağır."]])
 			else:
 				return false
 			return true
 		"cemal":
 			if a >= 5 and a <= 6 and not bv("cemal"):
-				_konus([["CEMAL AMCA", "Ben kalayım evlat. Evi bekleyecek biri lazım."]], func() -> void:
-					_sor("CEMAL AMCA", "Bu yaştan sonra nereye gideyim?", [["Atlas’a yolu sen gösterdin. Bir de bana göster.", func() -> void:
+				_konus([["MEHMET ÇAM", "Ben kalayım evlat. Evi bekleyecek biri lazım."]], func() -> void:
+					_sor("MEHMET ÇAM", "Bu yaştan sonra nereye gideyim?", [["Atlas’a yolu sen gösterdin. Bir de bana göster.", func() -> void:
 						o._bayrak["fin_cemal"] = 1
-						_konus([["CEMAL AMCA", "Hay Allah… Peki. Ama önde ben yürürüm, yolu ben bilirim."]], func() -> void: o.kaydet())], ["Nasıl istersen.", func() -> void: _konus([["CEMAL AMCA", "Sağ ol. Giderken lambayı açık bırakın."]])]]))
+						_konus([["MEHMET ÇAM", "Hay Allah… Peki. Ama önde ben yürürüm, yolu ben bilirim."]], func() -> void: o.kaydet())], ["Nasıl istersen.", func() -> void: _konus([["MEHMET ÇAM", "Sağ ol. Giderken lambayı açık bırakın."]])]]))
 				return true
 		"elif":
-			_konus([["ELİF", "Gidersek ağacım burada mı kalacak?"], ["SEN", "Ağaç beklemeyi bilir."], ["ELİF", "Ben saklambaçta hep kazanırım. Bu gece de kimse bulamaz beni."]])
+			_konus([["AZRA", "Gidersek ağacım burada mı kalacak?"], ["SEN", "Ağaç beklemeyi bilir."], ["AZRA", "Ben saklambaçta hep kazanırım. Bu gece de kimse bulamaz beni."]])
 			return true
 	return false
 
@@ -348,7 +348,7 @@ func _telsiz() -> void:
 	if geldi("kemal"): l.append(["MAHKUM KEMAL", "Koğuştakileri ben çıkarırım. O asansörü ben kurdum."])
 	l.append(["DENİZ", "Duydunuz. Umut vapuru, Burgaz iskelesi, şafaktan önce."])
 	_konus(l, func() -> void:
-		_sor("HATİCE HANIM", "Hazırız. Kıyıya kadar nasıl gidelim?", [["Meşaleler yansın, hızlı gidelim", func() -> void:
+		_sor("CANSEL HANIM", "Hazırız. Kıyıya kadar nasıl gidelim?", [["Meşaleler yansın, hızlı gidelim", func() -> void:
 			o._bayrak["fin_mesale"] = 1
 			_kafile_basla()], ["Işık yok, sessiz gidelim", func() -> void:
 			o._bayrak.erase("fin_mesale")
@@ -442,7 +442,7 @@ func _kiyi() -> void:
 	o._bayrak["fin"] = 8
 	o.kilit = true
 	await _karart(1.0, 1.0)
-	_konus([[TK, "İki seferde taşırım. Çocuklar öne."], ["HATİCE HANIM", "Üç yıl oldu bu kıyıya inmeyeli."], ["MURAT", "Arkama bakmıyorum. Bakarsam kalırım."]], func() -> void:
+	_konus([[TK, "İki seferde taşırım. Çocuklar öne."], ["CANSEL HANIM", "Üç yıl oldu bu kıyıya inmeyeli."], ["YAĞIZ", "Arkama bakmıyorum. Bakarsam kalırım."]], func() -> void:
 		o.xp_ekle(400)
 		o._bolgeye_git("burgaz", 162.0, 86.0, 1.0, 0.0, false))
 
@@ -776,7 +776,7 @@ func _son1() -> void:
 	Ses.cal("paper", 1.0)
 	_konus([[KOR, "Atlas’tan akıllı çıktın."], [KOR, "Beni bir daha görmeyeceksiniz. Ben sizi görebilirim, o ayrı."], ["ATLAS", "Gel. Vapur bekliyor."]], func() -> void:
 		await _yelken(true)
-		await _konus_bekle([["ELİF", "Bitti mi şimdi?"], ["ATLAS", "Bizim için bitti."], ["SEN", "Saydım. %d kişiyiz." % sayi()]])
+		await _konus_bekle([["AZRA", "Bitti mi şimdi?"], ["ATLAS", "Bizim için bitti."], ["SEN", "Saydım. %d kişiyiz." % sayi()]])
 		await _karart(1.0, 1.6)
 		await _kam13()
 		_kapanis())
@@ -794,7 +794,7 @@ func _son2() -> void:
 		await _konus_bekle([[KOR, "Ne yaptığınızı bilmiyorsunuz."], ["ATLAS", "Herkes dinlerken vapura dokunamaz. Yayın susarsa açık denize varmadan sizi geri çevirir."],
 			["ATLAS", "Kolu ben çeviririm."], ["SEN", "Hayır. Ben kalırım."], ["ATLAS", "Beni bulmaya geldin, buldun. Şimdi onları götür, kardeşim."]])
 		await _yelken(false)
-		await _konus_bekle([["ELİF", "Atlas abi neden gelmiyor?"], ["SEN", "Kolu çeviriyor. Yayın susmasın diye."], ["DENİZ", "“…yayın sürüyor. Bizi duyan varsa, kayda alsın.”"], [TK, "Açık denizdeyiz. Artık bize yetişemezler."]])
+		await _konus_bekle([["AZRA", "Atlas abi neden gelmiyor?"], ["SEN", "Kolu çeviriyor. Yayın susmasın diye."], ["DENİZ", "“…yayın sürüyor. Bizi duyan varsa, kayda alsın.”"], [TK, "Açık denizdeyiz. Artık bize yetişemezler."]])
 		await _karart(1.0, 1.4)
 		await _rasim()
 		_kapanis())
@@ -961,6 +961,12 @@ func _rasim() -> void:
 	_heli = h   # kamera helikopterle gider
 	_uzak = 1.3
 	await _bekle(2.2)
+	if o.emanet() == 1:   # babadan kalma tabanca sahibine döner
+		await _konus_bekle([["SEN", "Rasim. Koltuğun altından aldığım şey… Babanın tabancası."], ["RASİM", "“Sende dursun demiştim.”"], ["SEN", "Durdu. Bir kere bile elimden bırakmadım."],
+			["RASİM", "“…Kabzasını silmişsin.”"], ["SEN", "Her gece."], ["RASİM", "“Babam da her gece silerdi. Kardeşim kızardı, yemek soğuyor diye.”"], ["RASİM", "“Sağ ol. Bugün eve iki kişi götürüyorum. O görse çok sevinirdi.”"]])
+		o.aletler = o.aletler.filter(func(t): return t.id != "tabanca")
+		o.alet_i = 0
+		o._bayrak["emV"] = 1
 	await _konus_bekle([["ATLAS", "“Vapura yetişir miyiz?”"], ["RASİM", "“Kahveye bile yetişiriz.”"]])
 	await _karart(1.0, 1.4)
 	_heli = null
@@ -990,10 +996,10 @@ func _ekran(yol: String) -> TextureRect:
 func kartlar() -> Array:
 	var s2 := int(o._bayrak.get("fin_son", 1)) == 2
 	var L: Array = [["npc_atlas_e", "ATLAS", "Yalıçam’da bir balkonda oturuyor. Telsizi hâlâ açık, ama artık kimseye seslenmiyor." if not s2 else "Vapur Yalıçam’a yanaştığında rıhtımda bekliyordu. Kolu çevirdiği eli bir hafta ağrıdı."],
-		["murat_e", "MURAT", "Bir balıkçı teknesinde çalışıyor. Arbaletini hâlâ yatağının altında tutuyor."],
-		["npc_elif_k", "ELİF", "Okula başladı. Saklambaçta onu hâlâ kimse bulamıyor."],
-		["npc_hatice_k", "HATİCE HANIM", "Yalıçam’da yeni bir kamp kurdu. Bu sefer kapısında kilit yok."]]
-	L.append(["npc_cemal_e", "CEMAL AMCA", "Vapurda en öndeydi. “Yolu ben bilirim,” dedi durdu." if geldi("cemal") else "Evi bekledi. Vapurdan görünen son ışık onun lambasıydı."])
+		["murat_e", "YAĞIZ", "Bir balıkçı teknesinde çalışıyor. Arbaletini hâlâ yatağının altında tutuyor."],
+		["npc_elif_k", "AZRA", "Okula başladı. Saklambaçta onu hâlâ kimse bulamıyor."],
+		["npc_hatice_k", "CANSEL HANIM", "Yalıçam’da yeni bir kamp kurdu. Bu sefer kapısında kilit yok."]]
+	L.append(["npc_cemal_e", "MEHMET ÇAM", "Vapurda en öndeydi. “Yolu ben bilirim,” dedi durdu." if geldi("cemal") else "Evi bekledi. Vapurdan görünen son ışık onun lambasıydı."])
 	if geldi("gulay"): L.append(["npc_gulay_k", "GÜLAY", "Korkuteli’nden gelenlerle aynı sokakta oturuyor. Vitrini yine çirkin."])
 	if geldi("hasan"): L.append(["npc_hasan_e", "HASAN USTA", "Yalıçam’ın elektriğini tek başına düzeltti. Kimseye teşekkür ettirmiyor."])
 	if geldi("nevin"): L.append(["npc_nevin_k", "DR. NEVİN", "Belgelerle birlikte mahkemeye çıktı. Hiçbir şeyi inkâr etmedi." if s2 else "İlaç çalışmasını gizlice sürdürüyor. İlk deneği kendisi."])
@@ -1312,8 +1318,8 @@ func _bar_ciz() -> void:
 	var f: Font = o.hud.yazi_tipi(800)
 	var x := roundf(_bar.size.x / 2.0) - 56.0
 	var y := _bar.size.y - 176.0
-	_bar.draw_string_outline(f, Vector2(x + 1, y - 3), "KAZAN", HORIZONTAL_ALIGNMENT_LEFT, -1, 11, 4, Color("#1d120a"))
-	_bar.draw_string(f, Vector2(x + 1, y - 3), "KAZAN", HORIZONTAL_ALIGNMENT_LEFT, -1, 11, Color("#ffe9b0"))
+	_bar.draw_string_outline(f, Vector2(x + 1, y - 3), tr("KAZAN"), HORIZONTAL_ALIGNMENT_LEFT, -1, 11, 4, Color("#1d120a"))
+	_bar.draw_string(f, Vector2(x + 1, y - 3), tr("KAZAN"), HORIZONTAL_ALIGNMENT_LEFT, -1, 11, Color("#ffe9b0"))
 	_bar.draw_rect(Rect2(x, y, 112, 12), Color("#1d120a"))
 	_bar.draw_rect(Rect2(x + 2, y + 2, 108, 8), Color("#4a3220"))
 	for i in roundi(_isi * 26.0):

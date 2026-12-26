@@ -346,13 +346,19 @@ def tabela(yazi, zemin, harf, seed, susu=None):
     v = Voxel(.1); n = len(yazi) * 4 - 1; W2 = (n + 5) // 2; x0 = -W2 * .1; x1 = x0 + (n + 4) * .1
     v.box(x0, 0, 0, x1, .9, .1, lambda i, j, k: hexc(zemin) * (.88 + .16 * hs(i // 3, j // 2, seed)) if hs(i, j, seed) < .95 else hexc('#8a857a') * .8)
     for q in ((x0, 0, x1, .1), (x0, .8, x1, .9), (x0, 0, x0 + .1, .9), (x1 - .1, 0, x1, .9)): v.box(q[0], q[1], .1, q[2], q[3], .2, '#5b4a38')
-    for i, h in enumerate(yazi):
-        for r, sat in enumerate(HARF[h]):
-            for c, d in enumerate(sat):
-                if d == '1': xx = round(x0 + .2 + (i * 4 + c) * .1, 2); yy = .6 - r * .1; v.box(xx + .001, yy + .001, .1, xx + .099, yy + .099, .12, harf)
+    import math
+    for c in range(n):                                                                              # karalanmış yazı
+        for k in (0, 1):
+            r = int(round(2.2 + 1.9 * math.sin(c * (.95, .6)[k] + seed * 2 + k))); xx = round(x0 + .2 + c * .1, 2)
+            if hs(c // 2, k, seed) > .22: v.box(xx + .001, .2 + r * .1 + .001, .1, xx + .099, .3 + r * .1 - .001, .12, harf)
     for x in (x0 + .3, x1 - .4): v.box(x, .9, .0, x + .1, 1.0, .3, '#3a3a38'); v.box(x - .05, .9, .3, x + .15, 1.0, .4, '#6d6a60')      # tabela lambaları
     if susu: susu(v, x0, x1)
-    return v
+    d = Voxel(.1)                                                                                    # tek kancada kalmış: bir ucu düşük, köşesi kopuk
+    for (i, j, k), c in v.v.items():
+        u = i if seed % 2 else -i
+        if j < 9 and u > (n + 4) // 2 - 1 and hs(i, j, seed) > .45: continue
+        d.v[(i, j - (int(round((u + n / 2) * .16)) if j < 9 else 0), k)] = c
+    return d
 def berber_direk(v, x0, x1):
     for j in range(9): v.box(x1 + .1, j * .1 - .6, .1, x1 + .3, j * .1 - .5, .3, ['#b0392f', '#ddd6c4', '#31608f'][j % 3])
     v.box(x1, .0, .1, x1 + .1, .1, .2, '#5b4a38')

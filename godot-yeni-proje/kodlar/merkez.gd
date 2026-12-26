@@ -176,11 +176,11 @@ func _process(dt: float) -> void:
 		return
 	bekle += dt
 	var hiz := 0.03 if tur != "sys" else 0.018
-	while bekle >= hiz and cur.visible_characters < metin.length():
+	while bekle >= hiz and cur.visible_characters < tr(metin).length():
 		bekle -= hiz
 		cur.visible_characters += 1
 	kaydir.scroll_vertical = 100000
-	if cur.visible_characters >= metin.length():
+	if cur.visible_characters >= tr(metin).length():
 		cur = null
 		bekle = 0.65 if tur != "sys" else 0.38
 

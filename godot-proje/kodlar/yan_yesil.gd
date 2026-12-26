@@ -99,7 +99,7 @@ func konus(n: Dictionary) -> bool:
 			_konus([[V_, ["Kolu ben çeviriyorum. Yorulunca Güllü çeviriyor.", "Işığa yapışanı önce indir. Kasa sağlam ama o kadar da değil.", "Çit de kurabilirsin. Taş, odun, ne varsa."][randi() % 3]]])
 			return true
 		"yesG":
-			_konus([[G_, ["Kaçıncı gece biliyor musun? Ben biliyorum. %d." % int(bv("N")), "Elif diye bir kız varmış radyoda. Saklambaçta bulunmuyormuş. Ben bulurdum.", "Işık yanınca gözlerimi kısıyorum, yıldız gibi oluyor."][randi() % 3]]])
+			_konus([[G_, ["Kaçıncı gece biliyor musun? Ben biliyorum. %d." % int(bv("N")), "Azra diye bir kız varmış radyoda. Saklambaçta bulunmuyormuş. Ben bulurdum.", "Işık yanınca gözlerimi kısıyorum, yıldız gibi oluyor."][randi() % 3]]])
 			return true
 	return false
 

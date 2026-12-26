@@ -16,7 +16,7 @@ const SFX_V := {
 	"gorevTamam": 0.8, "kalp": 0.9, "tik": 0.35, "sapla": 0.9, "gok": 0.8, "urperti": 0.6, "yaniyor": 0.8, "cali": 0.6, "dusme": 0.6, "alarmZ": 0.8, "kuleCani": 0.9, "mee": 0.8, "cingirak": 0.6,
 }
 ## kodda geçen eski ad -> yeni ses dosyası
-const ES := {"eat": "yemek", "drink": "icme", "knock": "kilitli", "alarm": "alarmZ"}
+const ES := {"eat": "yemek", "drink": "icme", "knock": "kilitli", "alarm": "alarmZ", "place": "bwood"}
 const MUZIK_SEVIYE := {"menu": 0.9, "gunduz": 0.8, "gece": 0.85, "dalga": 0.9, "gunduz2": 0.8, "gece2": 0.85, "kamp": 0.8,
 	"suru": 0.9, "su": 0.9, "tesis": 0.75, "final": 0.9, "kapanis": 0.95}
 ## bölge paketleriyle gelen parçalar (paket yoksa her zamanki müzik çalar)
@@ -88,9 +88,9 @@ func _ready() -> void:
 
 ## Döngüyü yükler ve çalar (web: tarayıcı çözer; öbürlerinde AudioStreamPlayer)
 func _dongu_ac(ad: String, d: Dictionary) -> void:
-	d.p = false
-	if not ResourceLoader.exists(d.yol):
+	if not ResourceLoader.exists(d.yol):      # ek paketteyse inince çalar
 		return
+	d.p = false
 	var s: AudioStreamMP3 = load(d.yol)
 	var uz: float = DONGU.get(ad, 0.0)
 	if _web != null:
@@ -376,7 +376,32 @@ func _tonlar(sure: float, parcalar: Array) -> PackedFloat32Array:
 	return n
 
 
+## Telsiz paraziti: dalgalanan hışırtı, araya çıtırtı ve kısa ıslık
+func _parazit() -> AudioStreamWAV:
+	var hz := 22050
+	var n := PackedFloat32Array()
+	n.resize(int(hz * 0.62))
+	var r := RandomNumberGenerator.new()
+	r.seed = 77
+	var y := 0.0
+	var y2 := 0.0
+	var cit := 0.0
+	for i in n.size():
+		var u := float(i) / n.size()
+		var g := r.randf_range(-1.0, 1.0)
+		y += (g - y) * 0.42      # tizi kırp
+		y2 += (y - y2) * 0.06    # pesi al
+		if r.randf() < 0.0016:
+			cit = r.randf_range(0.5, 1.0)
+		cit *= 0.93
+		var kap := (0.35 + 0.65 * absf(sin(u * 19.0) * sin(u * 7.3 + 0.6))) * minf(1.0, u * 14.0) * minf(1.0, (1.0 - u) * 6.0)
+		var isl := sin(TAU * (900.0 + 700.0 * u) * i / hz) * 0.10 * clampf(1.0 - absf(u - 0.3) * 6.0, 0.0, 1.0)
+		n[i] = (y - y2) * 0.55 * kap + isl + cit * g * 0.5
+	return _wav(n)
+
+
 func _sentez_kur() -> void:
+	sentez["parazit"] = _parazit()
 	sentez["shot"] = _wav(_tonlar(0.32, [[0.0, 0.16, "n", 0.55, -1, 0, 20.0], [0.0, 0.3, "n", 0.45, 1100, 0, 12.0], [0.0, 0.24, "s", 0.7, 92, 38, 9.0]]))
 	sentez["shotS"] = _wav(_tonlar(0.12, [[0.0, 0.07, "n", 0.3, 1500, 0, 40.0], [0.0, 0.09, "s", 0.28, 150, 70, 30.0]]))
 	sentez["alarm"] = _wav(_tonlar(1.3, [[0.0, 0.65, "s", 0.32, 620, 900, 0.0], [0.65, 0.65, "s", 0.32, 900, 620, 0.0]]))

@@ -27,7 +27,8 @@ static func _slug(ad: String) -> String:
 		t = t.replace(p[0], p[1])
 	for onek in ["yarali ", "hurdaci ", "usta ", " usta", "nobetci ", " kaptan", "sokak bekcisi ", "mahkum ", "reis ", "dr. ", "hanim", "amca"]:
 		t = t.replace(onek, "")
-	return t.strip_edges().replace(" ", "_").replace(".", "")
+	t = t.strip_edges().replace(" ", "_").replace(".", "")
+	return {"cansel": "hatice", "mehmet_cam": "cemal", "talha": "remzi", "azra": "elif", "yagiz": "murat"}.get(t, t)   # adları değişti, model dosyaları aynı
 
 
 func kur(oyun: Node3D) -> void:
@@ -87,9 +88,10 @@ func kur(oyun: Node3D) -> void:
 		k.yaw = n.yaw
 		k.poz()
 		gl.position = Vector3(n.x, 0, n.z)
-	izleyici = o.hud.etiket(12, 800)
-	izleyici.position = Vector2(66, 70)
-	izleyici.size = Vector2(166, 60)   # mini haritanın düğmelerine değmesin
+	izleyici = o.hud.etiket(11, 800)
+	izleyici.position = Vector2(8, 90)
+	izleyici.size = Vector2(200, 0)   # mini haritanın düğmelerine değmesin
+	izleyici.add_theme_color_override("font_color", Color("#cfc09a"))
 	izleyici.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	izleyici.visible = false
 	o.hud.kok.add_child(izleyici)
@@ -242,6 +244,11 @@ func kare(dt: float) -> void:
 			var a := atan2(dx, dz)
 			n.yaw = lerp_angle(n.yaw, a, minf(1.0, dt * 4.0))
 		var k: Node3D = n.node
+		var ky := Vector2(n.x, n.z)
+		if ky.distance_to(n.get("yrK", ky)) > 0.02:   # yürüyen (peşinden gelen) kişi
+			n["yrT"] = 4.0
+		n["yrK"] = ky
+		n["yrT"] = maxf(0.0, float(n.get("yrT", 0.0)) - dt)
 		k.yaw = n.yaw
 		k.poz()
 	_izle()
@@ -275,22 +282,32 @@ func _eksik(q: Dictionary) -> String:
 	return ", ".join(s)
 
 
+const YAN_COK := 3      # can çubuğunun altında en çok bu kadar yan görev; gerisi Görevler listesinde
+
+
 func _izle() -> void:
-	var yazi := ""
+	var l := PackedStringArray()
 	for n in liste:
 		var gq = _gecerli(n)
 		if gq != null and _durum(n) == 1:
 			var q: Dictionary = gq
-			var ek: String = _eksik(q) if q.get("t", "") == "bring" else str(q.h)
+			var ek: String = _eksik(q) if q.get("t", "") == "bring" else ""   # uzun açıklama Görevler listesinde
 			if q.get("t", "") == "oldur":
 				ek = "Zombi %d/%d" % [mini(int(q.n2), int(o._bayrak.get(str(q.qid) + "_n", 0))), int(q.n2)]
 			if _sart(q):
 				ek = "Tamam. %s ile konuş." % UIK.ad_duz(str(n.ad))
-			yazi = "GÖREV · %s\n%s" % [q.n, ek]
-			break
-	izleyici.visible = yazi != ""
-	izleyici.position.y = 114.0 if o.bolge in ["korkuteli", "fabrika", "panematikos"] else 70.0   # ana görev yazısının altına
-	izleyici.text = yazi
+			l.append("• " + tr(str(q.n) + (": " + ek if ek != "" else "")))
+	var bg: Dictionary = preload("res://kodlar/balik_gorev.gd").gorev(o)      # Mehmet Çam'ın balık işi
+	if not bg.is_empty():
+		l.append("• " + tr(str(bg.n) + (": " + str(bg.ek) if str(bg.ek) != "" else "")))
+	izleyici.visible = not l.is_empty() and o.bolge != "ogretici"
+	if o.dg_chip != null:
+		izleyici.modulate.a = o.dg_chip.modulate.a
+	izleyici.position = Vector2(12, o.hud.gorev_ust() + 4.0)
+	var y := "\n".join(l.slice(0, YAN_COK))
+	if y != izleyici.text:
+		izleyici.text = y
+		izleyici.size = Vector2(200, 0)
 
 
 # ---------------- konuşma ----------------
@@ -304,6 +321,8 @@ func konus(n: Dictionary) -> void:
 	var ad: String = n.ad
 	if n.id == "murat_f" and o.bolge == "inis":
 		o.inis_yon.murat_konus()
+		return
+	if o.kis_yon.konus(n):
 		return
 	if o.final_yon != null and o.final_yon.konus(n):
 		return

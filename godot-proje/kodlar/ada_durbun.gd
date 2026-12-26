@@ -108,6 +108,7 @@ func _draw() -> void:
 
 
 func _yazi(s: String, p: Vector2, b: int, renk: Color) -> void:
+	s = tr(s)
 	draw_string(f, p - Vector2(f.get_string_size(s, HORIZONTAL_ALIGNMENT_LEFT, -1, b).x / 2.0, 0), s, HORIZONTAL_ALIGNMENT_LEFT, -1, b, renk)
 
 

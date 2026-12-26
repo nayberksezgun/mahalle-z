@@ -413,7 +413,7 @@ func gorev() -> Dictionary:
 		5: return {"t": "İlacı gişeye götür", "h": "Perihan ortadaki kulübede. Arada yüzlercesi var.", "p": p.call(GISE)}
 		6: return {"t": "Sireni çal", "h": "Kule kuzeyde, ikinci tel kapının arkasında.", "p": p.call(KULE)}
 		7: return {"t": "Niyazi’ye dön", "h": "Yol boş. Perihan tesise geçti.", "p": p.call(NIYAZI)}
-	return {"t": "Yola devam et", "h": "Yol açıldı. Kamyonete bin.", "p": p.call(KAMYON)}
+	return {"t": "Yola devam et", "h": "Yol açıldı. Kamyonetin yanındaki teleferiğe bin.", "p": p.call(KAMYON)}
 
 
 func _engel(x0: float, z0: float, x1: float, z1: float, v: int) -> void:
@@ -547,7 +547,7 @@ func _kavusma(dlg: Node, son: Callable) -> void:
 		o.xp_ekle(420)
 		o._bayrak["krt"] = 8
 		o._bayrak["krt_bitti"] = 1
-		o.hud.duyur("Kurtbeli Gişeleri tamamlandı", "Hapishane yolu açık. Kamyonete bin.", 4.2)
+		o.hud.duyur("Kurtbeli Gişeleri tamamlandı", "Yolun ilerisi heyelan. Kamyonetin yanından teleferiğe bin.", 4.2)
 		Ses.cal("gorevTamam", 0.9)
 		o.kaydet())
 
@@ -643,20 +643,43 @@ func _kamyonet() -> void:
 	var kapa := func() -> void: o.get_tree().paused = false
 	var sec: Array = []
 	if o._bayrak.has("krt_bitti"):
-		sec.append(["Hapishaneye devam et", func() -> void:
+		sec.append([("Hapishaneye devam et" if o._bayrak.has("yol_hapishane") else "Teleferikle hapishaneye in"), func() -> void:
 			kapa.call()
 			_git("hapishane")])
 	sec.append(["Fabrika’ya dön", func() -> void:
 		kapa.call()
 		_git("fabrika")])
 	sec.append(["Kalıyorum", kapa])
-	dlg.soyle("KAMYONET", "Yol açık, depo dolu." if o._bayrak.has("krt_bitti") else "Önümüz kapalı. Arabayla bu kalabalıktan geçilmez.", sec, kapa)
+	dlg.soyle("KAMYONET", ("Yol açık, depo dolu." if o._bayrak.has("yol_hapishane") else "Yolun ilerisi heyelan, kamyonet geçmez. Yandaki teleferik hâlâ çalışıyor.") if o._bayrak.has("krt_bitti") else "Önümüz kapalı. Arabayla bu kalabalıktan geçilmez.", sec, kapa)
 
 
+var _gidiyor := false
 func _git(ad: String) -> void:
 	Oturum.arac_gelis = true
-	if ad == "hapishane":
+	if ad == "hapishane" and not o._bayrak.has("yol_hapishane"):      # köprü çökük: dağdan teleferikle
+		if _gidiyor:
+			return
+		_gidiyor = true
+		if DisplayServer.get_name() != "headless":
+			var y := preload("res://kodlar/yol.gd").new()
+			y.kur(o, ad)
+			var ok := [false]
+			(func() -> void:
+				ok[0] = await Oturum.bolge_hazirla(ad)
+				y.hazir = true).call()
+			await y.bitti
+			if not ok[0]:
+				y.queue_free()
+				_gidiyor = false
+				o.ipucu("Bölge indirilemedi.")
+				return
 		o._bayrak["yol_hapishane"] = 1
+		o._bayrak["tasG"] = ad
+		o.kaydet()
+		var j = JSON.parse_string(FileAccess.get_file_as_string("res://veri/hapishane.json"))
+		get_tree().paused = false
+		o._bolge_yukle(ad, float(j.start.x), float(j.start.z), 0.0, 1.0)
+		return
 	o._bolgeye_git(ad, 0.0, 0.0, 0.0, 1.0, true)
 
 
@@ -734,8 +757,8 @@ func _bar_ciz() -> void:
 	if suphe > 1.0:
 		l.append(["ŞÜPHE", suphe, Color("#d9b24a").lerp(Color("#d6402c"), clampf(suphe / 80.0, 0.0, 1.0))])
 	for q in l:
-		_barlar.draw_string_outline(f, Vector2(x + 1, y - 3), q[0], HORIZONTAL_ALIGNMENT_LEFT, -1, 11, 4, Color("#1d120a"))
-		_barlar.draw_string(f, Vector2(x + 1, y - 3), q[0], HORIZONTAL_ALIGNMENT_LEFT, -1, 11, Color("#ffe9b0"))
+		_barlar.draw_string_outline(f, Vector2(x + 1, y - 3), tr(q[0]), HORIZONTAL_ALIGNMENT_LEFT, -1, 11, 4, Color("#1d120a"))
+		_barlar.draw_string(f, Vector2(x + 1, y - 3), tr(q[0]), HORIZONTAL_ALIGNMENT_LEFT, -1, 11, Color("#ffe9b0"))
 		_barlar.draw_rect(Rect2(x, y, 112, 12), Color("#1d120a"))
 		_barlar.draw_rect(Rect2(x + 2, y + 2, 108, 8), Color("#4a3220"))
 		var n := roundi(float(q[1]) / 100.0 * 26.0)

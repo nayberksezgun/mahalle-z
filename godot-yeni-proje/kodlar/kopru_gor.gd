@@ -1,13 +1,13 @@
 extends Node
 ## Kamptan köprüye giden görevler (yalnız Sessiz Vadi) ve köprü yapılırken her bölümün nöbeti.
-## _bayrak.kg: 0 yok, 1 emaneti al, 2 Cemal'e dön, 3 köprüdeki üçler, 4 Cemal'e dön, 5 dürbünle bak, 6 Hatice'ye anlat, 7 Remzi'ye git, 8 köprünün ağzını tut, 9 Remzi'ye dön, 10 bitti
+## _bayrak.kg: 0 yok, 1 emaneti al, 2 Mehmet'e dön, 3 köprüdeki üçler, 4 Mehmet'e dön, 5 dürbünle bak, 6 Cansel'e anlat, 7 Talha'ya git, 8 köprünün ağzını tut, 9 Talha'ya dön, 10 bitti
 ## kgU: köprüdeki üçlerden indirilenler (bit) · knD: nöbeti bitmiş bölüm sayısı · knK: kıyıda bulunan kalas bağı (bit)
 
 const EMANET_YER := Vector2(35.5, 121.5)
 ## meslek -> [kişi, kişi (-i hâli), alet, aletin adı (-i hâli), tanıma cümlesi, niye gitti, yanındakiler, açılan]
 const EMANET := {
 	"itf": ["HALİL", "Halil’i", "yanginBalta", "Baltasını", "Baltayı tutuşundan belli, itfaiyecisin sen. Bizde de bir itfaiyeci vardı, Halil.", "odun kesmeye", {"su": 2, "bandaj": 1}, "Yangın Baltası"],
-	"dok": ["FERİDE", "Feride’yi", "nester", "Neşterini", "Murat’ın bacağını öyle bir sarmışsın ki, belli, doktorsun sen. Bizde de bir doktor vardı, Feride Hanım.", "ilaç aramaya", {"ilkYardim": 2, "bandaj": 3}, "İlk Yardım Çantası tarifi"],
+	"dok": ["FERİDE", "Feride’yi", "nester", "Neşterini", "Yağız’ın bacağını öyle bir sarmışsın ki, belli, doktorsun sen. Bizde de bir doktor vardı, Feride Hanım.", "ilaç aramaya", {"ilkYardim": 2, "bandaj": 3}, "İlk Yardım Çantası tarifi"],
 	"ins": ["RIZA", "Rıza’yı", "cekic", "Çekicini", "Barakanın duvarını anlattılar, ustasın sen. Bizde de bir kalfa vardı, Rıza.", "kazık kesmeye", {"civi": 15, "kalas": 6, "demir": 2}, "Güçlendirilmiş Barikat"],
 	"ask": ["TUNCAY", "Tuncay’ı", "sungu", "Süngülü tüfeğini", "Duruşundan belli, askersin sen. Bizde de bir onbaşı vardı, Tuncay.", "devriyeye", {"mermi": 12, "bandaj": 1}, "Asker mesleği"],
 	"cif": ["VELİ", "Veli’yi", "tirpan", "Tırpanını", "Toprağa bakışından belli, çiftçisin sen. Bizde de bir çiftçi vardı, Veli.", "ot biçmeye", {"tohum": 8, "sebze": 2}, "Tohum Ayıklama tarifi"],
@@ -17,7 +17,7 @@ const UCLER := [["SELİM", "m", "itf", "Selim’in künyesi"], ["DURSUN", "m", "
 const NOBET := [
 	["Karşıdan gelenler", "Çekiç sesi karşıdakileri topladı. Barikata dayananları bu yandan vur, usta rahat çalışsın."],
 	["Suya kaçan kalaslar", "Halat koptu, üç bağ kalas akıntıya gitti. Nehir boyunca aşağı yürü, kıyıya vurmuştur."],
-	["Usta acıktı", "Remzi sabahtan beri çekiç sallıyor. Ona 2 yiyecek (konserve ya da pişmiş balık) ve 1 su götür."],
+	["Usta acıktı", "Talha sabahtan beri çekiç sallıyor. Ona 2 yiyecek (konserve ya da pişmiş balık) ve 1 su götür."],
 	["Arkadan gelenler", "Ses bu yakayı da uyandırdı. Ustanın yanından ayrılma, gelenleri durdur."],
 	["Son çivi", "Karşıdakiler son bölümü de duydu, içlerinde iri biri var. Köprünün ağzını tut."],
 ]
@@ -68,16 +68,16 @@ func acik() -> bool:
 func gorev() -> Dictionary:
 	var e := _e()
 	match _kg():
-		0: return {"t": "Cemal Amca’yla konuş", "h": "Seni bir işe yollayacak. Kampta."}
+		0: return {"t": "Mehmet Amca’yla konuş", "h": "Seni bir işe yollayacak. Kampta."}
 		1: return {"t": "%s bul" % e[1], "h": "Kampın batısındaki ağaçlıkta görülmüş, haritada sarı işaretli. %s al." % e[3]}
-		2: return {"t": "Cemal Amca’ya dön", "h": "Emaneti aldın. Kampta seni bekliyor."}
+		2: return {"t": "Mehmet Amca’ya dön", "h": "Emaneti aldın. Kampta seni bekliyor."}
 		3: return {"t": "Köprüdeki üçler (%d/3)" % _say_bit("kgU"), "h": "Selim, Dursun ve Nazlı kırık köprünün başında dolanıyor. İndir, künyelerini al."}
-		4: return {"t": "Cemal Amca’ya dön", "h": "Üç künyeyi de topladın. Köprüyü anlatacak."}
+		4: return {"t": "Mehmet Amca’ya dön", "h": "Üç künyeyi de topladın. Köprüyü anlatacak."}
 		5: return {"t": "Karşı kıyıya bak", "h": "Kırık köprünün başına git, BAK düğmesine bas."}
-		6: return {"t": "Hatice Hanım’a anlat", "h": "Karşıda gördüklerini anlat. İzni o verecek."}
-		7: return {"t": "Usta Remzi’yi bul", "h": "Köprüyü o yapar. Doğudaki Hayatta Kalanlar Kampı’nda, haritada sarı işaretli."}
+		6: return {"t": "Cansel Hanım’a anlat", "h": "Karşıda gördüklerini anlat. İzni o verecek."}
+		7: return {"t": "Usta Talha’yı bul", "h": "Köprüyü o yapar. Doğudaki Hayatta Kalanlar Kampı’nda, haritada sarı işaretli."}
 		8: return {"t": "Köprünün ağzını tut (%d/8)" % int(_dal.get("olen", 0)), "h": "Kırık köprünün başına git. Karşı barikata dayanan zombileri bu yandan vur."}
-		9: return {"t": "Usta Remzi’ye dön", "h": "Kimse geçemedi. Şimdi sözünü tutsun."}
+		9: return {"t": "Usta Talha’ya dön", "h": "Kimse geçemedi. Şimdi sözünü tutsun."}
 	return {}
 
 
@@ -128,14 +128,14 @@ func cemal(ad: String, dlg, bitir: Callable) -> bool:
 			dlg.soyle(ad, "Selim, Dursun, Nazlı. Köprünün başındalar. Künyelerini getir, buraya gömelim.", [], bitir)
 			return true
 		4:
-			dlg.dizi([[ad, "Selim… Dursun… Nazlı… Üçü de burada artık. Sağ ol evladım."], [ad, "Sözümü tutayım. O köprü kendiliğinden yıkılmadı, biz yıktık."], [ad, "Sürü kasabadan geliyordu. Usta Remzi kirişleri kesti, bu üçü de o kesene kadar yolu tuttu. Kamp o gece öyle kurtuldu."],
-				[pn, "Peki siz niye yeniden yapmıyorsunuz?"], [ad, "Kim yapsın? Benim ayağım kırık, Murat topallıyor, gerisi çoluk çocuk. Eli çekiç tutan bir Remzi var, o da yemin etmiş."], [ad, "Bir de korku var. Köprü kalkarsa sürü de geçer diye kimse oraya yaklaşmıyor."],
-				[ad, "İzni Hatice verir. Karşıda ne var bilmeden vermez. Al şu dürbünü, köprünün başından bak, gördüğünü ona anlat."]], func() -> void:
+			dlg.dizi([[ad, "Selim… Dursun… Nazlı… Üçü de burada artık. Sağ ol evladım."], [ad, "Sözümü tutayım. O köprü kendiliğinden yıkılmadı, biz yıktık."], [ad, "Sürü kasabadan geliyordu. Usta Talha kirişleri kesti, bu üçü de o kesene kadar yolu tuttu. Kamp o gece öyle kurtuldu."],
+				[pn, "Peki siz niye yeniden yapmıyorsunuz?"], [ad, "Kim yapsın? Benim ayağım kırık, Yağız topallıyor, gerisi çoluk çocuk. Eli çekiç tutan bir Talha var, o da yemin etmiş."], [ad, "Bir de korku var. Köprü kalkarsa sürü de geçer diye kimse oraya yaklaşmıyor."],
+				[ad, "İzni Cansel verir. Karşıda ne var bilmeden vermez. Al şu dürbünü, köprünün başından bak, gördüğünü ona anlat."]], func() -> void:
 				_gec(5, "Görev: Karşı kıyıya bak", "Dürbün sende. Kırık köprünün başına git, BAK düğmesine bas.")
 				bitir.call())
 			return true
 		5:
-			dlg.soyle(ad, "Dürbünle karşıya bak, sonra Hatice’ye anlat. Yalnız kıyıya fazla yaklaşma, akıntı götürür.", [], bitir)
+			dlg.soyle(ad, "Dürbünle karşıya bak, sonra Cansel’e anlat. Yalnız kıyıya fazla yaklaşma, akıntı götürür.", [], bitir)
 			return true
 	return false
 
@@ -155,13 +155,13 @@ func hatice(ad: String, dlg, bitir: Callable) -> bool:
 	var pn: String = str(Oturum.ad).to_upper()
 	dlg.dizi([[pn, "Karşıda kalabalık var ama barikatı geçemiyorlar. Belediyenin çatısında da bir ışık yanıp sönüyor."], [ad, "Işık mı yanıyor? Demek telsiz hâlâ çalışıyor. Atlas’ın sesi oradan geliyor."],
 		[ad, "Kocam da o köprüden geçmişti, ilaç bulacaktı. Köprüyü kestiğimizde karşıdaydı. O günden beri kimse bana köprü lafı etmedi."], [ad, "Yapın evladım. Yalnız bir şartım var: sürü bu yakaya geçmeyecek."],
-		[ad, "Usta Remzi’ye git, doğudaki kampta. Köprüyü ondan iyi bilen yok. Önce ters konuşur, sen üstele."]], func() -> void:
-		_gec(7, "Görev: Usta Remzi’yi bul", "Doğudaki Hayatta Kalanlar Kampı’nda. Haritada işaretli.")
+		[ad, "Usta Talha’ya git, doğudaki kampta. Köprüyü ondan iyi bilen yok. Önce ters konuşur, sen üstele."]], func() -> void:
+		_gec(7, "Görev: Usta Talha’yı bul", "Doğudaki Hayatta Kalanlar Kampı’nda. Haritada işaretli.")
 		bitir.call())
 	return true
 
 
-## Remzi'nin zincirdeki konuşmaları; true: karşılandı. bilgi: malzeme listesini anlatan eski konuşma
+## Talha'nın zincirdeki konuşmaları; true: karşılandı. bilgi: malzeme listesini anlatan eski konuşma
 func remzi(ad: String, dlg, bitir: Callable, bilgi: Callable) -> bool:
 	if o._bayrak.has("brgInfo"):
 		if _nobet() == 2:
@@ -171,9 +171,9 @@ func remzi(ad: String, dlg, bitir: Callable, bilgi: Callable) -> bool:
 	var pn: String = str(Oturum.ad).to_upper()
 	var s := _kg()
 	if s < 7:
-		dlg.soyle(ad, "Köprü mü? O defteri kapattım ben. Hatice izin vermeden de açmam.", [], bitir)
+		dlg.soyle(ad, "Köprü mü? O defteri kapattım ben. Cansel izin vermeden de açmam.", [], bitir)
 	elif s == 7:
-		dlg.dizi([[ad, "O köprüyü kırk yıl önce ben yaptım. Geçen ay da ben kestim. Bir daha çekiç vurmam dedim."], [pn, "Hatice Hanım izin verdi."], [ad, "Hatice izin verir de, karşıdakiler geçerse günahı benim boynuma."], [pn, "Geçemezler. Köprünün ağzını ben tutarım."],
+		dlg.dizi([[ad, "O köprüyü kırk yıl önce ben yaptım. Geçen ay da ben kestim. Bir daha çekiç vurmam dedim."], [pn, "Cansel Hanım izin verdi."], [ad, "Cansel izin verir de, karşıdakiler geçerse günahı benim boynuma."], [pn, "Geçemezler. Köprünün ağzını ben tutarım."],
 			[ad, "Lafla olmaz. Git köprünün başında dur, karşıdakiler barikata yüklenince bu yandan vur. Hepsini durdurursan kalkar yaparım."], [ad, "Al, bunlar sende kalsın. Yakına gitmene gerek yok, uzaktan vur."]], func() -> void:
 			o.ver("mermi", 10, o.px, o.pz)
 			o.ver("zipkin", 6, o.px, o.pz)
@@ -286,7 +286,7 @@ func _ucler_kare() -> void:
 		Ses.cal("pick", 0.8)
 		if _say_bit("kgU") == 3:
 			o.xp_ekle(60)
-			_gec(4, "Üç künye tamam", "Cemal Amca’ya dön.")
+			_gec(4, "Üç künye tamam", "Mehmet Amca’ya dön.")
 		else:
 			o.dg_goster()
 
@@ -410,7 +410,7 @@ func _kopru_kare(dt: float) -> void:
 	if _kg() == 8 and int(_dal.get("olen", 0)) >= 8:
 		_dalga_temizle()
 		o.xp_ekle(80)
-		_gec(9, "Kimse geçemedi", "Usta Remzi’ye dön, sözünü tutsun.")
+		_gec(9, "Kimse geçemedi", "Usta Talha’ya dön, sözünü tutsun.")
 		return
 	var n := _nobet()
 	if n < 0:
@@ -480,7 +480,7 @@ func kalas_al(p: Dictionary) -> void:
 	o.dg_goster()
 
 
-# ------------------------------------------------------------ Usta Remzi köprünün başında
+# ------------------------------------------------------------ Usta Talha köprünün başında
 func _remzi_kare(dt: float) -> void:
 	if _remzi.is_empty():
 		for n in o.npc_yon.liste:
@@ -591,5 +591,5 @@ func durbun() -> bool:
 	film = preload("res://kodlar/durbun.gd").new()
 	film.kur(o, func() -> void:
 		film = null
-		_gec(6, "Görev: Hatice Hanım’a anlat", "Karşıda gördüklerini anlat. İzni o verecek."))
+		_gec(6, "Görev: Cansel Hanım’a anlat", "Karşıda gördüklerini anlat. İzni o verecek."))
 	return true

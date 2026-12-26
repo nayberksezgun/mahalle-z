@@ -321,7 +321,7 @@ func _izleme() -> void:
 				cl.queue_free()
 				o.kam_hedef = Vector2.INF
 				o.kilit = false
-				_konus([["SEN", "Kampı, Elif’i, Hatice’yi… En başından beri izlemişler."], ["SEN", "Atlas’ın yeri onun odasında yazılıdır. Kendisi buradayken oda boş."]], func() -> void: _ilerle(4, "Yeni görev", "Komutanın makamı", 260)))))
+				_konus([["SEN", "Kampı, Azra’yı, Cansel’i… En başından beri izlemişler."], ["SEN", "Atlas’ın yeri onun odasında yazılıdır. Kendisi buradayken oda boş."]], func() -> void: _ilerle(4, "Yeni görev", "Komutanın makamı", 260)))))
 
 
 ## 00 numaralı kamera: oyuncunun o andaki kendi görüntüsü
@@ -825,8 +825,8 @@ func _bar_ciz() -> void:
 	var f: Font = o.hud.yazi_tipi(800)
 	var x := roundf(_bar.size.x / 2.0) - 56.0
 	var y := _bar.size.y - 176.0
-	_bar.draw_string_outline(f, Vector2(x + 1, y - 3), "ŞÜPHE", HORIZONTAL_ALIGNMENT_LEFT, -1, 11, 4, Color("#1d120a"))
-	_bar.draw_string(f, Vector2(x + 1, y - 3), "ŞÜPHE", HORIZONTAL_ALIGNMENT_LEFT, -1, 11, Color("#ffe9b0"))
+	_bar.draw_string_outline(f, Vector2(x + 1, y - 3), tr("ŞÜPHE"), HORIZONTAL_ALIGNMENT_LEFT, -1, 11, 4, Color("#1d120a"))
+	_bar.draw_string(f, Vector2(x + 1, y - 3), tr("ŞÜPHE"), HORIZONTAL_ALIGNMENT_LEFT, -1, 11, Color("#ffe9b0"))
 	_bar.draw_rect(Rect2(x, y, 112, 12), Color("#1d120a"))
 	_bar.draw_rect(Rect2(x + 2, y + 2, 108, 8), Color("#4a3220"))
 	var c := Color("#d9b24a").lerp(Color("#d6402c"), clampf(suphe / 80.0, 0.0, 1.0))

@@ -4,12 +4,12 @@ extends Node
 
 const KARAKTER := preload("res://kodlar/karakter.gd")
 const UCAK := preload("res://kodlar/susler.gd").UCAK
-const ELFH := ["Elif uçak enkazının oralara gitmiştir. “Büyük adam geri gelecek” diye hep oraya bakar.", "Küçük ayak izlerini izle, Elif’inkiler. Büyük ve derin olanlar zombinin, onları takip etme!", "Elif enkazın gölgesinde saklanmayı çok sever. Yaklaşırken yüksek sesle bağırma, korkar."]
+const ELFH := ["Azra uçak enkazının oralara gitmiştir. “Büyük adam geri gelecek” diye hep oraya bakar.", "Küçük ayak izlerini izle, Azra’nınkiler. Büyük ve derin olanlar zombinin, onları takip etme!", "Azra enkazın gölgesinde saklanmayı çok sever. Yaklaşırken yüksek sesle bağırma, korkar."]
 const MLN := ["Nöbet bende, rahat ol.", "Geceleri etraf çok sessiz oluyor. Sessizlik kötü.", "Zombi görünce önce ben bağırırım."]
 const ZLN := ["Kolum hâlâ ağrıyor ama… yaşıyoruz, değil mi?", "Dün gece çok korktum. Çocuklar uyuyamadı.", "Biraz su var mı? Yok mu? Neyse…"]
 const ALN := ["Ben büyüyünce asker olacağım!", "Kara Bayrak’ı gördüm, korkmadım. Biraz korktum.", "Bu ateş sönmesin, tamam mı?"]
 const PFISH := ["pBalik", "pHamsi", "pIstavrit", "pCipura", "pPalamut", "pLufer"]
-const FISH := ["balik", "hamsi", "istavrit", "cipura", "palamut", "lufer"]
+const FISH := ["alabalik", "sazan", "yayin", "balik", "hamsi", "istavrit", "cipura", "palamut", "lufer"]
 const TRADE := [
 	{"g": {"odun": 3}, "t": {"konserve": 1}}, {"g": {"tas": 4}, "t": {"su": 1}},
 	{"g": {"fish": 2}, "t": {"bandaj": 1}}, {"g": {"sebze": 3}, "t": {"konserve": 2}},
@@ -22,7 +22,7 @@ const ZQ := [
 	{"n": "6 demir", "g": {"demir": 6}, "r": {"disli": 1}, "r2": {"demir": 2, "civi": 4}, "x": 45, "say": "Kampın savunması zayıf, kapıyı sağlamlaştırmak istiyoruz. 6 demir lazım."},
 	{"n": "5 sebze", "g": {"sebze": 5}, "r": {"ilkYardim": 1}, "r2": {"bandaj": 3}, "x": 40, "say": "Taze bir şey yemeyeli günler oldu. 5 sebze bulabilir misin?"},
 	{"n": "6 kalas", "g": {"kalas": 6}, "r": {"celik": 1}, "r2": {"demir": 3}, "x": 45, "say": "Nöbet kulesi çürümüş, yenisini yapacağız. 6 kalas lazım."},
-	{"n": "4 deri", "g": {"deri": 4}, "r": {"bakir": 1, "zipkin": 3}, "r2": {"mermi": 2, "zipkin": 4}, "x": 50, "say": "Cemal Amca’nın ayakkabısı parçalandı. 4 deri bulabilir misin?"},
+	{"n": "4 deri", "g": {"deri": 4}, "r": {"bakir": 1, "zipkin": 3}, "r2": {"mermi": 2, "zipkin": 4}, "x": 50, "say": "Mehmet Amca’nın ayakkabısı parçalandı. 4 deri bulabilir misin?"},
 ]
 
 var o: Node3D
@@ -41,7 +41,7 @@ func kur(oyun: Node3D) -> void:
 		return
 	var_mi = true
 	if not o._bayrak.has("elf"):
-		# Elif görevi hatayla atlanmış kayıt: köprüyü geçtiyse bulunmuş say, yoksa görev baştan gelsin
+		# Azra görevi hatayla atlanmış kayıt: köprüyü geçtiyse bulunmuş say, yoksa görev baştan gelsin
 		var ileri: bool = ["brg", "atlas", "rec1"].any(func(k): return o._bayrak.has(k))
 		o._bayrak["elf"] = 3 if ileri else 1
 		if ileri:
@@ -61,7 +61,7 @@ func _npc(id: String) -> Dictionary:
 	return {}
 
 
-# ------------------------------------------------------------ Elif
+# ------------------------------------------------------------ Azra
 func _elif_kur() -> void:
 	var e := _b("elf")
 	var cx := 60.0
@@ -94,7 +94,7 @@ func _elif_kur() -> void:
 	elif_k.position = Vector3(elif_x, 0, elif_z)
 	elif_g.position = Vector3(elif_x, 0, elif_z)
 	elif_g.scale = Vector3.ONE * 0.62
-	elif_n = {"id": "elif", "ad": "ELİF", "x": elif_x, "z": elif_z, "yaw": 0.0, "node": elif_k, "golge": elif_g, "ln": [], "kamp": true, "gorlar": [], "yuz": "npc_elif_k"}
+	elif_n = {"id": "elif", "ad": "AZRA", "x": elif_x, "z": elif_z, "yaw": 0.0, "node": elif_k, "golge": elif_g, "ln": [], "kamp": true, "gorlar": [], "yuz": "npc_elif_k"}
 	elif_k.visible = e != 1
 	elif_g.visible = e != 1
 	if e >= 2:
@@ -193,7 +193,7 @@ func kare(dt: float) -> void:
 		elif_k.move = 0.0
 
 
-# Elif enkazın tepesinde, zombiler çevresinde. Hepsi ölünce iner. (ks: 0 yok, 1 kuşatma, 2 iniyor, 3 yerde)
+# Azra enkazın tepesinde, zombiler çevresinde. Hepsi ölünce iner. (ks: 0 yok, 1 kuşatma, 2 iniyor, 3 yerde)
 const DAM := Vector3(UCAK.x + 1.05, 1.74, UCAK.y + 0.3)
 const YUVA := [[-1.95, 1.95], [-0.65, 1.9], [0.95, 2.95], [2.55, 1.95], [3.95, 1.45]]   # uçağa göre
 var ks := 0
@@ -244,7 +244,7 @@ func _kusatma(dt: float) -> void:
 		_ks_ses -= dt
 		if d < 14.0 and not o._bayrak.has("elfK"):
 			o._bayrak["elfK"] = 1
-			o.hud.duyur("Elif uçağın tepesinde", "Zombiler etrafını sarmış. Arkadan sessizce yaklaş, teker teker hallet.", 5.0)
+			o.hud.duyur("Azra uçağın tepesinde", "Zombiler etrafını sarmış. Arkadan sessizce yaklaş, teker teker hallet.", 5.0)
 			o.dg_goster()
 		if _ks_ses <= 0.0 and d < 20.0:
 			_ks_ses = 5.5 + randf() * 3.0
@@ -299,7 +299,7 @@ func _elif_bulundu() -> void:
 	elif_k.visible = true
 	elif_g.visible = true
 	var pn: String = str(Oturum.ad).to_upper()
-	var sat := [["ELİF", "Hepsi gitti mi? Gerçekten hepsi mi?"], [pn, "Hepsi. Korkma, Elif. Murat’la annen seni arıyor."], ["ELİF", "Büyük adamı bekliyordum. Sonra onlar geldi… Ben de yukarı tırmandım."], ["ELİF", "Abim… Abim nerede?"], [pn, "Seni ararken bacağını incitti ama iyi. Kampta buluşacağız. Aç mısın? Al."]]
+	var sat := [["AZRA", "Hepsi gitti mi? Gerçekten hepsi mi?"], [pn, "Hepsi. Korkma, Azra. Yağız’la annen seni arıyor."], ["AZRA", "Büyük adamı bekliyordum. Sonra onlar geldi… Ben de yukarı tırmandım."], ["AZRA", "Abim… Abim nerede?"], [pn, "Seni ararken bacağını incitti ama iyi. Kampta buluşacağız. Aç mısın? Al."]]
 	o.get_tree().paused = true
 	o._bayrak["sohbet"] = 1
 	o.npc_yon.dlg.dizi(sat, func() -> void:
@@ -307,12 +307,12 @@ func _elif_bulundu() -> void:
 			o._al("konserve")
 		elif int(o.envanter.get("su", 0)) > 0:
 			o._al("su")
-		o.npc_yon.dlg.soyle("ELİF", "Peki… yanından ayrılmam.", [], func() -> void:
+		o.npc_yon.dlg.soyle("AZRA", "Peki… yanından ayrılmam.", [], func() -> void:
 			o._bayrak["elf"] = 2
 			o.xp_ekle(60)
 			o.npc_yon.liste.append(elif_n)
 			_iz_ciz()
-			o.hud.duyur("Elif bulundu", "Onu güvenle kampa götür.", 3.8)
+			o.hud.duyur("Azra bulundu", "Onu güvenle kampa götür.", 3.8)
 			o.dg_goster()
 			_bitir()))
 
@@ -330,7 +330,7 @@ func konus(n: Dictionary) -> void:
 	if id == "elif":
 		var L: Array = ["Büyük bir adam vardı. Uçaktan düşen.", "Abim aradı, sen buldun.", "Artık enkaza gitmiyorum. Ama hâlâ bakıyorum."] if _b("elf") == 3 else ["Hmm.", "Abim nerede?", "Yürüyelim."]
 		o._bayrak["eti"] = (_b("eti") + 1) % L.size()
-		dlg.soyle("ELİF", L[_b("eti")], [], _bitir)
+		dlg.soyle("AZRA", L[_b("eti")], [], _bitir)
 		return
 	if n.has("soz"):
 		o.buyume_yon.konus(n, dlg, _bitir)
@@ -339,35 +339,35 @@ func konus(n: Dictionary) -> void:
 	if id == "hatice":
 		if e == 1 and _b("elfH") == 0:
 			o._bayrak["elfH"] = 1
-			dlg.dizi([[ad, "Murat’ı gördün mü? Elif’i anlatmıştır… O benim son kızım. Sekiz yaşında."], [ad, "Uçağın düştüğü yere gidip dururdu, büyük adam geri gelecek diye. En son oraya baktığını gördük. Biz her yeri aradık, ama o çok küçük, çok iyi saklanır."], [ad, "Yerde küçük ayak izleri ara evladım. Bulursan sağ salim getir. Sonra Atlas için ne biliyorsam anlatırım."]], func() -> void:
+			dlg.dizi([[ad, "Yağız’ı gördün mü? Azra’yı anlatmıştır… O benim son kızım. Sekiz yaşında."], [ad, "Uçağın düştüğü yere gidip dururdu, büyük adam geri gelecek diye. En son oraya baktığını gördük. Biz her yeri aradık, ama o çok küçük, çok iyi saklanır."], [ad, "Yerde küçük ayak izleri ara evladım. Bulursan sağ salim getir. Sonra Atlas için ne biliyorsam anlatırım."]], func() -> void:
 				_iz_ciz()
-				o.hud.duyur("Görev: Elif’i bul", "Kamptan çıkan ayak izlerini izle. Uçak enkazına doğru.", 4.6)
+				o.hud.duyur("Görev: Azra’yı bul", "Kamptan çıkan ayak izlerini izle. Uçak enkazına doğru.", 4.6)
 				o.dg_goster()
 				_bitir())
 			return
 		if e == 1:
-			dlg.soyle(ad, "Önce Elif’i bul evladım. Küçük izleri uçak enkazına doğru gidiyor.", [], _bitir)
+			dlg.soyle(ad, "Önce Azra’yı bul evladım. Küçük izleri uçak enkazına doğru gidiyor.", [], _bitir)
 			return
 		if e == 2:
 			o._bayrak["elf"] = 3
 			o.xp_ekle(150)
 			o.ver("konserve", 2)
 			o.ver("bandaj", 2)
-			elif_x = 59.7      # Hatice'nin yanı; Cemal'in dibinde durunca KONUŞ hep Elif'i seçiyordu
+			elif_x = 59.7      # Cansel'in yanı; Mehmet'in dibinde durunca KONUŞ hep Azra'yı seçiyordu
 			elif_z = 117.4
 			elif_n["x"] = elif_x
 			elif_n["z"] = elif_z
 			elif_k.position = Vector3(elif_x, 0, elif_z)
 			elif_g.position = Vector3(elif_x, 0, elif_z)
-			dlg.dizi([[ad, "Elif! Kızım!.. Allah’ım, sağ salim…"], [ad, "Sen onu getirdin. Bunun borcunu ömrümce ödeyemem evladım."], [ad, "Bu kamp artık senin de evin. Şimdi otur, anlatayım: Atlas hakkında bildiklerimi."]], func() -> void:
-				o.hud.duyur("Elif eve döndü", "Kamp artık sana güveniyor.", 3.8)
+			dlg.dizi([[ad, "Azra! Kızım!.. Allah’ım, sağ salim…"], [ad, "Sen onu getirdin. Bunun borcunu ömrümce ödeyemem evladım."], [ad, "Bu kamp artık senin de evin. Şimdi otur, anlatayım: Atlas hakkında bildiklerimi."]], func() -> void:
+				o.hud.duyur("Azra eve döndü", "Kamp artık sana güveniyor.", 3.8)
 				o.dg_goster()
 				konus(n))
 			return
 		if cmp == 0:
 			var pre := "" if e == 3 else "Sen… onlardan değilsin, değil mi? "
 			dlg.dizi([[ad, pre + "Kara Bayrak dün gece geldi. Elimizde ne varsa aldılar."], [ad, "Telsizi dinliyor musun? Bir genç her iki günde bir yayın yapıyor. Adı Atlas. Devlet göndermiş, öyle diyor."]], func() -> void:
-				dlg.soyle(ad, "Murat’a kardeşin demişsin. Doğru mu?", [
+				dlg.soyle(ad, "Yağız’a kardeşin demişsin. Doğru mu?", [
 					["Doğru, o benim kardeşim.", func() -> void:
 						o._bayrak["cmp"] = 1
 						o.xp_ekle(20)
@@ -386,7 +386,7 @@ func konus(n: Dictionary) -> void:
 			dlg.soyle(ad, "Dikkat et evladım. Şehre geçmeden önce hazırlığını yap. Ali’yle takas yapabilirsin, Zeynep’in de işleri var." if cmp == 1 else "Fikrini değiştirirsen buradayım. Ali’yle takas yapabilir, Zeynep’e yardım edebilirsin.", [], _bitir)
 		return
 	if cmp == 0:
-		dlg.soyle(ad, "Önce Hatice Hanım’la konuş. O bizim sözcümüz.", [], _bitir)
+		dlg.soyle(ad, "Önce Cansel Hanım’la konuş. O bizim sözcümüz.", [], _bitir)
 		return
 	if id == "cemal" and _b("cem") == 1 and o.kg_yon.cemal(ad, dlg, _bitir):
 		return
@@ -394,9 +394,11 @@ func konus(n: Dictionary) -> void:
 		if _b("cem") == 0:
 			o._bayrak["cem"] = 1
 			o.xp_ekle(30)
-			dlg.dizi([[ad, "Hatice anlattı mı? İyi kadındır. Ama çok umut besler…"], [ad, "Dinle. Atlas vadiden çıktı. Yol nehrin karşısındaki kasabadan geçiyor, oradan da Korkuteli’ye."], [ad, "Önce köprü, sonra şehirdeki telsiz odası. Umut iyidir, ama gerçeklerden kaçma."]], func() -> void:
-				o.hud.duyur("Önemli ipucu", "Şehre geçmek için köprü lazım. Cemal Amca’nın sana bir işi var.", 3.6)
+			dlg.dizi([[ad, "Cansel anlattı mı? İyi kadındır. Ama çok umut besler…"], [ad, "Dinle. Atlas vadiden çıktı. Yol nehrin karşısındaki kasabadan geçiyor, oradan da Korkuteli’ye."], [ad, "Önce köprü, sonra şehirdeki telsiz odası. Umut iyidir, ama gerçeklerden kaçma."]], func() -> void:
+				o.hud.duyur("Önemli ipucu", "Şehre geçmek için köprü lazım. Mehmet Amca’nın sana bir işi var.", 3.6)
 				_bitir())
+		elif preload("res://kodlar/balik_gorev.gd").konus(o, ad, dlg, _bitir):
+			return
 		else:
 			var cs := "Ayağım kırık olmasa seninle gelirdim. Önce köprü, sonra kasaba. Dikkat et."
 			if o._bayrak.has("rec1"):
@@ -421,8 +423,8 @@ func konus(n: Dictionary) -> void:
 			o._bayrak["mZip"] = 1
 			o.aletler.append({"id": "zipkinAtici", "dur": float(o.ALETLER["zipkinAtici"].max)})
 			o.ver("zipkin", 15)
-			dlg.soyle(ad, "Elif’i sen buldun, borcum büyük. Al, bu benim arbaletin eşi: daldan yaptım ama iş görür. On beş de ok koydum. Sessizdir, sana emanet.", [], func() -> void:
-				o.hud.duyur("Dal Arbalet aldın", "Murat borcunu ödedi.", 3.2)
+			dlg.soyle(ad, "Azra’yı sen buldun, borcum büyük. Al, bu benim arbaletin eşi: daldan yaptım ama iş görür. On beş de ok koydum. Sessizdir, sana emanet.", [], func() -> void:
+				o.hud.duyur("Dal Arbalet aldın", "Yağız borcunu ödedi.", 3.2)
 				Ses.cal("level", 0.9)
 				_bitir())
 			return
@@ -433,7 +435,7 @@ func konus(n: Dictionary) -> void:
 			return
 		if o.ders_yon.murat(ad, dlg, _bitir):
 			return
-		var ml: Array = ["Elif’i sen buldun. Bunu unutmam.", "Kampı bundan sonra gözümü kırpmadan koruyacağım.", "Arbalet sende. Babamdan kaldı, iyi bak."] if e == 3 else MLN
+		var ml: Array = ["Azra’yı sen buldun. Bunu unutmam.", "Kampı bundan sonra gözümü kırpmadan koruyacağım.", "Arbalet sende. Babamdan kaldı, iyi bak."] if e == 3 else MLN
 		o._bayrak["ml_i"] = (_b("ml_i") + 1) % ml.size()
 		dlg.soyle(ad, ml[_b("ml_i")], [], _bitir)
 		return
@@ -441,11 +443,11 @@ func konus(n: Dictionary) -> void:
 	dlg.soyle(ad, A[randi() % A.size()], [], _bitir)
 
 
-## Kendi barakanı kurma işi: Elif döndükten sonra Hatice verir (kampta yatak yok, dönecek bir yerin olsun)
+## Kendi barakanı kurma işi: Azra döndükten sonra Cansel verir (kampta yatak yok, dönecek bir yerin olsun)
 func _ev_soz(ad: String) -> Array:
 	if o.insa_yon.say("home") > 0:
 		return []
-	return [[ad, "Bir de şu var: Kampta boş yatak kalmadı. Buraya yakın bir yere kendine baraka kur. Atlas’ı ararken dönüp uyuyacağın bir yer olsun."], [ad, "Bezle odunun bir kısmı bizden. Elif’i getirene az bile."]]
+	return [[ad, "Bir de şu var: Kampta boş yatak kalmadı. Buraya yakın bir yere kendine baraka kur. Atlas’ı ararken dönüp uyuyacağın bir yer olsun."], [ad, "Bezle odunun bir kısmı bizden. Azra’yı getirene az bile."]]
 
 
 func _ev_ver() -> void:

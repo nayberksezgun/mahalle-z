@@ -23,6 +23,7 @@ var gezilen: Array = []           # ziyaret edilen bölge anahtarları
 var resim: Image              # keşfedilen yerler (gerisi saydam)
 var tamr: Image               # bölgenin tamamı
 var krokili := false
+var _tam_duzen: Callable
 var isaret := {}              # oyuncunun koyduğu işaret: {x, z, ad}
 var _bas := Vector2.INF       # haritaya parmak basılan yer (dokunma mı, sürükleme mi)
 var _dok_t := -1000
@@ -137,46 +138,32 @@ func kur(oyun: Node3D) -> void:
 	kagit.anchor_right = 0.5
 	kagit.anchor_top = 0.5
 	kagit.anchor_bottom = 0.5
-	kagit.offset_left = -187
-	kagit.offset_right = 187
-	kagit.offset_top = -374
-	kagit.offset_bottom = 342
 	kagit.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	tam.add_child(kagit)
 	izgara_l = _murekkep("Öğretici Alanı" if o.bolge == "ogretici" else ("Kurtbeli Gişeleri" if o.bolge == "kurtbeli" else ("Ana Merkez" if o.bolge == "tesis" else AD[k0])), 25, 900)
-	izgara_l.position = Vector2(20, 22)
-	izgara_l.size = Vector2(334, 32)
 	izgara_l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	kagit.add_child(izgara_l)
 	harita_c = Control.new()
-	harita_c.position = Vector2(24, 62)
-	harita_c.size = Vector2(326, 326)
 	harita_c.clip_contents = true
 	harita_c.draw.connect(_tam_ciz)
 	harita_c.gui_input.connect(_tam_giris)
 	kagit.add_child(harita_c)
 	var cerceve := Control.new()
-	cerceve.position = harita_c.position
-	cerceve.size = harita_c.size
 	cerceve.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	cerceve.draw.connect(func() -> void: _cerceve_ciz(cerceve))
 	kagit.add_child(cerceve)
+	var zbl: Array = []
 	for q in [["+", 1.6, 0], ["-", 1.0 / 1.6, 1]]:   # büyüteç düğmeleri
 		var zb := _yakin_dugme(q[0], 34)
-		zb.position = Vector2(harita_c.position.x + 8, harita_c.position.y + harita_c.size.y - 80 + q[2] * 37)
+		zbl.append(zb)
 		zb.pressed.connect(func() -> void: _yakinlas(q[1], harita_c.size * 0.5))
 		kagit.add_child(zb)
 	var lej := Control.new()
-	lej.position = Vector2(24, 392)
-	lej.size = Vector2(326, 40)
 	lej.draw.connect(func() -> void: _lejant_ciz(lej))
 	kagit.add_child(lej)
 	var bb := _murekkep("Bölgeler", 17, 900)
-	bb.position = Vector2(24, 436)
 	kagit.add_child(bb)
 	var iz := Control.new()
-	iz.position = Vector2(24, 462)
-	iz.size = Vector2(326, 228)
 	iz.draw.connect(func() -> void: _izgara_ciz(iz))
 	kagit.add_child(iz)
 	var eski := UI.ahsap
@@ -187,12 +174,34 @@ func kur(oyun: Node3D) -> void:
 	kp.anchor_right = 0.5
 	kp.anchor_top = 0.5
 	kp.anchor_bottom = 0.5
-	kp.offset_left = -110
-	kp.offset_right = 110
-	kp.offset_top = 352
-	kp.offset_bottom = 402
 	kp.pressed.connect(kapat)
 	tam.add_child(kp)
+	_tam_duzen = func() -> void:      # dikeyde alt alta, yan ekranda harita solda bölgeler sağda
+		var y: bool = Oturum.yatay
+		var krt := Rect2(-187, -374, 374, 716) if not y else Rect2(-392, -204, 784, 408)
+		kagit.offset_left = krt.position.x
+		kagit.offset_top = krt.position.y
+		kagit.offset_right = krt.end.x
+		kagit.offset_bottom = krt.end.y
+		harita_c.position = Vector2(24, 62) if not y else Vector2(36, 28)
+		harita_c.size = Vector2(326, 326) if not y else Vector2(352, 352)
+		cerceve.position = harita_c.position
+		cerceve.size = harita_c.size
+		for i in 2:
+			zbl[i].position = Vector2(harita_c.position.x + 8, harita_c.position.y + harita_c.size.y - 80 + i * 37)
+		izgara_l.position = Vector2(20, 22) if not y else Vector2(408, 20)
+		izgara_l.size = Vector2(334, 32) if not y else Vector2(326, 32)
+		lej.position = Vector2(24, 392) if not y else Vector2(412, 58)
+		lej.size = Vector2(326, 40)
+		bb.position = Vector2(24, 436) if not y else Vector2(412, 98)
+		iz.position = Vector2(24, 462) if not y else Vector2(412, 124)
+		iz.size = Vector2(326, 228) if not y else Vector2(326, 204)
+		kp.offset_left = -110 if not y else 84
+		kp.offset_right = 110 if not y else 284
+		kp.offset_top = 352 if not y else 134
+		kp.offset_bottom = 402 if not y else 180
+	_tam_duzen.call()
+	Oturum.ekran_dondu.connect(_tam_duzen)
 
 
 ## Tahta zeminli küçük + / − düğmesi (çizgiyle çizilir)
@@ -497,6 +506,7 @@ func _ok(c: Control, p: Vector2, d: Vector2) -> void:
 
 
 func _etiket(c: Control, p: Vector2, yazi: String, punto: int, renk: Color, zemin: Color) -> void:
+	yazi = tr(yazi)
 	var f := UI.HUD.yazi_tipi(800)
 	var g := f.get_string_size(yazi, HORIZONTAL_ALIGNMENT_LEFT, -1, punto).x
 	var x := clampf(p.x - g * 0.5, 6.0, maxf(6.0, c.size.x - g - 6.0))
@@ -512,14 +522,14 @@ func _adlar_ciz(c: Control, org: Vector2, olcek: float) -> void:
 	for b in o.bina_yon.liste:
 		if b.get("nm") == null or str(b.nm) == "" or not _acik(float(b.dx), float(b.dz)):
 			continue
-		var g := f.get_string_size(str(b.nm), HORIZONTAL_ALIGNMENT_LEFT, -1, 11).x
+		var g := f.get_string_size(tr(str(b.nm)), HORIZONTAL_ALIGNMENT_LEFT, -1, 11).x
 		var p := (org + Vector2(float(b.dx), float(b.dz)) * olcek - Vector2(g * 0.5, 9)).round()
 		var r := Rect2(p - Vector2(2, 11), Vector2(g + 4, 15))
 		if not Rect2(Vector2.ZERO, c.size).encloses(r) or dolu.any(func(q): return q.intersects(r)):
 			continue
 		dolu.append(r)
-		c.draw_string_outline(f, p, str(b.nm), HORIZONTAL_ALIGNMENT_LEFT, -1, 11, 5, Color("#2a1a0c"))
-		c.draw_string(f, p, str(b.nm), HORIZONTAL_ALIGNMENT_LEFT, -1, 11, Color("#fff0cf"))
+		c.draw_string_outline(f, p, tr(str(b.nm)), HORIZONTAL_ALIGNMENT_LEFT, -1, 11, 5, Color("#2a1a0c"))
+		c.draw_string(f, p, tr(str(b.nm)), HORIZONTAL_ALIGNMENT_LEFT, -1, 11, Color("#fff0cf"))
 
 
 ## web mapAvatar: koyu daire + beyaz halka, yüz, saç, mesleğe göre ceket/şapka, bakış yönünü gösteren ok
@@ -610,10 +620,10 @@ func _lejant_ciz(c: Control) -> void:
 	var x := 2.0
 	for l in [["hedef", "Görev"], ["gorevli", "İşi var"], ["kisi", "Kişi"], ["kasa", "Eşya"], ["haydut", "Haydut"], ["us", "Üs"]]:
 		_simge(c, l[0], Vector2(x + 5, 10))
-		c.draw_string(f, Vector2(x + 13, 14), l[1], HORIZONTAL_ALIGNMENT_LEFT, -1, 11, MUREKKEP)
-		x += 13 + f.get_string_size(l[1], HORIZONTAL_ALIGNMENT_LEFT, -1, 11).x + 9
+		c.draw_string(f, Vector2(x + 13, 14), tr(l[1]), HORIZONTAL_ALIGNMENT_LEFT, -1, 11, MUREKKEP)
+		x += 13 + f.get_string_size(tr(l[1]), HORIZONTAL_ALIGNMENT_LEFT, -1, 11).x + 9
 	_simge(c, "isaret", Vector2(7, 29))
-	c.draw_string(f, Vector2(17, 33), "Haritaya dokun, işaret koy. Üstüne dokun, kalksın.", HORIZONTAL_ALIGNMENT_LEFT, -1, 11, MUREKKEP)
+	c.draw_string(f, Vector2(17, 33), tr("Haritaya dokun, işaret koy. Üstüne dokun, kalksın."), HORIZONTAL_ALIGNMENT_LEFT, -1, 11, MUREKKEP)
 
 
 func _izgara_ciz(c: Control) -> void:
@@ -636,7 +646,7 @@ func _izgara_ciz(c: Control) -> void:
 				c.draw_line(r.position + a, r.position + b, Color(0.35, 0.23, 0.1, 0.16), 1.0)
 				q += 7.0
 		c.draw_rect(r, Color(MUREKKEP, 0.9 if gor else 0.45), false, 2.0 if gor else 1.0)
-		var ad: String = AD[k] if gor else "?"
+		var ad: String = tr(AD[k]) if gor else "?"
 		var od2: Dictionary = o._bayrak.get("olum", {})
 		if not od2.is_empty() and Oturum.BOLGELER.has(k) and Oturum.BOLGELER[k][0] == str(od2.b):
 			c.draw_rect(r, Color(0.88, 0.28, 0.23, 0.3))

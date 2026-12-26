@@ -380,8 +380,11 @@ func _konus(id: String) -> bool:
 	if n.is_empty():
 		_sorun("kişi yok: " + id)
 		return false
-	if not await _git(n.x, n.z, 3.7 if id == "kemal" else 1.3, n.ad):
-		return false
+	for i in 5:      # insanlar dolaşıyor: varınca yerinden oynamışsa yeni yerine git
+		if not await _git(n.x, n.z, 3.7 if id == "kemal" else 1.3, n.ad):
+			return false
+		if id == "kemal" or Vector2(n.x - o.px, n.z - o.pz).length() < 1.6:
+			break
 	if not await _bas(func(y): return y.get("id") == id, n.ad):
 		return false
 	await _kare(30)
@@ -713,12 +716,12 @@ func _inis() -> void:
 	if not o._bayrak.has("inisDalga"):
 		_sorun("iniş dalgası bitmedi")
 	if not await _bekle_bayrak("inisMur", 1, 40.0, true):
-		_sorun("Murat iniş alanına gelip konuşmadı")
+		_sorun("Yağız iniş alanına gelip konuşmadı")
 	if not await _balta():
 		_sorun("iniş haritasında balta yapılamıyor: dal %d taş %d" % [_var("dal"), _var("tas")])
 	_yaz("iniş: balta tamam")
 	if not await _bekle_bayrak("inisMur", 2, 40.0, true):
-		_sorun("Murat baltayı görmedi")
+		_sorun("Yağız baltayı görmedi")
 	await _git(10.0, 1.9, 0.9, "kuzey çıkışı")
 	Oturum.devam = true
 	for i in 200:
@@ -734,7 +737,7 @@ func _bekle_bayrak(k: String, v: int, sn: float, takip := false) -> bool:
 	var t := 0.0
 	while int(o._bayrak.get(k, 0)) < v and t < sn:
 		if takip and o.pusu_yon.mk != null and Vector2(o.pusu_yon.mx - o.px, o.pusu_yon.mz - o.pz).length() > 3.5:
-			var ok := await _git(o.pusu_yon.mx, o.pusu_yon.mz, 2.6, "Murat'ı takip", true)
+			var ok := await _git(o.pusu_yon.mx, o.pusu_yon.mz, 2.6, "Yağız'ı takip", true)
 			if not ok:
 				await _kare(30)
 				t += 1.0
@@ -747,18 +750,18 @@ func _vadi() -> void:
 	if not o._bayrak.has("murF"):
 		o._bayrak["inisBit"] = 1
 		if not await _bekle_bayrak("murF", 1, 90.0):
-			_sorun("Murat gelip konuşmadı")
-	_yaz("Murat ile konuşuldu, görev: " + str(o.ana_gorev().t))
+			_sorun("Yağız gelip konuşmadı")
+	_yaz("Yağız ile konuşuldu, görev: " + str(o.ana_gorev().t))
 	if not await _bekle_bayrak("ms", 2, 240.0, true):
-		_sorun("Murat kampa varamadı: murat (%.1f,%.1f)" % [o.pusu_yon.mx, o.pusu_yon.mz])
-	_yaz("Murat kampa vardı")
+		_sorun("Yağız kampa varamadı: murat (%.1f,%.1f)" % [o.pusu_yon.mx, o.pusu_yon.mz])
+	_yaz("Yağız kampa vardı")
 	await _konus("hatice")
 	if int(o._bayrak.get("elfH", 0)) != 1:
-		_sorun("Hatice Elif görevini vermedi")
+		_sorun("Cansel Azra görevini vermedi")
 	if not await _bekle_bayrak("ms", 4, 240.0, true):
-		_sorun("Murat Elif'in izine götürmedi: murat (%.1f,%.1f)" % [o.pusu_yon.mx, o.pusu_yon.mz])
-	_yaz("Murat yaralandı, görev: " + str(o.ana_gorev().t))
-	await _git(o.kamp_yon.elif_x, o.kamp_yon.elif_z + 6.0, 3.0, "Elif", true)
+		_sorun("Yağız Azra'nın izine götürmedi: murat (%.1f,%.1f)" % [o.pusu_yon.mx, o.pusu_yon.mz])
+	_yaz("Yağız yaralandı, görev: " + str(o.ana_gorev().t))
+	await _git(o.kamp_yon.elif_x, o.kamp_yon.elif_z + 6.0, 3.0, "Azra", true)
 	for i in 120:
 		if o.kamp_yon.ks >= 2:
 			break
@@ -767,20 +770,20 @@ func _vadi() -> void:
 			if z in o.zombi_yon.liste and (hz == null or Vector2(z.x - o.px, z.z - o.pz).length() < Vector2(hz.x - o.px, hz.z - o.pz).length()):
 				hz = z
 		if hz != null:
-			await _git(hz.x, hz.z, 1.6, "Elif'i saran zombi", true)
+			await _git(hz.x, hz.z, 1.6, "Azra'yı saran zombi", true)
 			if Vector2(hz.x - o.px, hz.z - o.pz).length() < 3.0:
 				hz.ch = true
 		await _kare(15)
 	if o.kamp_yon.ks < 2:
-		_sorun("Elif kuşatması bitmedi: kalan %d" % o.kamp_yon.kalan())
-	_sv_rapor("Elif kuşatması")
-	await _git(o.kamp_yon.elif_x, o.kamp_yon.elif_z, 2.6, "Elif")
+		_sorun("Azra kuşatması bitmedi: kalan %d" % o.kamp_yon.kalan())
+	_sv_rapor("Azra kuşatması")
+	await _git(o.kamp_yon.elif_x, o.kamp_yon.elif_z, 2.6, "Azra")
 	if not await _bekle_bayrak("elf", 2, 20.0):
-		_sorun("Elif bulunamadı")
+		_sorun("Azra bulunamadı")
 	await _konus("hatice")
 	await _kare(60)
 	if int(o._bayrak.get("elf", 0)) != 3:
-		_sorun("Elif teslim edilemedi")
+		_sorun("Azra teslim edilemedi")
 	if int(o._bayrak.get("cmp", 0)) == 0:
 		await _konus("hatice")
 	if o._bayrak.has("evG"):
@@ -902,7 +905,7 @@ func _kur(k: String) -> bool:
 	return false
 
 
-## Cemal'in emaneti, köprüdeki üçler, dürbün, Hatice, Remzi (kopru_gor.gd)
+## Mehmet'in emaneti, köprüdeki üçler, dürbün, Cansel, Talha (kopru_gor.gd)
 func _zincir_kg() -> void:
 	var K = o.kg_yon
 	for i in 90:

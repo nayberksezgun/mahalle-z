@@ -4,19 +4,19 @@
 	if (!c || !c.getContext) return;
 	var x = c.getContext('2d'), W = 756, H = 1344, t0 = performance.now();
 	var zi = new Image();
-	zi.src = 'mz-yk-z.png';
+	zi.src = 'mz-yk-z.png?v=6';
 	function hale(px, py, r, renk, a) {
 		var g = x.createRadialGradient(px, py, 0, px, py, r);
 		g.addColorStop(0, 'rgba(' + renk + ',' + a + ')'); g.addColorStop(0.3, 'rgba(' + renk + ',' + a * 0.45 + ')');
 		g.addColorStop(0.6, 'rgba(' + renk + ',' + a * 0.12 + ')'); g.addColorStop(1, 'rgba(' + renk + ',0)');
 		x.fillStyle = g; x.fillRect(px - r, py - r, r * 2, r * 2);
 	}
-	var ALEV = [[0.42, 0.17, 0.16, 1], [0.58, 0.21, 0.14, 2], [0.73, 0.55, 0.15, 3], [0.22, 0.74, 0.15, 4], [0.41, 0.80, 0.13, 5], [0.70, 0.77, 0.2, 6]];
+	var ALEV = [[0.346, 0.17, 0.16, 1], [0.506, 0.21, 0.14, 2], [0.656, 0.55, 0.15, 3], [0.146, 0.74, 0.15, 4], [0.336, 0.80, 0.13, 5], [0.626, 0.77, 0.2, 6]];
 	// menudeki Z ile ayni yer ve boyut (godot: 390x844, genisleyen en-boy)
 	function zCiz(T) {
 		var cw = c.clientWidth || window.innerWidth, ch = c.clientHeight || window.innerHeight;
 		var S = Math.max(cw / W, ch / H), k = Math.min(cw / 390, ch / 844);
-		var zx = cw / 2 + 3 * k, zy = 290.7 * k;
+		var zx = cw / 2, zy = 290.7 * k;
 		window.mzZ = zx + 'px ' + zy + 'px';
 		var zw = 180 * k / S, zh = 199.4 * k / S;
 		var sx = (zx - (cw - W * S) / 2) / S - zw / 2, sy = (zy - (ch - H * S) / 2) / S - zh / 2;

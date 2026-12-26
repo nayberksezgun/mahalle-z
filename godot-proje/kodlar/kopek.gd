@@ -11,8 +11,8 @@ const DOGB := [
 ]
 const DNAMES := ["Pamuk", "Karabaş", "Boncuk", "Duman", "Paşa", "Fındık", "Çomar", "Zeytin", "Kömür", "Bulut"]
 const DFOOD := {"pBalik": 0.6, "pHamsi": 0.6, "pIstavrit": 0.6, "pCipura": 0.6, "pPalamut": 0.6, "pLufer": 0.6, "konserve": 25.0,
-	"balik": 0.4, "hamsi": 0.4, "istavrit": 0.4, "cipura": 0.4, "palamut": 0.4, "lufer": 0.4, "mantar": 10.0, "etPis": 0.6, "etCig": 0.4, "pYumurta": 0.6}
-const FOOD_F := {"pBalik": 40, "pHamsi": 25, "pIstavrit": 30, "pCipura": 35, "pPalamut": 40, "pLufer": 45, "balik": 20, "hamsi": 12, "istavrit": 15, "cipura": 18, "palamut": 20, "lufer": 22, "etPis": 50, "etCig": 25, "pYumurta": 22}
+	"alabalik": 0.4, "sazan": 0.4, "yayin": 0.4, "balik": 0.4, "hamsi": 0.4, "istavrit": 0.4, "cipura": 0.4, "palamut": 0.4, "lufer": 0.4, "mantar": 10.0, "etPis": 0.6, "etCig": 0.4, "pYumurta": 0.6}
+const FOOD_F := {"pBalik": 40, "pHamsi": 25, "pIstavrit": 30, "pCipura": 35, "pPalamut": 40, "pLufer": 45, "alabalik": 20, "sazan": 22, "yayin": 26, "balik": 20, "hamsi": 12, "istavrit": 15, "cipura": 18, "palamut": 20, "lufer": 22, "etPis": 50, "etCig": 25, "pYumurta": 22}
 
 var o: Node3D
 var liste: Array = []     # sahipsiz köpekler

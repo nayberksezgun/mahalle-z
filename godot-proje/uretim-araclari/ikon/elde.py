@@ -93,6 +93,24 @@ def arbalet(tur):
     y.par(Q(29.6, 11.6, 4.8, 5.4), 'bez' if tur == 1 else 'ip' if tur == 2 else 'metal', 1.6, .4); return g, y
 def yorgun(c):
     q = c[..., :3].astype(float); g = q.mean(2, keepdims=True); return np.concatenate([np.clip((g+(q-g)*.72)*.84, 0, 255).astype(np.uint8), c[..., 3:]], 2)
+@alet('yaba', 1.6, .5, 32)
+def yaba():
+    s = Ikon(); s.par(K(32, 18, 32, 60, 1.1), 'ahsap', 1.2, .3, dk); s.par(K(26, 17, 38, 17, 1.1), 'metal', 1.2, .2)
+    for x in (26, 32, 38): s.par(K(x, 17, x, 3, 1.05, .5), 'metal', 1, .5)
+    s.par(K(32, 18, 32, 22, 1.7), 'pas', 1.4, .3); return s
+@alet('nacak', .56, .1, 32)
+def nacak():
+    s = Ikon(); s.par(K(32, 6, 32, 58, 2.6), 'ahsap', 2.6, .3, dk); s.par(P(egri([(36, 6), (28, 7), (18, 3), (13, 9), (13, 19), (17, 25), (28, 19), (36, 20), (36, 6)], 12)), 'metal', 3, .15, leke(17, .06, -1)); s.par(S([(13.6, 8), (13, 14), (15, 22)], .9), 'metal', .8, 1, cizgi=False); sar(s, 32, 44, 56, 3, 'kirmizi'); return s
+@alet('bola', .5, .05, 32)
+def bola():
+    s = Ikon(); s.par(S([(32, 58), (31, 40), (24, 22)], 1.6), 'ip', 1.4, .4); s.par(S([(32, 58), (33, 38), (40, 16)], 1.6), 'ip', 1.4, .4)
+    for x, y, r in ((23, 16, 8), (41, 11, 7.6)): s.par(E(x, y, r, r), 'beton', r*.8, .3, leke(int(x), .1, -1)); s.par(S([(x-r*.8, y+1), (x, y-2), (x+r*.8, y+1)], 1.3), 'ip', 1.2, .4)
+    s.par(E(32, 57, 3.4, 3), 'ip', 2.4, .6); return s
+@alet('kanca', .5, .05, 32)
+def kanca():
+    s = Ikon(); s.par(halka(32, 44, 12, 7, 14), 'ip', 3, .4, lambda x, y, t: t+np.where(np.floor(x+y) % 4 < 1, -1, 0)); s.par(K(32, 31, 32, 12, 2.4), 'metal', 2.2, .3)
+    for p in ([(32, 12), (42, 9), (45, 20)], [(32, 12), (22, 9), (19, 20)]): s.par(S(p, 2.2, 1), 'metal', 2, .5)
+    s.par(E(32, 32, 3, 3), 'pas', 2, .3); return s
 if __name__ == '__main__':
     D0 = '/home/claude/mahalle-z/godot-proje/varliklar/aletler/'; sp = json.load(open(D0+'spec.json'))
     for ad, (f, uz, z0, sx) in A.items():

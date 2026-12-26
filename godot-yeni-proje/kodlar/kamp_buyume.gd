@@ -1,7 +1,7 @@
 extends Node
 ## Hayatta Kalanlar Kampı, Zeynep'in işleri bittikçe büyür: çadır, askı, siper, bostan, kule...
 ## Korkuteli, Panematikos ve Fabrika da görevler bittikçe değişir (BOLGE; modeller: uretim-araclari/bolge_model.py)
-## Bitmiş işler _bayrak["zk"] = [iş sırası]; Elif dönünce salıncak, altı iş bitince ışık dizisi. Modeller: uretim-araclari/kamp_model.py
+## Bitmiş işler _bayrak["zk"] = [iş sırası]; Azra dönünce salıncak, altı iş bitince ışık dizisi. Modeller: uretim-araclari/kamp_model.py
 const GLB := "res://varliklar/kamp_buyume.glb"
 const GLB2 := "res://varliklar/bolge_buyume.glb"
 const INSAAT := preload("res://kodlar/insaat.gd")
@@ -15,7 +15,7 @@ const YAPI := {
 	3: ["kbBostan", 65.2, 121.2, 0.0, 1.55, 1.1, true, "Kampın bostanı ekildi"],
 	4: ["kbKule", 67.6, 108.6, 0.0, 1.0, 0.95, true, "Nöbet kulesi yenilendi"],
 	5: ["kbKundura", 60.6, 112.4, 0.0, 0.8, 0.35, true, "Kundura tezgâhı açıldı"],
-	"elif": ["kbSalincak", 56.0, 117.6, 0.35, 1.05, 0.3, true, "Elif’e salıncak yapıldı"],
+	"elif": ["kbSalincak", 56.0, 117.6, 0.35, 1.05, 0.3, true, "Azra’ya salıncak yapıldı"],
 	"isik": ["kbIsik", 60.0, 114.2, 0.0, 0.0, 0.0, false, "Kampın ışıkları yandı"],
 }
 ## Büyüyen kampa gelenler: iş -> [kimlik, ad, x, z, bakış, cinsiyet, meslek, sözler]
