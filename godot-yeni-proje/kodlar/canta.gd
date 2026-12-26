@@ -381,9 +381,16 @@ func _goster() -> void:
 	det_ic.visible = not Oturum.yatay or sec != ""
 
 
+var _gun_t := 1.0
+
+
 func _process(_dt: float) -> void:
-	var _dt2 := _dt
+	_gun_t += _dt
 	if o:
+		if _gun_t < 0.12 and not _acik and not (_basili[0] or _basili[1] or _basili[2]):   # kapalıyken saniyede 8 kez yeter
+			return
+		var _dt2 := _gun_t
+		_gun_t = 0.0
 		# duraklat / harita açıkken çanta düğmeleri onların altında kalsın
 		var ustte: bool = (o.duraklat != null and o.duraklat.kutu.visible) or (o.harita_yon != null and o.harita_yon.tam != null and o.harita_yon.tam.visible)
 		layer = 27 if ustte else 32

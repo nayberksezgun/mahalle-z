@@ -319,8 +319,9 @@ func isimler(liste: Array) -> void:
 			l.visible = false
 			continue
 		l.visible = true
-		l.text = liste[i][0]
-		l.reset_size()
+		if l.text != str(liste[i][0]):
+			l.text = liste[i][0]
+			l.reset_size()
 		var sp := cam.unproject_position(liste[i][1])
 		l.position = sp - Vector2(l.size.x / 2, l.size.y)
 		for j in i:   # adlar üst üste binmesin
@@ -332,7 +333,16 @@ func isimler(liste: Array) -> void:
 
 
 # ---------- dışarıdan çağrılanlar ----------
+var _st_son := Vector4i(-1, 0, 0, 0)
+var _st_max := 0.0
+
+
 func statlar(can: float, can_max: float, enerji: float, aclik: float, su: float) -> void:
+	var anah := Vector4i(ceili(can * 2.0), ceili(enerji * 2.0), ceili(aclik * 2.0), ceili(su * 2.0))
+	if anah == _st_son and is_equal_approx(can_max, _st_max):   # değişmediyse yeniden çizme
+		return
+	_st_son = anah
+	_st_max = can_max
 	stat_bar.can.oran = can / can_max
 	stat_bar.enerji.oran = enerji / 100.0
 	stat_bar.aclik.oran = aclik / 100.0

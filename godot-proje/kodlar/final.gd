@@ -80,7 +80,7 @@ func sayi() -> int:
 
 func kur(oyun: Node3D) -> void:
 	o = oyun
-	if not Modeller.var_mi("vpGovde"):
+	if not Modeller.var_mi("vpGovde") and (o.bolge == "burgaz" or Oturum.ek_hazir()):
 		Modeller.glb_ekle("res://varliklar/vapur.glb")
 	_arayuz()
 	if o.bolge == "burgaz":

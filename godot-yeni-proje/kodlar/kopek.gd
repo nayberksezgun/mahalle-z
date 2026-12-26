@@ -134,7 +134,8 @@ func kare(dt: float) -> void:
 	for d in liste.duplicate():
 		_vahsi_kare(d, dt)
 	for d in liste:
-		_ciz(d, dt)
+		if absf(d.x - o.px) + absf(d.z - o.pz) < 32.0:
+			_ciz(d, dt)
 	if not pet.is_empty():
 		_ciz(pet, dt)
 

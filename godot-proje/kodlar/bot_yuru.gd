@@ -18,6 +18,9 @@ func kur(oyun: Node3D) -> void:
 	if o.bolge == "hapishane" and int(o._bayrak.get("brn", 0)) < 3:   # ışıldak bölümünü hapb botu dener
 		o._bayrak["brn"] = 3
 		o._bayrak["brnAsker"] = 1
+	if o.bolge == "korkuteli" and not o._bayrak.has("kas"):   # ana bölümü kasb botu dener; burası yan görevler
+		o._bayrak["kas"] = 14
+		o._bayrak["kasSon"] = 1
 	hayat = "--hayat" in OS.get_cmdline_user_args()
 	if "--zor" in OS.get_cmdline_user_args():
 		Oturum.ayar.zor = true
@@ -71,6 +74,7 @@ var savas := false
 var _sv := {"vurus": 0.0, "bandaj": 0, "ölüm": 0, "öldürme": 0, "sn": 0.0, "kırılan": 0}
 var _sv_can := 100.0
 var _sv_adim := ""
+var _vuran := {}      # tür: [darbe, toplam]
 
 
 ## O bölgeye gelen sıradan oyuncunun takımı: [silahlar, {parça: seviye}]
@@ -86,6 +90,9 @@ const TAKIM := {
 func _takim_ver() -> void:
 	if not savas or not TAKIM.has(o.bolge):
 		return
+	o.lvl = maxi(o.lvl, int({"korkuteli": 10, "panematikos": 13, "fabrika": 16, "hapishane": 19}.get(o.bolge, 1)))
+	o.can = o.can_max()
+	o.envanter["bandaj"] = _var("bandaj") + (0 if o.bolge == "sessiz_vadi" else 3)
 	for id in TAKIM[o.bolge][0]:
 		o.aletler = o.aletler.filter(func(t): return t.id != id)
 		o.aletler.append({"id": id, "dur": float(o.ALETLER[id].max)})
@@ -97,6 +104,13 @@ func _can_bak() -> void:
 	var k: float = _sv_can - o.can
 	if k > 1.5:
 		_sv.vurus += k
+		var yk = null
+		for q in o.zombi_yon.liste:
+			if yk == null or Vector2(q.x - o.px, q.z - o.pz).length() < Vector2(yk.x - o.px, yk.z - o.pz).length():
+				yk = q
+		if yk != null:
+			var ad := str(yk.get("tip", yk.get("tur", yk.get("tk", "?")))) + ("/insan" if yk.has("insan") else "")
+			_vuran[ad] = [int(_vuran.get(ad, [0, 0])[0]) + 1, int(_vuran.get(ad, [0, 0])[1]) + int(k)]
 	if o.can < 45.0:   # en ağır darbe (Kıran, Gerçekçi) 33: gerçekten ölmesin
 		while _var("bandaj") < 1 and _var("kumas") >= 2:   # bezden bandaj
 			o._al("kumas")
@@ -109,7 +123,7 @@ func _can_bak() -> void:
 			_sv.bandaj += 1
 		else:
 			_sv["ölüm"] += 1
-			_yaz("ÖLÜRDÜ: %s, yakında %d düşman" % [_sv_adim, o.zombi_yon.liste.filter(func(q): return Vector2(q.x - o.px, q.z - o.pz).length() < 6.0).size()])
+			_yaz("ÖLÜRDÜ: %s, enerji %d, yakında %s" % [_sv_adim, o.enerji, o.zombi_yon.liste.filter(func(q): return Vector2(q.x - o.px, q.z - o.pz).length() < 6.0).map(func(q): return "%s %.1f,%.1f %d" % [q.get("tur", "insan"), q.x - o.px, q.z - o.pz, q.hp])])
 			o.can = o.can_max()
 	_sv_can = o.can
 
@@ -159,7 +173,8 @@ func _dovus() -> void:
 			h_t = 0.0
 			yol_l = []
 		h_t += 1.0 / 30.0
-		if h_t > 18.0:   # siperdeki düşmana ulaşamadı: sayıp geç
+		h["_ht"] = float(h.get("_ht", 0.0)) + 1.0 / 30.0
+		if h._ht > 18.0:   # siperdeki düşmana ulaşamadı: sayıp geç
 			_sv["ulaşılmaz"] = int(_sv.get("ulaşılmaz", 0)) + 1
 			o.zombi_yon.hasar_ver(h, 999.0)
 			continue
@@ -167,7 +182,7 @@ func _dovus() -> void:
 		o.fx = y.x
 		o.fz = y.y
 		var git := Vector2.ZERO
-		if h.has("insan") and hd > 1.15:
+		if (h.has("insan") or h_t > 3.0) and hd > 1.15:
 			if int(h_t * 30.0) % 20 == 1:
 				yol_l = o.inis_yon._yol_bul(Vector2(o.px, o.pz), Vector2(h.x, h.z))
 			while not yol_l.is_empty() and yol_l[0].distance_to(Vector2(o.px, o.pz)) < 0.4:
@@ -176,14 +191,11 @@ func _dovus() -> void:
 		o.joy_dx = git.x
 		o.joy_dy = git.y
 		if hd < 1.5 and o.bekleme <= 0.0 and o.enerji > 8.0:
-			var n0: int = o.oldurulen
 			var a0: int = o.aletler.size()
 			o.vur()
 			if o.aletler.size() < a0:
 				_sv["kırılan"] += 1
 				_silah_sec()
-			if o.oldurulen > n0:
-				_sv["öldürme"] += o.oldurulen - n0
 		await get_tree().process_frame
 		sure += 1.0 / 30.0
 		t += 1.0 / 30.0
@@ -195,9 +207,17 @@ func _dovus() -> void:
 		_can_bak()
 
 
+var _oz := 0
+
+
 func _sv_rapor(ad: String) -> void:
 	if savas:
+		_sv["öldürme"] = o.oldurulen - _oz      # vuruş savuruşun ortasında iner: tek tek sayılamaz
+		_oz = o.oldurulen
 		print("SAVAS [%s] %s sv=%d vuruş=%d bandaj=%d ölüm=%d öldürme=%d dövüş_sn=%d kırılan=%d can_kaybı/öldürme=%.1f ulaşılmaz=%d" % [o.bolge, ad, o.lvl, _sv.vurus, _sv.bandaj, _sv["ölüm"], _sv["öldürme"], _sv.sn, _sv["kırılan"], _sv.vurus / maxf(1.0, _sv["öldürme"]), int(_sv.get("ulaşılmaz", 0))])
+		if not _vuran.is_empty():
+			print("   vuranlar ", _vuran)
+		_vuran = {}
 		for k in _sv:
 			_sv[k] = 0
 
@@ -648,6 +668,9 @@ func _oyna() -> void:
 	match o.bolge:
 		"inis":
 			await _inis()
+			var bk := Time.get_ticks_msec()      # vadi paketi iniyor olabilir
+			while is_instance_valid(o) and o.is_inside_tree() and o._gecis and Time.get_ticks_msec() - bk < 60000:
+				await get_tree().process_frame
 		"sessiz_vadi":
 			if not o._bayrak.has("rec1") or not o.arac_yon.calisiyor():   # --zincir dönüşünde yeniden oynama
 				await _vadi()

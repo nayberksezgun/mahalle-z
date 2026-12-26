@@ -319,14 +319,15 @@ var arac_gelis := false      # kamyonetle yeni gelindi
 var indirme: HTTPRequest    # süren bölge indirmesi (yüzde göstermek için)
 
 
-## Bölge paketi yüklü mü? (Sessiz Vadi ana pakette)
 ## Üstü kapalı bölgeler: gece gündüz, yağmur, yaban hayvanı yok
 func kapali(ad: String) -> bool:
 	return ad.begins_with("hapis_") or ad == "tesis"
 
 
 func bolge_hazir(ad: String) -> bool:
-	return ad == "sessiz_vadi" or ad == "inis" or ((ad in YAN or ad in ["kurtbeli", "burgaz", "tesis", "korkuteli", "fabrika", "panematikos", "hapishane"]) and FileAccess.file_exists("res://veri/%s.json" % ad)) or (ad.begins_with("hapis_") and FileAccess.file_exists("res://veri/%s.json" % ad)) or _pck_yuklu.has(ad)
+	if ad == "sessiz_vadi":      # ilk indirme küçülsün diye ayrı pakette; menüde arka planda iner
+		return ResourceLoader.exists("res://varliklar/vadi.glb")
+	return ad == "inis" or ((ad in YAN or ad in ["kurtbeli", "burgaz", "tesis", "korkuteli", "fabrika", "panematikos", "hapishane"]) and FileAccess.file_exists("res://veri/%s.json" % ad)) or (ad.begins_with("hapis_") and FileAccess.file_exists("res://veri/%s.json" % ad)) or _pck_yuklu.has(ad)
 
 
 ## Bölge paketini indirip yükler. Başarılıysa true.
@@ -388,13 +389,33 @@ func ek_hazirla() -> bool:
 		await _ek_indi
 		return ek_hazir()
 	_ek_iniyor = true
-	var ok := await _paket_al("ek")
+	var ok := await _vadi_hazirla() and await _paket_al("ek")
 	_ek_iniyor = false
 	_ek_indi.emit()
 	return ok
 
 
+signal _vadi_indi
+var _vadi_iniyor := false
+
+
+## Sessiz Vadi paketi (şehir ve köprü modellerini başka bölgeler de kullanır)
+func _vadi_hazirla() -> bool:
+	if bolge_hazir("sessiz_vadi"):
+		return true
+	if _vadi_iniyor:
+		await _vadi_indi
+		return bolge_hazir("sessiz_vadi")
+	_vadi_iniyor = true
+	var ok := await _paket_al("sessiz_vadi")
+	_vadi_iniyor = false
+	_vadi_indi.emit()
+	return ok
+
+
 func bolge_hazirla(ad0: String) -> bool:
+	if ad0 == "sessiz_vadi":
+		return await _vadi_hazirla()
 	if not ad0 in ["sessiz_vadi", "inis", "ogretici"] and not await ek_hazirla():
 		return false
 	if bolge_hazir(ad0):

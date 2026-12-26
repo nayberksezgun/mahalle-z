@@ -2,7 +2,7 @@ extends Node
 ## İnsanların günlük hayatı: gündüz evinin çevresinde dolaşır, çömelip bir işle uğraşır; gece yakındaki ateşin başına oturur.
 ## Oyuncu yaklaşınca durur, konuşulabilir. Başka bir betik kişinin yerini değiştirirse orası yeni yuvası olur.
 
-const HARIC := ["kemal", "murat_f", "murat", "elif", "u3", "halil", "sukru", "tarkan", "u0", "niyazi", "perihan", "eskici"]   # sahnesi olanlar
+const HARIC := ["kemal", "murat_f", "murat", "elif", "u3", "halil", "sukru", "tarkan", "u0", "niyazi", "perihan", "eskici", "olK"]   # sahnesi olanlar
 const COCUK := ["zeynep", "ali", "umut", "efe"]
 const NOBETCI := {"u4": 3.4}
 const GENIS := {"hatice": 3.0, "cemal": 2.4, "zeynep": 4.5, "ali": 4.5}

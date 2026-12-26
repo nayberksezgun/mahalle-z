@@ -128,9 +128,9 @@ func cemal(ad: String, dlg, bitir: Callable) -> bool:
 			dlg.soyle(ad, "Selim, Dursun, Nazlı. Köprünün başındalar. Künyelerini getir, buraya gömelim.", [], bitir)
 			return true
 		4:
-			dlg.dizi([[ad, "Selim… Dursun… Nazlı… Üçü de burada artık. Sağ ol evladım."], [ad, "Sözümü tutayım. O köprü kendiliğinden yıkılmadı, biz yıktık."], [ad, "Sürü kasabadan geliyordu. Usta Talha kirişleri kesti, bu üçü de o kesene kadar yolu tuttu. Kamp o gece öyle kurtuldu."],
-				[pn, "Peki siz niye yeniden yapmıyorsunuz?"], [ad, "Kim yapsın? Benim ayağım kırık, Yağız topallıyor, gerisi çoluk çocuk. Eli çekiç tutan bir Talha var, o da yemin etmiş."], [ad, "Bir de korku var. Köprü kalkarsa sürü de geçer diye kimse oraya yaklaşmıyor."],
-				[ad, "İzni Cansel verir. Karşıda ne var bilmeden vermez. Al şu dürbünü, köprünün başından bak, gördüğünü ona anlat."]], func() -> void:
+			dlg.dizi([[ad, "Selim… Dursun… Nazlı… Üçü de burada artık. Sağ ol evladım."], [ad, "Sözümü tutayım. O köprüyü biz yıktık. Sürü geliyordu; Usta Talha kirişleri kesti, bu üçü de o kesene kadar yolu tuttu."],
+				[pn, "Peki siz niye yeniden yapmıyorsunuz?"], [ad, "Kim yapsın? Benim ayağım kırık, gerisi çoluk çocuk. Eli çekiç tutan bir Talha var, o da yemin etmiş."],
+				[ad, "İzni Cansel verir. Al şu dürbünü, köprünün başından karşıya bak, gördüğünü ona anlat."]], func() -> void:
 				_gec(5, "Görev: Karşı kıyıya bak", "Dürbün sende. Kırık köprünün başına git, BAK düğmesine bas.")
 				bitir.call())
 			return true
@@ -141,7 +141,7 @@ func cemal(ad: String, dlg, bitir: Callable) -> bool:
 
 
 func _uclere_yolla(ad: String, dlg, bitir: Callable, once: Array) -> void:
-	dlg.dizi(once + [[ad, "Karşıya geçmek istiyorsun, biliyorum. Bana bir iyilik daha yap, nasıl geçeceğini anlatayım."], [ad, "Köprünün başında üç kişimiz kaldı: Selim, Dursun, Nazlı. O gece yolu tutarken ısırıldılar, hâlâ orada dolanıyorlar."], [ad, "Onları öyle bırakamam. İndir, künyelerini getir."]], func() -> void:
+	dlg.dizi(once + [[ad, "Köprünün başında üç kişimiz kaldı: Selim, Dursun, Nazlı. Yolu tutarken ısırıldılar, hâlâ orada dolanıyorlar."], [ad, "Onları öyle bırakamam. İndir, künyelerini getir. Sana karşıya nasıl geçeceğini anlatayım."]], func() -> void:
 		if o._bayrak.has("brgInfo"):
 			_gec(10)
 		else:
@@ -154,8 +154,8 @@ func hatice(ad: String, dlg, bitir: Callable) -> bool:
 		return false
 	var pn: String = str(Oturum.ad).to_upper()
 	dlg.dizi([[pn, "Karşıda kalabalık var ama barikatı geçemiyorlar. Belediyenin çatısında da bir ışık yanıp sönüyor."], [ad, "Işık mı yanıyor? Demek telsiz hâlâ çalışıyor. Atlas’ın sesi oradan geliyor."],
-		[ad, "Kocam da o köprüden geçmişti, ilaç bulacaktı. Köprüyü kestiğimizde karşıdaydı. O günden beri kimse bana köprü lafı etmedi."], [ad, "Yapın evladım. Yalnız bir şartım var: sürü bu yakaya geçmeyecek."],
-		[ad, "Usta Talha’ya git, doğudaki kampta. Köprüyü ondan iyi bilen yok. Önce ters konuşur, sen üstele."]], func() -> void:
+		[ad, "Kocam ilaç aramaya o köprüden geçmişti. Kestiğimizde karşıdaydı… Yapın evladım. Ama sürü bu yakaya geçmeyecek."],
+		[ad, "Usta Talha’ya git, doğudaki kampta. Önce ters konuşur, sen üstele."]], func() -> void:
 		_gec(7, "Görev: Usta Talha’yı bul", "Doğudaki Hayatta Kalanlar Kampı’nda. Haritada işaretli.")
 		bitir.call())
 	return true

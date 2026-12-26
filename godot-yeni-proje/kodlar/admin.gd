@@ -497,9 +497,20 @@ const TESTLER := [
 		["g422", "Boss: Kasap (Sessiz Vadi sonu) koşarken ağaca, kayaya çarpınca sersemler, o an vur (Dünya > Boss çağır)"],
 		["g423", "Boss: Gece Bekçisi (Korkuteli sonu) projektör yanınca ışığa dalar; düdüğü çalarken vurursan kesilir"],
 		["g424", "Boss: Başhekim (Panematikos sonu) serum askıları durdukça iyileşir, üçünü de devir"],
-		["g425", "Boss: Kaynakçı (Fabrika sonu) buhar vanasının önüne çek, üç levhası düşsün"],
+		["g425", "Boss: Kaynakçı (Fabrika sonu) buhar vanasının yanına çek, üç levhası düşsün"],
 		["g426", "Fırtına: bazı yağmurlar fırtınaya döner; zombiler duymaz, yıldırım düştüğü yerdeki zombiyi öldürür (Dünya > Fırtına)"],
 		["g427", "Sis: bazı sabahlar; görüş daralır, zombiler de seni zor görür (Dünya > Sis)"],
+		["g429", "Baraka bitince Kara Bayrak'tan iki kişi kampa gelip haraç istiyor (yeni oyunda, ilk dövüş)"],
+		["g430", "Yolda yardım isteyen: zombileri indir, konuş; yemek verirsen 3 gün sonra karşılığı geliyor (Dünya > Olay çağır)"],
+		["g431", "Yanan kulübe: kapıyı ıslatıp gir ya da omuz at; geç kalırsan çatı çöküyor"],
+		["g432", "Yol kenarındaki yaralı: bazen tuzak. Etrafa göz atınca ipucu veriyor"],
+		["g433", "Terk edilmiş kervan: üç bavul, bir defter"],
+		["g434", "Haydutlar artık vurmadan önce silahını kaldırıyor; geri çekilince ıskalıyor. Hepsi aynı anda ateş etmiyor"],
+		["g435", "Üs baskınında zombiler çite takılıp uzakta kalmıyor"],
+		["g436", "Üstekilerin görevleri: Kadir tohumluk (sıcak soğuk), Feride kırılacak paketler, Haluk karantina hattı"],
+		["g437", "Üstekilerin görevleri: Sultan düğün kazanı (karıştırma), İsmail Usta dört direk (sıra bulmacası), Defne kedi (eğilerek yaklaş)"],
+		["g438", "Kedi Siren görevden sonra üste yaşıyor, sevilince enerjin doluyor"],
+		["g439", "Hız: takılmalar azaldı, ilk açılış %18 daha az indiriyor"],
 		["g428", "İkinci tur: oyunu bitirince menüde Yeni oyun > 2. Tur; zombiler sert, eşyalar başka yerde, bir eşya seninle gelir (Dünya > İkinci turu aç)"],
 		["g180", "Köprü bitince yanında artık boşuna BAK çıkmıyor; yatakta UYU, sandıkta AÇ, tezgâhta ÜRET yazıyor"],
 		["g181", "Tezgâhta silah, alet, zırh ve çanta yaparken karakter masaya geçip çekiçle dövüyor, bitince müziksiz, sessizce alıyor"],
@@ -1217,6 +1228,11 @@ func _sekme_ciz() -> void:
 			_dugme(g, "Eskici gelsin", func() -> void:
 				if not o.kis_yon.eskici_cagir():
 					o.ipucu("Eskici zaten burada."))
+			for oy in [["Yardım isteyen", "yardim"], ["Yanan kulübe", "yangin"], ["Yaralı adam (tuzak)", "tuzak"], ["Terk edilmiş kervan", "kervan"]]:
+				_dugme(g, oy[0], func() -> void:
+					o.olay_yon._bitir()
+					if not o.olay_yon.cagir(oy[1]):
+						o.ipucu("Yakında uygun yer yok, biraz yürü."))
 			_dugme(g, "İkinci turu aç (menü > Yeni oyun)", func() -> void:
 				Oturum.ayar["bittiN"] = maxi(1, int(Oturum.ayar.get("bittiN", 0)))
 				Oturum.kaydet()
@@ -1235,6 +1251,22 @@ func _sekme_ciz() -> void:
 			_dugme(g, "Hazır üs kur", func() -> void:
 				o.get_tree().paused = false
 				o.ipucu(o.us_yon.hazir_kur()))
+			for kg in o.ug_yon.KIM:
+				_dugme(g, "Görev: %s" % o.ug_yon.G[kg][0], func() -> void:
+					o.get_tree().paused = false
+					o.us_yon.hazir_kur()
+					if not o.us_yon.burada():
+						o.ipucu("Önce üs kurulacak açık bir yere git.")
+						return
+					var ud: Dictionary = o.us_yon.d()
+					if not ud.k.has(kg):
+						ud["sv"] = maxi(int(ud.sv), 4)
+						o.us_yon.kabul(kg)
+					if str(ud.get("gvA", "")) != "":
+						ud.gv.erase(ud.gvA)
+						ud["gvA"] = ""
+					o.ug_yon._temizle()
+					o.ug_yon._basla(kg))
 			_dugme(g, "Üssü büyüt", func() -> void:
 				if o.us_yon.burada():
 					o.us_yon.buyut(true))

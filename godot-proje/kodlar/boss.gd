@@ -7,9 +7,9 @@ const EFEKT := preload("res://kodlar/efekt.gd")
 ## bölge: [tür, ad, alt yazı, kılık, alet, boy, can, hız]
 const LISTE := {
 	"sessiz_vadi": ["kasap", "KASAP", "Dümdüz koşar. Ağaca, kayaya, duvara çarpsın.", "kasap", "bsSatir", 1.62, 34.0, 1.15],
-	"korkuteli": ["bekci", "GECE BEKÇİSİ", "Işığa dayanamaz, durup bakar. Projektörleri yak.", "polis", "bsFener", 1.55, 42.0, 1.35],
+	"korkuteli": ["bekci", "GECE BEKÇİSİ", "Işığa dayanamaz, durup bakar. Projektörleri yak.", "polis", "bsFener", 1.55, 60.0, 1.4],
 	"panematikos": ["hekim", "BAŞHEKİM", "Serumlar onu iyileştiriyor. Önce askıları devir.", "doktor", "", 1.5, 40.0, 0.95],
-	"fabrika": ["kaynak", "KAYNAKÇI", "Saç kaplı. Buhar vanasının önüne çek, vanayı aç.", "kaynakci", "bsHamlac", 1.68, 46.0, 1.05],
+	"fabrika": ["kaynak", "KAYNAKÇI", "Saç kaplı. Buhar vanasının yanına çek, vanayı aç.", "kaynakci", "bsHamlac", 1.68, 46.0, 1.05],
 }
 const SOZ := {
 	"kasap": ["Motorun sesine geldi.", "Önlüğünde hâlâ dükkânın adı var."], "bekci": ["Düdüğü hâlâ boynunda.", "Her gece bu sokağı dolaşırdı."],
@@ -335,6 +335,9 @@ func _yuru(dt: float, h: Vector2, hiz: float) -> bool:
 
 
 func _oyuncuya(dt: float, hiz: float) -> void:
+	if Vector2(q.x - o.px, q.z - o.pz).length() < 1.15:      # içine girmesin: kaçacak yer kalsın
+		_bak(dt, Vector2(o.px, o.pz))
+		return
 	var y: Vector2 = o.zombi_yon.yol(q.x, q.z)
 	o.zombi_yon._yol_iste = true
 	var p := Vector2(o.px, o.pz)
@@ -364,7 +367,7 @@ func yapay(z: Dictionary, dt: float, d: float) -> void:
 		match st:
 			"yuru":
 				if d < 1.45 and bek <= 0.0 and not Oturum.gorunmez:
-					_dur("kalk", 0.62)
+					_dur("kalk", 0.74)
 					Ses.zombi_ses("n", 0.95, 0.5)
 				else:
 					call("_" + str(L[0]), dt, d, p, b, g)
@@ -377,8 +380,8 @@ func yapay(z: Dictionary, dt: float, d: float) -> void:
 					o.sarsinti = maxf(o.sarsinti, 0.16)
 					Ses.cal("dusme", 1.0, 0.7)
 					EFEKT.toz(o, z.x + z.fx * 1.1, z.z + z.fz * 1.1)
-					if d < 1.95 and (g.x * z.fx + g.y * z.fz) > 0.2:
-						_vurdu(20.0, 1.0)
+					if d < 1.85 and (g.x * z.fx + g.y * z.fz) > 0.2:
+						_vurdu(18.0, 1.0)
 			"in":
 				if t <= 0.0:
 					st = "yuru"
@@ -510,10 +513,10 @@ func _bekci(dt: float, d: float, _p: Vector2, b: Vector2, _g: Vector2) -> void:
 
 func _hekim(dt: float, d: float, p: Vector2, _b: Vector2, _g: Vector2) -> void:
 	var n := esya.filter(func(e): return e.var).size()
-	_oyuncuya(dt, float(L[7]) if n > 0 else 1.75)
+	_oyuncuya(dt, float(L[7]) if n > 0 else 1.5)
 	q["gz"] = float(q.get("gz", 4.0)) - dt
 	if q.gz <= 0.0 and d < 11.0 and not Oturum.gorunmez:
-		q.gz = 6.0 if n > 0 else 4.5
+		q.gz = 6.5 if n > 0 else 5.5
 		var h := p + Vector2(o.fx, o.fz) * 0.6
 		EFEKT.patla(o, q.x + q.fx * 0.8, q.z + q.fz * 0.8, Color(0.55, 0.78, 0.25), 10, 1.4, 2.4, 0.1)
 		Ses.cal("sapan", 0.8)
@@ -533,7 +536,7 @@ func _kaynak(dt: float, d: float, _p: Vector2, _b: Vector2, _g: Vector2) -> void
 
 # ------------------------------------------------------------ dövüş eşyaları
 func _lamba(e: Dictionary) -> void:
-	e.t = 7.0
+	e.t = 6.0
 	e.bk = 13.0
 	Ses.cal("tik", 1.0)
 	if not e.has("l"):
@@ -546,7 +549,7 @@ func _lamba(e: Dictionary) -> void:
 		e.l.add_child(i)
 	e.l.visible = true
 	if Vector2(q.x - e.x, q.z - e.z).length() > 6.0:
-		o.ipucu("Işık yandı. Onu yaklaştır, yedi saniyen var.")
+		o.ipucu("Işık yandı. Onu yaklaştır, altı saniyen var.")
 
 
 func _serum(e: Dictionary) -> void:
@@ -584,7 +587,7 @@ func _esya_kare(dt: float) -> void:
 				EFEKT.patla(o, e.x + y.x * u, e.z + y.y * u, Color(0.93, 0.94, 0.95, 0.6), 4, 0.6, 1.6, 0.16, 0.6, -1.2)
 			var f := Vector2(q.x - e.x, q.z - e.z)
 			var on := f.dot(y)
-			if not e.has("vr") and on > 0.2 and on < 4.4 and absf(f.dot(Vector2(-y.y, y.x))) < 1.25:
+			if not e.has("vr") and (f.length() < 2.8 or (on > 0.0 and on < 5.0 and absf(f.dot(Vector2(-y.y, y.x))) < 1.6)):
 				e["vr"] = 1
 				_levha()
 			var f2 := Vector2(o.px - e.x, o.pz - e.z)

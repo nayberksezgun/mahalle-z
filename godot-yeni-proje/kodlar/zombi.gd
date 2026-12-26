@@ -59,6 +59,9 @@ const TUR_AGIR := {
 
 
 ## İkinci turda her yer bir basamak daha zor
+var _ates_ara := 0.0      # iki haydut ateşi arasındaki en kısa süre
+
+
 func zorluk() -> int:
 	return mini(5, _zorluk() + 1) if o._bayrak.has("tur") and not o.bolge in ["inis", "ogretici"] else _zorluk()
 
@@ -100,10 +103,25 @@ func bul(no: int):
 var kilik_ver := ""      # boss.gd: sıradaki zombinin kılığı
 
 
-func yarat(x: float, zz: float, hp := 3.0, cins := "", meslek := "", tur := "") -> Dictionary:
+## Hazır gövdeler: model kurmak telefonda takılma yapıyor. Sakin anda teker teker hazırlanır, dalga gelince beklemeden çıkar.
+const HAVUZ := 8
+var _havuz: Array = []
+var _hvz_t := 3.0
+
+
+func _havuz_kare(dt: float) -> void:
+	_hvz_t -= dt
+	if _hvz_t > 0.0 or _havuz.size() >= HAVUZ or not basladi or kilik_ver != "" or Oturum.kapali(o.bolge):
+		return
+	_hvz_t = 0.4
+	var k := _govde(_tur_sec())
+	k.visible = false
+	k.position = Vector3(o.px, -40.0, o.pz)
+	_havuz.append(k)
+
+
+func _govde(tur: String, cins := "", meslek := "") -> Node3D:
 	var k := KARAKTER.new()
-	if tur == "":
-		tur = _tur_sec()
 	k.zombi_tur = tur
 	if kilik_ver != "":
 		pass
@@ -115,11 +133,24 @@ func yarat(x: float, zz: float, hp := 3.0, cins := "", meslek := "", tur := "") 
 	elif tur == "kiran":
 		k.olcek = 1.38
 		k.tint = Color(1.0, 0.66, 0.58)
-	var tv: Array = TUR[tur]
-	hp = snappedf(hp * float(tv[0]) * (1.0 + 0.22 * (zorluk() - 1)), 0.1)
 	k.kilik = KARAKTER.GIYSI.sec(o.bolge) if kilik_ver == "" else kilik_ver
 	o.add_child(k)
 	k.kur(cins if cins != "" else ("m" if randf() < 0.5 else "f"), meslek if meslek != "" else MESLEK[randi() % MESLEK.size()], true, true)
+	return k
+
+
+func yarat(x: float, zz: float, hp := 3.0, cins := "", meslek := "", tur := "") -> Dictionary:
+	var k: Node3D
+	if tur == "" and cins == "" and meslek == "" and kilik_ver == "" and not _havuz.is_empty():
+		k = _havuz.pop_back()
+		k.visible = true
+		tur = k.zombi_tur
+	else:
+		if tur == "":
+			tur = _tur_sec()
+		k = _govde(tur, cins, meslek)
+	var tv: Array = TUR[tur]
+	hp = snappedf(hp * float(tv[0]) * (1.0 + 0.22 * (zorluk() - 1)), 0.1)
 	var g := MeshInstance3D.new()
 	g.mesh = Modeller._meshler_ham.get("shadow")
 	g.material_override = o._golge_mat(0.35)
@@ -195,7 +226,7 @@ func yarat_insan(x: float, zz: float, silahli: bool, gid: String, lv: int) -> Di
 		"walk": 0.0, "spd": 2.0, "wander": 0.0, "wt": 0.0, "turn": 1, "ch": false, "mv": 0.0,
 		"side_t": 0.0, "side_a": 0.0, "snd": null, "node": k, "golge": gl,
 		"insan": true, "gun": silahli, "ai": "guard", "grup": gid, "lv": lv, "gt": 1.1,
-		"dmg": roundi(4 + lv * 2.3), "xp": roundi(20 + lv * 14), "ad": "HAYDUT",
+		"dmg": roundi(4 + lv * 2.0), "xp": roundi(20 + lv * 14), "ad": "HAYDUT",
 	}
 	k.position = Vector3(x, 0, zz)
 	liste.append(q)
@@ -812,16 +843,25 @@ func _insan(q: Dictionary, dt: float, d: float, dx: float, dz: float) -> Array:
 		q.fx = dx / d
 		q.fz = dz / d
 		q.gt -= dt
-		if q.gt <= 0.0 and o.bos_mu((q.x + o.px) / 2.0, (q.z + o.pz) / 2.0, 0.05):
+		if q.gt <= 0.0 and _ates_ara > 0.0:   # hepsi aynı anda sıkmasın
+			q.gt = _ates_ara + randf() * 0.25
+		elif q.gt <= 0.0 and o.bos_mu((q.x + o.px) / 2.0, (q.z + o.pz) / 2.0, 0.05):
+			_ates_ara = 0.6
 			q.gt = 1.5 + randf() * 0.7 + maxf(0.0, 3.0 - zorluk()) * 0.35   # ilk bölgelerde daha yavaş ateş eder
 			ates_izi(q.node, o.px, o.pz)
 			Ses.cal("shot", 0.35)
 			ses(q.x, q.z, 26.0)
-			if randf() < maxf(0.35, 0.78 - d * 0.04) * (1.0 - 0.5 * o.kacis) * (0.75 if o.egiliyor else 1.0):
+			if randf() < maxf(0.35, 0.78 - d * 0.04) * (1.0 - 0.6 * o.kacis) * (0.75 if o.egiliyor else 1.0):
 				o.hasar_al(float(q.dmg))
 			elif o.kacis > 0.3 and not o._bayrak.has("isk"):
 				o._bayrak["isk"] = 1
 				o.ipucu("Iskaladı! Hareket ederken seni vurmaları zor. Durma, siper al.")
+	if d > 1.3 and not (q.gun and d < 6.5):   # duvarın, çitin çevresinden dolaşır
+		_yol_iste = true
+		var yl := yol(q.x, q.z)
+		if yl != Vector2.ZERO:
+			q.side_t = 0.0
+			return [yl.x, yl.y, 2.0]
 	return [dx / d, dz / d, 0.0 if (q.gun and d < 6.5) else 2.0]
 
 
@@ -878,6 +918,8 @@ func _yol_kare(dt: float) -> void:
 			if nx < 0 or nz < 0 or nx >= G or nz >= G or _yy[nz * G + nx] >= 0:
 				continue
 			if not _bos((nx + _yy_o.x + 0.5) / 2.0, (nz + _yy_o.y + 0.5) / 2.0):
+				continue
+			if _yy[c] > 1 and not _bos(((nx + cx) * 0.5 + _yy_o.x + 0.5) / 2.0, ((nz + cz) * 0.5 + _yy_o.y + 0.5) / 2.0):   # iki kare arasındaki ince duvar
 				continue
 			_yy[nz * G + nx] = _yy[c] + 1
 			_yy_s.append(nz * G + nx)
@@ -964,6 +1006,8 @@ func kare(dt: float, tt: float) -> void:
 	var nt: float = o._gece()
 	var hedef := 2 + mini(4, zorluk()) + (1 if o.gun > 4 else 0) + (1 if nt > 0.5 else 0) + (3 if o.bolge == "belediye" else 0)   # Belediye: büyük şehir, kalabalık
 	son_dogma -= dt
+	_ates_ara = maxf(0.0, _ates_ara - dt)
+	_havuz_kare(dt)
 	var zsay := liste.filter(func(u): return not u.has("insan")).size()
 	if zsay < hedef and son_dogma <= 0.0 and not Oturum.kapali(o.bolge) and not o.bolge in ["ogretici", "inis", "kurtbeli", "tesis"]:
 		dogur(false)
@@ -1047,7 +1091,8 @@ func kare(dt: float, tt: float) -> void:
 				q.ch = true
 			else:
 				continue
-		var hn = null if q.has("insan") else o.sav_yon.hedef(q, d, dt)   # yanındaki insan (oyuncudan yakınsa ona saldırır)
+		q["hnY"] = maxf(0.0, float(q.get("hnY", 0.0)) - dt)
+		var hn = null if q.has("insan") or q.hnY > 0.0 else o.sav_yon.hedef(q, d, dt)   # yanındaki insan (oyuncudan yakınsa ona saldırır)
 		var hv = null if q.has("insan") or hn != null or q.ch else o.vahsi_yon.av(q, dt)   # hayvan, leş, çiğ et
 		if q.has("insan"):
 			pass
@@ -1076,6 +1121,12 @@ func kare(dt: float, tt: float) -> void:
 				vx = hf.x / hu
 				vz = hf.y / hu
 				sp = q.spd * lerpf(1.0, 1.4, nt)
+				q["tkT"] = float(q.get("tkT", 0.0)) + dt
+				if q.tkT > 2.0:      # araya duvar girdi: vazgeçip oyuncunun yoluna döner
+					if Vector2(q.x, q.z).distance_to(q.get("tkP", Vector2.ZERO)) < 0.4:
+						q.hnY = 8.0
+					q["tkP"] = Vector2(q.x, q.z)
+					q.tkT = 0.0
 			else:
 				q.fx = lerpf(q.fx, hf.x / hu, 0.3)
 				q.fz = lerpf(q.fz, hf.y / hu, 0.3)
@@ -1112,6 +1163,14 @@ func kare(dt: float, tt: float) -> void:
 					vx = yl.x
 					vz = yl.y
 					q.side_t = 0.0
+					q["tkT"] = float(q.get("tkT", 0.0)) + dt      # 3 sn yerinde saydıysa köşeyi sıyırıp geçer
+					if q.tkT > 1.5:
+						q["tkS"] = Vector2(q.x, q.z).distance_to(q.get("tkP", Vector2.ZERO)) < 0.35
+						q["tkP"] = Vector2(q.x, q.z)
+						q.tkT = 0.0
+					if q.get("tkS", false):
+						q.x += vx * sp * dt
+						q.z += vz * sp * dt
 			if kusat:
 				var ky2 := _kusat_yon(q, d)
 				if not ky2.is_empty():
@@ -1256,9 +1315,17 @@ func kare(dt: float, tt: float) -> void:
 		q.mv = 0.6 if yurudu else 0.0
 		# saldırı
 		if q.has("insan"):
-			if q.ai == "hostile" and not q.gun and d < 0.8 and q.cd <= 0.0 and q.hit <= 0.0 and not Oturum.gorunmez:
-				q.cd = 0.9
-				o.hasar_al(float(q.dmg))
+			if q.has("sal"):   # savurdu: 0,3 sn sonra iner; o arada çekilen ya da vuran kurtulur
+				q.sal -= dt
+				if q.hit > 0.0:
+					q.erase("sal")
+				elif q.sal <= 0.0:
+					q.erase("sal")
+					if d < 1.15:
+						o.hasar_al(float(q.dmg))
+			elif q.ai == "hostile" and not q.gun and d < 1.0 and q.cd <= 0.0 and q.hit <= 0.0 and not Oturum.gorunmez:
+				q.cd = 1.2
+				q["sal"] = 0.3
 		elif hn == null and d < 0.8 and q.cd <= 0.0 and q.get("tur", "") != "kiran" and (q.hit <= 0.0 or _agir(q)) and not Oturum.gorunmez:
 			q.cd = 1.1
 			var ark: bool = kusat and (-dx * o.fx - dz * o.fz) / d < -0.3   # arkadan gelen daha çok vurur
@@ -1297,11 +1364,11 @@ func kare(dt: float, tt: float) -> void:
 					k.gun_a = 1.5 - minf(0.6, gr)
 					k.atk_y = 0.0
 					k.atk_z = 0.0
-			elif q.cd > 0.45 and sv and d < 1.6:
-				k.vt = clampf((0.9 - float(q.cd)) / 0.45, 0.0, 1.0)
+			elif q.cd > 0.7 and sv and d < 1.6:
+				k.vt = clampf((1.2 - float(q.cd)) / 0.5, 0.0, 1.0)
 				k.vtip = SILAH.hareket(k.tool_id, int(q.x * 3.0) % 4)
 		k.flash_ayarla(0.7 if q.hit > 0.0 else 0.0)
-		k.lunge = clampf((q.cd - (0.85 if q.has("insan") else 0.85)) / 0.25, 0.0, 1.0) if q.cd > 0.85 else 0.0
+		k.lunge = clampf((q.cd - 0.85) / 0.25, 0.0, 1.0) if q.cd > 0.85 and not q.has("insan") else 0.0
 		if q.has("kop"):
 			k.kol_yuk = move_toward(k.kol_yuk, 0.0 if q.mv > 0.0 else 0.25 + 0.3 * sin(tt_yum + q.x * 5.0), dt * 6.0)
 		if q.has("kus"):

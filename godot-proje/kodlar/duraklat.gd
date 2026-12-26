@@ -205,6 +205,10 @@ func _gorevler() -> void:
 			_yazi(v, "YAN GÖREV", 11, Color("#cfc09a"), 900)
 			_yazi(v, str(bg.n) + ("  " + str(bg.ek) if str(bg.ek) != "" else ""), 15, UI.AH_YAZI, 800)
 			_yazi(v, str(bg.h), 12)
+		var ug: String = oyun.ug_yon.satir()
+		if ug != "":
+			_yazi(v, "ÜSTEN BİRİ", 11, Color("#cfc09a"), 900)
+			_yazi(v, ug, 15, UI.AH_YAZI, 800)
 		var biten := 0
 		var acik := false
 		for k in Oturum.BOLGELER:

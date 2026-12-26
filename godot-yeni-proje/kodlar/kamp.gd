@@ -339,7 +339,7 @@ func konus(n: Dictionary) -> void:
 	if id == "hatice":
 		if e == 1 and _b("elfH") == 0:
 			o._bayrak["elfH"] = 1
-			dlg.dizi([[ad, "Yağız’ı gördün mü? Azra’yı anlatmıştır… O benim son kızım. Sekiz yaşında."], [ad, "Uçağın düştüğü yere gidip dururdu, büyük adam geri gelecek diye. En son oraya baktığını gördük. Biz her yeri aradık, ama o çok küçük, çok iyi saklanır."], [ad, "Yerde küçük ayak izleri ara evladım. Bulursan sağ salim getir. Sonra Atlas için ne biliyorsam anlatırım."]], func() -> void:
+			dlg.dizi([[ad, "Yağız’ı gördün mü? Azra’yı anlatmıştır… O benim son kızım. Sekiz yaşında."], [ad, "Uçağın düştüğü yere gidip dururdu, büyük adam geri gelecek diye. Yerde küçük ayak izleri ara. Onu getir, Atlas için ne biliyorsam anlatırım."]], func() -> void:
 				_iz_ciz()
 				o.hud.duyur("Görev: Azra’yı bul", "Kamptan çıkan ayak izlerini izle. Uçak enkazına doğru.", 4.6)
 				o.dg_goster()
@@ -359,14 +359,14 @@ func konus(n: Dictionary) -> void:
 			elif_n["z"] = elif_z
 			elif_k.position = Vector3(elif_x, 0, elif_z)
 			elif_g.position = Vector3(elif_x, 0, elif_z)
-			dlg.dizi([[ad, "Azra! Kızım!.. Allah’ım, sağ salim…"], [ad, "Sen onu getirdin. Bunun borcunu ömrümce ödeyemem evladım."], [ad, "Bu kamp artık senin de evin. Şimdi otur, anlatayım: Atlas hakkında bildiklerimi."]], func() -> void:
+			dlg.dizi([[ad, "Azra! Kızım!.. Allah’ım, sağ salim…"], [ad, "Bunun borcunu ömrümce ödeyemem evladım. Otur, Atlas’ı anlatayım."]], func() -> void:
 				o.hud.duyur("Azra eve döndü", "Kamp artık sana güveniyor.", 3.8)
 				o.dg_goster()
 				konus(n))
 			return
 		if cmp == 0:
 			var pre := "" if e == 3 else "Sen… onlardan değilsin, değil mi? "
-			dlg.dizi([[ad, pre + "Kara Bayrak dün gece geldi. Elimizde ne varsa aldılar."], [ad, "Telsizi dinliyor musun? Bir genç her iki günde bir yayın yapıyor. Adı Atlas. Devlet göndermiş, öyle diyor."]], func() -> void:
+			dlg.dizi([[ad, pre + "Kara Bayrak dün gece geldi, elimizde ne varsa aldılar."], [ad, "Ama telsizde iki günde bir bir genç konuşuyor. Adı Atlas."]], func() -> void:
 				dlg.soyle(ad, "Yağız’a kardeşin demişsin. Doğru mu?", [
 					["Doğru, o benim kardeşim.", func() -> void:
 						o._bayrak["cmp"] = 1
@@ -374,11 +374,11 @@ func konus(n: Dictionary) -> void:
 						o.ver("bandaj", 2)
 						o.ver("konserve", 1)
 						o.hud.duyur("Harita parçası alındı", "Atlas’ın izi kasabadan geçiyor.", 3.2)
-						dlg.dizi([[ad, "Allah kavuştursun evladım… Al, bu harita parçası sende dursun."], [ad, "Yayını sen de dinlemek istersen kasabadaki binalarda bir radyo bul. Dolap ve raflara bak."], [ad, "Atlas’ın yayını şehirden geliyormuş derler. Bandajla biraz yiyecek de al, yolun uzun. Ali’yle takas yapabilir, Zeynep’e de yardım edebilirsin."]] + _ev_soz(ad), _ev_ver)],
+						dlg.dizi([[ad, "Allah kavuştursun evladım… Al, bu harita parçası sende dursun. Yayın şehirden geliyormuş; duymak istersen binalarda bir radyo ara."]] + _ev_soz(ad), _ev_ver)],
 					["Bunu konuşmayalım.", func() -> void:
 						o._bayrak["cmp"] = 2
 						o.xp_ekle(20)
-						dlg.dizi([[ad, "Anlıyorum… Kimse kimseye güvenmiyor artık."], [ad, "(fısıldar) Kara Bayrak da o yayını dinliyor. Eski fabrikayı üs yapmışlar. Atlas’a ulaşmadan onlara yakalanma."], [ad, "Yayını duymak istersen kasabadaki binalarda bir radyo bul. Dolap ve raflara bak."]] + _ev_soz(ad), _ev_ver)],
+						dlg.dizi([[ad, "Anlıyorum… Kimse kimseye güvenmiyor artık."], [ad, "(fısıldar) Kara Bayrak da o yayını dinliyor. Eski fabrikayı üs yapmışlar. Atlas’a ulaşmadan onlara yakalanma."]] + _ev_soz(ad), _ev_ver)],
 				], _bitir))
 		elif o.kg_yon.hatice(ad, dlg, _bitir):
 			return
@@ -394,7 +394,7 @@ func konus(n: Dictionary) -> void:
 		if _b("cem") == 0:
 			o._bayrak["cem"] = 1
 			o.xp_ekle(30)
-			dlg.dizi([[ad, "Cansel anlattı mı? İyi kadındır. Ama çok umut besler…"], [ad, "Dinle. Atlas vadiden çıktı. Yol nehrin karşısındaki kasabadan geçiyor, oradan da Korkuteli’ye."], [ad, "Önce köprü, sonra şehirdeki telsiz odası. Umut iyidir, ama gerçeklerden kaçma."]], func() -> void:
+			dlg.dizi([[ad, "Demek geri geldiler, sen de kovdun. Elin sağlam evladım." if _b("kbz") == 2 else "Cansel anlattı mı? İyi kadındır. Ama çok umut besler…"], [ad, "Dinle. Atlas vadiden çıktı. Yol nehrin karşısındaki kasabadan geçiyor, oradan da Korkuteli’ye."], [ad, "Önce köprü, sonra şehirdeki telsiz odası. Umut iyidir, ama gerçeklerden kaçma."]], func() -> void:
 				o.hud.duyur("Önemli ipucu", "Şehre geçmek için köprü lazım. Mehmet Amca’nın sana bir işi var.", 3.6)
 				_bitir())
 		elif preload("res://kodlar/balik_gorev.gd").konus(o, ad, dlg, _bitir):
@@ -447,7 +447,7 @@ func konus(n: Dictionary) -> void:
 func _ev_soz(ad: String) -> Array:
 	if o.insa_yon.say("home") > 0:
 		return []
-	return [[ad, "Bir de şu var: Kampta boş yatak kalmadı. Buraya yakın bir yere kendine baraka kur. Atlas’ı ararken dönüp uyuyacağın bir yer olsun."], [ad, "Bezle odunun bir kısmı bizden. Azra’yı getirene az bile."]]
+	return [[ad, "Kampta boş yatak kalmadı. Yakına kendine bir baraka kur; bezle odunun bir kısmı bizden."]]
 
 
 func _ev_ver() -> void:

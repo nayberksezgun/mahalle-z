@@ -383,7 +383,7 @@ func erzak() -> int:
 
 func _gunluk_yemek() -> int:
 	var n: int = d().k.size()
-	return ceili(n * 0.5) if d().k.keys().any(func(id): return _isi(id) == "asci") else n
+	return ceili(n * (0.34 if o.ug_yon.bitti("us_sultan") and _isi("us_sultan") == "asci" else 0.5)) if d().k.keys().any(func(id): return _isi(id) == "asci") else n
 
 
 func dolu() -> int:
@@ -484,6 +484,8 @@ func _kisi_satiri(id: String) -> void:
 		_ciz())
 	st[1].add_child(b)
 	ic.add_child(st[0])
+	if o.ug_yon.ister(id):
+		_aciklama("Seninle konuşmak istiyor.", Color("#ffd94d"))
 	if v.has("yr") and int(o.envanter.get("bandaj", 0)) > 0:
 		var bn := UI.kucuk("Yarasını sar (1 bandaj)", 36, 13, true)
 		bn.pressed.connect(func() -> void:
@@ -671,6 +673,8 @@ func konus(n: Dictionary) -> bool:
 				d().ret[n.id] = o.gun
 				_kisi_al(n.id)]], son))
 		return true
+	if o.ug_yon.konus(n):
+		return true
 	var v: Dictionary = d().k.get(n.id, {})
 	var sec: Array = [["İşini değiştir", func() -> void:
 		son.call()
@@ -696,7 +700,7 @@ func konus(n: Dictionary) -> bool:
 
 func kabul(id: String) -> void:
 	d()["bek"] = ""
-	d().k[id] = {"is": KISI[id][3], "ac": 0}
+	d().k[id] = {"is": KISI[id][3], "ac": 0, "g": o.gun}
 	_eli(id)
 	yaz("%s geldi." % UI.ad_duz(KISI[id][0]))
 	o.xp_ekle(10)
@@ -745,7 +749,7 @@ func gunluk() -> void:
 				v.erase("yr")
 				yaz("%s iyileşti." % UI.ad_duz(KISI[id][0]))
 			continue
-		var kat := (1.5 if i == KISI[id][3] else 1.0) * (1.25 if int(D.sv) >= 4 else 1.0) * (1.0 if tok else (0.5 if int(v.ac) < 3 else 0.25))
+		var kat := (1.5 if i == KISI[id][3] else 1.0) * (1.4 if o.ug_yon.bitti(id) else 1.0) * (1.25 if int(D.sv) >= 4 else 1.0) * (1.0 if tok else (0.5 if int(v.ac) < 3 else 0.25))
 		var u := func(a: float, b: float) -> int: return roundi(randf_range(a, b) * kat)
 		match i:
 			"tarla":
@@ -764,7 +768,7 @@ func gunluk() -> void:
 				for q in maxi(1, u.call(1.6, 2.6)):
 					var k: String = ["civi", "civi", "kumas", "demir", "bosKonserve", "bandaj", "pil", "tas", "konserve", "ip"].pick_random()
 					_koy(k, randi_range(2, 4) if k == "civi" else 1, g)
-				if randf() < 0.08:
+				if randf() < 0.08 and not (id == "us_feride" and o.ug_yon.bitti(id)):
 					v["yr"] = 2
 					yaz("%s yaralı döndü." % UI.ad_duz(KISI[id][0]))
 			"usta":
@@ -792,7 +796,7 @@ func _onar() -> void:
 
 
 func _nobetci() -> int:
-	return d().k.keys().filter(func(id): return _isi(id) == "nobet" and not d().k[id].has("yr")).size()
+	return d().k.keys().filter(func(id): return _isi(id) == "nobet" and not d().k[id].has("yr")).size() + (1 if o.ug_yon.bitti("us_haluk") and _isi("us_haluk") == "nobet" else 0)
 
 
 func _uzak_baskin() -> void:
@@ -830,9 +834,20 @@ func _baskin_kare(dt: float, m: Vector2) -> void:
 		return
 	_bs.l = _bs.l.filter(func(q): return o.zombi_yon.liste.has(q))
 	_bs["sure"] = float(_bs.get("sure", 0.0)) + dt
+	if fmod(_bs.sure, 6.0) < dt:      # yolu kapananı ulaşabileceği bir yere al
+		o.zombi_yon._yol_iste = true
+		for q in _bs.l:
+			if Vector2(q.x - o.px, q.z - o.pz).length() > 10.0 and o.zombi_yon.yol(q.x, q.z) == Vector2.ZERO and _bs.sure > 5.0:
+				for i in 30:
+					var y := m + Vector2.from_angle(randf() * TAU) * randf_range(13.0, 18.0)
+					if y.distance_to(Vector2(o.px, o.pz)) > 11.0 and o.zombi_yon._bos(y.x, y.y) and o.zombi_yon.yol(y.x, y.y) != Vector2.ZERO:
+						q.x = y.x
+						q.z = y.y
+						break
 	if not _bs.l.is_empty() and _bs.sure < 45.0:
 		return
 	_bs.bekle = float(_bs.bekle) - dt
+	o.zombi_yon._yol_iste = true      # yol haritası hazır olsun: ulaşamayacağı yerde doğmasınlar
 	if _bs.bekle > 0.0:
 		return
 	if int(_bs.dalga) >= 2:
@@ -849,8 +864,8 @@ func _baskin_kare(dt: float, m: Vector2) -> void:
 	for i in n * 14:
 		if _bs.l.size() >= n:
 			break
-		var q := m + Vector2.from_angle(float(_bs.a) + randf_range(-0.7, 0.7)) * randf_range(13.0, 19.0)
-		if q.distance_to(Vector2(o.px, o.pz)) < 7.0 or not o.zombi_yon._bos(q.x, q.y) or o.suda_mi(q.x, q.y):
+		var q := m + Vector2.from_angle(float(_bs.a) + randf_range(-0.7, 0.7) * (1.0 if i < n * 5 else 4.0)) * randf_range(13.0, 19.0)
+		if q.distance_to(Vector2(o.px, o.pz)) < 7.0 or not o.zombi_yon._bos(q.x, q.y) or o.suda_mi(q.x, q.y) or (i < n * 12 and o.zombi_yon.yol(q.x, q.y) == Vector2.ZERO):
 			continue
 		var z: Dictionary = o.zombi_yon.yarat(q.x, q.y)
 		z["dalgaz"] = 1

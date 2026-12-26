@@ -235,11 +235,17 @@ func _kosul(q: Dictionary) -> bool:
 	return int(o.gorev.get(r if ":" in r else o.on_ek() + r, 0)) == 2
 
 
+var kare_n := 0
+
+
 func kare(dt: float) -> void:
 	_dalga_kare(dt)
+	kare_n += 1
 	for n in liste:
 		var dx: float = o.px - n.x
 		var dz: float = o.pz - n.z
+		if dx * dx + dz * dz > 420.0 and n.has("yrK") and (kare_n + int(n.x)) % 20 != 0:   # ekranın çok dışında: poz hesaplama
+			continue
 		if dx * dx + dz * dz < 25.0 and not n.has("sv"):   # dövüşürken zombiye bakar
 			var a := atan2(dx, dz)
 			n.yaw = lerp_angle(n.yaw, a, minf(1.0, dt * 4.0))
@@ -251,7 +257,8 @@ func kare(dt: float) -> void:
 		n["yrT"] = maxf(0.0, float(n.get("yrT", 0.0)) - dt)
 		k.yaw = n.yaw
 		k.poz()
-	_izle()
+	if kare_n % 10 == 0:
+		_izle()
 
 
 # ---------------- görev takibi ----------------
@@ -300,6 +307,9 @@ func _izle() -> void:
 	var bg: Dictionary = preload("res://kodlar/balik_gorev.gd").gorev(o)      # Mehmet Çam'ın balık işi
 	if not bg.is_empty():
 		l.append("• " + tr(str(bg.n) + (": " + str(bg.ek) if str(bg.ek) != "" else "")))
+	var ug: String = o.ug_yon.satir() if o.ug_yon != null else ""      # üstekilerin işi
+	if ug != "":
+		l.insert(0, "• " + ug)
 	izleyici.visible = not l.is_empty() and o.bolge != "ogretici"
 	if o.dg_chip != null:
 		izleyici.modulate.a = o.dg_chip.modulate.a
@@ -322,7 +332,7 @@ func konus(n: Dictionary) -> void:
 	if n.id == "murat_f" and o.bolge == "inis":
 		o.inis_yon.murat_konus()
 		return
-	if o.us_yon.konus(n) or o.kis_yon.konus(n):
+	if o.us_yon.konus(n) or o.kis_yon.konus(n) or o.olay_yon.konus(n):
 		return
 	if o.final_yon != null and o.final_yon.konus(n):
 		return

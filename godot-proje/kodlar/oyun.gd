@@ -101,6 +101,8 @@ var zombi_yon: Node
 var npc_yon: Node
 var boss_yon: Node3D       # boss.gd: bölüm sonu boss'ları
 var us_yon: CanvasLayer      # us.gd: oyuncunun üssü, insanlar, ambar
+var ug_yon: Node       # üsteki kişilerin görevleri
+var olay_yon: Node     # yolda karşına çıkanlar
 var kis_yon: Node      # yardım sandığı, eskici, define
 var gun_yon: Node      # insanların günlük hayatı
 var sav_yon: Node      # insanlar ve zombiler: savunma
@@ -254,6 +256,12 @@ func _ready() -> void:
 	kis_yon = preload("res://kodlar/kismet.gd").new()
 	add_child(kis_yon)
 	kis_yon.kur(self)
+	olay_yon = preload("res://kodlar/olay.gd").new()
+	add_child(olay_yon)
+	olay_yon.kur(self)
+	ug_yon = preload("res://kodlar/us_gorev.gd").new()
+	add_child(ug_yon)
+	ug_yon.kur(self)
 	gun_yon = preload("res://kodlar/gunluk.gd").new()
 	add_child(gun_yon)
 	gun_yon.kur(self)
@@ -457,6 +465,8 @@ func _ready() -> void:
 	arac_yon = ARAC.new()
 	add_child(arac_yon)
 	arac_yon.kur(self)
+	if not Oturum.ek_hazir() and OS.has_feature("web"):      # menüde inmediyse oynarken insin
+		get_tree().create_timer(6.0).timeout.connect(func() -> void: Oturum.ek_hazirla())
 	_konum_duzelt()
 	yagma_yon.gorev_esyasi()
 	_dg_kur()
@@ -1536,20 +1546,20 @@ func _objeler_kur() -> void:
 
 
 func _gorunurluk(zorla := false) -> void:
-	if not zorla and Vector2(px - _son_gx, pz - _son_gz).length() < 0.2:
+	if not zorla and Vector2(px - _son_gx, pz - _son_gz).length() < 0.6:
 		return
 	_son_gx = px
 	_son_gz = pz
 	for n in dugumler:
 		var x: float = n.x
 		var z: float = n.z
-		var gor := absf(x - px) < 13.0 and z - pz < 12.0 and pz - z < 22.0
+		var gor := absf(x - px) < 13.6 and z - pz < 12.6 and pz - z < 22.6
 		n.mi.visible = gor and n.alive
 		if n.kutuk:
 			n.kutuk.visible = gor and not n.alive
 		n.g.visible = n.alive and absf(x - px) < 13.0 and absf(z - pz + 4.0) < 16.0
 	for p in toplananlar:
-		p.mi.visible = p.alive and absf(p.x - px) < 13.0 and p.z - pz < 12.0 and pz - p.z < 22.0
+		p.mi.visible = p.alive and absf(p.x - px) < 13.6 and p.z - pz < 12.6 and pz - p.z < 22.6
 
 
 func _diger_objeler() -> void:
@@ -4041,9 +4051,11 @@ func _vur_indir() -> void:
 	if pw == 0:
 		ipucu("Ağaç kesmek için balta lazım. Üretim menüsünden Taş Balta yap." if odun_mu else "Bunu kırmak için kazma lazım. Üretim menüsünden Taş Kazma yap.")
 		best.hit = 0.12
+		_dug_t = 0.4
 		return
 	_harca((5 if "Balta" in tid else 8) if odun_mu else (7 if "Kazma" in tid else 8))
 	best.hit = 0.18
+	_dug_t = 0.4
 	best.hp -= 2 if (odun_mu and Oturum.meslek_id() == "itf" and jlv() >= 3) else 1
 	if odun_mu:
 		jadd("itf", 1)
@@ -5389,6 +5401,8 @@ func _process(delta: float) -> void:
 		cit_yon.kare(dt)
 	gun_yon.kare(dt)
 	kis_yon.kare(dt)
+	olay_yon.kare(dt)
+	ug_yon.kare(dt)
 	us_yon.kare(dt)
 	boss_yon.kare(dt)
 	sav_yon.kare(dt)
@@ -5431,11 +5445,32 @@ func _process(delta: float) -> void:
 	_gorunurluk()
 	# vurulan ağaç/kaya sallanır
 	var tt := Time.get_ticks_msec() / 1000.0
-	for n in dugumler:
+	_dug_t -= dt
+	for n in (dugumler if _dug_t > 0.0 else []):
 		if n.hit > 0:
 			n.hit -= dt
 			n.mi.transform = n.t * Transform3D(Basis(Vector3.BACK, sin(tt * 60) * 0.06 if n.hit > 0 else 0.0), Vector3.ZERO)
 	# arayüz
+	_ary_n -= 1
+	if _ary_n <= 0:      # yakındakileri aramak pahalı: üç karede bir
+		_ary_n = 3
+		_arayuz_kare(yolda, tt)
+	elif halka.visible:
+		halka.transform.basis = Basis(Vector3.UP, tt).scaled(Vector3(0.6, 1, 0.6))
+	hud.isimler(_isim_l)
+	_kare_son(dt, tt)
+	if _ekran_karesi > 0:
+		_ekran_karesi -= 1
+		if _ekran_karesi == 0:
+			_ekran_kaydet()
+
+
+var _ary_n := 0
+var _dug_t := 0.0      # vurulan ağaç sallanırken
+var _isim_l: Array = []
+
+
+func _arayuz_kare(yolda: bool, tt: float) -> void:
 	var yakin = null if yolda else en_yakin_etkilesim()
 	halka.visible = yakin != null
 	var elb := _el_bilgi(yakin)
@@ -5494,18 +5529,13 @@ func _process(delta: float) -> void:
 		if yl2.full and Vector2(yl2.x - px, yl2.z - pz).length() < 4.5:
 			liste.append([yl2.name if yl2.name != null else "Kutu", Vector3(yl2.x, 0.9, yl2.z)])
 	_ammo_guncelle()
-	hud.isimler(liste)
+	_isim_l = liste
 	var els: String = "hud/el" if yakin == null else ("hud/el_on" if elb[1] == "" else "hud/el_" + elb[1])
 	btn_el.texture_normal = _doku(els)
 	btn_el.texture_pressed = _doku("hud/el_on" if yakin == null else els)
 	el_yazi.visible = yakin != null
 	hud.statlar(can, can_max(), enerji, aclik, su)
 	hud.seviye(lvl, xp, gereken_xp(lvl))
-	_kare_son(dt, tt)
-	if _ekran_karesi > 0:
-		_ekran_karesi -= 1
-		if _ekran_karesi == 0:
-			_ekran_kaydet()
 
 
 func _kare_son(dt: float, tt: float) -> void:
