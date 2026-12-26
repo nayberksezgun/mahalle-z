@@ -8,6 +8,7 @@ const BALTALAR := ["tasBalta", "demirBalta", "yanginBalta"]
 var o: Node3D
 var _t := 0.0
 var _cikti := false
+var _tb := 0.0
 var _uyari := 0.0
 var _mal_t := 0.0
 var _durum := -1
@@ -355,6 +356,18 @@ func kare(dt: float) -> void:
 	if o.bolge != "inis" or o.olu or o.get_tree().paused:
 		return
 	o.tod = GECE
+	if o._bayrak.has("turE") and not o.kilit:      # ikinci tur: eski hayattan gelen eşya
+		_tb += dt
+		if _tb > 2.5:
+			var te := str(o._bayrak.turE)
+			o._bayrak.erase("turE")
+			match te:
+				"satir": o.aletler.append({"id": "satir", "dur": float(o.ALETLER.satir.get("max", 60))})
+				"canta": o.hava_yon.gear_giy("canta", 3)
+				"yelek":
+					o.hava_yon.gear_giy("govde", 2)
+					o.ver("ilkYardim", 2)
+			o.hud.duyur(tr("%d. Tur") % int(o._bayrak.get("tur", 2)), tr("Yanında: %s") % tr(str(Oturum.TUR_ESYA.get(te, ["?"])[0])), 3.4)
 	if not o._bayrak.has("inisDalga"):
 		_t += dt
 		if _ikinci_t > 0.0:

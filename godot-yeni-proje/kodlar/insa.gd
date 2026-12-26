@@ -20,6 +20,7 @@ const YAPILAR := {
 	"collector": ["Yağmur Toplayıcı", 2, {"odun": 4, "demir": 2, "kumas": 1}, "Zamanla temiz su biriktirir. Dokunarak su al.", "collector", 0.6, 0.6, true, 2, 0.5],
 	"kumes": ["Kümes", 3, {"odun": 8, "dal": 4, "kumas": 2}, "Tavukların evi. Tavuk yakala, kümese koy, yem ver: her sabah yumurta verir.", "", 0.65, 0.5, true, 1, 0.5],
 	"chest2": ["Geliştirilmiş Sandık", 4, {"kontrplak": 4, "civi": 6}, "Evin içine kur. 80 çeşit eşya alır.", "chest2", 0.5, 0.33, true, 1, 0.5],
+	"istahta": ["İş Tahtası", 2, {"odun": 6, "civi": 4, "kumas": 1}, "Evinin yakınına kur. İnsanlar üssünü bulur, onlara iş verirsin.", "isTahta", 0.95, 0.25, true, 1, 0.5],
 	"bench": ["Üretim Masası", 3, {"odun": 6, "tas": 4, "demir": 3}, "Yanında demir/çelik aletler ve buhar silahları yapılır.", "bench", 0.7, 0.35, true, 1, 0.5],
 }
 const IC_MOD := {"bed": 1, "chest": 1, "chest2": 1, "bench": 2}   # 1 = yalnız evin içi, 2 = içeri/dışarı
@@ -31,7 +32,7 @@ const YUKSELT := {
 	2: ["Taş Eve Yükselt", 6, {"tas": 30, "demir": 10, "odun": 10}, "Sağlam taş ev. +20 maksimum can."],
 }
 var ODA_B: Vector2 = ODA_BS[0]
-const SIRA := ["home", "kumes", "fire", "bed", "chest", "chest2", "garden", "collector", "fence", "alarm", "barikat", "barikat3", "tuzak", "kapan", "bench"]
+const SIRA := ["home", "istahta", "kumes", "fire", "bed", "chest", "chest2", "garden", "collector", "fence", "alarm", "barikat", "barikat3", "tuzak", "kapan", "bench"]
 
 var o: Node3D
 var yapilar: Array = []   # {k,x,z,r,node,kul}
@@ -236,6 +237,8 @@ func _uygun(k: String, x: float, z: float, r: float) -> bool:
 	var secim: bool = yer_yon.acik   # yer seçerken karakter engel değil: işe başlarken kenara çekilir
 	if not secim and Vector2(x - o.px, z - o.pz).length() < 0.7:
 		return false
+	if k == "istahta" and (ev() == null or Vector2(ev().x - x, ev().z - z).length() > 9.0):
+		return false
 	for h in _kapsam(k, x, z, r):
 		if h.x < 0 or h.y < 0 or h.x >= o.R2 or h.y >= o.R2:
 			return false
@@ -308,6 +311,8 @@ func neden() -> String:
 		return "En fazla %d tane kurulabilir" % int(Y[8])
 	if not var_mi(Y[2]):
 		return "Malzeme yetmiyor"
+	if aktif == "istahta" and (ev() == null or Vector2(ev().x - gx, ev().z - gz).length() > 9.0):
+		return "Evinin yanına kurmalısın"
 	if o.ic:
 		return "Oda dar: duvardan, kapıdan ve eşyadan uzak tut"
 	for h in _kapsam(aktif, gx, gz, rot):
@@ -393,6 +398,11 @@ func _insaat_bitir(b: Dictionary) -> void:
 			if hy.k == "home":
 				o._bayrak["ev"] = {"b": o.bolge, "x": float(hy.x), "z": float(hy.z), "s": int(hy.kul)}
 				break
+	if k == "home":
+		o.us_yon.ev_kuruldu()
+		if not o._bayrak.has("usIp"):
+			o._bayrak["usIp"] = 1
+			o.ipucu("Evin yanına İş Tahtası kurarsan insanlar seni bulabilir.")
 	o.xp_ekle(4)
 	Ses.cal("place", 0.9)
 	_guncelle()
@@ -463,7 +473,7 @@ func en_yakin():
 				bd = dt2
 				best = y
 			continue
-		if not (y.k in ["bed", "chest", "chest2", "garden", "collector", "home", "kumes"]):
+		if not (y.k in ["bed", "chest", "chest2", "garden", "collector", "home", "kumes", "istahta"]):
 			continue
 		if y.ic != o.ic:
 			continue
@@ -507,6 +517,8 @@ func kullan(y: Dictionary) -> void:
 		y.node.scale.y = 1.0
 		Ses.cal("craft", 0.8)
 		o.ipucu("%s tamir edildi." % YAD[y.k])
+	elif y.k == "istahta":
+		o.us_yon.ac()
 	elif y.k == "bed":
 		_uyu(y)
 	elif y.k == "garden":
@@ -966,6 +978,7 @@ func ev_yik() -> void:
 		o.ver("tas", 4 + (lv - 1) * 10)
 	if lv >= 2:
 		o.ver("demir", 5)
+	o.us_yon.ev_yikildi()
 	o.aletler.remove_at(o.alet_i)
 	o.alet_i = 0
 	Ses.cal("chop", 1.0)
@@ -1195,7 +1208,7 @@ func _tasi(k: String, al: bool) -> void:
 var insaat: Dictionary = {}
 var yer_yon: CanvasLayer   # yer_sec.gd: kurmadan önce yer seçme ekranı
 var is_yon: Node   # insaat.gd: çekiç, uçan parçalar, yükselen yapı
-const INSAAT_SURE := {"home": 20.0, "bed": 6.0, "chest": 5.0, "chest2": 7.0, "bench": 10.0, "fence": 15.0, "kumes": 12.0, "fire": 4.0, "garden": 10.0, "barikat": 15.0, "barikat3": 30.0}
+const INSAAT_SURE := {"home": 20.0, "istahta": 8.0, "bed": 6.0, "chest": 5.0, "chest2": 7.0, "bench": 10.0, "fence": 15.0, "kumes": 12.0, "fire": 4.0, "garden": 10.0, "barikat": 15.0, "barikat3": 30.0}
 
 
 func kare(dt: float) -> void:

@@ -185,7 +185,7 @@ func _kalk(n: Dictionary, g: Dictionary) -> void:
 func _ates(ev: Vector2):
 	var en = null
 	var bd := 9.0
-	for f in o.veri.fires + o.veri.get("kampAtes", []):
+	for f in o.veri.fires + o.veri.get("kampAtes", []) + o.insa_yon.atesler():
 		var u := ev.distance_to(Vector2(f[0], f[1]))
 		if u < bd:
 			bd = u

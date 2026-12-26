@@ -99,6 +99,8 @@ var _zehir_t := 0.0
 var kirli_t := 0.0
 var zombi_yon: Node
 var npc_yon: Node
+var boss_yon: Node3D       # boss.gd: bölüm sonu boss'ları
+var us_yon: CanvasLayer      # us.gd: oyuncunun üssü, insanlar, ambar
 var kis_yon: Node      # yardım sandığı, eskici, define
 var gun_yon: Node      # insanların günlük hayatı
 var sav_yon: Node      # insanlar ve zombiler: savunma
@@ -231,6 +233,9 @@ func _ready() -> void:
 	_arayuz_kur()
 	if Oturum.devam:   # kişiler ve görevler kurulurken kayıttaki durumu bilmeli (Azra, tenekeler, köpek)
 		_bayrak = Oturum.kayit_oku().get("bayrak", {})
+	elif Oturum.tur_n > 1:      # ikinci tur (menu.gd)
+		_bayrak["tur"] = Oturum.tur_n
+		_bayrak["turE"] = Oturum.tur_esya
 	zombi_yon = ZOMBI.new()
 	add_child(zombi_yon)
 	zombi_yon.kur(self)
@@ -240,6 +245,12 @@ func _ready() -> void:
 	sav_yon = preload("res://kodlar/savunma.gd").new()
 	add_child(sav_yon)
 	sav_yon.kur(self)
+	boss_yon = preload("res://kodlar/boss.gd").new()
+	add_child(boss_yon)
+	boss_yon.kur(self)
+	us_yon = preload("res://kodlar/us.gd").new()
+	add_child(us_yon)
+	us_yon.kur(self)
 	kis_yon = preload("res://kodlar/kismet.gd").new()
 	add_child(kis_yon)
 	kis_yon.kur(self)
@@ -2383,7 +2394,7 @@ func dg_goster() -> void:
 		var uz := ""
 		var hd: Vector2 = ana_hedef() if not ic else Vector2.INF
 		if hd != Vector2.INF:
-			uz = " · %d m" % roundi(Vector2(hd.x - px, hd.y - pz).length())
+			uz = " · %d m" % roundi(Vector2(hd.x - px, hd.y - pz).length())
 		dg_chip.text = ad + uz + (("\n" + str(mq.h) + "\n" + gunluk) if dg_acik else "")
 	_dg_zemin(dg_acik)
 	dg_chip.size.y = 0.0
@@ -2599,6 +2610,8 @@ func _el_bilgi(y) -> Array:
 				return ["AÇ", "sandik"]
 			"bench":
 				return ["ÜRET", "cekic"]
+			"istahta":
+				return ["İŞ TAHTASI", "goz"]
 			"garden":
 				return ["BOSTAN", "filiz"]
 			"collector":
@@ -2754,7 +2767,7 @@ func _mizrak_at() -> void:
 	mi.position = Vector3(sx, 1.1, sz)
 	mi.rotation.y = atan2(fx, fz)
 	mizraklar.append({"id": id, "mi": mi, "x": sx, "z": sz, "fx": fx, "fz": fz, "d": 0.0, "dur": dur, "kalan": int(A.get("delgec", 1)), "vurulan": []})
-	Ses.cal("swing", 0.9, 0.8 if not A.has("don") else 1.1)
+	Ses.cal({"yaba": "yaba", "nacak": "nacak", "bola": "bolaDon"}.get(id, "swing"), 0.9, 1.0 if id != "mizrak" else 0.8)
 
 
 ## Kancalı ip: en öndeki zombiyi oyuncunun dibine çeker
@@ -2767,7 +2780,7 @@ func _kanca_at() -> void:
 	bekleme = float(ALETLER["kanca"].cd)
 	vurus_t = 0.4
 	vurus_sure = 0.4
-	Ses.cal("swing", 0.8, 0.9)
+	Ses.cal("kancaAt", 0.9)
 	var son := Vector2(px + fx * 7.0, pz + fz * 7.0)
 	if hz != null:
 		son = Vector2(hz.x, hz.z)
@@ -2797,6 +2810,7 @@ func _kanca_at() -> void:
 			return
 		zombi_yon.hasar_ver(hz, float(ALETLER["kanca"].dmg))
 		Ses.cal("sapla", 0.8)
+		Ses.cal("kancaCek", 0.9)
 		_asinma()
 		var f := Vector2(px - hz.x, pz - hz.z)
 		if zombi_yon._agir(hz):
@@ -2852,6 +2866,7 @@ func _mizrak_kare(dt: float) -> void:
 				zombi_yon.hasar_ver(hz, float(A.dmg) * float(A.at) * mkat)
 				sarsinti = maxf(sarsinti, 0.02)
 				if A.has("dola") and zombi_yon.liste.has(hz):     # taşlı ip: bacağa dolanır
+					Ses.cal("bolaSar", 1.0)
 					hz["sers"] = maxf(float(hz.get("sers", 0.0)), float(A.dola) * (0.4 if zombi_yon._agir(hz) else 1.0))
 					if not zombi_yon._agir(hz):
 						hz["yerde"] = float(A.dola)
@@ -3000,7 +3015,7 @@ func ver(id: String, n: int, x := INF, z := INF, gecikme := 0.0) -> int:
 
 
 func can_max() -> float:
-	var m := 100.0
+	var m := 100.0 + 8.0 * float(_bayrak.get("bsN", 0))      # her boss +8
 	if Oturum.meslek_id() == "ask":
 		m += 25.0
 	elif Oturum.meslek_id() == "isz":
@@ -3252,6 +3267,7 @@ func hasar_al(d: float) -> void:
 func _ol() -> void:
 	kanama = 0.0
 	olu = true
+	boss_yon.oyuncu_oldu()
 	Ses.cal("deathM", 1.0)
 	Oturum.titre(280, 1.0)
 	if bolge == "inis":   # ilk harita: kart yok, olduğu yerde ayağa kalkar
@@ -4249,6 +4265,8 @@ func _yeni_gun() -> void:
 	dg_goster()
 	gun += 1
 	insa_yon.gunluk()
+	us_yon.gunluk()
+	hava_yon.sabah()
 	Ses.cal("birds", 0.8)
 	yagma_yon.yeni_gun()
 	nehir_yon.yeni_gun()
@@ -5371,6 +5389,8 @@ func _process(delta: float) -> void:
 		cit_yon.kare(dt)
 	gun_yon.kare(dt)
 	kis_yon.kare(dt)
+	us_yon.kare(dt)
+	boss_yon.kare(dt)
 	sav_yon.kare(dt)
 	canli_yon.kare(dt)
 	bina_yon.kare(dt)

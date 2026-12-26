@@ -189,7 +189,7 @@ func _ana_kur2() -> void:
 	_bilgi = UI.etiket("", 12, Color("#c9bfa6"))
 	_bilgi.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	v.add_child(_bilgi)
-	var surum := UI.etiket("v0.2.254 · 2026-12-26", 11, Color("#f1e8d6"), 600)
+	var surum := UI.etiket("v0.2.255 · 2026-12-26", 11, Color("#f1e8d6"), 600)
 	surum.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	surum.modulate = Color(1, 1, 1, 0.8)
 	_golge(surum)
@@ -298,7 +298,63 @@ func _admin_sor() -> void:
 var _yeni_yuva := 0
 
 
+## Oyunu bitirmiş oyuncuya: baştan ya da ikinci tur (zor zombiler, başka yerlerde eşya, yanında bir eşya)
+func _tur_sor() -> void:
+	var cl := CanvasLayer.new()
+	cl.layer = 30
+	add_child(cl)
+	var ko := ColorRect.new()
+	ko.color = Color(0, 0, 0, 0.66)
+	ko.set_anchors_preset(Control.PRESET_FULL_RECT)
+	cl.add_child(ko)
+	var c := CenterContainer.new()
+	c.set_anchors_preset(Control.PRESET_FULL_RECT)
+	cl.add_child(c)
+	var p := UI.tahta_panel()
+	p.custom_minimum_size.x = 340
+	c.add_child(p)
+	var v := VBoxContainer.new()
+	v.add_theme_constant_override("separation", 8)
+	p.add_child(v)
+	var n := int(Oturum.ayar.get("bittiN", 1)) + 1
+	var b := UI.etiket(tr("%d. Tur") % n, 22, UI.AH_YAZI, 900)
+	b.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	v.add_child(b)
+	var a := UI.etiket("Zombiler daha sert, eşyalar başka yerlerde. Eski hayatından bir şey yanında:", 13, Color("#c9bfa6"), 600)
+	a.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	v.add_child(a)
+	for k in Oturum.TUR_ESYA:
+		var kk: String = k
+		var d := UI.dugme(str(Oturum.TUR_ESYA[k][0]), true, 44, 15)
+		d.pressed.connect(func() -> void:
+			Oturum.tur_n = n
+			Oturum.tur_esya = kk
+			cl.queue_free()
+			_yeni_sec())
+		v.add_child(d)
+		var e := UI.etiket(str(Oturum.TUR_ESYA[k][1]), 11, Color("#b8ae94"), 600)
+		e.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		v.add_child(e)
+	var no := UI.dugme("Normal yeni oyun", false, 42, 14)
+	no.pressed.connect(func() -> void:
+		cl.queue_free()
+		_yeni_sec())
+	v.add_child(no)
+	var g := UI.dugme("Geri", false, 36, 13)
+	g.pressed.connect(cl.queue_free)
+	v.add_child(g)
+
+
 func _yeni_oyun() -> void:
+	Oturum.tur_n = 0
+	Oturum.tur_esya = ""
+	if int(Oturum.ayar.get("bittiN", 0)) > 0:
+		_tur_sor()
+	else:
+		_yeni_sec()
+
+
+func _yeni_sec() -> void:
 	_yeni_yuva = Oturum.bos_yuva()
 	if _yeni_yuva > 0:
 		_merkez_ac()

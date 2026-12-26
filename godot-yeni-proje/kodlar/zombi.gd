@@ -58,7 +58,12 @@ const TUR_AGIR := {
 }
 
 
+## İkinci turda her yer bir basamak daha zor
 func zorluk() -> int:
+	return mini(5, _zorluk() + 1) if o._bayrak.has("tur") and not o.bolge in ["inis", "ogretici"] else _zorluk()
+
+
+func _zorluk() -> int:
 	if o.bolge.begins_with("hapis"):
 		return 5
 	if o.bolge == "yesilkoy":   # geceler ilerledikçe
@@ -67,7 +72,7 @@ func zorluk() -> int:
 
 
 func _tur_sec() -> String:
-	if o.bolge in ["inis", "ogretici", "kurtbeli", "tesis"] or (o.bolge == "sessiz_vadi" and o.gun < 2):
+	if o.bolge in ["inis", "ogretici", "kurtbeli", "tesis"] or (o.bolge == "sessiz_vadi" and o.gun < 2 and not o._bayrak.has("tur")):
 		return "normal"
 	var ag: Dictionary = TUR_AGIR[zorluk()]
 	var top := 0
@@ -92,12 +97,17 @@ func bul(no: int):
 	return null
 
 
+var kilik_ver := ""      # boss.gd: sıradaki zombinin kılığı
+
+
 func yarat(x: float, zz: float, hp := 3.0, cins := "", meslek := "", tur := "") -> Dictionary:
 	var k := KARAKTER.new()
 	if tur == "":
 		tur = _tur_sec()
 	k.zombi_tur = tur
-	if tur == "surunen":
+	if kilik_ver != "":
+		pass
+	elif tur == "surunen":
 		k.surun = true
 		k.tint = Color(0.92, 0.86, 0.80)
 	elif tur == "ciglik":
@@ -107,7 +117,7 @@ func yarat(x: float, zz: float, hp := 3.0, cins := "", meslek := "", tur := "") 
 		k.tint = Color(1.0, 0.66, 0.58)
 	var tv: Array = TUR[tur]
 	hp = snappedf(hp * float(tv[0]) * (1.0 + 0.22 * (zorluk() - 1)), 0.1)
-	k.kilik = KARAKTER.GIYSI.sec(o.bolge)
+	k.kilik = KARAKTER.GIYSI.sec(o.bolge) if kilik_ver == "" else kilik_ver
 	o.add_child(k)
 	k.kur(cins if cins != "" else ("m" if randf() < 0.5 else "f"), meslek if meslek != "" else MESLEK[randi() % MESLEK.size()], true, true)
 	var g := MeshInstance3D.new()
@@ -230,6 +240,8 @@ func _bizim_yaka(x: float, z: float) -> bool:
 # ---------------- gürültü ----------------
 ## web: noiseAt(x, z, r): yakındaki uyuyan zombiler sese gider
 func ses(x: float, z: float, r: float) -> void:
+	if o.hava_yon != null and o.hava_yon.olay == "firtina":      # gök gürlerken silah sesi bile gitmez
+		r *= 0.35
 	var n := 0
 	for q in liste:
 		if not q.ch and not q.has("insan") and Vector2(q.x - x, q.z - z).length() < r:
@@ -286,6 +298,8 @@ func nisan(rng: float, cone: float):
 ## dost: vuran oyuncu değil (Yağız, nöbetçi, arkadaş). Son vuruş onunsa öldürme oyuncunun sayısına yazılmaz.
 func hasar_ver(q: Dictionary, dmg: float, dost := false) -> void:
 	q["dost"] = dost
+	if q.has("boss"):
+		dmg *= o.boss_yon.carpan(q)
 	q.hp -= dmg
 	q.hit = 0.2
 	q.ch = true
@@ -350,6 +364,8 @@ func _oz_yaz(q: Dictionary, t: String, c := Color("#ffb45a")) -> void:
 
 ## Silahın özelliği (silah.gd). Hasar çarpanını döndürür; vuruştan önce çağrılır.
 func _oz_once(oz: String, q: Dictionary, dmg: float) -> float:
+	if q.has("boss"):
+		return o.boss_yon.carpan(q)
 	match oz:
 		"del":
 			if _agir(q):
@@ -449,6 +465,7 @@ func vur(T: Dictionary, dmg: float, rch: float) -> bool:
 		kac += 1
 		dmg = ana
 		var sinsi: bool = o.egiliyor and not q.ch and not (q.has("insan") and q.ai == "hostile")
+		sinsi = sinsi and not q.has("boss")
 		if sinsi:   # fark ettirmeden arkadan vuruş
 			dmg *= 5.0 if oz == "sessiz" else 3.0
 			o.hud.yukselen(q.x, q.z, "SESSİZ VURUŞ", Color("#9ad07a"), 2.4)
@@ -677,6 +694,8 @@ func _oldur(q: Dictionary) -> void:
 		_bulut.append([q.x, q.z, 4.5, 0.0])
 	Ses.cal("dusme", 0.6)
 	liste.erase(q)
+	if q.has("boss"):
+		o.boss_yon.oldu(q)
 	if not q.get("dost", false):
 		o.oldurulen += 1
 	if not q.has("npcV") or not q.get("dost", false):   # insanların öldürdüğünden tecrübe gelmez
@@ -958,6 +977,8 @@ func kare(dt: float, tt: float) -> void:
 		sense *= 0.78
 	if o.hava_yon.yagmur:   # yağmurun sesi adımları örter
 		sense *= 0.82
+	if o.hava_yon.olay == "firtina":
+		sense *= 0.75
 	if o.toz > 0.0:   # Sarıkaya’nın toz fırtınası
 		sense *= lerpf(1.0, 0.38, o.toz)
 	o.hud.gurultu(sense)
@@ -1015,6 +1036,9 @@ func kare(dt: float, tt: float) -> void:
 				if q.hp <= 0.0:
 					_oldur(q)
 					continue
+		if q.has("boss"):
+			o.boss_yon.yapay(q, dt, d)
+			continue
 		if q.has("uyu") and o.sanat_yon != null and o.sanat_yon.uyur(q, dt, d):   # Panematikos: ayakta uyuyan hasta
 			continue
 		if q.has("uyku") and q.uyku:

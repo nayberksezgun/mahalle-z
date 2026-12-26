@@ -22,6 +22,8 @@ const SOZ := {
 	"hapishane": ["Teleferik hâlâ çalışıyor. Sisin üstüne çıktım.", "“Geri dön” demişti. Lütfen demişti.", "Dönmüyorum, Atlas.", "Sen bu duvarlardan geçtiysen ben de geçerim."],
 }
 ## İlk gidişte neye binilir (yoksa kamyonet): her bölgeye ayrı yol
+## aracın döngüsü: varliklar/ses/arac_<ad>.wav (uretim-araclari/yol_sesleri.py); listede olmayan kamyonet motoru
+const SES := {"motor": "moto", "traktor": "traktor", "drezin": "ray", "bisiklet": "bisiklet", "teleferik": "teleferik"}
 const TASIT := {"degirmendere": "sal", "sarikaya": "traktor", "belediye": "ambulans", "fabrika": "drezin", "kurt_deresi": "bisiklet", "sisli_koru": "yaya", "hapishane": "teleferik",
 	"camlibel": "otobus", "karanlik_koru": "yaya", "yaban_tepe": "yaya", "sarnic": "bisiklet"}
 const TAS_HIZ := {"sal": 4.5, "traktor": 6.0, "ambulans": 15.0, "drezin": 8.0, "bisiklet": 5.5, "yaya": 1.55, "teleferik": 5.0, "otobus": 11.0, "kamyonet": 13.0}
@@ -405,15 +407,15 @@ func _sahne(ad: String) -> void:
 	toz.scale_amount_max = 1.5
 	_dunya.add_child(toz)
 	_ses = AudioStreamPlayer.new()
-	var w: AudioStreamWAV = load("res://varliklar/ses/arac_motor.wav").duplicate()
-	var motorlu: bool = tas in ["kamyonet", "traktor", "ambulans", "otobus"]
+	var w: AudioStreamWAV = load("res://varliklar/ses/arac_%s.wav" % SES.get(tas, "motor")).duplicate()
+	var motorlu: bool = tas in ["kamyonet", "traktor", "ambulans", "otobus"] or SES.has(tas)
 	w.loop_mode = AudioStreamWAV.LOOP_FORWARD
 	w.loop_begin = 0
 	w.loop_end = int(w.get_length() * w.mix_rate)
 	_ses.stream = w
 	_ses.bus = "SFX"
 	_ses.volume_db = -30.0
-	_ses.pitch_scale = 1.25
+	_ses.pitch_scale = 1.25 if not SES.has(tas) else 1.0
 	if not motorlu:
 		_ses.pitch_scale = 0.5
 	add_child(_ses)
@@ -424,7 +426,7 @@ func _sahne(ad: String) -> void:
 
 
 func motorlu_mu() -> bool:
-	return tas in ["kamyonet", "traktor", "ambulans", "otobus"]
+	return tas in ["kamyonet", "traktor", "ambulans", "otobus"] or SES.has(tas)
 
 
 ## Kamyonet dışındaki taşıtlar (varliklar/tasit.glb, önü -z) ve üstündeki kişi

@@ -19,6 +19,9 @@ const LISTE := [
 	["yagma", "Eli Uzun", "50 kasa ya da dolap ara.", 50, 50],
 	["ev", "Başını Sokacak Yer", "Bir baraka kur.", 1, 20],
 	["tasev", "Sağlam Duvarlar", "Taş Ev’e yükselt.", 1, 80],
+	["usKisi", "Kalabalık Sofra", "Üssünde 6 kişi yaşasın.", 6, 120],
+	["usBaskin", "Kapıyı Tuttuk", "Üssüne gelen 3 baskını püskürt.", 3, 90],
+	["boss", "Yolu Açan", "Dört büyük zombiyi de yen.", 4, 250],
 	["acik", "Yıldızların Altında", "Uyku tulumunda bir gece geçir.", 1, 25],
 	["elif", "Azra Evinde", "Azra’yı kampa götür.", 1, 40],
 	["kopru", "Köprü Ayakta", "Köprünün onarımını bitir.", 5, 60],
@@ -76,6 +79,9 @@ func durum(id: String) -> int:
 		"yagma": return _s("loot")
 		"ev": return 1 if b.has("ev") or _ev() >= 0 else 0
 		"tasev": return 1 if _ev() >= 2 else 0
+		"usKisi": return b.us.k.size() if b.has("us") else 0
+		"usBaskin": return _s("usBaskin")
+		"boss": return int(b.get("bsN", 0))
 		"acik": return _s("tulum")
 		"elif": return 1 if int(b.get("elf", 0)) >= 3 else 0
 		"kopru": return 5 if b.has("brg") else int(b.get("brgS", 0))

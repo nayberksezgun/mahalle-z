@@ -192,7 +192,7 @@ func _ix_ad() -> String:
 
 
 func _ix() -> void:
-	if mesgul:
+	if mesgul or o.boss_yon.engelli():
 		return
 	if not calisiyor() and b("arcG") == 0:
 		o._bayrak["arcG"] = 1

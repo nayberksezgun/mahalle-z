@@ -106,7 +106,7 @@ func en_yakin(r: float):
 		if n.id == "kemal":
 			d -= 1.9   # parmaklığın arkasında: dışarıdan konuşulabilsin
 		elif d < r and hd != Vector2.INF and Vector2(n.x, n.z).distance_to(hd) < 0.1:
-			d -= 1.0   # görevin istediği kişi, yanındakinin gerisinde kalmasın
+			d -= 0.5   # görevin istediği kişi, yanındakinin gerisinde kalmasın
 		if d < bd:
 			bd = d
 			best = n
@@ -322,7 +322,7 @@ func konus(n: Dictionary) -> void:
 	if n.id == "murat_f" and o.bolge == "inis":
 		o.inis_yon.murat_konus()
 		return
-	if o.kis_yon.konus(n):
+	if o.us_yon.konus(n) or o.kis_yon.konus(n):
 		return
 	if o.final_yon != null and o.final_yon.konus(n):
 		return

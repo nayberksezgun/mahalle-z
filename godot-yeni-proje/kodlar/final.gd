@@ -1021,6 +1021,9 @@ func kartlar() -> Array:
 
 func _kapanis() -> void:
 	o._bayrak["fin"] = 12
+	if not o._bayrak.has("bitti"):      # ikinci tur açılır
+		Oturum.ayar["bittiN"] = int(Oturum.ayar.get("bittiN", 0)) + 1
+		Oturum.kaydet()
 	o._bayrak["bitti"] = int(o._bayrak.get("fin_son", 1))
 	_izle_vapur = false
 	if _ben != null:

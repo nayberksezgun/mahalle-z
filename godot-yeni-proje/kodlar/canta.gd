@@ -1270,7 +1270,7 @@ func _yapilabilir_ciz() -> void:
 		sv.add_child(yk)
 
 
-const IB := {"home": "baraka", "kumes": "kumes", "fire": "kamp", "bed": "yatak", "chest": "sandik", "chest2": "sandik2", "garden": "bostan", "collector": "toplayici", "fence": "cit", "alarm": "alarm", "barikat": "barikat", "barikat3": "barikat3", "tuzak": "tuzak", "kapan": "kapan", "bench": "masa"}
+const IB := {"home": "baraka", "istahta": "istahta", "kumes": "kumes", "fire": "kamp", "bed": "yatak", "chest": "sandik", "chest2": "sandik2", "garden": "bostan", "collector": "toplayici", "fence": "cit", "alarm": "alarm", "barikat": "barikat", "barikat3": "barikat3", "tuzak": "tuzak", "kapan": "kapan", "bench": "masa"}
 
 
 func _ikon_kutu(id: String, boy := 40) -> Control:
@@ -1318,7 +1318,7 @@ func _insa_ciz() -> void:
 			sebep = "Seviye %d gerekli (şu an %d)" % [int(Y[1]), o.lvl]
 		elif dolu:
 			sebep = "Yapıldı"
-		elif k in ["bed", "chest", "chest2"] and INS.ev() == null:
+		elif k in ["bed", "chest", "chest2", "istahta"] and INS.ev() == null:
 			sebep = "Önce ev gerekli"
 		elif imod == 1 and not o.ic:
 			sebep = "Evin içine girip kur"

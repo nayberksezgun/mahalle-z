@@ -126,6 +126,7 @@ var surun := false     # yerde sürünür: kollar ileri uzanır
 var tirman := 0.0      # 0..1: halata tutunmuş (iki el yukarıda, dizler kırık)
 var otur := 0.0        # 0..1: yerde bağdaşa yakın oturuş
 var giyim_kapali := false   # kılık: zırh ve çanta görünmez
+var elinde := false       # zombi de alet tutar (boss.gd)
 var sandalye := false   # sandalyede oturuş
 var kol_yuk := 0.0     # 0..1: iki kolu yukarı kaldırma (kıranın vuruş hazırlığı)
 
@@ -637,7 +638,7 @@ func _tool_guncelle() -> void:
 	if _tool_mi:
 		_tool_mi.queue_free()
 		_tool_mi = null
-	if tool_id == "" or zombi:
+	if tool_id == "" or (zombi and not elinde):
 		return
 	var m: Mesh = Modeller.mesh("tool_" + tool_id)
 	if m == null:

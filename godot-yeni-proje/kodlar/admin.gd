@@ -492,6 +492,15 @@ const TESTLER := [
 		["g417", "Ana görev haritanın altında, yan görevler (en çok 3) can barının altında alt alta"],
 		["g418", "Yağma azaldı: kutularda yemek, su, bandaj seyrek; bazı kutular boş, her zombiden eşya düşmüyor; görevin istediği eksik kalmıyor"],
 		["g419", "Dükkânların tabelası yanında resimli pano: kahvede fincan, kasapta et, fırında ekmek, hastanede artı"],
+		["g420", "Üs: evin yanına İş Tahtası kur, Kadir gelir. İş ver, sabah ambara bak, üssü büyüt (Dünya > Üs)"],
+		["g421", "Üs baskını: gece üsteyken iki dalga gelir, nöbetçi yardım eder; uzaktaysan defterde yazar"],
+		["g422", "Boss: Kasap (Sessiz Vadi sonu) koşarken ağaca, kayaya çarpınca sersemler, o an vur (Dünya > Boss çağır)"],
+		["g423", "Boss: Gece Bekçisi (Korkuteli sonu) projektör yanınca ışığa dalar; düdüğü çalarken vurursan kesilir"],
+		["g424", "Boss: Başhekim (Panematikos sonu) serum askıları durdukça iyileşir, üçünü de devir"],
+		["g425", "Boss: Kaynakçı (Fabrika sonu) buhar vanasının önüne çek, üç levhası düşsün"],
+		["g426", "Fırtına: bazı yağmurlar fırtınaya döner; zombiler duymaz, yıldırım düştüğü yerdeki zombiyi öldürür (Dünya > Fırtına)"],
+		["g427", "Sis: bazı sabahlar; görüş daralır, zombiler de seni zor görür (Dünya > Sis)"],
+		["g428", "İkinci tur: oyunu bitirince menüde Yeni oyun > 2. Tur; zombiler sert, eşyalar başka yerde, bir eşya seninle gelir (Dünya > İkinci turu aç)"],
 		["g180", "Köprü bitince yanında artık boşuna BAK çıkmıyor; yatakta UYU, sandıkta AÇ, tezgâhta ÜRET yazıyor"],
 		["g181", "Tezgâhta silah, alet, zırh ve çanta yaparken karakter masaya geçip çekiçle dövüyor, bitince müziksiz, sessizce alıyor"],
 		["g182", "Üretim sırasında yürüyünce ya da hasar alınca iş yarım kalıyor, malzeme eksilmiyor"],
@@ -1208,7 +1217,47 @@ func _sekme_ciz() -> void:
 			_dugme(g, "Eskici gelsin", func() -> void:
 				if not o.kis_yon.eskici_cagir():
 					o.ipucu("Eskici zaten burada."))
+			_dugme(g, "İkinci turu aç (menü > Yeni oyun)", func() -> void:
+				Oturum.ayar["bittiN"] = maxi(1, int(Oturum.ayar.get("bittiN", 0)))
+				Oturum.kaydet()
+				o.ipucu("Açıldı. Ana menüde Yeni oyun’a bas."))
+			_dugme(g, "Fırtına", func() -> void:
+				if not o.hava_yon.olay_baslat("firtina"):
+					o.ipucu("Bu haritanın kendi havası var."))
+			_dugme(g, "Sis", func() -> void:
+				if not o.hava_yon.olay_baslat("sis"):
+					o.ipucu("Bu haritanın kendi havası var."))
+			_dugme(g, "Yıldırım", func() -> void:
+				o.get_tree().paused = false
+				o.hava_yon.yildirim())
 			_dugme(g, "Define haritası ver", func() -> void: o.ver("defineHaritasi", 1)))
+		_bolum("Üs", "us", func(g: Control) -> void:
+			_dugme(g, "Hazır üs kur", func() -> void:
+				o.get_tree().paused = false
+				o.ipucu(o.us_yon.hazir_kur()))
+			_dugme(g, "Üssü büyüt", func() -> void:
+				if o.us_yon.burada():
+					o.us_yon.buyut(true))
+			_dugme(g, "Biri gelsin", func() -> void:
+				if o.us_yon.var_mi():
+					o.us_yon.d().g0 = -99
+					o.us_yon.d().gs = -99
+					o.us_yon._gelen_bak())
+			_dugme(g, "Üs baskını", func() -> void:
+				o.get_tree().paused = false
+				if not o.us_yon.baskin(true):
+					o.ipucu("Önce hazır üs kur ve orada dur."))
+			_dugme(g, "Ertesi gün", func() -> void: o._yeni_gun()))
+		_bolum("Boss çağır", "boss", func(g: Control) -> void:
+			for b in o.boss_yon.LISTE:
+				var bb: String = b
+				_dugme(g, UI.ad_duz(str(o.boss_yon.LISTE[b][1])), func() -> void:
+					o.get_tree().paused = false
+					if not o.boss_yon.baslat(bb):
+						o.ipucu("Şu an olmadı: açık bir alana git."))
+			_dugme(g, "Boss’u yarala", func() -> void:
+				if o.boss_yon.q != null:
+					o.boss_yon.q.hp = 1.0))
 		_bolum("Kamera ve saat", "dunya", func(_g: Control) -> void: pass)
 		icerik.add_child(UI.satir("Saat", UI.kaydirici(o.tod, func(v: float) -> void: o.tod = clampf(v, 0.0, 0.99))))
 		icerik.add_child(UI.satir("Kamera yüksekliği", UI.kaydirici((o.kamera_carpan - 1.0) / 2.0, func(v: float) -> void: o.kamera_carpan = 1.0 + v * 2.0)))

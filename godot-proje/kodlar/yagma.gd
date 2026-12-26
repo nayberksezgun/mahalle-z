@@ -145,6 +145,8 @@ func _kis(got: Dictionary) -> void:
 
 
 func zar(kind: String) -> Dictionary:
+	if o._bayrak.has("tur") and not KASAP.has(kind) and kind != "truck" and randf() < 0.55:      # ikinci tur: eşyalar başka yerlerde
+		kind = tablo.keys().filter(func(k): return k != "truck").pick_random()
 	var tb: Array = KASAP[kind] if KASAP.has(kind) else tablo.get(kind, tablo.crate)
 	var top := 0.0
 	for a in tb:
