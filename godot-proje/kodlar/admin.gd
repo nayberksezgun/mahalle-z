@@ -513,6 +513,7 @@ const TESTLER := [
 		["g439", "Hız: takılmalar azaldı, ilk açılış %18 daha az indiriyor"],
 		["g440", "Nöbet (ana menüde): dalga dalga zombi, her dalgadan sonra üç karttan biri, 5'in katlarında boss. Ana oyunun kaydına dokunmaz"],
 		["g441", "Nöbet: en iyi derece menüdeki düğmede yazıyor"],
+		["g442", "Kapıların önü açık: Burgaz (Çay Bahçesi, PTT, Pyrgos), Belediye ve Kurt Deresi’nde kapıyı ağaç, bisiklet ya da çöp kapatmıyor"],
 		["g428", "İkinci tur: oyunu bitirince menüde Yeni oyun > 2. Tur; zombiler sert, eşyalar başka yerde, bir eşya seninle gelir (Dünya > İkinci turu aç)"],
 		["g180", "Köprü bitince yanında artık boşuna BAK çıkmıyor; yatakta UYU, sandıkta AÇ, tezgâhta ÜRET yazıyor"],
 		["g181", "Tezgâhta silah, alet, zırh ve çanta yaparken karakter masaya geçip çekiçle dövüyor, bitince müziksiz, sessizce alıyor"],
