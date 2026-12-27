@@ -63,6 +63,8 @@ var _ates_ara := 0.0      # iki haydut ateşi arasındaki en kısa süre
 
 
 func zorluk() -> int:
+	if o.nobet_yon != null:
+		return clampi(1 + int(o.nobet_yon.dalga / 4.0), 1, 5)
 	return mini(5, _zorluk() + 1) if o._bayrak.has("tur") and not o.bolge in ["inis", "ogretici"] else _zorluk()
 
 
@@ -331,6 +333,8 @@ func hasar_ver(q: Dictionary, dmg: float, dost := false) -> void:
 	q["dost"] = dost
 	if q.has("boss"):
 		dmg *= o.boss_yon.carpan(q)
+	if o.nobet_yon != null and not dost:
+		dmg *= o.nobet_yon.hasar
 	q.hp -= dmg
 	q.hit = 0.2
 	q.ch = true
@@ -729,6 +733,8 @@ func _oldur(q: Dictionary) -> void:
 		o.boss_yon.oldu(q)
 	if not q.get("dost", false):
 		o.oldurulen += 1
+		if o.nobet_yon != null:
+			o.nobet_yon.oldurdu()
 	if not q.has("npcV") or not q.get("dost", false):   # insanların öldürdüğünden tecrübe gelmez
 		o.xp_ekle(int(q.xp) if q.has("insan") else (60 if q.has("old") else int(TUR[q.get("tur", "normal")][3])))
 	if not q.has("insan"):
@@ -1009,7 +1015,7 @@ func kare(dt: float, tt: float) -> void:
 	_ates_ara = maxf(0.0, _ates_ara - dt)
 	_havuz_kare(dt)
 	var zsay := liste.filter(func(u): return not u.has("insan")).size()
-	if zsay < hedef and son_dogma <= 0.0 and not Oturum.kapali(o.bolge) and not o.bolge in ["ogretici", "inis", "kurtbeli", "tesis"]:
+	if o.nobet_yon == null and zsay < hedef and son_dogma <= 0.0 and not Oturum.kapali(o.bolge) and not o.bolge in ["ogretici", "inis", "kurtbeli", "tesis"]:
 		dogur(false)
 		son_dogma = 1.5 if nt > 0.5 else 4.0
 		if _bizim_yaka(o.px, o.pz):

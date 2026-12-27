@@ -46,6 +46,9 @@ func aktif() -> bool:
 
 ## Kamyonet: boss ayaktayken binilmez
 func engelli() -> bool:
+	if Oturum.nobet:
+		o.ipucu("Nöbet bitmeden buradan gidilmez.")
+		return true
 	if q == null:
 		return false
 	o.ipucu("%s yolu kesti. Önce ondan kurtul." % preload("res://kodlar/ui.gd").ad_duz(str(L[1])))

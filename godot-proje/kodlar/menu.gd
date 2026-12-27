@@ -33,6 +33,7 @@ var _meslek_yuz: Array = []
 
 func _ready() -> void:
 	Oturum.kayit_kilit = false
+	Oturum.nobet = false
 	if not Oturum.kayit_var():   # son oynanan yer silinmişse dolu olana geç
 		for y in range(1, Oturum.YUVA + 1):
 			if Oturum.kayit_var(y):
@@ -169,6 +170,12 @@ func _ana_kur2() -> void:
 	var ky := UI.dugme("Kayıtlar")
 	ky.pressed.connect(func() -> void: _kayitlar_ac())
 	v.add_child(ky)
+	var nb := UI.dugme("Nöbet")
+	var nr: Dictionary = Oturum.ayar.get("nobet", {})
+	if int(nr.get("d", 0)) > 0:
+		nb.text = tr("Nöbet · en iyi %d. dalga") % int(nr.d)
+	nb.pressed.connect(func() -> void: _nobet(nb))
+	v.add_child(nb)
 	var og := UI.dugme("Öğretici")
 	og.pressed.connect(func() -> void:
 		Oturum.ogretici = true
@@ -189,7 +196,7 @@ func _ana_kur2() -> void:
 	_bilgi = UI.etiket("", 12, Color("#c9bfa6"))
 	_bilgi.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	v.add_child(_bilgi)
-	var surum := UI.etiket("v0.2.256 · 2026-12-26", 11, Color("#f1e8d6"), 600)
+	var surum := UI.etiket("v0.2.257 · 2026-12-27", 11, Color("#f1e8d6"), 600)
 	surum.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	surum.modulate = Color(1, 1, 1, 0.8)
 	_golge(surum)
@@ -377,6 +384,25 @@ func _kayitlar_ac(kip := "") -> CanvasLayer:
 			get_tree().change_scene_to_file("res://sahneler/menu.tscn"))   # silinen/yüklenen kayıtlar menüde görünsün
 	add_child(k)
 	return k
+
+
+## Bitmeyen mod: meydan her seferinde değişir
+func _nobet(d: Button) -> void:
+	d.disabled = true
+	var b: String = ["korkuteli", "panematikos", "fabrika"].pick_random()
+	await Oturum.perde_ac("Nöbet")
+	if not await Oturum.bolge_hazirla(b):
+		Oturum.perde_kapat()
+		d.disabled = false
+		_bilgi.text = "Bölüm indirilemedi, internetini kontrol et."
+		return
+	Oturum.nobet = true
+	Oturum.devam = false
+	Oturum.giris = false
+	Oturum.ogretici = false
+	Oturum.tur_n = 0
+	Oturum.bolge_ad = b
+	get_tree().change_scene_to_file("res://sahneler/oyun.tscn")
 
 
 func _devam(dv: Button) -> void:

@@ -101,6 +101,7 @@ var zombi_yon: Node
 var npc_yon: Node
 var boss_yon: Node3D       # boss.gd: bölüm sonu boss'ları
 var us_yon: CanvasLayer      # us.gd: oyuncunun üssü, insanlar, ambar
+var nobet_yon: Node    # bitmeyen mod, yoksa null
 var ug_yon: Node       # üsteki kişilerin görevleri
 var olay_yon: Node     # yolda karşına çıkanlar
 var kis_yon: Node      # yardım sandığı, eskici, define
@@ -235,6 +236,8 @@ func _ready() -> void:
 	_arayuz_kur()
 	if Oturum.devam:   # kişiler ve görevler kurulurken kayıttaki durumu bilmeli (Azra, tenekeler, köpek)
 		_bayrak = Oturum.kayit_oku().get("bayrak", {})
+	elif Oturum.nobet:      # bölümler bitmiş say: meydanda görev, kilit, sahne olmasın
+		_bayrak.merge({"kas": 14, "kasSon": 1, "inisBit": 1, "murF": 1, "cem": 1, "brg": 1, "rec1": 1, "mZip": 1})
 	elif Oturum.tur_n > 1:      # ikinci tur (menu.gd)
 		_bayrak["tur"] = Oturum.tur_n
 		_bayrak["turE"] = Oturum.tur_esya
@@ -462,6 +465,10 @@ func _ready() -> void:
 	_konum_duzelt()
 	yagma_yon.gorev_esyasi()
 	_dg_kur()
+	if Oturum.nobet:
+		nobet_yon = preload("res://kodlar/nobet.gd").new()
+		add_child(nobet_yon)
+		nobet_yon.kur(self)
 	if bolge == "hapishane" or bolge.begins_with("hapis_"):
 		HAPIS.sonra(self)
 	if "--giris" in args:
@@ -2449,6 +2456,8 @@ func _dg_kur() -> void:
 
 ## Ana görev çipi (web: mainQ). Yalnız Godot'a taşınmış hikâye parçaları.
 func ana_gorev() -> Dictionary:
+	if nobet_yon != null:
+		return nobet_yon.gorev()
 	if sonra_yon != null and sonra_yon.acik():
 		return sonra_yon.gorev()
 	if final_yon != null and final_yon.aktif():
@@ -3017,6 +3026,8 @@ func can_max() -> float:
 		m -= 15.0
 	if insa_yon != null and insa_yon.ev_seviye() >= 2:
 		m += 20.0
+	if nobet_yon != null:
+		m += nobet_yon.can_ek
 	if hava_yon != null and hava_yon.chip != null:
 		m += 4.0 * hava_yon.sk_lv("dovus")
 	return m
@@ -3042,7 +3053,7 @@ const YER_EK := ["dur", "gslot", "glv", "gd", "omur"]
 
 func kaydet() -> void:
 	_kayit_t = 0.0
-	if bolge == "ogretici" or olu or Oturum.kayit_kilit or (giris != null and giris.aktif):
+	if bolge == "ogretici" or Oturum.nobet or olu or Oturum.kayit_kilit or (giris != null and giris.aktif):
 		return
 	var dg: Array = []
 	for i in dugumler.size():
@@ -3270,6 +3281,9 @@ func _ol() -> void:
 		return
 	get_tree().create_timer(1.6).timeout.connect(func() -> void:
 		if "--zombi" in OS.get_cmdline_user_args() or "--zvur" in OS.get_cmdline_user_args():
+			return
+		if nobet_yon != null:
+			nobet_yon.bitti()
 			return
 		_olum_karti())
 
@@ -4082,7 +4096,7 @@ func _asinma() -> void:
 	var t: Dictionary = alet()
 	if ALETLER[t.id].max == 0:
 		return
-	t.dur -= 0.5 if (Oturum.meslek_id() == "itf" and ALETLER[t.id].has("chop")) else 1.0
+	t.dur -= (0.5 if (Oturum.meslek_id() == "itf" and ALETLER[t.id].has("chop")) else 1.0) * (1.0 if nobet_yon == null else pow(0.5, float(nobet_yon.kac.get("saglam", 0))))
 	if t.dur <= 0:
 		hud.duyur("%s kırıldı!" % ALETLER[t.id].n)
 		aletler.remove_at(alet_i)
@@ -4719,6 +4733,8 @@ func _baslangic_duzelt() -> void:
 
 ## Ana görevin haritadaki yeri (yoksa INF)
 func ana_hedef() -> Vector2:
+	if nobet_yon != null:
+		return Vector2.INF
 	if final_yon != null and final_yon.aktif():
 		var fg: Dictionary = final_yon.gorev()
 		return Vector2(fg.p[0], fg.p[1]) if fg.has("p") else Vector2.INF
@@ -5332,6 +5348,8 @@ func _process(delta: float) -> void:
 				hiz *= 0.86
 		if tesis_yon != null:
 			hiz *= tesis_yon.hiz_carpani()
+		if nobet_yon != null:
+			hiz *= nobet_yon.hiz
 		if Oturum.hizli:
 			hiz *= 2.0
 		var sp := hiz * m * dt
@@ -5380,17 +5398,20 @@ func _process(delta: float) -> void:
 	uretim_yon.kare(dt)
 	el_is.kare(dt)
 	vahsi_yon.kare(dt)
-	if bolge != "ogretici":
+	if nobet_yon != null:
+		nobet_yon.kare(dt)
+	elif bolge != "ogretici":
 		kopek_yon.kare(dt)
 		baskin_yon.kare(dt)
 		pusu_yon.kare(dt)
 		inis_yon.kare(dt)
 		cit_yon.kare(dt)
-	gun_yon.kare(dt)
-	kis_yon.kare(dt)
-	olay_yon.kare(dt)
-	ug_yon.kare(dt)
-	us_yon.kare(dt)
+	if nobet_yon == null:
+		gun_yon.kare(dt)
+		kis_yon.kare(dt)
+		olay_yon.kare(dt)
+		ug_yon.kare(dt)
+		us_yon.kare(dt)
 	boss_yon.kare(dt)
 	sav_yon.kare(dt)
 	canli_yon.kare(dt)

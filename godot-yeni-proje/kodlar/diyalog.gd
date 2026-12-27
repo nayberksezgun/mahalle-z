@@ -178,6 +178,8 @@ func soyle(ad: String, metin: String, secenekler: Array, devam: Callable) -> voi
 			b.add_theme_stylebox_override(n, HUD.tahta_etiket(n == "pressed"))
 		var f: Callable = s[1]
 		b.pressed.connect(func() -> void:
+			if b.is_queued_for_deletion():      # eski konuşmanın düğmesi
+				return
 			kutu.visible = false
 			_yerlestir()
 			f.call())

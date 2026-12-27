@@ -511,6 +511,8 @@ const TESTLER := [
 		["g437", "Üstekilerin görevleri: Sultan düğün kazanı (karıştırma), İsmail Usta dört direk (sıra bulmacası), Defne kedi (eğilerek yaklaş)"],
 		["g438", "Kedi Siren görevden sonra üste yaşıyor, sevilince enerjin doluyor"],
 		["g439", "Hız: takılmalar azaldı, ilk açılış %18 daha az indiriyor"],
+		["g440", "Nöbet (ana menüde): dalga dalga zombi, her dalgadan sonra üç karttan biri, 5'in katlarında boss. Ana oyunun kaydına dokunmaz"],
+		["g441", "Nöbet: en iyi derece menüdeki düğmede yazıyor"],
 		["g428", "İkinci tur: oyunu bitirince menüde Yeni oyun > 2. Tur; zombiler sert, eşyalar başka yerde, bir eşya seninle gelir (Dünya > İkinci turu aç)"],
 		["g180", "Köprü bitince yanında artık boşuna BAK çıkmıyor; yatakta UYU, sandıkta AÇ, tezgâhta ÜRET yazıyor"],
 		["g181", "Tezgâhta silah, alet, zırh ve çanta yaparken karakter masaya geçip çekiçle dövüyor, bitince müziksiz, sessizce alıyor"],

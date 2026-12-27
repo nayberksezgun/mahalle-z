@@ -231,6 +231,7 @@ func kaydet() -> void:
 const YUVA := 3          # kayıt yeri sayısı
 var yuva := 1            # şu an oynanan kayıt yeri
 var kayit_kilit := false # yedek yüklendi: çalışan oyun üstüne yazmasın (menü açar)
+var nobet := false      # bitmeyen mod (nobet.gd): kayıt yazılmaz
 var ogretici := false   # öğretici alanı (kayıt yazılmaz)
 var tur_n := 0             # ikinci oyun: kaçıncı tur (menüden), 0 = normal yeni oyun
 var tur_esya := ""         # yanında getirdiği eşya (TUR_ESYA)
