@@ -515,6 +515,7 @@ const TESTLER := [
 		["g441", "Nöbet: en iyi derece menüdeki düğmede yazıyor"],
 		["g442", "Kapıların önü açık: Burgaz (Çay Bahçesi, PTT, Pyrgos), Belediye ve Kurt Deresi’nde kapıyı ağaç, bisiklet ya da çöp kapatmıyor"],
 		["g444", "Bölge indirme: internet kopunca kendisi yeniden dener, yarım inen dosya oyunu kilitlemez"],
+		["g446", "iPhone: ilk haritadan Sessiz Vadi’ye geçerken bölge iniyor, yükleme çubuğu doluyor"],
 		["g445", "Üretim: Taş Balta listede en üstte, seviyesi yetmeyenler en altta"],
 		["g443", "Yürüyüş: insanlar ve zombiler yerde kaymıyor, adım hızları yürüdükleri yola uyuyor; zombiler itişirken sekmiyor, saldırırken öne ışınlanmıyor"],
 		["g428", "İkinci tur: oyunu bitirince menüde Yeni oyun > 2. Tur; zombiler sert, eşyalar başka yerde, bir eşya seninle gelir (Dünya > İkinci turu aç)"],

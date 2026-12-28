@@ -109,7 +109,9 @@ func _process(dt: float) -> void:
 	_t += dt
 	_at.region.position.x = float(int(_t * 9.0) % 6) * 176.0
 	var hedef := 0.92
-	if Oturum.indirme != null:
+	if Oturum.indirme_oran >= 0.0:
+		hedef = maxf(0.05, 0.9 * Oturum.indirme_oran)
+	elif Oturum.indirme != null:
 		var top: int = Oturum.indirme.get_body_size()
 		hedef = 0.85 * float(Oturum.indirme.get_downloaded_bytes()) / float(maxi(1, top)) if top > 0 else 0.05
 	var s := get_tree().current_scene
@@ -119,6 +121,6 @@ func _process(dt: float) -> void:
 	_oran = move_toward(_oran, hedef, minf(dt, 0.05) * (3.0 if hedef >= 1.0 else 1.1))
 	_bar.queue_redraw()
 	_bos = 0.0 if Oturum.iniyor > 0 else _bos + dt
-	_ip.text = "Bağlantı zayıf, yeniden deneniyor…" if Oturum.iniyor > 0 and Oturum.indirme_deneme > 0 else _ip0
+	_ip.text = TranslationServer.translate("Bağlantı zayıf, yeniden deneniyor…") + ("  (%s)" % Oturum.indirme_hata if Oturum.indirme_hata != "" else "") if Oturum.iniyor > 0 and Oturum.indirme_deneme > 0 else _ip0
 	if (_hazir > 0.3 and _t > 0.8 and _oran >= 1.0) or _bos > 90.0:
 		kapat()

@@ -506,6 +506,63 @@ func _taban() -> String:
 	return OS.get_environment("MZ_BOLGE_URL")
 
 
+## Tarayıcıda indirme: GitHub paketleri gzip'li yolluyor, HTTPRequest web'de bunu açamayıp donuyor. O yüzden tarayıcının kendi indiricisi kullanılır.
+const JS_INDIR := "window.mzIndir=function(u){var o=window.mzI={n:0,s:0,e:'',b:null};try{var x=o.x=new XMLHttpRequest();x.open('GET',u,true);x.responseType='arraybuffer';x.onprogress=function(e){o.n=e.loaded};x.onload=function(){if(x.status===200&&x.response&&x.response.byteLength){o.b=x.response;o.n=o.b.byteLength;o.s=1}else{o.e='http '+x.status;o.s=2}};x.onerror=function(){o.e='net';o.s=2};x.onabort=function(){o.e='iptal';o.s=2};x.send()}catch(h){o.e=String(h).slice(0,40);o.s=2}};true"
+const PAKET_BOY := {"belediye": 5549736, "burgaz": 5112000, "camlibel": 1532248, "degirmendere": 3091408, "ek": 7674852, "fabrika": 4626416, "hapishane": 4831724, "karanlik_koru": 1728748, "korkuteli": 4853392, "kurt_deresi": 3050404, "kurtbeli": 6267276, "panematikos": 4136064, "sarikaya": 2180632, "sarnic": 1358044, "sessiz_vadi": 6419636, "sisli_koru": 2626004, "sualti": 5361896, "tesis": 10487584, "yaban_tepe": 1778692, "yesilkoy": 2991144}   # yalnız yükleme çubuğu için, yaklaşık olabilir
+var indirme_oran := -1.0    # tarayıcı indirmesinin ilerlemesi 0..1 (-1 = inmiyor)
+var indirme_hata := ""
+
+
+## Süren indirmenin yüzdesi (bilinmiyorsa -1)
+func yuzde() -> int:
+	if indirme_oran >= 0.0:
+		return int(indirme_oran * 100.0)
+	if indirme != null and indirme.get_body_size() > 0:
+		return int(indirme.get_downloaded_bytes() * 100.0 / indirme.get_body_size())
+	return -1
+
+
+func _indir_web(ad: String, yerel: String, adres: String) -> bool:
+	JavaScriptBridge.eval(JS_INDIR, true)
+	JavaScriptBridge.get_interface("window").mzIndir(adres)
+	var o: JavaScriptObject = JavaScriptBridge.get_interface("mzI")
+	if o == null:
+		indirme_hata = "js"
+		return false
+	indirme_oran = 0.0
+	var n := -1
+	var hareket := Time.get_ticks_msec()
+	while int(o.s) == 0:
+		await get_tree().create_timer(0.1, true, false, true).timeout
+		if int(o.n) != n:
+			n = int(o.n)
+			hareket = Time.get_ticks_msec()
+		indirme_oran = clampf(float(n) / float(PAKET_BOY.get(ad, 5000000)), 0.0, 1.0)
+		if Time.get_ticks_msec() - hareket > 20000:
+			o.x.abort()
+			break
+	indirme_oran = -1.0
+	if int(o.s) != 1:
+		indirme_hata = str(o.e) if str(o.e) != "" else "zaman"
+		return false
+	var b: PackedByteArray = JavaScriptBridge.js_buffer_to_packed_byte_array(o.b)
+	o.b = null
+	if b.size() > 2 and b[0] == 0x1f and b[1] == 0x8b:      # bazı tarayıcılar gzip'i açmadan veriyor
+		b = b.decompress_dynamic(-1, FileAccess.COMPRESSION_GZIP)
+	var gec := yerel + ".iniyor"
+	var f := FileAccess.open(gec, FileAccess.WRITE)
+	if f == null:
+		indirme_hata = "yazma %d" % FileAccess.get_open_error()
+		return false
+	f.store_buffer(b)
+	f.close()
+	if not paket_tam(gec):
+		indirme_hata = "eksik %d" % b.size()
+		DirAccess.remove_absolute(ProjectSettings.globalize_path(gec))
+		return false
+	return DirAccess.rename_absolute(ProjectSettings.globalize_path(gec), ProjectSettings.globalize_path(yerel)) == OK
+
+
 ## Tek indirme denemesi. Önce geçici ada iner; tam ve sağlamsa asıl adını alır.
 func _indir(ad: String, yerel: String, deneme: int) -> bool:
 	var taban := _taban()
@@ -514,15 +571,17 @@ func _indir(ad: String, yerel: String, deneme: int) -> bool:
 	var gec := yerel + ".iniyor"
 	if FileAccess.file_exists(gec):
 		DirAccess.remove_absolute(ProjectSettings.globalize_path(gec))
+	var adres := taban + ad + ".pck?v=" + PCK_SURUM
+	if deneme > 0:      # tarayıcı bozuk cevabı hatırlamış olabilir
+		adres += "&d=%d%d" % [deneme, Time.get_ticks_msec()]
+	if OS.has_feature("web"):
+		return await _indir_web(ad, yerel, adres)
 	var h := HTTPRequest.new()
 	h.process_mode = Node.PROCESS_MODE_ALWAYS
 	add_child(h)
 	h.download_file = gec
 	var son := []
 	h.request_completed.connect(func(r: int, kod: int, _b, _g) -> void: son.append_array([r, kod]))
-	var adres := taban + ad + ".pck?v=" + PCK_SURUM
-	if deneme > 0:      # tarayıcı bozuk cevabı hatırlamış olabilir
-		adres += "&d=%d%d" % [deneme, Time.get_ticks_msec()]
 	if h.request(adres) != OK:
 		h.queue_free()
 		return false

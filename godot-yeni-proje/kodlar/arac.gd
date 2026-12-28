@@ -788,11 +788,8 @@ func _sur(u: float) -> void:
 func _process(_dt: float) -> void:
 	if var_mi and not _acildi and _aranir():
 		_parca_ac()
-	if mesgul and perde != null and perde.color.a > 0.95 and Oturum.indirme != null:
-		var t: int = Oturum.indirme.get_body_size()
-		var y: int = Oturum.indirme.get_downloaded_bytes()
-		if t > 0:
-			perde_l.text = "%s yolunda…\n%%%d" % [HARITA.AD[secili], int(y * 100.0 / t)]
+	if mesgul and perde != null and perde.color.a > 0.95 and Oturum.yuzde() >= 0:
+		perde_l.text = "%s yolunda…\n%%%d" % [HARITA.AD[secili], Oturum.yuzde()]
 
 
 func _gelis() -> void:

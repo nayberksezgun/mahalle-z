@@ -620,8 +620,8 @@ func _process(dt: float) -> void:
 	var tamam: bool = _gec or _si >= S.size()
 	if tamam:
 		_yazi.modulate.a = move_toward(_yazi.modulate.a, 0.0, dt * 4.0)
-		if not hazir and Oturum.indirme != null and Oturum.indirme.get_body_size() > 0:
-			_yuzde.text = "%s yolunda… %%%d" % [o.arac_yon.ad(bolge), int(Oturum.indirme.get_downloaded_bytes() * 100.0 / Oturum.indirme.get_body_size())]
+		if not hazir and Oturum.yuzde() >= 0:
+			_yuzde.text = "%s yolunda… %%%d" % [o.arac_yon.ad(bolge), Oturum.yuzde()]
 		elif not hazir:
 			_yuzde.text = "%s yolunda…" % o.arac_yon.ad(bolge)
 		if hazir:
