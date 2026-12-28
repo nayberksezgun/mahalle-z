@@ -196,7 +196,7 @@ func _ana_kur2() -> void:
 	_bilgi = UI.etiket("", 12, Color("#c9bfa6"))
 	_bilgi.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	v.add_child(_bilgi)
-	var surum := UI.etiket("v0.2.259 · 2026-12-27", 11, Color("#f1e8d6"), 600)
+	var surum := UI.etiket("v0.2.260 · 2026-12-28", 11, Color("#f1e8d6"), 600)
 	surum.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	surum.modulate = Color(1, 1, 1, 0.8)
 	_golge(surum)
@@ -412,13 +412,13 @@ func _devam(dv: Button) -> void:
 	if dv != null:
 		dv.disabled = true
 	await Oturum.perde_ac(Oturum.bolge_baslik(b))
-	if not await Oturum.ek_hazirla() or not await Oturum.bolge_hazirla(b):
+	if not await Oturum.bolge_hazirla(b):      # ek paketi gerekiyorsa kendisi indirir
 		Oturum.perde_kapat()
 		if dv != null:
-			dv.text = "Bölge indirilemedi"
+			dv.text = "İnternet koptu, tekrar dene"
 			dv.disabled = false
 		else:
-			_bilgi.text = "Bölge indirilemedi"
+			_bilgi.text = "İnternet koptu, tekrar dene"
 		return
 	Oturum.bolge_ad = b
 	get_tree().change_scene_to_file("res://sahneler/oyun.tscn")

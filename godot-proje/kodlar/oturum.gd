@@ -408,7 +408,7 @@ func _vadi_hazirla() -> bool:
 		await _vadi_indi
 		return bolge_hazir("sessiz_vadi")
 	_vadi_iniyor = true
-	var ok := await _paket_al("sessiz_vadi")
+	var ok := await _paket_al("sessiz_vadi") and bolge_hazir("sessiz_vadi")
 	_vadi_iniyor = false
 	_vadi_indi.emit()
 	return ok
@@ -424,34 +424,125 @@ func bolge_hazirla(ad0: String) -> bool:
 	return await _paket_al(ad0)
 
 
+const DENEME := 5
+var iniyor := 0             # süren paket işi sayısı (yükleme perdesi bu sırada kapanmaz)
+var indirme_deneme := 0     # kaçıncı kez yeniden deneniyor (0 = ilk)
+var _alinan := {}           # aynı paketi iki yer birden istemesin
+signal _paket_bitti(ad: String)
+
+
+## Paket dosyası baştan sona sağlam mı? Yarım inen dosyayı motor hata vermeden "yükledi" sayıyor, o yüzden dizinini kendimiz okuyoruz.
+static func paket_tam(yol: String) -> bool:
+	var f := FileAccess.open(yol, FileAccess.READ)
+	if f == null:
+		return false
+	var boy := f.get_length()
+	if boy < 128 or f.get_buffer(4).get_string_from_ascii() != "GDPC":
+		return false
+	f.seek(24)
+	var taban := f.get_64()
+	var dizin := f.get_64()
+	if dizin <= 0 or dizin + 4 > boy:
+		return false
+	f.seek(dizin)
+	var n := f.get_32()
+	if n <= 0 or n > 100000:
+		return false
+	for i in n:
+		var u := f.get_32()
+		if u > 4096 or f.get_position() + u + 36 > boy:
+			return false
+		f.seek(f.get_position() + u)
+		var bas := f.get_64()
+		var uz := f.get_64()
+		if taban + bas + uz > boy:
+			return false
+		f.seek(f.get_position() + 20)
+	return true
+
+
 func _paket_al(ad0: String) -> bool:
 	var ad := "hapishane" if ad0.begins_with("hapis_") else ad0   # iç katlar hapishane paketinde
+	if _pck_yuklu.has(ad):
+		return true
+	if _alinan.has(ad):
+		while _alinan.has(ad):
+			await _paket_bitti
+		return _pck_yuklu.has(ad)
+	_alinan[ad] = true
+	iniyor += 1
+	var ok := await _paket_al2(ad)
+	iniyor -= 1
+	indirme_deneme = 0
+	_alinan.erase(ad)
+	_paket_bitti.emit(ad)
+	return ok
+
+
+func _paket_al2(ad: String) -> bool:
 	var yerel := "user://bolge_%s_%s.pck" % [ad, PCK_SURUM]
 	_eski_paketleri_sil()
-	if not FileAccess.file_exists(yerel):
-		var taban := ""
-		if OS.has_feature("web"):
-			taban = str(JavaScriptBridge.eval("new URL('.', window.location.href).href"))
-		else:
-			taban = OS.get_environment("MZ_BOLGE_URL")
-		if taban == "":
-			return false
-		var h := HTTPRequest.new()
-		h.process_mode = Node.PROCESS_MODE_ALWAYS
-		add_child(h)
-		h.download_file = yerel
-		indirme = h
-		if h.request(taban + ad + ".pck?v=" + PCK_SURUM) != OK:
-			indirme = null
-			h.queue_free()
-			return false
-		var r: Array = await h.request_completed
-		indirme = null
-		h.queue_free()
-		if int(r[0]) != HTTPRequest.RESULT_SUCCESS or int(r[1]) != 200:
-			DirAccess.remove_absolute(ProjectSettings.globalize_path(yerel))
-			return false
-	if not ProjectSettings.load_resource_pack(yerel, false):
+	for i in DENEME:
+		if FileAccess.file_exists(yerel):
+			if paket_tam(yerel) and ProjectSettings.load_resource_pack(yerel, false):
+				_pck_yuklu[ad] = true
+				return true
+			DirAccess.remove_absolute(ProjectSettings.globalize_path(yerel))      # yarım kalmış: sil, baştan indir
+		indirme_deneme = i
+		if i > 0:
+			await get_tree().create_timer([0.0, 0.8, 1.5, 3.0, 5.0][mini(i, 4)], true, false, true).timeout
+		if not await _indir(ad, yerel, i):
+			if _taban() == "":
+				return false
+	if FileAccess.file_exists(yerel) and paket_tam(yerel) and ProjectSettings.load_resource_pack(yerel, false):
+		_pck_yuklu[ad] = true
+		return true
+	return false
+
+
+func _taban() -> String:
+	if OS.has_feature("web"):
+		return str(JavaScriptBridge.eval("new URL('.', window.location.href).href"))
+	return OS.get_environment("MZ_BOLGE_URL")
+
+
+## Tek indirme denemesi. Önce geçici ada iner; tam ve sağlamsa asıl adını alır.
+func _indir(ad: String, yerel: String, deneme: int) -> bool:
+	var taban := _taban()
+	if taban == "":
 		return false
-	_pck_yuklu[ad] = true
-	return true
+	var gec := yerel + ".iniyor"
+	if FileAccess.file_exists(gec):
+		DirAccess.remove_absolute(ProjectSettings.globalize_path(gec))
+	var h := HTTPRequest.new()
+	h.process_mode = Node.PROCESS_MODE_ALWAYS
+	add_child(h)
+	h.download_file = gec
+	var son := []
+	h.request_completed.connect(func(r: int, kod: int, _b, _g) -> void: son.append_array([r, kod]))
+	var adres := taban + ad + ".pck?v=" + PCK_SURUM
+	if deneme > 0:      # tarayıcı bozuk cevabı hatırlamış olabilir
+		adres += "&d=%d%d" % [deneme, Time.get_ticks_msec()]
+	if h.request(adres) != OK:
+		h.queue_free()
+		return false
+	indirme = h
+	var bayt := -1
+	var hareket := Time.get_ticks_msec()
+	while son.is_empty():
+		await get_tree().create_timer(0.1, true, false, true).timeout
+		var b := h.get_downloaded_bytes()
+		if b != bayt:
+			bayt = b
+			hareket = Time.get_ticks_msec()
+		if Time.get_ticks_msec() - hareket > 12000:      # bağlantı donmuş (telefon uykuya geçti, tünel...)
+			h.cancel_request()
+			break
+	if indirme == h:
+		indirme = null
+	h.queue_free()
+	if son.is_empty() or int(son[0]) != HTTPRequest.RESULT_SUCCESS or int(son[1]) != 200 or not paket_tam(gec):
+		if FileAccess.file_exists(gec):
+			DirAccess.remove_absolute(ProjectSettings.globalize_path(gec))
+		return false
+	return DirAccess.rename_absolute(ProjectSettings.globalize_path(gec), ProjectSettings.globalize_path(yerel)) == OK

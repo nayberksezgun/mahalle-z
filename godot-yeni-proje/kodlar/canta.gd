@@ -1221,10 +1221,29 @@ func _kat_rayi(liste: Array) -> VBoxContainer:
 	return rv
 
 
+const ILK := "tasBalta"      # oyunda ilk yapılan şey: listede hep en üstte
+
+
+## Üretim sırası: önce Taş Balta, sonra seviyesi yetenler, en altta kilitliler (açılacağı seviyeye göre)
+func _tarif_sira() -> Array:
+	var gr := {}
+	for r in ESYA.TARIF:
+		var k := 0 if r.id == ILK else (1 if o.lvl >= int(r.lvl) else 1 + int(r.lvl))
+		if not gr.has(k):
+			gr[k] = []
+		gr[k].append(r)
+	var an := gr.keys()
+	an.sort()
+	var l := []
+	for k in an:
+		l.append_array(gr[k])
+	return l
+
+
 func _uretim_ciz() -> void:
 	var masa_sekme: bool = sekme == 3
 	var liste: Array = []
-	for r in ESYA.TARIF:
+	for r in _tarif_sira():
 		if r.job != "" and r.job != Oturum.meslek_id():
 			continue
 		if bool(r.tezgah) != masa_sekme:
@@ -1257,7 +1276,7 @@ func _yapilabilir_ciz() -> void:
 	sv.add_theme_constant_override("separation", 6)
 	icerik.add_child(sv)
 	var say_ := 0
-	for r in ESYA.TARIF:
+	for r in _tarif_sira():
 		if r.job != "" and r.job != Oturum.meslek_id():
 			continue
 		if (not r.tezgah or INS.masa_yakin()) and o.lvl >= r.lvl and _ogrendi(r) and _var_mi(r.req):

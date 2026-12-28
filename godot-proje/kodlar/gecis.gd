@@ -24,6 +24,9 @@ var _t := 0.0
 var _hazir := 0.0
 var _oran := 0.0
 var _kapan := false
+var _ip: Label
+var _ip0 := ""
+var _bos := 0.0         # indirme yokken geçen süre
 
 
 func _init() -> void:
@@ -58,6 +61,8 @@ func kur(ad: String) -> void:
 	i.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_yer(i, -140, 84, 140, 140)
 	_k.add_child(i)
+	_ip = i
+	_ip0 = i.text
 	_k.modulate.a = 0.0
 	create_tween().tween_property(_k, "modulate:a", 1.0, 0.18)
 
@@ -113,5 +118,7 @@ func _process(dt: float) -> void:
 		hedef = 1.0
 	_oran = move_toward(_oran, hedef, minf(dt, 0.05) * (3.0 if hedef >= 1.0 else 1.1))
 	_bar.queue_redraw()
-	if (_hazir > 0.3 and _t > 0.8 and _oran >= 1.0) or _t > 90.0:
+	_bos = 0.0 if Oturum.iniyor > 0 else _bos + dt
+	_ip.text = "Bağlantı zayıf, yeniden deneniyor…" if Oturum.iniyor > 0 and Oturum.indirme_deneme > 0 else _ip0
+	if (_hazir > 0.3 and _t > 0.8 and _oran >= 1.0) or _bos > 90.0:
 		kapat()

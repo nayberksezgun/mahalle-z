@@ -4867,7 +4867,8 @@ func _bolgeye_git(ad: String, nx: float, nz: float, nfx: float, nfz: float, ic: 
 	await Oturum.perde_ac(Oturum.bolge_baslik(ad))
 	if not await Oturum.bolge_hazirla(ad):
 		Oturum.perde_kapat()
-		ipucu("Bölge indirilemedi.")
+		ipucu("İnternet koptu. Birazdan yeniden denenecek.")
+		await get_tree().create_timer(5.0).timeout
 		_gecis = false
 		return
 	if ic:
