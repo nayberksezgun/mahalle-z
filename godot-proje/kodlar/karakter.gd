@@ -201,6 +201,7 @@ var olta := 0.0          # 0..1: iki elle olta tutuyor
 var olta_a := -0.75      # kamışın yukarı açısı
 var _alet_b = null       # aletin yönü (vuruşta elden bağımsız)
 var _ileri := 0.0        # vuruşta öne adım
+var _dus := 0.0          # yürürken gövdenin inişi
 # [t, gövde dönüşü, eğilme, kol x, kol y, dirsek, alet x, öteki kol x, y, dirsek, adım]
 const VUR := {
 	"ust": [[0.30, 0.45, -0.12, -2.45, 0.15, 1.0, -2.5, -0.9, -0.2, 0.9, 0.0], [0.46, -0.35, 0.30, -1.20, -0.10, 0.12, 0.15, 0.25, 0.0, 0.6, 1.0], [0.62, -0.45, 0.34, -0.75, -0.20, 0.2, 0.55, 0.30, 0.0, 0.6, 1.0]],
@@ -366,21 +367,27 @@ func _iskelet_poz(sw: float, kol_p: float, kol_n: float, hx: float, lean: float)
 
 ## Yürüyüş: kollar bacakların tersine sallanır, dizler ve dirsekler kırılır, omuz ve kalça döner
 func _yuru_poz(d: Dictionary, hx: float, lean: float) -> void:
-	var m := clampf(move, 0.0, 1.0)
+	var yerden := _yerden() and crouch == 0
+	var walk := _faz if yerden else walk
 	var k := kos if not zombi else 0.0
-	var aks := 0.0       # zombi: bir bacağını sürür
-	if zombi:
-		aks = 0.35 + 0.3 * float(get_instance_id() % 5) / 5.0
+	var ac := _gen * _mg if yerden else lerpf(0.52, 0.86, k) * clampf(move, 0.0, 1.0)
+	var m := clampf(ac / lerpf(0.52, 0.86, k), 0.0, 1.0)
+	var aks := _aks()       # zombi: bir bacağını kısa atar
+	var boy := []
 	for e in [["L", 0.0], ["R", PI]]:
 		var t: float = walk + float(e[1])
-		var s := sin(t)
+		var s := _dalga(t) if yerden else sin(t)
 		var c := cos(t)
-		var a := lerpf(0.52, 0.86, k) * m * (1.0 - (aks if e[0] == "R" else 0.0))
-		var ust := a * s - (0.05 + 0.16 * k) * m
-		var kir := (lerpf(0.85, 1.45, k) * maxf(0.0, -c) + 0.10) * m * (1.0 - (aks if e[0] == "R" else 0.0))
+		var a := ac * (1.0 - (aks if e[0] == "R" else 0.0))
+		var hav := pow(maxf(0.0, -c), 0.75)      # havadaki bacak
+		var ust := a * s - (0.05 + 0.16 * k) * m - (0.16 * hav * m if yerden else 0.0)
+		var kir := (lerpf(0.95 if yerden else 0.85, 1.45, k) * hav + 0.10) * m * (1.0 - (aks if e[0] == "R" else 0.0))
 		d["UpperLeg." + e[0]] = Basis(Vector3.RIGHT, ust)
 		d["LowerLeg." + e[0]] = Basis(Vector3.RIGHT, ust + kir)
 		d["Foot." + e[0]] = Basis(Vector3.RIGHT, (s * 0.34 + maxf(0.0, -c) * 0.35) * m)
+		boy.append(_bacak.x * cos(ust) + _bacak.y * cos(ust + kir))
+	var fark: float = boy[0] - boy[1]       # gövde, yere basan ayağın üstünde durur
+	_dus = maxf(0.0, _bacak.x + _bacak.y - 0.5 * (boy[0] + boy[1] + sqrt(fark * fark + 0.0012))) * (1.0 - 0.8 * k)
 	var don := sin(walk) * lerpf(0.10, 0.20, k) * m
 	var yat := lean + (0.04 + 0.17 * k) * m
 	var yan := sin(walk) * (0.03 if not zombi else 0.09) * m
@@ -659,6 +666,69 @@ func sx_leg(v: float) -> float:
 	return v
 
 
+# --- yere basan adım: evre, gerçekten alınan yoldan hesaplanır; basan ayak yerde kaymaz
+var _faz := -1.0        # adım evresi (rad); yalnız iskeletli modelde
+var _gen := 0.0         # adım açısı (rad)
+var _mg := 0.0          # yürüyüşe giriş/çıkış 0..1
+var _hiz := 0.0
+var _yol_b := 0.0
+var _p0 := Vector2.INF
+var _w0 := 0.0
+var _kare0 := -99
+
+
+func _adim() -> void:
+	var kr := Engine.get_process_frames()
+	var p := Vector2(position.x, position.z)
+	var dp := p - _p0 if _p0 != Vector2.INF else Vector2.ZERO
+	var dw := walk - _w0
+	_p0 = p
+	_w0 = walk
+	if _faz < 0.0:
+		_faz = fposmod(walk, TAU)
+	if kr - _kare0 > 4 or dp.length() > 0.9:      # ekrana yeni girdi ya da ışınlandı
+		dp = Vector2.ZERO
+		dw = 0.0
+	var yol := dp.length()
+	if kr != _kare0:
+		var dt := clampf(get_process_delta_time() if is_inside_tree() else 0.016, 0.001, 0.1)
+		_hiz = lerpf(_hiz, _yol_b / dt, 1.0 - exp(-dt * 9.0))
+		_yol_b = 0.0
+		_kare0 = kr
+		_mg = move_toward(_mg, 1.0 if move > 0.05 else 0.0, dt * 5.0)
+	_yol_b += yol
+	var k := kos if not zombi else 0.0
+	var olc := scale.y
+	if _hiz < 0.08 and move > 0.05:       # yer altından akıyor (yol, sal, menü sahnesi): evreyi çağıran verir
+		_gen = lerpf(0.52, 0.86, k) * clampf(move, 0.0, 1.0)
+		_faz = fposmod(_faz + dw, TAU)
+		return
+	if move > 0.05:
+		_gen = lerpf(clampf(0.24 + 0.22 * _hiz * SC / maxf(olc, 0.1), 0.26, 0.76), 0.88, k)
+	if yol <= 0.0:
+		return
+	var geri := dp.dot(Vector2(sin(yaw), cos(yaw))) < -0.5 * yol
+	var a := _gen * (1.0 - (_aks() if cos(_faz) < 0.0 else 0.0))
+	var boy := (_bacak.x + _bacak.y) * olc
+	var adim := maxf(0.12, 2.0 * boy * sin(a) * lerpf(1.0 + 0.22 * smoothstep(1.7, 2.8, _hiz), 1.55, k))
+	_faz = fposmod(_faz + minf(PI * yol / adim, 1.2) * (-1.0 if geri else 1.0), TAU)
+
+
+## zombi bir bacağını kısa atar
+func _aks() -> float:
+	return 0.18 + 0.22 * float(get_instance_id() % 5) / 5.0 if zombi else 0.0
+
+
+## Basan ayak düz geri gider (gövde sabit hızla ilerler), havadaki yumuşak öne savrulur
+static func _dalga(t: float) -> float:
+	var u := wrapf(t, -PI, PI)
+	return lerpf(sin(u), u / (PI * 0.5), 0.9) if absf(u) < PI * 0.5 else sin(u)
+
+
+func _yerden() -> bool:
+	return _sk != null and _bacak.x > 0.0 and not swim and tirman <= 0.0 and binek == "" and otur <= 0.0 and not sandalye and not surun
+
+
 func poz() -> void:
 	_tool_guncelle()
 	if _tool_mi != null:
@@ -666,6 +736,11 @@ func poz() -> void:
 	var s := SC * (0.95 if kadin else 1.0) * olcek
 	transform.basis = Basis(Vector3.UP, yaw).scaled(Vector3(s, s, s))
 	var cr: int = crouch
+	var yerden := cr == 0 and _yerden()
+	if yerden:
+		_adim()
+	else:
+		_kare0 = -99
 	var c: Dictionary = CR[cr] if cr > 0 else {"dy": 0.0, "lean": 0.0, "ls": 1.0, "lg": 0.0, "arm": 0.0}
 	var mv := move
 	var sw := sin(walk) * 0.65 * mv * (0.95 if cr else 1.0)
@@ -674,6 +749,8 @@ func poz() -> void:
 	if not zombi and not swim and cr == 0 and mv < 0.05:
 		br = sin(Time.get_ticks_msec() * 0.0019 + get_instance_id() % 7)
 		bob += br * 0.012
+	if yerden:      # gövdenin inip kalkması bacak açısından gelir (aşağıda)
+		bob = br * 0.012
 	if tool_id != "" and not zombi:
 		bob *= 0.25   # elde alet varken gövde az sekir, alet sallanmaz
 	var sm := swim and not zombi
@@ -737,7 +814,11 @@ func poz() -> void:
 		_kol_b = Basis(Vector3.UP, ay) * Basis(Vector3.RIGHT, ra) * Basis(Vector3.BACK, az)
 		_iskelet_poz(sx_leg(sw * zk), ra, la, hx * 0.5, lean * 0.6)
 		_yeni.position.z = _ileri
-		if kos > 0.0 and cr == 0:
+		if yerden:
+			_yeni.position.y -= _dus
+			if kos > 0.0 and not zombi:
+				_yeni.position.y += absf(sin(_faz)) * 0.06 * kos * _mg
+		elif kos > 0.0 and cr == 0:
 			_yeni.position.y += absf(sin(walk)) * 0.05 * kos * mv
 		_tool_el()
 

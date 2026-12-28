@@ -1266,8 +1266,12 @@ func kare(dt: float, tt: float) -> void:
 			q["sers"] -= dt
 			sp = 0.0
 			q.cd = maxf(q.cd, 0.25)
+		var bx := vx        # niyet edilen yön: yüz buna döner, itişme döndürmez
+		var bz := vz
 		# birbirini itme
 		if d < 24.0:
+			var itx := 0.0
+			var itz := 0.0
 			for p in liste:
 				var ex: float = q.x - p.x
 				if ex > 0.6 or ex < -0.6:
@@ -1275,12 +1279,25 @@ func kare(dt: float, tt: float) -> void:
 				var ez: float = q.z - p.z
 				var e := ex * ex + ez * ez
 				if e < 0.36 and e > 0.0:
-					vx += ex * 0.9
-					vz += ez * 0.9
+					var el := sqrt(e)
+					itx += ex / el * (0.6 - el) * 2.4
+					itz += ez / el * (0.6 - el) * 2.4
+			if itx != 0.0 or itz != 0.0:
+				var iv := Vector2(itx, itz).limit_length(0.85)
+				iv = (Vector2(vx, vz) + iv).limit_length(1.0)
+				q["ix"] = lerpf(float(q.get("ix", vx)), iv.x, minf(1.0, dt * 8.0))
+				q["iz"] = lerpf(float(q.get("iz", vz)), iv.y, minf(1.0, dt * 8.0))
+				vx = q.ix
+				vz = q.iz
+			elif q.has("ix"):
+				q.erase("ix")
+				q.erase("iz")
 		if q.side_t > 0.0 and (q.ch or hn != null or hv != null) and not q.has("kop"):
 			q.side_t -= dt
 			vx = cos(q.side_a)
 			vz = sin(q.side_a)
+			bx = vx
+			bz = vz
 		if hn == null and q.ch and not sersem and q.get("tur", "") == "ciglik":
 			_ciglik(q, dt, d)
 		if hn == null and q.get("tur", "") == "kiran" and not sersem and not q.has("kop"):
@@ -1288,7 +1305,9 @@ func kare(dt: float, tt: float) -> void:
 		if (q.hit > 0.0 and q.get("tur", "") != "kiran") or d < 0.6 or q.get("dur", 0.0) > 0.0:
 			sp = 0.0
 		q["dur"] = maxf(0.0, float(q.get("dur", 0.0)) - dt)
-		var st: float = sp * dt
+		# kalkış ve duruş ani olmaz
+		q["hz"] = move_toward(float(q.get("hz", 0.0)), sp, dt * (4.5 if sp > float(q.get("hz", 0.0)) else 9.0)) if q.hit <= 0.0 else 0.0
+		var st: float = float(q.hz) * dt
 		var yurudu := false
 		if st > 0.0:
 			if _git(q, vx * st, vz * st):
@@ -1307,6 +1326,8 @@ func kare(dt: float, tt: float) -> void:
 							q.side_t = 0.45 + randf() * 0.4
 							q.turn = sg
 							q.wander = a
+							bx = cos(a)
+							bz = sin(a)
 							bitti = true
 							yurudu = true
 							break
@@ -1314,10 +1335,11 @@ func kare(dt: float, tt: float) -> void:
 						break
 				if not bitti:
 					q.turn = -q.turn
-			var l := maxf(Vector2(vx, vz).length(), 0.001)
-			q.walk += dt * 6.0 * q.spd
-			q.fx = lerpf(q.fx, vx / l, 0.2)
-			q.fz = lerpf(q.fz, vz / l, 0.2)
+			var l := maxf(Vector2(bx, bz).length(), 0.001)
+			var yn := 1.0 - exp(-dt * 9.0)
+			q.walk += st * 6.0
+			q.fx = lerpf(q.fx, bx / l, yn)
+			q.fz = lerpf(q.fz, bz / l, yn)
 		q.mv = 0.6 if yurudu else 0.0
 		# saldırı
 		if q.has("insan"):
@@ -1374,7 +1396,7 @@ func kare(dt: float, tt: float) -> void:
 				k.vt = clampf((1.2 - float(q.cd)) / 0.5, 0.0, 1.0)
 				k.vtip = SILAH.hareket(k.tool_id, int(q.x * 3.0) % 4)
 		k.flash_ayarla(0.7 if q.hit > 0.0 else 0.0)
-		k.lunge = clampf((q.cd - 0.85) / 0.25, 0.0, 1.0) if q.cd > 0.85 and not q.has("insan") else 0.0
+		k.lunge = sin(PI * pow(clampf((1.1 - q.cd) / 0.45, 0.0, 1.0), 0.6)) if q.cd > 0.65 and q.cd <= 1.1 and not q.has("insan") else 0.0
 		if q.has("kop"):
 			k.kol_yuk = move_toward(k.kol_yuk, 0.0 if q.mv > 0.0 else 0.25 + 0.3 * sin(tt_yum + q.x * 5.0), dt * 6.0)
 		if q.has("kus"):

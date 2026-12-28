@@ -516,6 +516,7 @@ const TESTLER := [
 		["g442", "Kapıların önü açık: Burgaz (Çay Bahçesi, PTT, Pyrgos), Belediye ve Kurt Deresi’nde kapıyı ağaç, bisiklet ya da çöp kapatmıyor"],
 		["g444", "Bölge indirme: internet kopunca kendisi yeniden dener, yarım inen dosya oyunu kilitlemez"],
 		["g445", "Üretim: Taş Balta listede en üstte, seviyesi yetmeyenler en altta"],
+		["g443", "Yürüyüş: insanlar ve zombiler yerde kaymıyor, adım hızları yürüdükleri yola uyuyor; zombiler itişirken sekmiyor, saldırırken öne ışınlanmıyor"],
 		["g428", "İkinci tur: oyunu bitirince menüde Yeni oyun > 2. Tur; zombiler sert, eşyalar başka yerde, bir eşya seninle gelir (Dünya > İkinci turu aç)"],
 		["g180", "Köprü bitince yanında artık boşuna BAK çıkmıyor; yatakta UYU, sandıkta AÇ, tezgâhta ÜRET yazıyor"],
 		["g181", "Tezgâhta silah, alet, zırh ve çanta yaparken karakter masaya geçip çekiçle dövüyor, bitince müziksiz, sessizce alıyor"],
