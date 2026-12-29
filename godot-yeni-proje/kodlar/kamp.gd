@@ -388,11 +388,17 @@ func konus(n: Dictionary) -> void:
 	if cmp == 0:
 		dlg.soyle(ad, "Önce Cansel Hanım’la konuş. O bizim sözcümüz.", [], _bitir)
 		return
+	if id == "cemal" and _b("cem") > 0 and _b("kbK") == 1 and _b("kbz") == 2 and _b("kbD") == 0 and _b("kbS") == 0:
+		o._bayrak["kbS"] = 1
+		dlg.dizi([[ad, "Demek ellerinden kurtuldun. Elin sağlam evladım."], ["SEN", "Atlas’ı arıyorlar. Bir de Bora diye birinden söz ettiler."], [ad, "Bora onların reisi. Fabrika’yı tutuyor. Atlas’ı senden önce bulmasınlar."]], _bitir)
+		return
 	if id == "cemal" and _b("cem") == 1 and o.kg_yon.cemal(ad, dlg, _bitir):
 		return
 	if id == "cemal":
 		if _b("cem") == 0:
 			o._bayrak["cem"] = 1
+			if _b("kbz") == 2:
+				o._bayrak["kbS"] = 1
 			o.xp_ekle(30)
 			dlg.dizi([[ad, "Demek geri geldiler, sen de kovdun. Elin sağlam evladım." if _b("kbz") == 2 else "Cansel anlattı mı? İyi kadındır. Ama çok umut besler…"], [ad, "Dinle. Atlas vadiden çıktı. Yol nehrin karşısındaki kasabadan geçiyor, oradan da Korkuteli’ye."], [ad, "Önce köprü, sonra şehirdeki telsiz odası. Umut iyidir, ama gerçeklerden kaçma."]], func() -> void:
 				o.hud.duyur("Önemli ipucu", "Şehre geçmek için köprü lazım. Mehmet Amca’nın sana bir işi var.", 3.6)

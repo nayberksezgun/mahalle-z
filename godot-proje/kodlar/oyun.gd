@@ -114,6 +114,8 @@ var vahsi_yon: Node
 var kg_yon: Node      # kopru_gor.gd: kamptan köprüye giden görevler
 var kopek_yon: Node
 var baskin_yon: Node
+var kacis_yon: Node
+var kacir_yon: Node
 var pusu_yon: Node
 var inis_yon: Node
 var bina_yon: Node
@@ -286,6 +288,12 @@ func _ready() -> void:
 	baskin_yon = BASKIN.new()
 	add_child(baskin_yon)
 	baskin_yon.kur(self)
+	kacis_yon = preload("res://kodlar/kacis.gd").new()
+	add_child(kacis_yon)
+	kacis_yon.kur(self)
+	kacir_yon = preload("res://kodlar/kacirma.gd").new()
+	kacir_yon.o = self
+	add_child(kacir_yon)
 	pusu_yon = PUSU.new()
 	add_child(pusu_yon)
 	pusu_yon.kur(self)
@@ -471,6 +479,7 @@ func _ready() -> void:
 	if not Oturum.ek_hazir() and OS.has_feature("web"):      # menüde inmediyse oynarken insin
 		get_tree().create_timer(6.0).timeout.connect(func() -> void: Oturum.ek_hazirla())
 	_konum_duzelt()
+	kacir_yon.kur(self)
 	yagma_yon.gorev_esyasi()
 	_dg_kur()
 	if Oturum.nobet:
@@ -2514,6 +2523,9 @@ func ana_gorev() -> Dictionary:
 				return kasaba_yon.gorev()
 			return _yol_gorevi({"t": "Korkuteli tamam", "h": "Hat kuzeye, Panematikos’a gidiyor."})
 		"sessiz_vadi":
+			var kbg: Dictionary = kacir_yon.gorev() if kacir_yon != null else {}
+			if not kbg.is_empty():
+				return kbg
 			var ef := int(_bayrak.get("elf", 0))
 			var ms := int(_bayrak.get("ms", 0))
 			if ms == 1 and ef == 1:
@@ -2673,6 +2685,10 @@ func _ix_bilgi(q: Dictionary) -> Array:
 			return ["GİR", "gir"] if e.ends_with("GİR") else ["KİLİTLİ", "kilit"]
 		"tunel":
 			return ["BAK", "kilit"]
+		"kb_canta":
+			return ["AL", ""]
+		"kb_sandik":
+			return ["AÇ", "gir"]
 	return ["BAK", "goz"]
 
 
@@ -2936,6 +2952,21 @@ func gear_birak(slot: String, l: int, d: float) -> void:
 	gear_ek = {"gslot": slot, "glv": l, "gd": d}
 	yere_birak("g_%s%d" % [slot, l], 1, px + fx * 0.8, pz + fz * 0.8, 900.0)
 	gear_ek = {}
+
+
+## Zombiden düşen: yakında aynısı varsa ona eklenir, yerde en fazla 14 geçici yığın durur (telefon kasmasın)
+func zombi_dusur(id: String, n: int, x: float, z: float) -> void:
+	var gec: Array = toplananlar.filter(func(p): return p.alive and p.get("zd", false))
+	for p in gec:
+		if p.kind == id and Vector2(p.x - x, p.z - z).length() < 2.5:
+			p.adet = int(p.adet) + n
+			p["omur"] = 120.0
+			return
+	for i in gec.size() - 13:
+		gec[i].alive = false
+		gec[i].mi.visible = false
+	yere_birak(id, n, x, z, 120.0)
+	toplananlar[-1]["zd"] = true
 
 
 func yere_birak(id: String, n: int, x0 := INF, z0 := INF, omur := 0.0) -> void:
@@ -3261,7 +3292,7 @@ func isinla(x: float, z: float) -> void:
 
 func hasar_al(d: float) -> void:
 	hasar_say += 1
-	if Oturum.god:
+	if Oturum.god or (kacir_yon != null and kacir_yon.bagli()):
 		return
 	if ALETLER[alet().id].has("kalkan") and zombi_yon.kalkan():   # önden gelen darbe kapağa çarpar
 		d *= 0.25
@@ -3291,6 +3322,9 @@ func _ol() -> void:
 	boss_yon.oyuncu_oldu()
 	Ses.cal("deathM", 1.0)
 	Oturum.titre(280, 1.0)
+	if kacir_yon != null and kacir_yon.aktif():
+		kacir_yon.dus()
+		return
 	if bolge == "inis":   # ilk harita: kart yok, olduğu yerde ayağa kalkar
 		inis_yon.dus()
 		return
@@ -3929,7 +3963,25 @@ func _harca(c: float) -> void:
 	enerji_bekle = 1.0
 
 
+## Otomatik vuruş: elinde yakın dövüş aleti varken menzile giren düşmana kendiliğinden vurur.
+## Tabanca ve yay kendiliğinden ateş etmez (mermi gitmesin); eğilerek gizlenirken de karışmaz.
+func _oto_hedef() -> bool:
+	if egiliyor or oyuncu.swim or kilit or ic or olu or enerji < 10.0 or uretim_yon.aktif() or el_is.aktif() or balik_yon.on:
+		return false
+	var T: Dictionary = ALETLER[alet().id]
+	if T.has("rod") or T.has("rng") or T.has("gun") or T.has("zip") or T.has("dola") or alet().id == "kanca":
+		return false
+	var r: float = minf(float(T.get("reach", 1.35)), 1.6) + 0.05
+	for q in zombi_yon.liste:
+		if q.hp > 0.0 and absf(q.x - px) < r and absf(q.z - pz) < r and Vector2(q.x - px, q.z - pz).length() < r:
+			if not q.has("insan") or q.get("ai", "") == "hostile":
+				return true
+	return false
+
+
 func vur() -> void:
+	if kacir_yon != null and kacir_yon.bagli():
+		return
 	if uretim_yon != null and uretim_yon.aktif():
 		uretim_yon.birak(true)
 	if el_is != null and el_is.aktif():
@@ -4758,6 +4810,8 @@ func ana_hedef() -> Vector2:
 		return arac_yon.hedef() if arac_yon != null and arac_yon.var_mi and str(yg.get("t", "")).ends_with("bölgesine git") else Vector2.INF
 	if int(_bayrak.get("murF", 0)) == 0:
 		return Vector2.INF
+	if kacir_yon != null and not kacir_yon.gorev().is_empty():
+		return kacir_yon.hedef()
 	var npc := func(id: String) -> Vector2:
 		for n in npc_yon.liste:
 			if n.id == id:
@@ -5416,14 +5470,18 @@ func _process(delta: float) -> void:
 		nobet_yon.kare(dt)
 	elif bolge != "ogretici":
 		kopek_yon.kare(dt)
-		baskin_yon.kare(dt)
+		if not kacir_yon.aktif():
+			baskin_yon.kare(dt)
+		kacir_yon.kare(dt)
 		pusu_yon.kare(dt)
 		inis_yon.kare(dt)
 		cit_yon.kare(dt)
 	if nobet_yon == null:
+		kacis_yon.kare(dt)
 		gun_yon.kare(dt)
-		kis_yon.kare(dt)
-		olay_yon.kare(dt)
+		if not kacir_yon.aktif():
+			kis_yon.kare(dt)
+			olay_yon.kare(dt)
 		ug_yon.kare(dt)
 		us_yon.kare(dt)
 	boss_yon.kare(dt)
@@ -5440,6 +5498,8 @@ func _process(delta: float) -> void:
 	if vur_basili or Input.is_physical_key_pressed(KEY_SPACE):
 		if bekleme <= 0:
 			vur()
+	elif bekleme <= 0.0 and Oturum.ayar.get("auto", true) and _oto_hedef():
+		vur()
 	_vurus_pozu()
 	var hedef_y := -0.62 if yuzuyor else 0.0
 	if not yuzuyor and nehir_yon != null and nehir_yon.var_mi and nehir_yon._guverte(px, pz, nehir_yon.asama()):

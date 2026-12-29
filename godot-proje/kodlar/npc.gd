@@ -106,7 +106,7 @@ func en_yakin(r: float):
 		if n.id == "kemal":
 			d -= 1.9   # parmaklığın arkasında: dışarıdan konuşulabilsin
 		elif d < r and hd != Vector2.INF and Vector2(n.x, n.z).distance_to(hd) < 0.1:
-			d -= 0.5   # görevin istediği kişi, yanındakinin gerisinde kalmasın
+			d -= 1.0   # görevin istediği kişi, yanındakinin gerisinde kalmasın
 		if d < bd:
 			bd = d
 			best = n
@@ -246,7 +246,7 @@ func kare(dt: float) -> void:
 		var dz: float = o.pz - n.z
 		if dx * dx + dz * dz > 420.0 and n.has("yrK") and (kare_n + int(n.x)) % 20 != 0:   # ekranın çok dışında: poz hesaplama
 			continue
-		if dx * dx + dz * dz < 25.0 and not n.has("sv"):   # dövüşürken zombiye bakar
+		if dx * dx + dz * dz < 25.0 and not n.has("sv") and not n.has("kac"):   # dövüşürken zombiye bakar
 			var a := atan2(dx, dz)
 			n.yaw = lerp_angle(n.yaw, a, minf(1.0, dt * 4.0))
 		var k: Node3D = n.node

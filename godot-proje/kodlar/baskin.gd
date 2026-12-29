@@ -23,7 +23,7 @@ func _tut(x: float, z: float) -> bool:
 	return o.bos_mu(x, z, 0.3) and not o.denizde(x, z) and x > 2.0 and z > 2.0 and x < o.R2 / 2.0 - 2.0 and z < o.R2 / 2.0 - 2.0
 
 
-func basla(kac := 0, uzak := 16.0) -> bool:
+func basla(kac := 0, uzak := 16.0, mdl := []) -> bool:
 	var lv: int = o.lvl
 	var n := kac if kac > 0 else 1 + (1 if lv >= 8 else 0) + (1 if lv >= 16 else 0)
 	sayac += 1
@@ -39,7 +39,7 @@ func basla(kac := 0, uzak := 16.0) -> bool:
 		var z: float = o.pz + sin(a) * (uzak + k)
 		if not _tut(x, z) or (tr < 90 and o.zombi_yon.yol(x, z) == Vector2.ZERO):   # yolu olan bir yerden gelsin
 			continue
-		var q: Dictionary = o.zombi_yon.yarat_insan(x, z, false, gid, 1)
+		var q: Dictionary = o.zombi_yon.yarat_insan(x, z, false, gid, 1, mdl[k] if k < mdl.size() else "")
 		var hp := float(roundi(8.0 + lv * 1.6))
 		q.hp = hp
 		q.max = hp
@@ -58,26 +58,60 @@ func basla(kac := 0, uzak := 16.0) -> bool:
 	return true
 
 
-## Baraka bitince: dün gece kampı soyan Kara Bayrak’tan iki kişi haraca gelir (oyunun ilk insan dövüşü). _bayrak.kbz: 1 geldiler, 2 bitti
-var _kb_t := 2.0
+## Dün gece kampı soyan Kara Bayrak’tan iki kişi haraca gelir, seni götürür. _bayrak.kbz: kacirma.gd
+## Baraka bittikten en az bir gün sonra, öğleden sonra, oyuncu bir süredir kamptayken. Köprü onarıldıysa artık gelmezler.
+var _kb_t := 0.0
+
+
+func _kb_uygun() -> bool:
+	var B: Dictionary = o._bayrak
+	if B.has("kbz") or o.bolge != "sessiz_vadi" or not B.has("evG") or B.has("brg") or o.insa_yon.say("home") == 0:
+		return false
+	if not B.has("kbG"):
+		B["kbG"] = o.gun
+	var gecen: int = o.gun - int(B.kbG)
+	if int(B.get("cem", 0)) == 0 or gecen < 1 or (o.lvl < 4 and gecen < 3) or o.tod < 0.45 or o.tod > 0.72:
+		return false
+	return not (o.ic or o.kilit) and grp.is_empty() and o.npc_yon.dalga.is_empty() and o.can > o.can_max() * 0.5
 
 
 func _kara_bayrak(dt: float) -> void:
-	var B: Dictionary = o._bayrak
-	if B.has("kbz") or o.bolge != "sessiz_vadi" or not B.has("evG") or int(B.get("cem", 0)) > 0 or o.ic or o.kilit or not grp.is_empty() or o.insa_yon.say("home") == 0:
+	if not _kb_uygun():
 		return
-	_kb_t -= dt
-	o.zombi_yon._yol_iste = true
-	if _kb_t > 0.0 or not basla(2, 14.0):
+	if Vector2(60.0 - o.px, 115.0 - o.pz).length() > 24.0:
+		_kb_t = 0.0
 		return
+	_kb_t += dt
+	if _kb_t > 20.0:
+		o.zombi_yon._yol_iste = true
+	if _kb_t < 25.0:
+		return
+	for q in o.zombi_yon.liste:      # zaten dövüşüyorsa beklesinler
+		if q.ch and Vector2(q.x - o.px, q.z - o.pz).length() < 14.0:
+			return
+	if not kb_getir():
+		_kb_t = 15.0
+
+
+func kb_getir() -> bool:
+	if not grp.is_empty() or not basla(2, 24.0, ["isz", "ask"]):
+		return false
 	kb = true
 	for q in grp:
 		q.ad = "KARA BAYRAK"
-		q.hp = 11.0
-		q.max = 11.0
+		q.hp = 99.0      # yolda düşmesinler: sonu kacirma.gd'de
+		q.max = 99.0
 		q.dmg = 4
 		q.erase("raid")
-	o.hud.duyur("Kara Bayrak geri geldi", "İki kişi kampa yürüyor. Silahını hazırla.", 3.0)
+	o.hud.duyur("Kara Bayrak geri geldi", "İki kişi kampa yürüyor. Kamptakiler saklanıyor.", 3.6)
+	return true
+
+
+func _kb_devret(l: Array, vurdu: bool) -> void:
+	grp = []
+	asama = 0
+	kb = false
+	o.kacir_yon.geldi(l, vurdu)
 
 
 func kare(dt: float) -> void:
@@ -87,21 +121,16 @@ func kare(dt: float) -> void:
 	if grp.size() > 0 and canli.is_empty():
 		grp = []
 		asama = 0
-		if kb:
-			kb = false
-			o._bayrak["kbz"] = 2
-			o.ver("mermi", 4)
-			o.ver("bandaj", 1)
-			o.xp_ekle(40)
-			o.hud.duyur("Kampı korudun", "Üstlerinden 4 mermi ve bir bandaj çıktı. Mehmet Amca’ya uğra.", 3.4)
-			o.kaydet()
+		kb = false
+	elif kb and not canli.is_empty() and canli.any(func(q): return q.hp < q.max or q.ai == "hostile"):      # ilk vuran oyuncu oldu
+		_kb_devret(canli, true)
 	elif asama == 0 and not o.ic and not canli.is_empty():
 		for q in canli:
 			var dx: float = o.px - q.x
 			var dz: float = o.pz - q.z
 			var d := maxf(0.001, sqrt(dx * dx + dz * dz))
 			var y := Vector2(dx / d, dz / d)
-			if d > 6.0:
+			if d > (2.6 if kb else 6.0):
 				o.zombi_yon._yol_iste = true
 				var yl: Vector2 = o.zombi_yon.yol(q.x, q.z)      # çitin, evin çevresinden dolaşır
 				if yl != Vector2.ZERO:
@@ -119,13 +148,16 @@ func kare(dt: float) -> void:
 			if Vector2(q.x - o.px, q.z - o.pz).length() < Vector2(l.x - o.px, l.z - o.pz).length():
 				l = q
 		yak_t += dt
-		if Vector2(l.x - o.px, l.z - o.pz).length() < 8.0 or yak_t > 40.0:   # yolu kapandıysa da takılı kalmasın
+		if Vector2(l.x - o.px, l.z - o.pz).length() < (3.4 if kb else 8.0) or yak_t > 40.0:   # yolu kapandıysa da takılı kalmasın
 			yak_t = 0.0
+			if kb:
+				_kb_devret(canli, false)
+				return
 			asama = 1
 			konus_t = 2.8
 			for q in canli:
 				q.mv = 0.0
-			o.hud.yukselen(l.x, l.z, "Haraç iki katına çıktı. Çantanı bırak!" if kb else RLINES[randi() % RLINES.size()], Color("#ffe9b0"), 2.3)
+			o.hud.yukselen(l.x, l.z, RLINES[randi() % RLINES.size()], Color("#ffe9b0"), 2.3)
 			o.ipucu("“%s”" % "Dur!")
 	elif asama == 1 and not canli.is_empty():
 		konus_t -= dt

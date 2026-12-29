@@ -500,7 +500,7 @@ const TESTLER := [
 		["g425", "Boss: Kaynakçı (Fabrika sonu) buhar vanasının yanına çek, üç levhası düşsün"],
 		["g426", "Fırtına: bazı yağmurlar fırtınaya döner; zombiler duymaz, yıldırım düştüğü yerdeki zombiyi öldürür (Dünya > Fırtına)"],
 		["g427", "Sis: bazı sabahlar; görüş daralır, zombiler de seni zor görür (Dünya > Sis)"],
-		["g429", "Baraka bitince Kara Bayrak'tan iki kişi kampa gelip haraç istiyor (yeni oyunda, ilk dövüş)"],
+		["g429", "Kara Bayrak'tan iki kişi kampa gelip haraç istiyor (yeni oyunda, ilk insan dövüşü burada başlıyor)"],
 		["g430", "Yolda yardım isteyen: zombileri indir, konuş; yemek verirsen 3 gün sonra karşılığı geliyor (Dünya > Olay çağır)"],
 		["g431", "Yanan kulübe: kapıyı ıslatıp gir ya da omuz at; geç kalırsan çatı çöküyor"],
 		["g432", "Yol kenarındaki yaralı: bazen tuzak. Etrafa göz atınca ipucu veriyor"],
@@ -515,6 +515,14 @@ const TESTLER := [
 		["g441", "Nöbet: en iyi derece menüdeki düğmede yazıyor"],
 		["g442", "Kapıların önü açık: Burgaz (Çay Bahçesi, PTT, Pyrgos), Belediye ve Kurt Deresi’nde kapıyı ağaç, bisiklet ya da çöp kapatmıyor"],
 		["g444", "Bölge indirme: internet kopunca kendisi yeniden dener, yarım inen dosya oyunu kilitlemez"],
+		["g447", "Kara Bayrak kampa artık hemen gelmiyor: baraka bittikten en az bir gün sonra, sen kamptayken öğleden sonra (Işınlan > Kara Bayrak kampa)"],
+		["g451", "Çantada sargı, yemek ya da alet seç: altta üç hızlı yuva çıkar, dokununca atar, seçili olana dokununca çıkarır"],
+		["g452", "Dolu hızlı slota uzun bas: Slotu boşalt düğmesi var; biten eşya yuvayı boşaltır"],
+		["g453", "Otomatik vuruş çalışıyor: elde balta, sopa ya da yumruk varken yanına gelen zombiye kendiliğinden vurur (Ayarlar’dan kapanır; tabanca ateş etmez, eğilirken vurmaz)"],
+		["g454", "İlk haritada zombiden yalnız dal ya da taş düşüyor, o da balta yapılana kadar; başka yerlerde aynı eşyalar tek yığın"],
+		["g449", "Kaçırılma: Kara Bayrak konuşuyor, seni ormandaki kampına götürüyor; ipi kes, çantanı al, kaç ya da kapış; düşersen ipi kestiğin yerden devam (Işınlan > Kara Bayrak kampa)"],
+		["g450", "Kaçırılmadan dönünce Azra sana koşuyor, sonra yerine dönüyor; Mehmet Amca Bora’yı anlatıyor"],
+		["g448", "Baskında ya da zombi yaklaşınca Azra ve kamptakiler kaçıp saklanıyor, tehlike geçince yerine dönüyor"],
 		["g446", "iPhone: ilk haritadan Sessiz Vadi’ye geçerken bölge iniyor, yükleme çubuğu doluyor"],
 		["g445", "Üretim: Taş Balta listede en üstte, seviyesi yetmeyenler en altta"],
 		["g443", "Yürüyüş: insanlar ve zombiler yerde kaymıyor, adım hızları yürüdükleri yola uyuyor; zombiler itişirken sekmiyor, saldırırken öne ışınlanmıyor"],
@@ -835,6 +843,15 @@ func _hizli(g: Control) -> void:
 		for k in {"murF": 1, "inisBit": 1, "elfH": 1, "elf": 1, "ms": 5}:
 			o._bayrak[k] = {"murF": 1, "inisBit": 1, "elfH": 1, "elf": 1, "ms": 5}[k]
 		o.isinla(46.0, 122.0))
+	_dugme(g, "Kara Bayrak kampa", func() -> void:
+		if o.kacir_yon.aktif():
+			return
+		for k in ["kbz", "kbA", "kbC", "kbS2", "kbD", "kbS"]:
+			o._bayrak.erase(k)
+		o._bayrak["elf"] = 3
+		o._bayrak["cmp"] = 1
+		o.isinla(58.5, 118.5)
+		o.baskin_yon.kb_getir())
 	_dugme(g, "Köprü görevi +1", func() -> void:   # Mehmet'in emanetinden Talha'ya: sıradaki adım
 		for k in {"murF": 1, "inisBit": 1, "elfH": 1, "elf": 3, "ms": 6, "cmp": 1, "cem": 1, "silS": 1}:
 			o._bayrak[k] = {"murF": 1, "inisBit": 1, "elfH": 1, "elf": 3, "ms": 6, "cmp": 1, "cem": 1, "silS": 1}[k]

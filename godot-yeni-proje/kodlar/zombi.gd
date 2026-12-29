@@ -201,7 +201,7 @@ func kamp_kur() -> void:
 			g.uyeler.append(q)
 
 
-func yarat_insan(x: float, zz: float, silahli: bool, gid: String, lv: int) -> Dictionary:
+func yarat_insan(x: float, zz: float, silahli: bool, gid: String, lv: int, mdl := "") -> Dictionary:
 	if not _bos(x, zz):
 		var bulundu := false
 		for r in [0.4, 0.8, 1.2, 1.6, 2.2]:
@@ -215,8 +215,12 @@ func yarat_insan(x: float, zz: float, silahli: bool, gid: String, lv: int) -> Di
 	var k := KARAKTER.new()
 	k.tint = [Color(0.66, 0.56, 0.54), Color(0.55, 0.55, 0.6), Color(0.7, 0.62, 0.5)][randi() % 3]
 	o.add_child(k)
-	k.kur("m", ["ask", "isz", "cif", "ins"][randi() % 4] if not silahli else ["ask", "isz"][randi() % 2], false, true)
+	if mdl != "":      # Kara Bayrak: hep aynı iki adam, koyu giysi
+		k.tint = Color(0.42, 0.40, 0.42)
+	k.kur("m", mdl if mdl != "" else ["ask", "isz", "cif", "ins"][randi() % 4] if not silahli else ["ask", "isz"][randi() % 2], false, true)
 	k.tool_id = "tabanca" if silahli else ["levye", "beysbol", "bicak"][randi() % 3]
+	if mdl != "":
+		k.tool_id = "levye" if mdl == "isz" else "beysbol"
 	k.gun_a = 0.75 if silahli else 0.0
 	var gl := MeshInstance3D.new()
 	gl.mesh = Modeller._meshler_ham.get("shadow")
@@ -236,6 +240,8 @@ func yarat_insan(x: float, zz: float, silahli: bool, gid: String, lv: int) -> Di
 
 
 func dogur(her_yerde: bool) -> bool:
+	if o.kacir_yon != null and o.kacir_yon.aktif():      # Kara Bayrak kampındayken
+		return false
 	var s: float = o.R2 / 2.0
 	for t in 80:
 		var x := 2.0 + randf() * (s - 4.0)
@@ -777,6 +783,11 @@ func _oldur(q: Dictionary) -> void:
 			o.yere_birak(id, int(q.drop[id]), q.x + cos(ad2) * 0.4, q.z + sin(ad2) * 0.4, 600.0)
 			jd += 1
 		return
+	if o.bolge == "inis":   # ilk harita: yalnız baltanın malzemesi, o da azsa
+		var b0 := "dal" if randf() < 0.6 else "tas"
+		if randf() < 0.3 and not o.inis_yon._balta():
+			o.zombi_dusur(b0, 1, q.x, q.z)
+		return
 	# yağma: yarısının cebi boş, bazısında 2 eşya; %18 deri
 	var n := 0 if randf() < 0.5 else (2 if randf() < 0.25 else 1)
 	var top := 0.0
@@ -800,7 +811,7 @@ func _oldur(q: Dictionary) -> void:
 	var j := 0
 	for id in dusen:
 		var a := j * 2.4
-		o.yere_birak(id, dusen[id], q.x + cos(a) * 0.35, q.z + sin(a) * 0.35, 120.0)
+		o.zombi_dusur(id, dusen[id], q.x + cos(a) * 0.35, q.z + sin(a) * 0.35)
 		j += 1
 
 
@@ -976,7 +987,9 @@ func kare(dt: float, tt: float) -> void:
 					Ses.cal("cali", 0.3, 0.7)   # yerde sürtünme
 				break
 	# düşenler
+	var fazla := olenler.size() - (3 if Oturum.ayar.get("dg", false) else (5 if OS.has_feature("web") else 7))
 	for q in olenler.duplicate():
+		fazla -= 1
 		q.dt += dt
 		var u: float = minf(1.0, q.dt / 0.45)
 		var k: Node3D = q.node
@@ -992,8 +1005,8 @@ func kare(dt: float, tt: float) -> void:
 				q["lk"] = 1
 				o.canli_yon.leke(q.x, q.z, 0.52 + randf() * 0.2, q.has("insan"))
 		var son: float = q.get_or_add("son", 45.0)
-		if olenler.size() > (3 if Oturum.ayar.get("dg", false) else 7) and olenler[0] == q:   # çok birikirse en eskisi gider
-			son = minf(son, q.dt)
+		if fazla >= 0 and u >= 1.0 and son > q.dt:   # çok birikirse eskiler hep birlikte gider
+			son = q.dt
 			q.son = son
 		if q.dt > son:
 			k.position.y -= dt * 0.45

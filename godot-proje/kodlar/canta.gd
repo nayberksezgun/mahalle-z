@@ -867,6 +867,8 @@ func _det_ekle(p: Control) -> void:
 	det_ic.add_child(p)
 	for b in p.find_children("*", "Button", true, false):
 		var bt := b as Button
+		if bt.has_meta("yuva"):      # hızlı yuva kendi çerçevesiyle kalsın
+			continue
 		UI.stil(bt, Color("#d07a2c"), Color("#1a120a"))
 		for nm in ["normal", "hover", "pressed", "focus"]:
 			var sx := bt.get_theme_stylebox(nm) as StyleBoxFlat
@@ -905,14 +907,7 @@ func _alet_detay() -> void:
 		_ciz())
 	h.add_child(kb)
 	if t.id != "el":
-		var sb := UI.dugme("Hızlı slota ata", false, 38, 12)
-		sb.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		sb.pressed.connect(func() -> void:
-			var bos := qs.find(null)
-			var hedef: int = bos if bos >= 0 else 0
-			qs[hedef] = t
-			_msg("Slot %d'e atandı." % (hedef + 1)))
-		h.add_child(sb)
+		_slot_satir(v, t)
 		var ab := UI.dugme("At", false, 38, 12)
 		ab.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		ab.pressed.connect(func() -> void:
@@ -956,6 +951,8 @@ func _detay() -> void:
 	var ds := UI.etiket(ESYA.ACIKLAMA.get(sec, ""), 11, Color("#c4ab7f"), 600)
 	ds.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	v.add_child(ds)
+	if _slota_olur(sec):
+		_slot_satir(v, {"c": sec})
 	var h := HBoxContainer.new()
 	h.add_theme_constant_override("separation", 6)
 	if YEMEK.has(sec):
@@ -1679,6 +1676,68 @@ func _slot_dokun(i: int) -> void:
 var qs_gordu := {}
 
 
+func _slota_olur(c: String) -> bool:
+	return FIRLAT.ATILAN.has(c) or (YEMEK.has(c) and float(YEMEK[c][3]) <= 0.0 and not c in ["pirinc", "makarna", "yumurta"])
+
+
+func _slot_ayni(a, b) -> bool:
+	if a == null or b == null or a.has("c") != b.has("c"):
+		return false
+	return str(a.c) == str(b.c) if a.has("c") else is_same(a, b)
+
+
+## t'yi i. yuvaya koyar (başka yuvadaysa oradan alır); zaten oradaysa yuvayı boşaltır
+func slota_koy(i: int, t: Dictionary) -> void:
+	var vardi := _slot_ayni(qs[i], t)
+	for j in 3:
+		if _slot_ayni(qs[j], t):
+			qs[j] = null
+	_biten[i] = ""
+	qs_gordu[("c:" + str(t.c)) if t.has("c") else ("t:" + str(t.id))] = true      # çıkarılınca kendiliğinden geri dönmesin
+	if vardi:
+		_msg("Hızlı slottan çıkarıldı.")
+	else:
+		qs[i] = t
+		_msg("Slot %d'e atandı." % (i + 1))
+
+
+## Çantada eşya seçiliyken: üç yuva, dokununca oraya atar, seçili olana dokununca çıkarır
+func _slot_satir(v: Control, t: Dictionary) -> void:
+	var h := HBoxContainer.new()
+	h.add_theme_constant_override("separation", 6)
+	var e := UI.etiket("Hızlı slot", 12, UI.KREM, 800)
+	e.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	e.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	h.add_child(e)
+	for i in 3:
+		var b := Button.new()
+		b.focus_mode = Control.FOCUS_NONE
+		b.custom_minimum_size = Vector2(46, 42)
+		b.expand_icon = true
+		b.icon_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		b.add_theme_constant_override("icon_max_width", 28)
+		b.add_theme_font_override("font", HUD.yazi_tipi(800))
+		b.add_theme_font_size_override("font_size", 13)
+		b.add_theme_color_override("font_color", Color("#d8cfae"))
+		var q = qs[i]
+		if q == null:
+			b.text = str(i + 1)
+		else:
+			b.icon = ESYA.ikon(str(q.c if q.has("c") else q.id))
+		var sb := _yuva("yuva_sec" if _slot_ayni(q, t) else "yuva")
+		for n in ["normal", "hover", "pressed", "focus"]:
+			b.add_theme_stylebox_override(n, sb)
+		b.set_meta("yuva", i)
+		b.pressed.connect(func() -> void:
+			slota_koy(i, t)
+			_ciz())
+		h.add_child(b)
+	v.add_child(h)
+
+
+var _biten := ["", "", ""]      # tükenip yuvası boşalan: yeniden bulununca yuva hâlâ boşsa geri gelir
+
+
 ## Yeni alet / bandaj gelince boş hızlı slota otomatik koy (bir kez)
 func _slot_otomatik() -> void:
 	for t in o.aletler:
@@ -1756,6 +1815,16 @@ func _slot_guncelle(dt: float) -> void:
 				_uzun[i] = true
 				_secici_ac(i)
 		var b: Button = slot_d[i]
+		if qs[i] != null and qs[i].has("c") and int(o.envanter.get(qs[i].c, 0)) <= 0:      # bitti: yuva boşa dursun
+			_biten[i] = str(qs[i].c)
+			qs[i] = null
+		elif qs[i] != null:
+			_biten[i] = ""
+		elif _biten[i] != "" and int(o.envanter.get(_biten[i], 0)) > 0:
+			var c := {"c": _biten[i]}
+			if not qs.any(func(z): return _slot_ayni(z, c)):
+				qs[i] = c
+			_biten[i] = ""
 		var t = qs[i]
 		if t == null or t.has("c"):
 			_slot_cubuk(b, -1.0)
@@ -1814,7 +1883,8 @@ func _secici_ac(i: int) -> void:
 		if t.id != "el":
 			secenek.append(t)
 	for c in ["bandaj", "su"]:
-		secenek.append({"c": c})
+		if int(o.envanter.get(c, 0)) > 0:
+			secenek.append({"c": c})
 	for c in FIRLAT.ATILAN:
 		if int(o.envanter.get(c, 0)) > 0:
 			secenek.append({"c": c})
@@ -1830,14 +1900,21 @@ func _secici_ac(i: int) -> void:
 		b.add_theme_constant_override("icon_max_width", 28)
 		UI.stil(b, UI.KAHVE, UI.KREM)
 		b.pressed.connect(func() -> void:
-			for j in 3:
-				if qs[j] != null and (qs[j] == t or (t.has("c") and qs[j].has("c") and qs[j].c == t.c)):
-					qs[j] = null
-			qs[i] = t
+			if not _slot_ayni(qs[i], t):
+				slota_koy(i, t)
 			if not t.has("c"):
 				o.alet_i = _alet_idx(t)
 			secici.visible = false)
 		g.add_child(b)
+	if qs[i] != null:
+		var bo := UI.dugme("Slotu boşalt", false, 36, 13)
+		bo.pressed.connect(func() -> void:
+			if qs[i] != null:
+				slota_koy(i, qs[i])
+			secici.visible = false)
+		v.add_child(bo)
+	elif secenek.is_empty():
+		v.add_child(UI.etiket("Çantanda slota konacak bir şey yok.", 12, UI.KREM, 700))
 
 
 func _genis_yaz(n: Node, d: int) -> void:

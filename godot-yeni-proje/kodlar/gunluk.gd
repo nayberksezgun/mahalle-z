@@ -23,7 +23,7 @@ func kare(dt: float) -> void:
 		return
 	var gece: float = o._gece()
 	for n in o.npc_yon.liste:
-		if n.id in HARIC or n.x < 0.0 or n.has("sv") or not is_instance_valid(n.node) or not n.node.visible or n.node.sandalye:
+		if n.id in HARIC or n.x < 0.0 or n.has("kac") or n.has("sv") or not is_instance_valid(n.node) or not n.node.visible or n.node.sandalye:
 			continue
 		var u := Vector2(n.x - o.px, n.z - o.pz).length()
 		if u > 30.0:
