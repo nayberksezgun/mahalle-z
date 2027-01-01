@@ -340,7 +340,7 @@ func _git(x: float, z: float, r: float, ad: String, sessiz := false) -> bool:
 	while i < yol.size():
 		var p := yol[i] * 0.25
 		var d := p - Vector2(o.px, o.pz)
-		if d.length() < 0.17:
+		if d.length() < _tol():
 			i += 1
 			continue
 		if not get_tree().paused:
@@ -348,6 +348,11 @@ func _git(x: float, z: float, r: float, ad: String, sessiz := false) -> bool:
 			o.joy_dy = d.normalized().y
 			o.kosuyor = o.enerji > 40.0
 		await _kare()
+		if p.distance_to(Vector2(o.px, o.pz)) > sapma and _derin < 12:      # dövüş ya da sahne yoldan çıkardı
+			_derin += 1
+			var sn: bool = await _git(x, z, r, ad, sessiz)
+			_derin -= 1
+			return sn
 		gecen += 1.0 / 30.0
 		dur += 1.0 / 30.0
 		if dur > 1.5:
@@ -356,6 +361,15 @@ func _git(x: float, z: float, r: float, ad: String, sessiz := false) -> bool:
 				_dur()
 				if _engel0 != o.engel:   # yürürken yolda ağaç bitti: yolu baştan bul
 					return await _git(x, z, r, ad, sessiz)
+				if _takil < tekrar:
+					_takil += 1
+					o.joy_dx = [1.0, -1.0, 0.0, 0.0].pick_random()
+					o.joy_dy = [1.0, -1.0].pick_random()
+					await _kare(8)
+					_dur()
+					var tn: bool = await _git(x, z, r, ad, sessiz)
+					_takil = maxi(0, _takil - 1)
+					return tn
 				_sorun("takıldı: %s yolunda (engel içinde: %s)" % [ad, not o.bos_mu(o.px, o.pz, 0.26)])
 				_yaz("  hedef (%.2f,%.2f) i=%d/%d joy=(%.2f,%.2f) mv=%.2f uretim=%s el=%s insa=%s akin=%s enerji=%.0f bos=%s" % [p.x, p.y, i, yol.size(), o.joy_dx, o.joy_dy, o.mv, o.uretim_yon.aktif(), o.el_is.aktif(), o.insa_yon.is_yon.aktif(), o.nehir_yon.akin, o.enerji, [[0.1, 0], [-0.1, 0], [0, 0.1], [0, -0.1]].map(func(k): return o.bos_mu(o.px + k[0], o.pz + k[1], o.YARICAP))])
 				return false
@@ -364,6 +378,20 @@ func _git(x: float, z: float, r: float, ad: String, sessiz := false) -> bool:
 			break
 	_dur()
 	return true
+
+
+func _tol() -> float:
+	return 0.17
+
+
+func _bitti() -> void:
+	get_tree().quit()
+
+
+var _derin := 0
+var sapma := 2.2
+var _takil := 0
+var tekrar := 0      # takılınca yolu baştan bulma hakkı (izlenen bot)
 
 
 func _dur() -> void:
@@ -687,7 +715,7 @@ func _oyna() -> void:
 		if zincir and o.bolge != "inis":
 			await _yola()
 			return
-		get_tree().quit()
+		_bitti()
 
 
 ## --zincir: bölge bitince kamyonetle hikâyede sıradaki bölgeye gider, benzini kendisi arar
@@ -704,7 +732,7 @@ func _yola() -> void:
 				break
 		if s == "":
 			_yaz("ZINCIR BITTI gün=%d seviye=%d" % [o.gun, o.lvl])
-			get_tree().quit()
+			_bitti()
 			return
 		o._bayrak["zn_" + s] = 1
 	var gun_1: int = o.gun
@@ -719,7 +747,7 @@ func _yola() -> void:
 			break
 	if not a.harita.visible:
 		_sorun("kamyonet haritası açılmadı")
-		get_tree().quit()
+		_bitti()
 		return
 	a._doldur()
 	for k in Oturum.BOLGELER:
@@ -729,14 +757,13 @@ func _yola() -> void:
 	_yaz("yola çıkıyor: %s · %s" % [s, a.bilgi.text])
 	if a.git_b.disabled:
 		_sorun("gidilemiyor: " + a.bilgi.text)
-		get_tree().quit()
+		_bitti()
 		return
 	a.git_b.pressed.emit()
 
 
 func _inis() -> void:
-	await _kare(30 * 22)
-	if not o._bayrak.has("inisDalga"):
+	if not await _bekle_bayrak("inisDalga", 1, 150.0):
 		_sorun("iniş dalgası bitmedi")
 	if not await _bekle_bayrak("inisMur", 1, 40.0, true):
 		_sorun("Yağız iniş alanına gelip konuşmadı")
@@ -842,6 +869,8 @@ func _yan(id: String) -> void:
 func _gorev(n: Dictionary, q: Dictionary) -> bool:
 	_sv_adim = str(q.n)
 	await _konus(n.id)
+	if int(o.gorev.get(q.qid, 0)) == 2:      # istediği zaten yapılmıştı: konuşunca bitti
+		return true
 	if str(q.t) != "rec" and int(o.gorev.get(q.qid, 0)) != 1:
 		_sorun("%s · %s alınamadı" % [n.ad, q.n])
 		return false
@@ -1359,10 +1388,10 @@ func _hapis() -> void:
 					if zincir:
 						await _yola()
 						return
-					get_tree().quit()
+					_bitti()
 					return
 			_sorun("hapishane adımları bitmedi")
-			get_tree().quit()
+			_bitti()
 
 
 ## Diğer bölgeler: görevleri sırayla yürüyerek bitir

@@ -40,6 +40,7 @@ var giris := false   # yeni oyun açılışı (helikopter) oynasın mı
 var admin_acik := false
 const ADMIN_OZET := "a1023c61b363ad3c85aa5e99c6b9778d4c2c41cf9eb93e468572316fb4b1f516"   # panel şifresinin özeti (şifrenin kendisi depoda yok)
 var god := false
+var bot_izle := false      # izle.gd: bot oynuyor; can 5'in altına inmez, ayarlar yazılmaz
 var sinirsiz_enerji := false
 var gorunmez := false
 var hizli := false
@@ -219,6 +220,8 @@ func yukle() -> void:
 
 
 func kaydet() -> void:
+	if bot_izle:
+		return
 	var c := ConfigFile.new()
 	for k in ayar.keys():
 		c.set_value("ayar", k, ayar[k])

@@ -122,6 +122,8 @@ func _murat_kare(dt: float) -> void:
 			bd = d
 			best = z
 	var gd := Vector2(o.px - P.mx, o.pz - P.mz).length()
+	if o._bayrak.has("inisDalga") and bd > 8.0 and not o.zombi_yon.liste.any(func(z): return Vector2(z.x - o.px, z.z - o.pz).length() < 7.0):
+		best = {}      # dalga bitti: uzakta kalmış tek zombi yüzünden konuşma beklemesin
 	if not best.is_empty():
 		if bd < 9.0 and P.cd <= 0.0:   # iki okta bir zombi: işin yarısı oyuncuda
 			P.cd = 1.3

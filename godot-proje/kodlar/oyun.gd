@@ -304,6 +304,12 @@ func _ready() -> void:
 		var yb: Node = load("res://kodlar/bot_yuru.gd").new()
 		add_child(yb)
 		yb.kur(self)
+	if Oturum.bot_izle:
+		var ib: Node = load("res://kodlar/bot_izle.gd").new()
+		add_child(ib)
+		ib.kur(self)
+	elif "--izle" in OS.get_cmdline_user_args():
+		load("res://kodlar/izle.gd").baslat.call_deferred()
 	if "--bot" in OS.get_cmdline_user_args():
 		var bot: Node = load("res://kodlar/bot.gd").new()
 		add_child(bot)
@@ -3979,6 +3985,9 @@ func _oto_hedef() -> bool:
 	return false
 
 
+var _izl5 := 0.0
+
+
 func vur() -> void:
 	if kacir_yon != null and kacir_yon.bagli():
 		return
@@ -5493,6 +5502,13 @@ func _process(delta: float) -> void:
 	kacis = lerpf(kacis, 0.0 if mv <= 0.01 else (1.0 if kosuyor else 0.6), minf(1.0, dt * 5.0))
 	Ses.kare({"dt": dt, "tod": tod, "zd": zombi_yon.en_yakin_mesafe(), "mv": mv, "kos": kosuyor, "egil": egiliyor, "sea": 1.0 if yuzuyor else 0.0, "ic": false, "rv": nehir_yon.ses_v() if nehir_yon != null and not ic else 0.0,
 		"bolge": bolge, "yagmur": hava_yon.yagmur, "can": can / can_max(), "dalga": not npc_yon.dalga.is_empty(), "muzik": _bolum_muzigi(), "ates": _ates_uzak(dt), "zemin": _zemin_sesi(yuzuyor)})
+	if Oturum.bot_izle and can < 5.0 and not olu:
+		can = 5.0
+		var izl := get_tree().root.get_node_or_null("Izle")
+		if izl != null and _izl5 <= 0.0:
+			izl.can5 += 1
+		_izl5 = 20.0
+	_izl5 -= dt
 	if can <= 0.0 and not olu:
 		_ol()
 	if vur_basili or Input.is_physical_key_pressed(KEY_SPACE):

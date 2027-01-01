@@ -516,6 +516,10 @@ const TESTLER := [
 		["g442", "Kapıların önü açık: Burgaz (Çay Bahçesi, PTT, Pyrgos), Belediye ve Kurt Deresi’nde kapıyı ağaç, bisiklet ya da çöp kapatmıyor"],
 		["g444", "Bölge indirme: internet kopunca kendisi yeniden dener, yarım inen dosya oyunu kilitlemez"],
 		["g447", "Kara Bayrak kampa artık hemen gelmiyor: baraka bittikten en az bir gün sonra, sen kamptayken öğleden sonra (Işınlan > Kara Bayrak kampa)"],
+		["g455", "Bot oynasın: panelin en üstündeki düğme. Bot yeni oyuna başlar, sen izlersin; hata bulunca durur, kırmızı halkayla yerini gösterir"],
+		["g456", "Bot oynarken soldaki düğmeler: DUR, hız (1x 2x 3x), BEN (sen oynarsın, BOT'a basınca devam eder), NOT, RAPOR (Kopyala)"],
+		["g457", "Bot kapanınca kendi kaydın ve ayarların aynen duruyor"],
+		["g458", "İlk haritada uzakta takılmış tek zombi kalsa da Yağız konuşup baltayı görüyor"],
 		["g451", "Çantada sargı, yemek ya da alet seç: altta üç hızlı yuva çıkar, dokununca atar, seçili olana dokununca çıkarır"],
 		["g452", "Dolu hızlı slota uzun bas: Slotu boşalt düğmesi var; biten eşya yuvayı boşaltır"],
 		["g453", "Otomatik vuruş çalışıyor: elde balta, sopa ya da yumruk varken yanına gelen zombiye kendiliğinden vurur (Ayarlar’dan kapanır; tabanca ateş etmez, eğilirken vurmaz)"],
@@ -605,6 +609,17 @@ func kur(o: Node) -> void:
 	v.add_theme_constant_override("separation", 6)
 	panel.add_child(v)
 	v.add_child(UI.etiket("GELİŞTİRİCİ PANELİ — oyuncular görmez", 11, Color("#c0392b"), 800))
+	var bh := HBoxContainer.new()      # izlenen bot (izle.gd)
+	bh.add_theme_constant_override("separation", 6)
+	_dugme(bh, "Bot oynasın (sıfırdan)", func() -> void:
+		if Oturum.bot_izle:
+			return
+		oyun.kaydet()
+		load("res://kodlar/izle.gd").baslat())
+	_dugme(bh, "Son bot raporu", func() -> void:
+		var I = load("res://kodlar/izle.gd")
+		I.rapor_ekrani(self, I.son_rapor(), func() -> void: pass))
+	v.add_child(bh)
 	var s := HBoxContainer.new()
 	s.add_theme_constant_override("separation", 4)
 	for i in SEKMELER.size():
