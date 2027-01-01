@@ -108,6 +108,7 @@ var kis_yon: Node      # yardım sandığı, eskici, define
 var gun_yon: Node      # insanların günlük hayatı
 var sav_yon: Node      # insanlar ve zombiler: savunma
 var kamp_yon: Node
+const TANIS := preload("res://kodlar/tanis.gd")
 var ders_yon: Node      # kampta sapan, ağ, kapak dersi
 var cit_yon: Node
 var vahsi_yon: Node
@@ -235,6 +236,7 @@ func _ready() -> void:
 	_objeler_kur()
 	_diger_objeler()
 	_oyuncu_kur()
+	_dugum_ek_hepsi.call_deferred()   # kayıt yüklenip kişiler yerleşince
 	_arayuz_kur()
 	if Oturum.devam:   # kişiler ve görevler kurulurken kayıttaki durumu bilmeli (Azra, tenekeler, köpek)
 		_bayrak = Oturum.kayit_oku().get("bayrak", {})
@@ -1362,6 +1364,50 @@ func hareket(dx: float, dz: float) -> bool:
 	return m
 
 
+## Kesilen / kırılan ağaç, kaya, hurdanın yeri açılır
+func _dugum_ac(n: Dictionary) -> void:
+	for j in range(floori((n.z - 0.35) * 2), ceili((n.z + 0.35) * 2)):
+		for i in range(floori((n.x - 0.35) * 2), ceili((n.x + 0.35) * 2)):
+			engel[j * R2 + i] = 0
+	_dugum_ek_ac(n)
+
+
+func _dugum_ek_ac(n: Dictionary) -> void:
+	for h in n.get("ek", []):
+		engel[h] = 0
+	n.erase("ek")
+
+
+func _dugum_ek_hepsi() -> void:
+	for n in dugumler:
+		_dugum_ek(n)
+
+
+## Kayanın, hurdanın görünen gövdesi 70 cm'lik engelinden taşıyordu: içine girilebiliyordu. Gövdenin örttüğü kareler de kapanır.
+func _dugum_ek(n: Dictionary) -> void:
+	if not n.alive or not n.type in ["rock", "scrap"] or n.mi.mesh == null:
+		return
+	if bolge == "hapishane" and Vector2(n.x - 28.6, n.z - 58.4).length() < 0.6:   # dar geçit: kapanırsa arkasına geçilemiyor
+		return
+	_dugum_ek_ac(n)
+	var ab: AABB = n.mi.mesh.get_aabb()
+	var ters: Transform3D = n.t.affine_inverse()
+	var l: Array = []
+	for j in range(floori((n.z - 1.6) * 2), ceili((n.z + 1.6) * 2)):
+		for i in range(floori((n.x - 1.6) * 2), ceili((n.x + 1.6) * 2)):
+			if i < 0 or j < 0 or i >= R2 or j >= R2 or engel[j * R2 + i] != 0:
+				continue
+			var m := Vector2(i * 0.5 + 0.25, j * 0.5 + 0.25)
+			var q: Vector3 = ters * Vector3(m.x, 0, m.y)
+			if q.x < ab.position.x + 0.03 or q.x > ab.end.x - 0.03 or q.z < ab.position.z + 0.03 or q.z > ab.end.z - 0.03:
+				continue
+			if m.distance_to(Vector2(px, pz)) < 0.7 or (npc_yon != null and npc_yon.liste.any(func(k): return m.distance_to(Vector2(k.x, k.z)) < 0.7)):
+				continue
+			engel[j * R2 + i] = 1
+			l.append(j * R2 + i)
+	n["ek"] = l
+
+
 var _kay_n := 0      # köşeden kaydıktan sonraki adımlar
 var _kay_x := false
 var _kay_y := 0.0
@@ -1733,6 +1779,7 @@ func _golge_mat(a: float) -> ShaderMaterial:
 ## Yeni oyun: uçuş konuşması, halatla iniş, sonra oyun
 func _hizli_basla() -> void:
 	Oturum.giris = false
+	_bayrak["tanV"] = 1   # adını bilmediğimiz kişi tanışana kadar adsız görünür
 	fx = 0.0
 	fz = 1.0
 	aletler.append({"id": "tabanca", "dur": 0.0})
@@ -2402,6 +2449,7 @@ func dg_goster() -> void:
 		dg_chip.text = gunluk
 	else:
 		var ad := str(mq.t).replace("ÖĞRETİCİ ", "")
+		TANIS.duydu(self, ad + " " + str(mq.h))
 		var uz := ""
 		var hd: Vector2 = ana_hedef() if not ic else Vector2.INF
 		if hd != Vector2.INF:
@@ -3219,9 +3267,7 @@ func _kayit_uygula() -> void:
 		n.hp = int(e[1])
 		n.alive = bool(e[2])
 		if not n.alive:
-			for j in range(floori((n.z - 0.35) * 2), ceili((n.z + 0.35) * 2)):
-				for i in range(floori((n.x - 0.35) * 2), ceili((n.x + 0.35) * 2)):
-					engel[j * R2 + i] = 0
+			_dugum_ac(n)
 	for i in rb.get("alinan", []):
 		toplananlar[int(i)].alive = false
 	for b in rb.get("birakilan", []):
@@ -4141,9 +4187,7 @@ func _vur_indir() -> void:
 		best.alive = false
 		Ses.cal("agacDus" if odun_mu else "kayaKir", 0.8)
 		Oturum.titre(70, 0.7)
-		for j in range(floori((best.z - 0.35) * 2), ceili((best.z + 0.35) * 2)):
-			for i in range(floori((best.x - 0.35) * 2), ceili((best.x + 0.35) * 2)):
-				engel[j * R2 + i] = 0
+		_dugum_ac(best)
 		_gorunurluk(true)
 
 
@@ -4351,6 +4395,7 @@ func _yeni_gun() -> void:
 				for i in range(floori((n.x - 0.35) * 2), ceili((n.x + 0.35) * 2)):
 					if Vector2((i + 0.5) / 2.0 - px, (j + 0.5) / 2.0 - pz).length() > 0.8:
 						engel[j * R2 + i] = 1
+			_dugum_ek(n)
 	_gorunurluk(true)
 
 
@@ -5569,7 +5614,7 @@ func _arayuz_kare(yolda: bool, tt: float) -> void:
 		liste.append([(str(ESYAVERI.GEARN[q[1].gslot][int(q[1].glv) - 1]) if q[1].has("gslot") else esya_isim(str(q[1].kind))), Vector3(q[1].x, 0.12, q[1].z)])
 	for nn2 in npc_yon.liste:
 		if Vector2(nn2.x - px, nn2.z - pz).length() < 7.0:
-			liste.append([nn2.ad, Vector3(nn2.x, 2.0, nn2.z)])
+			liste.append([TANIS.gorunen(self, nn2), Vector3(nn2.x, 2.0, nn2.z)])
 	for zq in zombi_yon.liste:
 		if zq.has("insan") and Vector2(zq.x - px, zq.z - pz).length() < 9.0:
 			liste.append([zq.ad, Vector3(zq.x, 2.0, zq.z)])

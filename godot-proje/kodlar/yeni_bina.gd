@@ -168,6 +168,7 @@ func temizle() -> void:
 			if n.x > x0 and n.x < x1 and n.z > z0 and n.z < z1:
 				if n.alive:
 					_dikdortgen(n.x - 0.35, n.z - 0.35, n.x + 0.35, n.z + 0.35, 0)
+					o._dugum_ek_ac(n)
 				n.alive = false
 				n["yok"] = true
 				if n.kutuk:

@@ -346,7 +346,7 @@ func _git(x: float, z: float, r: float, ad: String, sessiz := false) -> bool:
 		if not get_tree().paused:
 			o.joy_dx = d.normalized().x
 			o.joy_dy = d.normalized().y
-			o.kosuyor = o.enerji > 40.0
+			o.kosuyor = o.enerji > 40.0 and _kossun(ad)
 		await _kare()
 		if p.distance_to(Vector2(o.px, o.pz)) > sapma and _derin < 12:      # dövüş ya da sahne yoldan çıkardı
 			_derin += 1
@@ -377,6 +377,10 @@ func _git(x: float, z: float, r: float, ad: String, sessiz := false) -> bool:
 		if gecen > sinir:
 			break
 	_dur()
+	return true
+
+
+func _kossun(_ad: String) -> bool:
 	return true
 
 

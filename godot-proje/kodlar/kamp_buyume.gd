@@ -186,6 +186,7 @@ func _koy(k: Variant, yavas: bool) -> void:
 			if absf(n.x - Y[1]) < Y[4] + 0.6 and absf(n.z - Y[2]) < Y[5] + 0.6 and not n.has("yok"):
 				if n.alive:
 					_engel(n.x, n.z, 0.35, 0.35, 0.0, 0)
+					o._dugum_ek_ac(n)
 				n.alive = false
 				n["yok"] = true
 		for p in o.toplananlar:

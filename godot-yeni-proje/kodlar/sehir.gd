@@ -153,6 +153,7 @@ func temizle() -> void:
 				for i in range(floori((n.x - 0.35) * 2), ceili((n.x + 0.35) * 2)):
 					if not kapali.has(j * int(o.R2) + i):
 						o.engel[j * o.R2 + i] = 0
+			o._dugum_ek_ac(n)
 		n.alive = false
 		n["yok"] = true
 		if n.kutuk:

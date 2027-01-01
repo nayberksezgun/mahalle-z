@@ -57,6 +57,11 @@ func _tol() -> float:
 	return maxf(0.17, minf(get_process_delta_time(), 0.05) * 3.4)
 
 
+## 1x izlenirken yürür (hep koşunca oyun hızlıymış gibi duruyordu); 2x ve 3x hızda ya da kaçarken koşar
+func _kossun(ad: String) -> bool:
+	return iz.hiz_i > 0 or ad in ["kamp yolu", "Yağız'ı takip"]
+
+
 func _canli() -> bool:
 	return is_instance_valid(o) and o.is_inside_tree()
 
@@ -92,7 +97,7 @@ func _kare(n := 1) -> void:
 				_kac = true
 				await _kacirma()
 				_kac = false
-			elif not _sav and not o.kilit and _dusman(3.4) != null:
+			elif not _sav and not o.kilit and _dusman(7.0 if _tabanca() >= 0 else 3.4) != null:
 				_sav = true
 				await _dovus()
 				_sav = false
@@ -166,6 +171,32 @@ func _kendine_bak() -> void:
 	_ye_ic()
 
 
+## Tabancayı ne zaman kullanır: iniş alanında hep, sonra yalnız kalabalıkta, silahlı insana karşı ya da canı azken. -1: kullanmaz
+func _tabanca() -> int:
+	if o.mag <= 0 and _var("sarjor") <= 0 and _var("mermi") <= 0:
+		return -1
+	var i: int = o.aletler.find_custom(func(t): return t.id == "tabanca")
+	if i < 0 or o.bolge == "inis":
+		return i
+	var n := 0
+	for q in o.zombi_yon.liste:
+		if q.hp > 0.0 and not q.get("uyku", false) and Vector2(q.x - o.px, q.z - o.pz).length() < 5.5:
+			if q.has("insan") and q.get("ai", "") == "hostile":
+				return i
+			n += 1 if q.ch else 0
+	return i if n >= 4 or (n >= 1 and o.can < 35.0) else -1
+
+
+func _silah_sec() -> void:
+	var i := _tabanca()
+	if i >= 0:
+		if o.alet_i != i:
+			iz.adim("Tabancayı eline aldı")
+		o.alet_i = i
+		return
+	super()
+
+
 func _dovus() -> void:
 	var t := 0.0
 	var h_t := 0.0
@@ -181,7 +212,10 @@ func _dovus() -> void:
 			continue
 		if o.kilit or (o.kacir_yon != null and o.kacir_yon.bagli()):
 			break
-		var h = _dusman(4.6)
+		if o.bekleme <= 0.0 and not o.el_is.aktif():
+			_silah_sec()
+		var tb: bool = o.alet().id == "tabanca"
+		var h = _dusman(7.0 if tb else 4.6)
 		if h == null:
 			break
 		var hd := Vector2(h.x - o.px, h.z - o.pz).length()
@@ -206,7 +240,10 @@ func _dovus() -> void:
 		var git := Vector2.ZERO
 		if o.can < 30.0 and (_var("bandaj") > 0) and not o.el_is.aktif() and hd > 1.6:
 			o.canta_ui.kullan("bandaj")
-		if hd > 1.15 and not o.el_is.aktif():
+		if tb:      # ateş ederken dibine girene doğru değil, geriye çekilir
+			if hd < 1.3 and o.bos_mu(o.px - y.x * 0.5, o.pz - y.y * 0.5, 0.3):
+				git = -y
+		elif hd > 1.15 and not o.el_is.aktif():
 			git = y
 			if h_t > 1.5:
 				if yol_l.is_empty() or int(h_t * 2.0) != int((h_t - dt) * 2.0):
@@ -217,7 +254,7 @@ func _dovus() -> void:
 					git = (yol_l[0] - Vector2(o.px, o.pz)).normalized()
 		o.joy_dx = git.x
 		o.joy_dy = git.y
-		if hd < 1.6:
+		if hd < (7.0 if tb else 1.6):
 			o.fx = y.x
 			o.fz = y.y
 			if o.bekleme <= 0.0 and o.enerji > 8.0 and not o.el_is.aktif():
@@ -468,7 +505,16 @@ func _bekle_gercek(s: float) -> void:
 
 func _konus(id: String) -> bool:
 	_gezilen["np:" + id] = 1
-	var r: bool = await super._konus(id)
+	var r := false
+	for i in 3:      # konuşmaya varmışken saldırıya uğradıysa dövüşten sonra yeniden dener
+		var dv := _dov_t
+		_sus_s += 1 if i < 2 else 0
+		r = await super._konus(id)
+		_sus_s -= 1 if i < 2 else 0
+		if r or not _canli():
+			break
+		if dv == _dov_t and i == 0:
+			await _kare(40)
 	if _canli() and randf() < 0.5:
 		await _kurcala(2, 12.0)
 	return r

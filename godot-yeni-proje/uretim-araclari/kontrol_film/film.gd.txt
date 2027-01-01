@@ -1,0 +1,749 @@
+extends "res://kodlar/tekne.gd"
+# Açılış fikri filmi: helikopter vadinin kapısındaki kontrol noktasında durur
+const KON := [
+	[0.8, 2.9, "RASİM", "Vadinin ağzı burası. Şehir de şurada."],
+	[3.2, 5.0, "SEN", "Şu kırmızı ışık ne?"],
+	[5.3, 7.4, "RASİM", "Bilen yok. Merak edip giden de dönmedi."],
+	[8.6, 11.6, "RASİM", "İbreler delirdi! Motor susuyor. Buradan ötesi yok!"],
+	[13.4, 16.8, "RASİM", "Geçen iki helikopter de dönmedi. Biri şurada yatıyor."],
+	[17.5, 20.2, "RASİM", "İnemem. Seni halatla bırakıyorum."],
+	[24.6, 27.2, "SEN", "“Karantina bölgesi. Giriş yasak.”"],
+	[28.8, 30.6, "SEN", "Rotorun sesini duydular."],
+	[35.0, 36.9, "YAĞIZ", "Rotoru duyunca koştum. Durma, gel!"],
+	[37.3, 39.2, "YAĞIZ", "Kapıdan içeri, çabuk!"]]
+const BIT := 42.0
+const OLAY := [[7.6, "cizir", 1.0, 1.0], [8.3, "cizir", 1.0, 0.8], [9.4, "cizir", 0.9, 1.1], [10.6, "cizir", 1.0, 0.7], [8.0, "bmetal", 0.5, 0.6], [14.2, "urperti", 0.9, 0.8],
+	[18.1, "kancaAt", 0.9, 1.0], [21.2, "dusme", 0.8, 1.0], [27.6, "urperti", 1.0, 0.7], [29.3, "reload", 1.0, 1.0], [31.0, "shot", 1.0, 1.0], [31.7, "shot", 1.0, 1.0], [32.5, "shot", 1.0, 1.0],
+	[31.05, "zhit", 0.9, 1.0], [31.75, "zhit", 0.9, 0.9], [32.55, "zhit", 0.9, 1.0], [33.3, "bos", 1.0, 1.0], [33.65, "bos", 1.0, 1.0], [34.1, "yay", 1.0, 1.0], [34.22, "zhit", 1.0, 0.8], [34.5, "dusme", 0.7, 0.8]]
+const ZS := [27.3, 28.2, 29.0, 29.7, 30.4, 32.0, 33.0, 33.9, 36.2, 37.6, 38.8]
+const ATIS := [31.0, 31.7, 32.5]
+const VURUS := [31.03, 31.73, 32.53, 34.2]
+
+var h: Node3D
+var hr: Array = []
+var hk: Node3D
+var kokpit: Node3D
+var ibre: Array = []
+var uyari: Array = []
+var sehir: Node3D
+var kizil: Array = []
+var isin: MeshInstance3D
+var halat: MultiMeshInstance3D
+var sen: Node3D
+var yagiz: Node3D
+var zz: Array = []
+var toz: CPUParticles3D
+var alev: MeshInstance3D
+var ok: MeshInstance3D
+var lam: Array = []
+var yuz: TextureRect
+var flas: ColorRect
+var gol := {}
+var hs: AudioStreamPlayer
+var _oi := 0
+var _zi := 0
+var kare := 0
+var anlar: Array = []
+var ai := 0
+
+
+func _ready() -> void:
+	layer = 1
+	Modeller.glb_ekle("res://varliklar/_film_kontrol.glb")
+	Modeller.glb_ekle("res://varliklar/gecit.glb")
+	Modeller.glb_ekle("res://varliklar/kasaba.glb")
+	Modeller.glb_ekle("res://varliklar/araclar.glb")
+	Modeller.glb_ekle("res://varliklar/yol_sahne.glb")
+	_dunya = Node3D.new()
+	add_child(_dunya)
+	gokyuzu()
+	zemin()
+	nokta()
+	hava_araci()
+	kisiler()
+	yazilar()
+	if OS.has_environment("KN_T"):
+		for a in OS.get_environment("KN_T").split(","):
+			anlar.append(float(a))
+		_t = anlar[0]
+	sahne(0.0)
+
+
+func gokyuzu() -> void:
+	var we := WorldEnvironment.new()
+	_env = Environment.new()
+	_env.background_mode = Environment.BG_COLOR
+	_env.background_color = Color("#0b1020")
+	_env.tonemap_mode = Environment.TONE_MAPPER_LINEAR
+	we.environment = _env
+	_dunya.add_child(we)
+	_cam = Camera3D.new()
+	_cam.keep_aspect = Camera3D.KEEP_WIDTH
+	_cam.near = 0.05
+	_cam.far = 400.0
+	_dunya.add_child(_cam)
+	_gok = Node3D.new()
+	_dunya.add_child(_gok)
+	var sm := ProceduralSkyMaterial.new()
+	sm.sky_top_color = Color("#060a16")
+	sm.sky_horizon_color = Color("#33405e")
+	sm.sky_curve = 0.16
+	sm.ground_horizon_color = Color("#2a3650")
+	sm.ground_bottom_color = Color("#101727")
+	sm.sun_angle_max = 0.0
+	var sk := Sky.new()
+	sk.sky_material = sm
+	_env.sky = sk
+	_env.background_mode = Environment.BG_SKY
+	var rng := RandomNumberGenerator.new()
+	rng.seed = 12
+	for i in 300:
+		_kutu(Vector3.ONE * rng.randf_range(0.3, 0.8), Vector3(rng.randf_range(-190, 190), rng.randf_range(46, 210), -208), _duz(Color(0.8, 0.86, 1.0) * rng.randf_range(0.3, 0.95)), _gok)
+	for q in [[13.0, 8.6], [8.6, 13.0]]:
+		_kutu(Vector3(q[0], q[1], 0.2), Vector3(-46, 92, -207.0 + q[0] * 0.02), _duz(Color("#e6e4cc")), _gok)
+	_kutu(Vector3(2.2, 2.2, 0.2), Vector3(-48.4, 93.6, -206.4), _duz(Color("#c8c8b4")), _gok)
+	# karanlık şehir
+	sehir = Node3D.new()
+	_gok.add_child(sehir)
+	var sr := RandomNumberGenerator.new()
+	sr.seed = 21
+	for kat in [[-176.0, "#26304a", 62, 120.0, 12.0, 34.0], [-164.0, "#1c2439", 52, 105.0, 9.0, 27.0], [-152.0, "#131a2b", 46, 95.0, 5.0, 17.0]]:
+		var bm0 := _duz(Color(kat[1]))
+		for i in kat[2]:
+			var w := sr.randf_range(4.0, 9.0)
+			var x: float = lerpf(-kat[3], kat[3], (i + sr.randf()) / kat[2])
+			var b: float = sr.randf_range(kat[4], kat[5]) * (1.35 - 0.8 * absf(x) / kat[3])
+			var tb := _kutu(Vector3(w, b + 8.0, 3.0), Vector3(x, b * 0.5 - 4.0, kat[0]), bm0, sehir)
+			if sr.randf() < 0.14:
+				tb.rotation.z = sr.randf_range(-0.14, 0.14)
+			if sr.randf() < 0.5:
+				_kutu(Vector3(w * 0.45, 3.0, 2.0), Vector3(x + sr.randf_range(-1.5, 1.5), b + 1.0, kat[0]), bm0, sehir)
+			if sr.randf() < 0.22:
+				_kutu(Vector3(0.4, 6.0, 0.4), Vector3(x, b + 2.5, kat[0]), bm0, sehir)
+	var km := _duz(Color("#0e1422"))
+	for q in [[6.0, 24.0, 12.0], [3.6, 16.0, 31.0], [1.4, 14.0, 44.0], [6.4, 1.2, 38.0], [4.6, 1.0, 42.5]]:
+		_kutu(Vector3(q[0], q[1], 2.6), Vector3(4, q[2], -148), km, sehir)
+	kizil.append(_kutu(Vector3(2.4, 2.4, 2.4), Vector3(4, 52.0, -147), _duz(Color("#ff3a28")), sehir))
+	for r in [[9.0, 0.34], [17.0, 0.17], [30.0, 0.09]]:
+		var m2 := _duz(Color(1.0, 0.16, 0.08, r[1]), true, true)
+		var gt := GradientTexture2D.new()
+		gt.gradient = Gradient.new()
+		gt.gradient.set_color(0, Color(1, 1, 1, 1))
+		gt.gradient.set_color(1, Color(1, 1, 1, 0))
+		gt.fill = GradientTexture2D.FILL_RADIAL
+		gt.fill_from = Vector2(0.5, 0.5)
+		gt.fill_to = Vector2(0.98, 0.5)
+		m2.albedo_texture = gt
+		var mi2 := MeshInstance3D.new()
+		var q2 := QuadMesh.new()
+		q2.size = Vector2(r[0], r[0]) * 1.6
+		mi2.mesh = q2
+		mi2.material_override = m2
+		mi2.position = Vector3(4, 52.0, -145.0 + r[0] * 0.01)
+		sehir.add_child(mi2)
+		kizil.append(mi2)
+
+
+func izgara(x0: float, x1: float, z0: float, z1: float, b: float, f: Callable, ad: String) -> void:
+	var st := SurfaceTool.new()
+	st.begin(Mesh.PRIMITIVE_TRIANGLES)
+	st.set_normal(Vector3.UP)
+	for i in int((x1 - x0) / b):
+		for k in int((z1 - z0) / b):
+			var x := x0 + i * b
+			var z := z0 + k * b
+			var c: Color = f.call(x + b * 0.5, z + b * 0.5, i, k)
+			if c.a < 0.5:
+				continue
+			st.set_color(c)
+			for v in [[0, 0], [1, 0], [1, 1], [0, 0], [1, 1], [0, 1]]:
+				st.add_vertex(Vector3(x + v[0] * b, 0, z + v[1] * b))
+	Modeller._meshler_ham[ad] = st.commit()
+	_m(ad, _dunya)
+
+
+func zemin() -> void:
+	var rn := FastNoiseLite.new()
+	rn.seed = 4
+	rn.frequency = 0.09
+	var r2 := RandomNumberGenerator.new()
+	r2.seed = 3
+	var boya_ := func(x: float, z: float, _i: int, _k: int) -> Color:
+		var n := rn.get_noise_2d(x, z)
+		var c: Color
+		var kenar := 3.3 + rn.get_noise_2d(x * 4.0, z * 4.0) * 0.9
+		if absf(x) < kenar:
+			c = Color("#53555a").lerp(Color("#3e4045"), 0.5 + n)
+			if absf(rn.get_noise_2d(x * 3.0 + 50.0, z * 3.0)) < 0.022:
+				c = Color("#26272b")       # çatlak
+			elif absf(x) < 0.13 and fposmod(z, 3.2) < 1.7 and r2.randf() > 0.25:
+				c = Color("#a79f86")
+			elif rn.get_noise_2d(x * 2.0 - 90.0, z * 2.0) > 0.36:
+				c = Color("#4a5534")       # asfaltı yaran ot
+		elif absf(x) < kenar + 1.0:
+			c = Color("#6a5a41")
+		else:
+			c = Color("#3f5233").lerp(Color("#54603a"), 0.5 + n * 1.4)
+			if n < -0.32:
+				c = Color("#5b4e39")
+		return c * (0.94 + r2.randf() * 0.12) + Color(0, 0, 0, 1)
+	izgara(-14, 14, -34, 12, 0.25, boya_, "knZ1")
+	izgara(-70, 70, -60, 130, 1.0, func(x, z, i, k): return Color(0, 0, 0, 0) if x > -14 and x < 14 and z > -34 and z < 12 else boya_.call(x, z, i, k), "knZ2")
+	# orman
+	for i in 3:
+		var mm := MultiMesh.new()
+		mm.transform_format = MultiMesh.TRANSFORM_3D
+		mm.mesh = Modeller.mesh("yeniAgac_%d" % i)
+		var yer: Array = []
+		var d := 0
+		while yer.size() < 400 and d < 4000:
+			d += 1
+			var x := r2.randf_range(-62, 62)
+			var z := r2.randf_range(-58, 126)
+			var ic := 4.9
+			if z < 19 and z > -20:
+				ic = 9.5 if z > -12 else 7.5
+			if absf(x) < ic:
+				continue
+			if absf(x) > 25 and r2.randf() < 0.35:
+				continue
+			yer.append(Transform3D(Basis(Vector3.UP, r2.randf() * TAU).scaled(Vector3.ONE * r2.randf_range(1.2, 2.0)), Vector3(x, 0, z)))
+		mm.instance_count = yer.size()
+		for k in yer.size():
+			mm.set_instance_transform(k, yer[k])
+		var mi := MultiMeshInstance3D.new()
+		mi.multimesh = mm
+		_dunya.add_child(mi)
+
+
+func golge(n: Node3D, r: float, a := 0.42) -> MeshInstance3D:
+	var m := MeshInstance3D.new()
+	var c := CylinderMesh.new()
+	c.top_radius = r
+	c.bottom_radius = r
+	c.height = 0.01
+	c.radial_segments = 14
+	m.mesh = c
+	m.material_override = _duz(Color(0.02, 0.03, 0.05, a), true)
+	_dunya.add_child(m)
+	gol[n] = m
+	return m
+
+
+func nokta() -> void:
+	_m("knTabela", _dunya, Vector3(0, 0, -7))
+	_m("knTabelaY", _dunya, Vector3(0, 0, -7), 0.0, 1.0, 0.16)
+	_m("knKamyon", _dunya, Vector3(6.9, 0, -4.6), 1.85)
+	_m("gcKule", _dunya, Vector3(-6.0, 0, -8.4), 0.25, 0.9)
+	_m("knKum", _dunya, Vector3(-2.3, 0, -4.3), 0.12)
+	_m("knKum", _dunya, Vector3(-4.4, 0, -3.3), 0.75)
+	_m("knKum", _dunya, Vector3(3.7, 0, -6.0), -0.25)
+	_m("knDirek", _dunya, Vector3(-3.0, 0, -6.1))
+	lam.append(_m("knLamba", _dunya, Vector3(-3.0, 1.12, -6.1), 0.0, 1.0, 1.0))
+	var b := _m("knBariyer", _dunya, Vector3(-1.5, 0.5, -5.8))
+	b.rotation = Vector3(0.0, 0.28, -0.24)
+	_m("gcJersey0", _dunya, Vector3(-2.2, 0, -9.0), 0.2)
+	_m("gcJersey1", _dunya, Vector3(3.9, 0, -8.6), -0.35)
+	_m("gcJersey0", _dunya, Vector3(4.2, 0, -1.6), 1.3)
+	for i in 5:
+		_m("ksTel", _dunya, Vector3(-7.9 - i * 2.05, 0, -7.2 + i * 0.1))
+		_m("ksTel", _dunya, Vector3(7.9 + i * 2.05, 0, -7.2 + i * 0.1))
+	_m("oto_sedan_hurda", _dunya, Vector3(-1.5, 0, -13.5), 0.15)
+	_m("oto_minibus_hurda", _dunya, Vector3(0.9, 0, -20.5), -0.2)
+	_m("oto_hatch_yanik", _dunya, Vector3(-1.9, 0, -19.5), 0.6)
+	_m("usCadir", _dunya, Vector3(-7.4, 0, -2.0), 1.3, 1.25) if Modeller.var_mi("usCadir") else null
+	for q in [[-3.6, 0.6, 0], [3.1, 1.8, 1], [6.9, -1.2, 2], [-5.4, 2.6, 3]]:
+		_m("yeniKaya_%d" % q[2], _dunya, Vector3(q[0] * 1.5, 0, q[1]), q[0])
+	for q in [[1.5, -3.4, 0.4], [-0.9, -2.2, 1.9], [0.8, 1.8, 0.8]]:
+		_m("scrap" if q[0] > 1.0 else "pickDal_1", _dunya, Vector3(q[0], 0.0, q[1]), q[2], 0.8)
+	# düşmüş helikopter
+	var e: Node3D = (load("res://varliklar/_film_enkaz.glb") as PackedScene).instantiate()
+	_dunya.add_child(e)
+	e.position = Vector3(3.9, 0.62, -12.8)
+	e.rotation = Vector3(0.62, 2.5, -0.3)
+	for c in e.get_children():
+		if c is MeshInstance3D:
+			Modeller.boya(c, false, Color(0.50, 0.42, 0.38))
+			if c.name.begins_with("rotor"):
+				c.rotation = Vector3(0.35, 0.9, 0.2)
+				c.position.y -= 0.3
+	var dm := _parcacik(26, 2.6, 0.34, Color(0.09, 0.09, 0.11, 0.55), Vector2(0.5, 1.1), 0.25, 14.0)
+	dm.position = Vector3(3.5, 1.5, -12.8)
+	dm.emitting = true
+	dm.preprocess = 3.0
+
+
+func hava_araci() -> void:
+	h = (load("res://varliklar/heli/heli_5.glb") as PackedScene).instantiate()
+	_dunya.add_child(h)
+	for c in h.get_children():
+		if c is MeshInstance3D:
+			Modeller.boya(c, false, Color(1.2, 1.15, 1.08), 0.16)
+			if c.name.begins_with("rotor"):
+				hr.append(c)
+			elif c.name == "kuyruk":
+				hk = c
+	for l in [[Vector3(-4.3, 2.0, 0.0), Color(1, 0.16, 0.1)], [Vector3(2.0, 0.4, 0.0), Color(1, 0.9, 0.6)]]:
+		_kutu(Vector3.ONE * 0.18, l[0], _duz(l[1]), h)
+	isin = MeshInstance3D.new()
+	var c := CylinderMesh.new()
+	c.top_radius = 0.12
+	c.bottom_radius = 1.5
+	c.height = 1.0
+	c.cap_bottom = false
+	c.cap_top = false
+	c.radial_segments = 20
+	isin.mesh = c
+	isin.material_override = _duz(Color(1.0, 0.92, 0.66, 0.10), true, true)
+	_dunya.add_child(isin)
+	# kokpit
+	kokpit = Node3D.new()
+	_dunya.add_child(kokpit)
+	_m("knPano", kokpit, Vector3.ZERO, 0.0, 1.0, 0.1)
+	_m("knCerceve", kokpit)
+	for q in [[-0.35, -0.1, 1.0], [0.1, -0.1, 1.0], [0.46, 0.0, 0.5], [0.46, -0.24, 0.5]]:
+		ibre.append(_m("knIbre", kokpit, Vector3(q[0], q[1], 0.075), 0.0, q[2], 0.9))
+	for x in [-0.56, -0.13, 0.31]:
+		uyari.append(_m("knIsik", kokpit, Vector3(x, 0.08, 0.05), 0.0, 1.0, 1.0))
+	halat = MultiMeshInstance3D.new()
+	var mm := MultiMesh.new()
+	mm.transform_format = MultiMesh.TRANSFORM_3D
+	mm.use_colors = true
+	var b := BoxMesh.new()
+	b.size = Vector3(0.10, 0.11, 0.075)
+	mm.mesh = b
+	mm.instance_count = 70
+	for i in 70:
+		mm.set_instance_color(i, [Color("#d3b679"), Color("#a78850"), Color("#6f5836")][i % 3])
+	halat.multimesh = mm
+	var hm := _duz(Color(0.8, 0.8, 0.85))
+	hm.vertex_color_use_as_albedo = true
+	halat.material_override = hm
+	_dunya.add_child(halat)
+	toz = _parcacik(60, 1.1, 0.11, Color(0.42, 0.37, 0.30, 0.5), Vector2(0.4, 1.4), 0.4, 180.0)
+	toz.emission_shape = CPUParticles3D.EMISSION_SHAPE_RING
+	toz.emission_ring_axis = Vector3.UP
+	toz.emission_ring_radius = 1.8
+	toz.emission_ring_inner_radius = 0.9
+	toz.emission_ring_height = 0.1
+	toz.flatness = 0.85
+	toz.radial_accel_min = 5.0
+	toz.radial_accel_max = 9.0
+	toz.position = Vector3(0, 0.1, 0)
+
+
+func kisiler() -> void:
+	sen = KARAKTER.new()
+	_dunya.add_child(sen)
+	sen.kur("m", "issiz", false, true)
+	sen.katman_kur("m", "issiz")
+	yagiz = KARAKTER.new()
+	_dunya.add_child(yagiz)
+	yagiz.kur("m", "npc_murat", false, false)
+	yagiz._yeni_yol_tak("res://varliklar/karakterler/murat_e.glb")
+	yagiz.tool_id = "arbalet2"
+	# x, z başı, hız, tür, vurulma sırası (-1: vurulmaz)
+	for q in [[-0.5, -13.0, 1.55, "normal", 0], [1.3, -14.5, 1.75, "normal", 1], [-1.6, -15.0, 1.75, "zehir", 2], [0.3, -19.5, 2.55, "kosan", 3], [-1.6, 8.5, 1.35, "zirhli", -1, 33.4], [-5.0, -2.2, 0.9, "normal", -1, 35.2], [1.9, 9.6, 1.6, "kosan", -1, 33.8]]:
+		var z := KARAKTER.new()
+		_dunya.add_child(z)
+		z.zombi_tur = q[3]
+		z.kur("m", "isz", true, true)
+		for p in [z.leg_l, z.leg_r, z.torso, z.arm_l, z.arm_r, z.head]:
+			p.visible = z._yeni == null
+		golge(z, 0.36)
+		zz.append([z, q])
+	for k in [sen, yagiz]:
+		for p in [k.leg_l, k.leg_r, k.torso, k.arm_l, k.arm_r, k.head]:
+			p.visible = false
+		golge(k, 0.36)
+	golge(h, 2.2, 0.3)
+	alev = MeshInstance3D.new()
+	var bm := BoxMesh.new()
+	bm.size = Vector3(0.16, 0.16, 0.34)
+	alev.mesh = bm
+	alev.material_override = _duz(Color("#ffe08a"))
+	_dunya.add_child(alev)
+	ok = _kutu(Vector3(0.05, 0.05, 0.7), Vector3.ZERO, _duz(Color("#d8cfae")), _dunya)
+
+
+func yazilar() -> void:
+	var g := TextureRect.new()
+	var gt := GradientTexture2D.new()
+	gt.gradient = Gradient.new()
+	gt.gradient.set_color(0, Color(0.01, 0.02, 0.03, 0.0))
+	gt.gradient.set_color(1, Color(0.01, 0.02, 0.03, 0.8))
+	gt.fill_from = Vector2(0, 0)
+	gt.fill_to = Vector2(0, 1)
+	g.texture = gt
+	g.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	g.set_anchors_preset(Control.PRESET_FULL_RECT)
+	g.anchor_top = 0.72
+	add_child(g)
+	var y := get_viewport().get_visible_rect().size
+	yuz = TextureRect.new()
+	yuz.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	yuz.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	yuz.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+	yuz.position = Vector2(y.x * 0.05, y.y * 0.815)
+	yuz.size = Vector2.ONE * y.x * 0.2
+	add_child(yuz)
+	_ad = _etiket(int(y.x * 0.036), 900)
+	_ad.add_theme_color_override("font_color", Color("#e9b45a"))
+	_yazi = _etiket(int(y.x * 0.047), 700)
+	for l in [_ad, _yazi]:
+		l.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT
+		l.add_theme_constant_override("outline_size", 10)
+		l.offset_right = -y.x * 0.05
+	_ad.anchor_top = 0.818
+	_yazi.anchor_top = 0.843
+	flas = ColorRect.new()
+	flas.set_anchors_preset(Control.PRESET_FULL_RECT)
+	flas.color = Color(1, 1, 1, 0)
+	add_child(flas)
+	_perde = ColorRect.new()
+	_perde.color = Color.BLACK
+	_perde.set_anchors_preset(Control.PRESET_FULL_RECT)
+	add_child(_perde)
+	_amb = ses_cal("amb_night.mp3", -12.0)
+	_mot = ses_cal("mus_gece2.mp3", -11.0)
+	hs = ses_cal("heli_5.wav", -40.0)
+
+
+func ses_cal(ad: String, db: float) -> AudioStreamPlayer:
+	var p := AudioStreamPlayer.new()
+	var s = load("res://varliklar/ses/" + ad).duplicate()
+	if s is AudioStreamWAV:
+		s.loop_mode = AudioStreamWAV.LOOP_FORWARD
+		s.loop_begin = 0
+		s.loop_end = int(s.get_length() * s.mix_rate)
+	else:
+		s.loop = true
+	p.stream = s
+	p.volume_db = db
+	add_child(p)
+	p.play()
+	return p
+
+
+func heli_yer(t: float) -> Vector3:
+	if t < 12.2:
+		return Vector3(sin(t * 0.5) * 0.5 - 1.2, 9.6 + sin(t * 1.3) * 0.25, 98.0 - t * 6.0)
+	var ust := Vector3(0.0, 4.3, 0.7)
+	if t < 16.6:
+		var u := 1.0 - pow(1.0 - (t - 12.2) / 4.4, 2.2)
+		return Vector3(-3.0, 9.0, 21.0).lerp(ust + Vector3(0, 0.9, 1.5), u)
+	if t < 22.0:
+		var a := t - 16.6
+		return (ust + Vector3(0, 0.9, 1.5)).lerp(ust, smoothstep(0.0, 1.3, a)) + Vector3(sin(a * 1.6) * 0.12, sin(a * 2.4) * 0.08, sin(a * 1.1) * 0.1)
+	var k := pow((t - 22.0) / 4.0, 1.8)
+	return ust.lerp(Vector3(9.0, 15.0, 34.0), k)
+
+
+func sahne(dt: float) -> void:
+	var p := heli_yer(_t)
+	var v := (heli_yer(_t + 0.06) - p) / 0.06
+	var tit := _ss(7.6, 8.3) * (1.0 - _ss(11.6, 13.2))      # motor tekliyor
+	# --- helikopter
+	h.visible = (_t < 7.5 or _t > 12.0) and _t < 26.5
+	h.position = p + Vector3(0, -absf(sin(_t * 17.0)) * 0.12 * tit, 0)
+	var yaw := PI * 0.5 + sin(_t * 0.4) * 0.06
+	if _t > 16.0:
+		yaw = lerpf(PI * 0.5, 0.35, _ss(15.5, 18.0))
+	if _t > 21.8:
+		yaw = lerpf(0.35, -1.25, _ss(21.8, 24.0))
+	var egim := -0.1 if _t < 12.0 else clampf(-Vector2(v.x, v.z).length() * 0.02, -0.25, 0.0) + 0.24 * _ss(13.6, 15.0) * (1.0 - _ss(15.8, 17.0))
+	h.basis = Basis(Vector3.UP, yaw) * Basis(Vector3.RIGHT, sin(_t * 1.1) * 0.04 + sin(_t * 23.0) * 0.03 * tit) * Basis(Vector3.BACK, egim)
+	for r in hr:
+		r.rotation.y = _t * 19.0
+	if hk:
+		hk.rotation.z = _t * 30.0
+	gol[h].position = Vector3(p.x, 0.03, p.z)
+	gol[h].visible = _t > 13.0 and _t < 25.0
+	# --- kokpit
+	kokpit.visible = _t >= 7.5 and _t < 12.0
+	kokpit.position = p
+	kokpit.rotation = Vector3(0, 0, sin(_t * 1.1) * 0.03 + sin(_t * 31.0) * 0.012 * tit)
+	for i in ibre.size():
+		var n := -0.7 + i * 0.5 + sin(_t * 2.0 + i) * 0.05
+		if _t > 7.9:
+			n = lerpf(n, [_t * 13.0, -_t * 9.0 + sin(_t * 7.0) * 2.0, sin(_t * 21.0) * 2.1, cos(_t * 17.0) * 2.4][i], _ss(7.9, 8.5))
+		ibre[i].rotation = Vector3(0, 0, n)
+	for i in uyari.size():
+		uyari[i].visible = _t > 8.1 and fmod(_t * 3.0 + i * 0.4, 1.0) < 0.5
+	# --- kırmızı ışık: hep aynı aralıkla yanar
+	var at := fposmod(_t, 1.7)
+	var k := clampf(1.0 - at / 1.0, 0.0, 1.0)
+	kizil[0].material_override.albedo_color = Color("#3a0f10").lerp(Color("#ff4a36"), k)
+	for i in range(1, 4):
+		kizil[i].material_override.albedo_color.a = [0.0, 0.75, 0.42, 0.24][i] * k
+	# --- projektör
+	var hedef := Vector3(0, 0, 0)
+	if _t > 12.0 and _t < 16.9:
+		hedef = Vector3(p.x - 1.0, 0, p.z - 9.0).lerp(Vector3(3.8, 0.4, -12.6), _ss(12.9, 14.0))
+	if _t >= 16.6:
+		hedef = Vector3(3.8, 0.4, -12.6).lerp(Vector3(0, 0, 0.1), _ss(16.6, 17.5))
+	if _t > 22.0:
+		hedef = Vector3(0, 0, 0.1).lerp(Vector3(3, 0, 22), _ss(22.0, 24.5))
+	isin.visible = _t > 13.3 and _t < 25.5
+	if isin.visible:
+		var b0: Vector3 = h.transform * Vector3(1.7, 0.35, 0.0)
+		var d := b0 - hedef
+		var y := d.normalized()
+		var x := y.cross(Vector3.RIGHT if absf(y.x) < 0.9 else Vector3.BACK).normalized()
+		var s := 1.0 + d.length() * 0.05
+		isin.transform = Transform3D(Basis(x * s, d, x.cross(y) * s), (b0 + hedef) * 0.5)
+	# --- halat
+	halat.visible = _t > 17.9 and _t < 23.0
+	if halat.visible:
+		var ust := Vector3(p.x, p.y - 0.05, p.z - 0.55)
+		var ac := _ss(17.9, 18.9) * (1.0 - _ss(21.8, 22.9))
+		var boy := (ust.y - 0.04) * ac
+		for i in 70:
+			var q := Transform3D(Basis.IDENTITY.scaled(Vector3.ONE * 0.001), ust)
+			if i * 0.09 < boy:
+				var u := i * 0.09 / ust.y
+				var sl := sin(_t * 2.6 - i * 0.1) * 0.06 * u
+				q = Transform3D(Basis(Vector3.UP, i * 0.75) * Basis(Vector3.BACK, 0.22), Vector3(lerpf(ust.x, 0.0, minf(1.0, u * 1.6)) + sl, ust.y - i * 0.09, lerpf(ust.z, -0.28, minf(1.0, u * 2.0))))
+			halat.multimesh.set_instance_transform(i, q)
+	toz.emitting = _t > 15.6 and _t < 23.4
+	# --- oyuncu
+	sen.visible = _t > 18.9
+	sen.tirman = 0.0
+	sen.kos = 0.0
+	sen.atk_var = false
+	sen.iki_el = false
+	if _t < 21.3:
+		var u := clampf((_t - 18.9) / 2.3, 0.0, 1.0)
+		sen.tirman = 1.0 - _ss(21.0, 21.35)
+		_kisi(sen, Vector3(0, 3.3 * (1.0 - u * u * (3.0 - 2.0 * u)), 0), PI)
+	elif _t < 30.2:
+		var u2 := _ss(24.4, 27.2)
+		_kisi(sen, Vector3(0.1 * u2, 0, -1.9 * u2), PI, 1.0 if _t > 24.6 and _t < 27.0 else 0.0)
+	elif _t < 36.9:
+		if sen.tool_id != "tabanca":
+			sen.tool_id = "tabanca"
+		sen.iki_el = _t < 34.6
+		sen.atk_var = _t > 30.3 and _t < 34.6
+		sen.atk = -1.5
+		for a in ATIS:
+			if _t >= a:
+				sen.atk = -1.5 - 0.35 * exp(-(_t - a) * 9.0)
+		var nis := PI
+		var hz := -1
+		for i in 4:
+			if _t > ([30.0, 31.25, 31.95, 32.9] as Array)[i]:
+				hz = i
+		if hz >= 0 and _t < 35.0:
+			var zp: Vector3 = zz[hz][0].position
+			nis = atan2(zp.x - sen.position.x, zp.z - sen.position.z)
+			sen.yaw = lerp_angle(sen.yaw, nis, 0.25) if dt > 0.0 else nis
+		else:
+			sen.yaw = lerp_angle(sen.yaw, atan2(yagiz.position.x - sen.position.x, yagiz.position.z - sen.position.z), 0.2)
+		_kisi(sen, Vector3(0.1, 0, -1.9 + 1.1 * _ss(30.4, 33.8)), sen.yaw, 0.6 if _t > 30.6 and _t < 33.6 else 0.0)
+	else:
+		sen.kos = 1.0
+		var g := _t - 36.9
+		_kisi(sen, Vector3(0.1, 0, -0.8).lerp(Vector3(1.35, 0, -5.0), minf(1.0, g / 1.2)) if g < 1.2 else Vector3(1.35, 0, -5.0 - (g - 1.2) * 3.2), atan2(1.25, -4.2) if g < 1.2 else PI, 1.0)
+		sen.walk = _t * 11.0
+		sen.poz()
+	# --- Yağız
+	yagiz.visible = _t > 33.2
+	yagiz.atk_var = _t < 34.9
+	yagiz.atk = -1.45
+	yagiz.kos = 0.0
+	var ya := Vector3(2.6, 0, -4.0)
+	if _t < 33.95:
+		_kisi(yagiz, Vector3(3.3, 0, -6.6).lerp(ya, _ss(33.2, 33.95)), -0.75, 1.0)
+	elif _t < 37.2:
+		_kisi(yagiz, ya, lerp_angle(-0.95, atan2(-2.5, 3.2), _ss(34.6, 35.0)))
+	else:
+		yagiz.kos = 1.0
+		var g2 := _t - 37.2
+		_kisi(yagiz, ya.lerp(Vector3(1.5, 0, -6.8), minf(1.0, g2 / 0.9)) if g2 < 0.9 else Vector3(1.5 - minf(0.9, (g2 - 0.9) * 0.5), 0, -6.8 - (g2 - 0.9) * 3.3), atan2(-1.1, -2.8) if g2 < 0.9 else PI, 1.0)
+		yagiz.walk = _t * 11.5
+		yagiz.poz()
+	# --- zombiler
+	for i in zz.size():
+		var z: Node3D = zz[i][0]
+		var q: Array = zz[i][1]
+		z.visible = _t > (26.8 if q.size() < 6 else float(q[5]))
+		var son: float = VURUS[q[4]] if q[4] >= 0 else 99.0
+		var bsl: float = q[5] if q.size() > 5 else 27.2
+		var tt := maxf(0.0, minf(_t, son) - bsl)
+		var yl: Array = [Vector3(q[0], 0, q[1]), Vector3(1.0 + 0.25 * (i - 1), 0, -6.0), Vector3(0.1, 0, -1.2)] if q[1] < -4.0 else [Vector3(q[0], 0, q[1]), Vector3(0.6 + (i - 5) * 0.5, 0, -4.0), Vector3(1.1, 0, -12.0)]
+		var kl := tt * float(q[2])
+		if q[1] < -4.0:
+			kl = minf(kl, (yl[1] - yl[0]).length() + (yl[2] - yl[1]).length() - 0.75)
+		var s0: float = (yl[1] - yl[0]).length()
+		var yn: Vector3 = (yl[1] - yl[0]).normalized().slerp((yl[2] - yl[1]).normalized(), smoothstep(s0 - 0.5, s0 + 0.5, kl))
+		var zp2: Vector3 = yl[0] + (yl[1] - yl[0]).normalized() * kl if kl < s0 else yl[1] + (yl[2] - yl[1]).normalized() * (kl - s0)
+		z.zombi = _t < son + 0.12
+		z.walk = tt * (4.5 if q[2] < 2.0 else 8.0) * (0.9 + 0.05 * i) + i
+		z.move = 1.0 if tt > 0.0 else 0.0
+		z.lunge = _ss(33.3, 34.0) if i == 3 else 0.0
+		z.position = zp2
+		z.yaw = atan2(yn.x, yn.z)
+		z.poz()
+		if _t > son:
+			var du := minf(1.0, (_t - son) / 0.42)
+			du = du * du
+			z.transform = Transform3D(z.transform.basis * Basis(Vector3.RIGHT, -1.45 * du), zp2 - yn * 0.55 * du + Vector3(-0.55 if i == 3 else 0.0, 0, 0) * du + Vector3(0, 0.12 * du, 0))
+	for n in gol:
+		if n != h:
+			gol[n].position = Vector3(n.position.x, 0.025, n.position.z)
+			gol[n].visible = n.visible
+			gol[n].scale = Vector3.ONE * clampf(1.1 - n.position.y * 0.25, 0.3, 1.1)
+	# --- atışlar
+	alev.visible = false
+	var fl := 0.0
+	for a in ATIS:
+		if _t >= a and _t < a + 0.1:
+			fl = 1.0 - (_t - a) / 0.1
+			alev.visible = true
+	var on := Vector3(sin(sen.yaw), 0, cos(sen.yaw))
+	alev.position = sen.position + Vector3(0, 0.95, 0) + on * 0.92
+	alev.rotation.y = sen.yaw
+	ok.visible = _t > 34.1 and _t < 34.2
+	var oa := yagiz.position + Vector3(-0.3, 1.0, 0.4)
+	var ob: Vector3 = zz[3][0].position + Vector3(0, 0.9, 0)
+	ok.position = oa.lerp(ob, clampf((_t - 34.1) / 0.1, 0.0, 1.0))
+	if ok.visible and ok.position.distance_to(ob) > 0.05:
+		ok.look_at(ob)
+	lam[0].visible = fmod(_t * 0.9, 1.0) < 0.55
+	isiklar(p, hedef, fl, on, tit)
+	kamera(p, fl)
+	var yn2 := -_cam.global_basis.z
+	_gok.position = Vector3(_cam.position.x, _cam.position.y * 0.55 if _t < 12.0 else 0.0, _cam.position.z)
+	_gok.rotation.y = 0.0
+	sehir.scale.y = 1.0 if _t < 12.0 else 1.25
+
+
+func isiklar(p: Vector3, hedef: Vector3, fl: float, on: Vector3, tit: float) -> void:
+	_gset("mz_sun_dir", Vector3(0.45, -0.75, 0.45).normalized())
+	_gset("mz_sun", Vector3(0.46, 0.55, 0.78))
+	_gset("mz_amb", Vector3(0.30, 0.36, 0.52))
+	_gset("mz_fog_color", Vector3(0.125, 0.16, 0.25))
+	_gset("mz_fog_near", 16.0 if _t > 12.0 else 22.0)
+	_gset("mz_fog_far", 46.0 if _t > 12.0 else 120.0)
+	var pr := (1.0 if _t > 13.3 and _t < 24.5 else 0.0) * (1.0 - _ss(23.4, 24.5))
+	_gset("mz_l0", Vector4(hedef.x, hedef.y + 1.6, hedef.z + 0.6, 7.5))
+	_gset("mz_c0", Vector3(1.5, 1.3, 0.9) * pr)
+	var lr := 1.0 if lam[0].visible else 0.0
+	_gset("mz_l1", Vector4(-3.0, 1.5, -5.7, 6.0))
+	_gset("mz_c1", Vector3(1.5, 0.25, 0.14) * lr * (1.0 if _t > 12.0 else 0.0))
+	# tabelaya vuran ay/projektör dolgusu ve namlu alevi
+	_gset("mz_l2", Vector4(0.6, 3.6, -4.2, 7.0))
+	_gset("mz_c2", Vector3(0.42, 0.40, 0.36))
+	var a := sen.position + Vector3(0, 1.3, 0) + on * 1.1
+	_gset("mz_l3", Vector4(a.x, a.y, a.z, 6.5))
+	_gset("mz_c3", Vector3(1.8, 1.3, 0.6) * fl)
+	if _t < 12.0:   # kokpit ışığı, uyarıda kırmızıya döner
+		_gset("mz_l0", Vector4(p.x, p.y + 0.35, p.z + 0.9, 2.4))
+		var kr := tit * (0.5 + 0.5 * sin(_t * 8.0))
+		_gset("mz_c0", (Vector3(0.75, 0.6, 0.38) * (1.0 - 0.5 * kr) + Vector3(0.9, 0.05, 0.02) * kr) if _t >= 7.5 else Vector3.ZERO)
+		_gset("mz_c2", Vector3.ZERO)
+	for q in ["mz_fenc"]:
+		_gset(q, Vector3.ZERO)
+	_gset("mz_hava", Vector4.ZERO)
+	_gset("mz_lamb", Vector4.ZERO)
+	_gset("mz_golge", Vector4.ZERO)
+	_gset("mz_player", Vector3(0, -500, 0))
+
+
+func bak(a: Vector3, b: Vector3, f: float) -> void:
+	_cam.fov = f
+	_cam.position = a
+	_cam.look_at(b)
+
+
+func kamera(p: Vector3, fl: float) -> void:
+	var s := Vector3(sin(_t * 47.0), cos(_t * 39.0), 0)
+	if _t < 7.5:
+		var u := _ss(0.0, 7.5)
+		bak(p + Vector3(lerpf(5.8, 3.2, u), lerpf(4.2, 2.6, u), lerpf(11.5, 10.0, u)), p + Vector3(lerpf(-0.3, 0.2, u), lerpf(0.5, 1.7, u), -6.0), 50.0)
+	elif _t < 12.0:
+		var tit := _ss(7.6, 8.3)
+		var u := _ss(7.5, 12.0)
+		bak(p + Vector3(0.05, 0.42, lerpf(1.55, 1.3, u)) + s * 0.012 * tit, p + Vector3(-0.02, lerpf(0.16, 0.1, u), 0.0) + s * 0.006 * tit, 50.0)
+	elif _t < 14.9:
+		var u := _ss(12.0, 14.9)
+		bak(Vector3(lerpf(-3.2, -2.8, u), lerpf(2.0, 2.3, u), lerpf(12.5, 11.0, u)), Vector3(lerpf(-0.8, 0.2, u), lerpf(5.4, 4.4, u), 0.0), 52.0)
+	elif _t < 17.3:
+		var u := _ss(14.9, 17.3)
+		bak(Vector3(lerpf(0.2, 0.5, u), lerpf(1.7, 1.5, u), lerpf(-5.6, -6.6, u)), Vector3(3.3, lerpf(1.3, 1.1, u), -12.8), 50.0)
+	elif _t < 22.2:
+		var u := _ss(17.3, 22.0)
+		bak(Vector3(lerpf(4.6, 3.6, u), lerpf(1.5, 1.35, u), lerpf(6.4, 5.6, u)), Vector3(0.0, lerpf(3.0, 1.9, u), -0.6), 50.0)
+	elif _t < 27.8:
+		var u := _ss(22.2, 27.0)
+		bak(Vector3(lerpf(1.3, 0.9, u), lerpf(1.5, 1.75, u), lerpf(4.6, 3.6, u)) + Vector3(0, 0, -1.2) * _ss(24.6, 27.2), Vector3(0.0, lerpf(2.4, 2.9, u), -7.0), 52.0)
+	elif _t < 33.1:
+		var u := _ss(27.8, 31.0)
+		bak(Vector3(lerpf(1.5, 1.25, u), 2.15, lerpf(2.5, 2.3, u)) + s * 0.02 * fl, Vector3(-0.1, 0.95, -6.0), 50.0)
+	elif _t < 36.9:
+		var u := _ss(33.1, 36.9)
+		bak(Vector3(lerpf(-2.9, -2.5, u), 1.75, lerpf(1.5, 1.2, u)), Vector3(lerpf(0.9, 1.2, u), 0.95, -2.6), 52.0)
+	else:
+		var u := _ss(36.9, 41.5)
+		bak(Vector3(lerpf(0.6, 0.9, u), lerpf(1.6, 1.9, u), lerpf(2.6, -5.6, u)), Vector3(lerpf(0.7, 1.4, u), lerpf(1.7, 4.6, u), lerpf(-9.0, -18.0, u)), 52.0)
+
+
+func _process(dt: float) -> void:
+	kare += 1
+	if anlar.size():
+		if kare % 6 == 0:
+			get_viewport().get_texture().get_image().save_png("/tmp/kn/k_%02d.png" % ai)
+			ai += 1
+			if ai >= anlar.size():
+				get_tree().quit()
+				return
+		_t = anlar[ai]
+		sahne(0.0)
+		yazi_kur()
+		return
+	_t += dt
+	sahne(dt)
+	yazi_kur()
+	while _oi < OLAY.size() and _t >= OLAY_S[_oi][0]:
+		Ses.cal(OLAY_S[_oi][1], OLAY_S[_oi][2], OLAY_S[_oi][3])
+		_oi += 1
+	while _zi < ZS.size() and _t >= ZS[_zi]:
+		Ses.zombi_ses("g", 0.9)
+		_zi += 1
+	# helikopter sesi: içeride boğuk, tekler; giderken söner
+	var g := _ss(0.0, 1.2) * (0.5 if _t < 7.5 else 0.62)
+	if _t >= 7.5 and _t < 12.0:
+		g *= 1.0 - 0.55 * _ss(8.0, 8.6) * (0.5 + 0.5 * sign(sin(_t * 9.0)))
+	if _t >= 12.0:
+		g = lerpf(0.4, 0.75, _ss(12.0, 16.0)) * (1.0 - _ss(22.0, 27.5))
+	hs.volume_db = linear_to_db(maxf(0.0005, g * 0.55))
+	hs.pitch_scale = 1.0 - 0.14 * (_ss(8.0, 8.6) * (1.0 - _ss(11.6, 13.0))) * (0.5 + 0.5 * sin(_t * 9.0)) - 0.1 * _ss(22.0, 26.0)
+	_mot.volume_db = lerpf(-13.0, -7.0, _ss(27.0, 30.0))
+	if _t >= BIT + 0.3:
+		print("KNBITTI")
+		get_tree().quit()
+
+
+static var OLAY_S: Array = _sirala()
+static func _sirala() -> Array:
+	var a := OLAY.duplicate()
+	a.sort_custom(func(x, y): return x[0] < y[0])
+	return a
+
+
+func yazi_kur() -> void:
+	_perde.color.a = maxf(1.0 - _t / 0.9, maxf(_ss(BIT - 1.1, BIT - 0.1), maxf(_ss(7.35, 7.5) * (1.0 - _ss(7.5, 7.7)), _ss(11.85, 12.0) * (1.0 - _ss(12.0, 12.3)))))
+	flas.color = Color(1.0, 0.1, 0.05, 0.05 * (0.5 + 0.5 * sin(_t * 8.0)) * (1.0 if _t > 8.2 and _t < 12.0 else 0.0))
+	var v := 0.0
+	for q in KON:
+		if _t >= q[0] and _t < q[1]:
+			_yazi.text = q[3]
+			_ad.text = q[2]
+			v = clampf(minf((_t - q[0]) / 0.2, (q[1] - _t) / 0.2), 0.0, 1.0)
+			var f: String = {"RASİM": "rasim_e", "YAĞIZ": "murat_e"}.get(q[2], "")
+			yuz.texture = load("res://varliklar/arayuz/yuz/%s.png" % f) if f != "" else null
+			var sol := yuz.size.x * 1.42 if f != "" else yuz.size.x * 0.3
+			_ad.offset_left = sol
+			_yazi.offset_left = sol
+	for n in [yuz, _ad, _yazi]:
+		n.modulate.a = v

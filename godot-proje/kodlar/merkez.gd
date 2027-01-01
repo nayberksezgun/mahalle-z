@@ -20,7 +20,7 @@ signal bitti
 
 var satir_kutu: VBoxContainer
 var kaydir: ScrollContainer
-var dolgu: ColorRect
+var dolgu: Control      # genişliği büyüyen pencere; içindeki dolgu düğmenin yuvarlak köşesini izler
 var gec: Button
 var i := 0
 var ch := 0
@@ -121,11 +121,19 @@ func _ready() -> void:
 	gec.button_up.connect(func() -> void:
 		basili = false
 		dolgu.size.x = 0)
-	dolgu = ColorRect.new()
-	dolgu.color = Color(0.66, 0.6, 0.37, 0.4)
+	dolgu = Control.new()
+	dolgu.clip_contents = true
 	dolgu.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	dolgu.position = Vector2(1, 1)
 	dolgu.size = Vector2(0, 38)
+	var ds := StyleBoxFlat.new()
+	ds.bg_color = Color(0.66, 0.6, 0.37, 0.4)
+	ds.set_corner_radius_all(9)
+	var dp := Panel.new()
+	dp.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	dp.size = Vector2(162, 38)
+	dp.add_theme_stylebox_override("panel", ds)
+	dolgu.add_child(dp)
 	gec.add_child(dolgu)
 	add_child(gec)
 

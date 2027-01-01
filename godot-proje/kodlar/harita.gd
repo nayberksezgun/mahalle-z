@@ -374,7 +374,7 @@ func _adlilar() -> Array:
 	var L := []
 	for n in o.npc_yon.liste:
 		if _acik(n.x, n.z):
-			L.append({"x": float(n.x), "z": float(n.z), "ad": UI.ad_duz(str(n.ad))})
+			L.append({"x": float(n.x), "z": float(n.z), "ad": UI.ad_duz(o.TANIS.gorunen(o, n))})
 	if o.arac_yon != null and o.arac_yon.var_mi:
 		L.append({"x": float(o.arac_yon.x), "z": float(o.arac_yon.z), "ad": "Kamyonet"})
 	for b in o.bina_yon.liste:
@@ -562,8 +562,15 @@ func _mini_ciz() -> void:
 	var y := _yer()
 	var org := r.size / 2.0 - y * olcek
 	var kaynak := Rect2((y.x - YARI) * 2.0, (y.y - YARI) * 2.0, YARI * 4.0, YARI * 4.0)
-	c.draw_texture_rect_region(kroki, r, kaynak, Color(0.95, 0.82, 0.6, 0.55))
-	c.draw_texture_rect_region(doku, r, kaynak)
+	# haritanın dışı: kenar pikseli uzayıp çizgi çizgi görünmesin, koyu orman
+	var ici := kaynak.intersection(Rect2(Vector2.ZERO, doku.get_size()))
+	var orn := MINI / (YARI * 4.0)
+	var hr := Rect2((ici.position - kaynak.position) * orn, ici.size * orn)
+	if ici != kaynak:
+		c.draw_rect(r, Color("#26301f"))
+	if ici.has_area():
+		c.draw_texture_rect_region(kroki, hr, Rect2(ici.position / doku.get_size() * kroki.get_size(), ici.size / doku.get_size() * kroki.get_size()), Color(0.95, 0.82, 0.6, 0.55))
+		c.draw_texture_rect_region(doku, hr, ici)
 	_isaretler(c, org, olcek, true)
 	if not isaret.is_empty():   # işarete kalan yol
 		var f := UI.HUD.yazi_tipi(900)

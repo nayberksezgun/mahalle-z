@@ -151,6 +151,10 @@ func _yerlestir() -> void:
 	ad_l.position = kutu.position + Vector2(122 if _yt != null else 16, -17)
 
 
+const TANIS := preload("res://kodlar/tanis.gd")
+var _sonra := ""   # dizinin kalan satırları: kişi adını birazdan söyleyecek mi
+
+
 func soyle(ad: String, metin: String, secenekler: Array, devam: Callable) -> void:
 	## secenekler: [[etiket, Callable], ...]; boşsa tek "Devam" düğmesi.
 	kutu.visible = true
@@ -201,4 +205,5 @@ func dizi(satirlar: Array, son: Callable, i := 0) -> void:
 		son.call()
 		return
 	var a: Array = satirlar[i]
+	_sonra = " | ".join(PackedStringArray(satirlar.slice(i + 1).map(func(q): return str(q[1]))))
 	soyle(a[0], a[1], [], func() -> void: dizi(satirlar, son, i + 1))

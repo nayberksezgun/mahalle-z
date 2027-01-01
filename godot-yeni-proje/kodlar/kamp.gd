@@ -110,43 +110,25 @@ func _iz_ciz() -> void:
 		return
 	iz_kok = Node3D.new()
 	o.add_child(iz_kok)
-	var m1 := StandardMaterial3D.new()
-	m1.albedo_color = Color("#2a2218")
-	m1.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-	var m2 := StandardMaterial3D.new()
-	m2.albedo_color = Color("#3a1a14")
-	m2.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
 	var s0 := Vector2(55.0, 119.5)   # kampın batı ağzı
-	for tr in [[Vector2(elif_x, elif_z), m1, 0.0], [Vector2(42.0, 105.5), m2, 0.35]]:   # büyük izler: zombininki, boşa çıkar
-		var yol: Array = o.inis_yon._yol_bul(s0, tr[0])
-		if yol.size() < 2:
+	var rng := RandomNumberGenerator.new()
+	rng.seed = 41
+	# Azra'nın küçük ayakkabı izleri; büyükler zombininki: kanlı, bir ayağı sürüyor, boşa çıkar
+	for tr in [[Vector2(elif_x, elif_z), {"boy": 0.72, "adim": 0.46, "ara": 0.11, "renk": Color(0.36, 0.30, 0.25), "net": true, "ata": iz_kok}],
+			[Vector2(42.0, 105.5), {"boy": 1.12, "adim": 0.74, "ara": 0.2, "renk": Color(0.46, 0.17, 0.14), "net": true, "surt": 2.1, "bas": 2.1, "ata": iz_kok}]]:
+		var ham: Array = []
+		for pay in [8.0, 20.0, 45.0]:      # kampın çitini dolanan yol dar alanda bulunmuyordu: Azra'nın izleri hiç çıkmıyordu
+			ham = o.inis_yon._yol_bul(s0, tr[0], pay)
+			if ham.size() > 1:
+				break
+		if ham.size() < 2:
 			continue
-		var kalan_ := 0.0
-		var n := 0
-		var top := 0.0
-		for i in range(1, yol.size()):
-			var a: Vector2 = yol[i - 1]
-			var b: Vector2 = yol[i]
-			var boy := a.distance_to(b)
-			if boy < 0.001:
-				continue
-			var dir := (b - a) / boy
-			while kalan_ < boy:
-				n += 1
-				var p := a + dir * kalan_ + Vector2(-dir.y, dir.x) * (0.18 if n % 2 == 0 else -0.18)
-				kalan_ += 0.85
-				if top + kalan_ < 6.0 * float(tr[2]):
-					continue
-				var mi := MeshInstance3D.new()
-				var bm := BoxMesh.new()
-				bm.size = Vector3(0.12, 0.02, 0.26) if tr[2] == 0.0 else Vector3(0.2, 0.02, 0.4)
-				mi.mesh = bm
-				mi.material_override = tr[1]
-				mi.position = Vector3(p.x, 0.04, p.y)
-				mi.rotation.y = -atan2(dir.y, dir.x) + PI / 2.0
-				iz_kok.add_child(mi)
-			kalan_ -= boy
-			top += boy
+		var yol: Array[Vector2] = []
+		yol.assign(ham)
+		for _k in 3:   # köşeleri yumuşat
+			for q in range(1, yol.size() - 1):
+				yol[q] = yol[q] * 0.5 + (yol[q - 1] + yol[q + 1]) * 0.25
+		o.inis_yon._iz_bastir(yol, rng, 0.06, 1.0, tr[1])
 
 
 func kare(dt: float) -> void:

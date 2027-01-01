@@ -56,10 +56,10 @@ func _balta() -> bool:
 func gorev() -> Dictionary:
 	if not o._bayrak.has("inisDalga"):
 		if o.pusu_yon.mk != null:
-			return {"t": "Yağız’la omuz omuza", "h": "Biri yetişti, arbaletiyle yanında. Birlikte temizleyin."}
+			return {"t": "Yabancıyla omuz omuza", "h": "Biri yetişti, arbaletiyle yanında. Birlikte temizleyin."}
 		return {"t": "Hayatta kal", "h": "Rotor sesine gelen zombileri temizle."}
 	if _mur() == 0:
-		return {"t": "Yağız’la konuş", "h": "Kuzeyden biri yetişti. Yanına git."}
+		return {"t": "Yabancıyla konuş", "h": "Kuzeyden biri yetişti. Yanına git."}
 	if not _balta():
 		return {"t": "Taş Balta yap", "h": "İlk görev: Yağız bir balta yapmanı istedi. Dal %d/3 · Taş %d/2. Yerden topla, sonra sağ alttaki tezgâh düğmesi." % [mini(3, _say("dal")), mini(2, _say("tas"))]}
 	if _mur() == 1:
@@ -236,7 +236,7 @@ func _ikinci() -> void:
 			continue
 		o.zombi_yon.yarat(x, z, 5.0)["ch"] = true
 		n += 1
-	o.ipucu("Devamı geliyor! Yağız’dan ayrılma.")
+	o.ipucu("Devamı geliyor! Yabancıdan ayrılma.")
 
 
 ## Dövüşte düştün: çanta düşmez, baştan başlanmaz. Olduğun yerde ayağa kalkıp devam.
@@ -318,8 +318,9 @@ func _atlas_kare(dt: float) -> void:
 
 
 ## İki nokta arası boş hücrelerden yol (0,5 m ızgara), köşeleri yumuşatılmış
-func _yol_bul(a: Vector2, b: Vector2) -> Array[Vector2]:
-	var r := Rect2(a, Vector2.ZERO).expand(b).grow(8.0)
+## pay: aranan alanın iki noktadan ne kadar taşacağı (dolanan yollar için büyüt)
+func _yol_bul(a: Vector2, b: Vector2, pay := 8.0) -> Array[Vector2]:
+	var r := Rect2(a, Vector2.ZERO).expand(b).grow(pay)
 	var ag := AStarGrid2D.new()
 	ag.region = Rect2i(floori(r.position.x * 2.0), floori(r.position.y * 2.0), ceili(r.size.x * 2.0), ceili(r.size.y * 2.0))
 	ag.diagonal_mode = AStarGrid2D.DIAGONAL_MODE_ONLY_IF_NO_OBSTACLES
@@ -391,7 +392,7 @@ func kare(dt: float) -> void:
 		o.ipucu("Tek kişinin izi. Ormandan çıkmış, bir şey aramış.")
 	elif not o._bayrak.has("dumanSoz") and _balta() and o.pz < 6.0:
 		o._bayrak["dumanSoz"] = 1
-		o.ipucu("Kuzeyde duman var. Yağız’ın kampı orası olmalı.")
+		o.ipucu("Kuzeyde duman var. Yağız’ın kampı orası olmalı." if _mur() > 0 else "Kuzeyde duman var. Orada biri yaşıyor.")
 	_murat_kare(dt)
 	_mal_t -= dt
 	if _mal_t <= 0.0:
@@ -416,7 +417,7 @@ func kare(dt: float) -> void:
 				if not o._bayrak.has("inisDalga"):
 					o.ipucu("Önce zombileri temizle.")
 				elif _mur() == 0 or _balta():
-					o.ipucu("Önce Yağız’la konuşayım.")
+					o.ipucu("Önce şu yabancıyla konuşayım.")
 				elif _say("dal") >= 3 and _say("tas") >= 2:
 					o.ipucu("Yağız: Malzemen tamam, tezgâh düğmesinden baltanı yap da gidelim.")
 				else:
@@ -507,7 +508,7 @@ var iz_tur := 0   # 0: kaybolmaya yüz tutmuş, 1: zemine karışmış
 
 
 ## Bot tabanı: 4 farklı aşınmış hali yan yana (her biri 10x22 piksel)
-func _iz_doku(rng: RandomNumberGenerator) -> ImageTexture:
+func _iz_doku(rng: RandomNumberGenerator, net := false) -> ImageTexture:
 	const TABAN := ["...####...", "..######..", ".########.", ".########.", "##.####.##", "##########", "###.##.###", "##########", "##.####.##", "##########", ".###..###.", ".########.", ".########.", "..######..", "..######..", "..........", "..######..", ".########.", ".##.##.##.", ".########.", ".########.", "..######.."]
 	var im := Image.create(48, 24, false, Image.FORMAT_RGB8)
 	im.fill(Color.BLACK)
@@ -519,7 +520,9 @@ func _iz_doku(rng: RandomNumberGenerator) -> ImageTexture:
 					continue
 				var kenar := (cos(yon) * (x - 4.5) / 5.0 + sin(yon) * (y - 10.5) / 11.0) * 0.5 + 0.5
 				var g := 1.0
-				if iz_tur == 0:
+				if net:      # taze iz: yalnız kenarından biraz dökülmüş
+					g = 0.0 if rng.randf() < 0.18 * kenar * kenar else rng.randf_range(0.8, 1.0)
+				elif iz_tur == 0:
 					g = 0.0 if rng.randf() < 0.12 + 0.62 * kenar * kenar else rng.randf_range(0.65, 1.0)
 				else:
 					g = rng.randf_range(0.35, 1.0) * (1.0 - 0.35 * kenar)
@@ -573,8 +576,10 @@ func _iz_kur() -> void:
 	_iz_bastir(yol_n, rng, 0.24, 1.0)
 
 
-## Yol boyunca bot izlerini tek ağ olarak döşer. bos: kaybolan teklerin payı, kuvvet: ne kadar belirgin
-func _iz_bastir(yol_n: Array[Vector2], rng: RandomNumberGenerator, bos: float, kuvvet: float) -> void:
+## Yol boyunca bot izlerini tek ağ olarak döşer. ek: adim, ara (iki ayak arası), boy, renk, surt (sol ayak sürünür), bas (baştan atlanan metre). bos: kaybolan teklerin payı, kuvvet: ne kadar belirgin
+func _iz_bastir(yol_n: Array[Vector2], rng: RandomNumberGenerator, bos: float, kuvvet: float, ek := {}) -> MeshInstance3D:
+	var adim: float = ek.get("adim", 0.54)
+	var ara: float = ek.get("ara", 0.14)
 	var st := SurfaceTool.new()
 	st.begin(Mesh.PRIMITIVE_TRIANGLES)
 	var kalan := 0.0
@@ -590,35 +595,40 @@ func _iz_bastir(yol_n: Array[Vector2], rng: RandomNumberGenerator, bos: float, k
 			continue
 		var ileri := (b - a) / boy
 		while kalan < boy:
-			if eksik <= 0 and rng.randf() < bos:
+			if top < float(ek.get("bas", 0.0)):
+				pass
+			elif eksik <= 0 and rng.randf() < bos:
 				eksik = 2   # bu teki yok
 			else:
-				var guc := kuvvet * rng.randf_range(0.7, 1.0) * (0.78 + 0.22 * sin(top * 0.9 + faz))   # yer yer daha silik
-				_iz_bas(st, a + ileri * kalan + Vector2(-ileri.y, ileri.x) * 0.14 * sag, ileri.rotated(rng.randf_range(-0.12, 0.12) + 0.08 * sag), guc, rng.randi() % 4, sag)
+				var guc := kuvvet * (1.0 if ek.get("net", false) else rng.randf_range(0.7, 1.0)) * (0.78 + 0.22 * sin(top * 0.9 + faz))   # yer yer daha silik
+				_iz_bas(st, a + ileri * kalan + Vector2(-ileri.y, ileri.x) * ara * sag, ileri.rotated(rng.randf_range(-0.12, 0.12) + 0.08 * sag), guc, rng.randi() % 4, sag, ek)
 				eksik -= 1
 			sag = -sag
-			kalan += 0.54
-			top += 0.54
+			kalan += adim
+			top += adim
 		kalan -= boy
 	var m := ShaderMaterial.new()
 	m.shader = Shader.new()
 	m.shader.code = IZ_GOLGE
-	m.set_shader_parameter("iz", _iz_doku(rng))
+	m.set_shader_parameter("iz", _iz_doku(rng, ek.get("net", false)))
 	var mi := MeshInstance3D.new()
 	mi.name = "AyakIzi"
 	mi.mesh = st.commit()
 	mi.material_override = m
-	o.add_child(mi)
+	(ek.get("ata", o) as Node).add_child(mi)
+	return mi
 
 
-func _iz_bas(st: SurfaceTool, p: Vector2, ileri: Vector2, guc: float, v: int, sag: float) -> void:
+func _iz_bas(st: SurfaceTool, p: Vector2, ileri: Vector2, guc: float, v: int, sag: float, ek := {}) -> void:
 	var yan := Vector2(-ileri.y, ileri.x) * sag
-	var c: Color = IZ_RENK[iz_tur]
+	var c: Color = ek.get("renk", IZ_RENK[iz_tur])
+	var by: float = ek.get("boy", iz_boy)
+	var uz: float = ek.get("surt", 1.0) if sag < 0.0 else 1.0   # sürüyen ayak geriye doğru uzar
 	st.set_color(Color(c.r, c.g, c.b, guc))
 	st.set_normal(Vector3.UP)
 	var k: Array = []
 	for q in [[0.2, -1.0, 0.0, 0.0], [-0.2, -1.0, 0.0, 1.0], [-0.2, 1.0, 1.0, 1.0], [0.2, 1.0, 1.0, 0.0]]:
-		var w: Vector2 = p + (ileri * q[0] + yan * q[1] * 0.1) * iz_boy
+		var w: Vector2 = p + (ileri * (q[0] if q[0] > 0.0 else q[0] * uz) + yan * q[1] * 0.1) * by
 		k.append([Vector3(w.x, 0.014, w.y), Vector2((v + q[2]) / 4.0, q[3])])
 	for n in [0, 1, 2, 0, 2, 3]:
 		st.set_uv(k[n][1])
