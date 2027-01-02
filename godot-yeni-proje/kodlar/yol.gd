@@ -325,7 +325,7 @@ func _sahne(ad: String) -> void:
 			_serit(ot, om, 60, 1.75, func(_i: int) -> Array: return [(4.4 + absf(rng.randfn(0.0, 5.0))) * (1.0 if rng.randf() < 0.5 else -1.0), rng.randf_range(0.9, 1.7), rng.randf() * TAU])
 	var sik: bool = ad in ["panematikos", "kurt_deresi", "sisli_koru", "karanlik_koru", "hapishane"]
 	for i in 3 if ad != "sarikaya" else 0:
-		var ag: Mesh = Modeller._meshler_ham.get("yeniAgac_%d" % i)
+		var ag: Mesh = Modeller._meshler_ham.get("yeniAgac_%d" % i if Oturum.ayar.get("dg", false) else "agac_%d" % [1, 3, 4][i])
 		if ag != null:
 			_serit(ag, om, 24 if sik else 13, 4.4 if sik else 8.0, func(_i: int) -> Array: return [((9.0 if tas != "teleferik" else 1.0) + rng.randf() * 22.0) * (1.0 if rng.randf() < 0.5 else -1.0), rng.randf_range(0.8, 1.35), rng.randf() * TAU])
 	for i in 2:

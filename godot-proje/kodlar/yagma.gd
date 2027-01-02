@@ -122,7 +122,7 @@ const KASAP := {"kasapRaf": [["deri", 4], ["ip", 2], ["kumas", 2], ["etKuru", 1]
 
 ## Bolluk ayarı: kutudan çıkan her parçanın kalma ihtimali (listede olmayan hep kalır). Görevlerin istediği
 ## ip, pil, bakır, boru, dişli, yakıt kısılmaz; yemek ve su en çok kısılır, balık, av ve tarla işe yarasın.
-const KAL := {"konserve": 0.32, "su": 0.40, "makarna": 0.45, "pirinc": 0.5, "sebze": 0.6, "etKuru": 0.6, "cay": 0.4, "termos": 0.6, "bandaj": 0.45, "kumas": 0.6, "civi": 0.6, "demir": 0.75, "odun": 0.6, "tohum": 0.7}
+const KAL := {"konserve": 0.32, "su": 0.40, "makarna": 0.45, "pirinc": 0.5, "sebze": 0.6, "etKuru": 0.6, "cay": 0.4, "termos": 0.6, "bandaj": 0.45, "kumas": 0.6, "civi": 0.6, "demir": 0.95, "odun": 0.6, "tohum": 0.7}
 
 
 func _kis(got: Dictionary) -> void:

@@ -9,6 +9,7 @@
 - [ ] Ana Merkez (sarnıç, çalışanlar, izleme odası, Atlas'ı kurtarma): oyunda, kullanıcı bakacak
 - [ ] Final (Son Vapur, iki son): oyunda, kullanıcı bakacak
 - [ ] iPhone'da baştan sona deneme (kullanıcı yapacak)
+- [ ] Yeni açılış: helikopter şehre girmez, karantina kontrol noktasında bırakır (beklemede; video çekildi, çekim dosyaları uretim-araclari/kontrol_film ve kontrol_model.py)
 
 ## Haritaları yeniden çizme (sırayla, her biri farklı oynanış; kısa sorularla ilerlenir, önce resim)
 - [ ] Korkuteli: çizildi, oyunda (ışıkla sürüyü gütmek; ödül Hasan Usta'nın elektrik krokisi), kullanıcı bakacak

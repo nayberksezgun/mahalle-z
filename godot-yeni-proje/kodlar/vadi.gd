@@ -10,6 +10,9 @@ var _t := 0.0
 
 func kur(oyun: Node3D) -> void:
 	o = oyun
+	var ara := preload("res://kodlar/ara_sokak.gd").new()
+	add_child(ara)
+	ara.kur(o)
 	var mat := StandardMaterial3D.new()
 	mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
 	mat.vertex_color_use_as_albedo = true

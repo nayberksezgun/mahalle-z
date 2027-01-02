@@ -116,3 +116,76 @@ static func toz(o: Node3D, x: float, z: float) -> void:
 static func olum(o: Node3D, x: float, z: float, insan := false) -> void:
 	patla(o, x, z, Color("#b02a22") if insan else Color("#5a2418"), 16, 0.8, 3.2, 0.09, 0.6, 8.0)
 	patla(o, x, z, Color(0.6, 0.6, 0.58, 0.7), 5, 0.3, 1.2, 0.14, 0.7, -0.8)
+
+
+static var _yay: ArrayMesh
+
+
+## Savuruşun havada bıraktığı iz: öne doğru ince hilal. yon: +1 sağdan sola, -1 soldan sağa
+static func savur(o: Node3D, p: Vector3, yaw: float, boy: float, yon: float, renk := Color(0.95, 0.96, 1.0), dik := false) -> void:
+	if Oturum.ayar.get("dg", false):
+		return
+	if _yay == null:
+		var st := SurfaceTool.new()
+		st.begin(Mesh.PRIMITIVE_TRIANGLES)
+		var n := 16
+		for i in n:
+			for e in [[i, 0], [i + 1, 0], [i + 1, 1], [i, 0], [i + 1, 1], [i, 1]]:
+				var u := float(e[0]) / n
+				var a := lerpf(-1.15, 1.15, u)
+				var r := 1.0 if e[1] == 0 else lerpf(0.97, 0.60, sin(u * PI))
+				st.set_color(Color(1, 1, 1, u * u * (1.0 if e[1] == 0 else 0.05)))
+				st.add_vertex(Vector3(sin(a) * r, 0, cos(a) * r))
+		_yay = st.commit()
+	var mi := MeshInstance3D.new()
+	mi.mesh = _yay
+	var m := StandardMaterial3D.new()
+	m.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	m.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	m.blend_mode = BaseMaterial3D.BLEND_MODE_ADD
+	m.cull_mode = BaseMaterial3D.CULL_DISABLED
+	m.vertex_color_use_as_albedo = true
+	m.albedo_color = Color(renk.r, renk.g, renk.b, 0.0)
+	mi.material_override = m
+	o.add_child(mi)
+	mi.position = p
+	var b := Basis(Vector3.UP, yaw)
+	if dik:
+		b = b * Basis(Vector3.BACK, PI * 0.5)
+	mi.basis = b * Basis.from_scale(Vector3(boy * yon, boy, boy))
+	var tw := mi.create_tween()
+	tw.tween_property(m, "albedo_color:a", 0.62, 0.04)
+	tw.tween_property(m, "albedo_color:a", 0.0, 0.13)
+	tw.tween_callback(mi.queue_free)
+
+
+## Darbe: isabet anında parlak çatal, vuruş yönüne saçılan kıvılcım
+static func darbe(o: Node3D, x: float, z: float, yon: Vector2, agir := false, metal := false) -> void:
+	if Oturum.ayar.get("dg", false):
+		return
+	var n := Node3D.new()
+	o.add_child(n)
+	n.position = Vector3(x - yon.x * 0.22, 1.02, z - yon.y * 0.22)
+	n.rotation = Vector3(-0.85, 0, randf() * PI)
+	var s := 1.35 if agir else 1.0
+	for e in [[0.0, 0.46], [PI * 0.5, 0.30], [PI * 0.27, 0.18]]:
+		var mi := MeshInstance3D.new()
+		var bm := BoxMesh.new()
+		bm.size = Vector3(e[1] * s, 0.034 * s, 0.034)
+		bm.material = _mat(Color(1.0, 0.90, 0.62))
+		mi.mesh = bm
+		mi.rotation.z = e[0]
+		n.add_child(mi)
+	var tw := n.create_tween()
+	tw.tween_property(n, "scale", Vector3.ONE * 1.35, 0.035)
+	tw.tween_property(n, "scale", Vector3.ONE * 0.05, 0.075)
+	tw.tween_callback(n.queue_free)
+	if metal or agir:
+		patla(o, x, z, Color(1.0, 0.80, 0.38), 6, 1.0, 3.4, 0.04, 0.28, 7.0)
+
+
+## Kesilen ağaçtan dökülen yaprak ve yonga
+static func yaprak(o: Node3D, x: float, z: float, yere := false) -> void:
+	for q in [[Color("#5d7a3c"), 9, 2.3], [Color("#8a9a52"), 5, 1.8]]:
+		patla(o, x, z, q[0], int(q[1]) * (3 if yere else 1), q[2] if not yere else 0.9, 1.5 if not yere else 3.0, 0.085, 1.25, 1.9)
+	patla(o, x, z, Color("#c9a064"), 6, 0.75, 2.4, 0.055, 0.5, 8.0)

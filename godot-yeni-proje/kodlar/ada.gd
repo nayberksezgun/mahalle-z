@@ -30,6 +30,7 @@ static func _tepeler(o: Node3D, n: int) -> void:
 	var mt := ShaderMaterial.new()
 	mt.shader = MZ
 	mt.set_shader_parameter("mz_nokta", 0.24)
+	mt.set_shader_parameter("mz_pencere", 2.0)      # dibinde kalan oyuncu tepenin arkasında kaybolmasın
 	var otl := [Color(0.225, 0.292, 0.135), Color(0.205, 0.270, 0.125), Color(0.262, 0.312, 0.155), Color(0.320, 0.300, 0.175)]
 	var r := RandomNumberGenerator.new()
 	r.seed = 12

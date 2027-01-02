@@ -42,6 +42,7 @@ uniform float k_sac_var = 0.0;
 uniform float k_no = 0.0;
 uniform float k_kes = 2.0;    // başlık ya da saç takılıysa başın üstü çizilmez
 
+#include "res://shaderlar/cila.gdshaderinc"
 varying vec3 wpos;
 varying vec3 wnrm;
 
@@ -119,7 +120,7 @@ void fragment() {
 	vec3 n = normalize(wnrm);
 	vec3 gun = mz_sun * max(dot(n, -mz_sun_dir), 0.0);
 	if (mz_hava.w > 0.0) gun *= 1.0 - mz_hava.w * smoothstep(0.48, 0.70, vno(wpos.xz * 0.055 + TIME * vec2(0.035, 0.014)));   // geçen bulut
-	vec3 lit = mz_amb * (0.72 + 0.28 * n.y) + gun;
+	vec3 lit = c_ortam(mz_amb, n) + gun * (mz_cila > 0.5 ? 1.18 : 1.0);
 	vec4 L[4] = vec4[4](mz_l0, mz_l1, mz_l2, mz_l3);
 	vec3 C[4] = vec3[4](mz_c0, mz_c1, mz_c2, mz_c3);
 	for (int i = 0; i < 4; i++) {
@@ -149,6 +150,7 @@ void fragment() {
 		if (vno(ku * 0.16) * 0.75 + hsh(ku) * 0.25 < kan * 0.62) base = mix(base, vec3(0.27, 0.055, 0.045) * (0.75 + 0.5 * hsh(ku + 5.0)), 0.86);
 	}
 	vec3 col = mix(base * lit, base, emit);
+	col = c_son(col + base * c_kenar(wpos, n, CAMERA_POSITION_WORLD, mz_sun, mz_amb, 1.7) * (1.0 - emit));
 	float f = clamp((distance(wpos, CAMERA_POSITION_WORLD) - mz_fog_near) / (mz_fog_far - mz_fog_near), 0.0, 1.0);
 	col = mix(col, mz_fog_color, f);
 	ALBEDO = col;

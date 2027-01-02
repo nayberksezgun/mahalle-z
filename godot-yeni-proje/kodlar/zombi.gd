@@ -315,22 +315,58 @@ func en_yakin(r: float):
 	return best
 
 
-func nisan(rng: float, cone: float):
+# ---------------- hedef seçimi ----------------
+## Vuruş ve nişan tek hedefe kilitlenir: kalabalıkta biri yaklaşınca öbürüne atlamaz, saldırmayan yabancı araya girince ona dönmez.
+var kilit = null        # son seçilen hedef
+var kilit_ms := 0
+
+
+func dusman(q: Dictionary) -> bool:
+	return not q.has("insan") or q.get("ai", "") == "hostile"
+
+
+func kilitli(q: Dictionary) -> bool:
+	return is_same(kilit, q) and Time.get_ticks_msec() - kilit_ms < 1800
+
+
+## yon: oyuncunun itmek istediği yön (duruyorsa baktığı) · koni: bu yönle en az uyum (-1: her yön)
+## uzak: nişan; yakınlık yerine yöne uygunluk öne geçer · saldırmayan insan yalnız tam önündeyse ve başka düşman yoksa seçilir
+func hedef(r: float, yon: Vector2, koni: float, uzak := false, yalniz_dusman := false, kilitle := true):
 	var best = null
-	var bd := rng
+	var bp := INF
 	for q in liste:
-		var dx: float = q.x - o.px
-		var dz: float = q.z - o.pz
-		var d := Vector2(dx, dz).length()
-		if d > rng or d < 0.3:
+		if q.hp <= 0.0:
 			continue
-		if (dx * o.fx + dz * o.fz) / d < cone or d > bd:
+		var u := Vector2(q.x - o.px, q.z - o.pz)
+		var d := u.length()
+		if d > r:
 			continue
-		best = q
-		bd = d
+		var uy := u.dot(yon) / d if d > 0.35 else 1.0
+		var ds := dusman(q)
+		if uy < (koni if ds else maxf(koni, 0.97 if uzak else 0.86)) or (yalniz_dusman and not ds):
+			continue
+		var p := (1.0 - uy) * 9.0 + d * 0.25 if uzak else d - 0.7 * uy
+		if not ds:
+			p += 20.0
+		if kilitli(q):
+			p -= 1.0 if uzak else 0.6
+		if p < bp:
+			bp = p
+			best = q
+	if kilitle and best != null:
+		kilit = best
+		kilit_ms = Time.get_ticks_msec()
+	return best
+
+
+func nisan(rng: float, cone: float):
+	var best = hedef(rng, Vector2(o.fx, o.fz), cone, true)
 	if best != null:
-		o.fx = (best.x - o.px) / bd
-		o.fz = (best.z - o.pz) / bd
+		var u := Vector2(best.x - o.px, best.z - o.pz)
+		if u.length() > 0.3:
+			o.fx = u.normalized().x
+			o.fz = u.normalized().y
+		o.vur_h = best
 	return best
 
 
@@ -500,6 +536,8 @@ func vur(T: Dictionary, dmg: float, rch: float) -> bool:
 		var d := Vector2(dx, dz).length()
 		if d > rch:
 			continue
+		if not dusman(q) and not kilitli(q):      # savuruş, hedef alınmayan yabancıya değmez
+			continue
 		if d > 0.35 and (dx * o.fx + dz * o.fz) / d < (0.0 if T.has("genis") else 0.55 if T.has("reach") else 0.2):
 			continue
 		vuruldu = true
@@ -519,6 +557,7 @@ func vur(T: Dictionary, dmg: float, rch: float) -> bool:
 		q.ch = true
 		Ses.vurus(q.has("insan"))
 		EFEKT.kan(o, q.x, q.z, q.has("insan"))
+		EFEKT.darbe(o, q.x, q.z, Vector2(dx, dz) / maxf(d, 0.01), T.has("sers") or SILAH.hareket(str(o.alet().id), 0) == "agir", q.get("tur", "") == "zirhli")
 		o.hud.yukselen(q.x, q.z, "-%s" % snappedf(dmg, 0.1), Color("#ffd24a"), 1.9)
 		var k: float = (0.7 if T.has("reach") else 0.5) / maxf(d, 0.01)
 		if _agir(q):   # zırhlı ve kıran geri savrulmaz
@@ -995,8 +1034,9 @@ func kare(dt: float, tt: float) -> void:
 		var k: Node3D = q.node
 		if q.dt - dt < 0.5:   # düşüş bitince ceset kıpırdamaz
 			var yon: float = q.get_or_add("dus", (1.0 if randf() < 0.3 else -1.0) * (1.42 + randf() * 0.12))   # sırtüstü ya da yüzüstü
+			k.position = Vector3(q.x, 0, q.z)      # _yat yeri kaydırır; her kare baştan (yoksa sürünen ölünce arkaya kayıyordu)
 			k.poz()
-			if k.surun:
+			if k.surun or q.get("yerde", 0.0) > 0.25:
 				k.transform = _yat(k, 1.0 - 0.5 * u)
 			else:
 				k.transform = Transform3D(k.transform.basis * Basis(Vector3.RIGHT, u * u * yon) * Basis(Vector3.UP, u * float(q.get_or_add("don", randf_range(-0.5, 0.5)))), Vector3(q.x, u * 0.10, q.z))
@@ -1416,6 +1456,7 @@ func kare(dt: float, tt: float) -> void:
 			k.kol_yuk = move_toward(k.kol_yuk, 0.0 if q.ch or q.mv > 0.0 else 0.55 + 0.45 * sin(tt_yum + q.x * 3.0), dt * 6.0)
 		if k.lunge > 0.0 and not q.has("insan"):
 			k.position += Vector3(q.fx, 0, q.fz).normalized() * 0.22 * k.lunge
+		k.hirs = move_toward(k.hirs, 1.0 if q.ch or q.has("insan") or d < 4.0 else 0.0, dt * 2.4)
 		k.poz()
 		if q.get("yerde", 0.0) > 0.0:   # levyeyle yere serilen
 			q["yerde"] = float(q.yerde) - dt

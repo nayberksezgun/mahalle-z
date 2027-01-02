@@ -380,6 +380,35 @@ func model_ad(k: String, sev := 0) -> String:
 	return "yeniKumes" if k == "kumes" else ("home_%d" % sev if k == "home" else (BOSTAN_MESH[bostan_sev] if k == "garden" else str(YAPILAR[k][4])))
 
 
+## Yeni yapı oyuncuyu çit ya da kaya ile arasındaki dar köşeye kapattıysa açık tarafa al
+func _kapali_kaldi() -> void:
+	if o.ic:
+		return
+	var cep := _bolge_say(Vector2i(floori(o.px * 2.0), floori(o.pz * 2.0)))
+	if cep.size() >= 600:
+		return
+	for i in range(1, 500):
+		var p := Vector2(o.px, o.pz) + Vector2.from_angle(i * 0.7) * (0.3 + i * 0.03)
+		var h := Vector2i(floori(p.x * 2.0), floori(p.y * 2.0))
+		if not cep.has(h) and o.bos_mu(p.x, p.y, 0.28) and not o.suda_mi(p.x, p.y) and _bolge_say(h).size() >= 600:
+			o.isinla(p.x, p.y)
+			return
+
+
+## h'den yürünerek varılan hücreler (600'de durur)
+func _bolge_say(h: Vector2i) -> Dictionary:
+	var g := {h: 1}
+	var sira: Array = [h]
+	while not sira.is_empty() and g.size() < 600:
+		var c: Vector2i = sira.pop_front()
+		for d in [Vector2i(1, 0), Vector2i(-1, 0), Vector2i(0, 1), Vector2i(0, -1)]:
+			var n: Vector2i = c + d
+			if not g.has(n) and o.bos_mu(n.x * 0.5 + 0.25, n.y * 0.5 + 0.25, 0.24):
+				g[n] = 1
+				sira.append(n)
+	return g
+
+
 func _insaat_bitir(b: Dictionary) -> void:
 	var k: String = b.k
 	if b.has("sv"):
@@ -389,10 +418,12 @@ func _insaat_bitir(b: Dictionary) -> void:
 			_ev_buyut(int(b.sv))
 		if not o.ic and not o.bos_mu(o.px, o.pz, 0.28):
 			o._serbest_yer()
+		_kapali_kaldi()
 		return
 	yerlestir(k, b.x, b.z, b.r, 0 if (k == "home" or k == "kumes") else 5, b.ic)
 	if not o.ic and not o.bos_mu(o.px, o.pz, 0.28):
 		o._serbest_yer()   # inşaat sürerken içine yürüdüyse dışarı al
+	_kapali_kaldi()
 	if k == "bed":
 		for hy in yapilar:
 			if hy.k == "home":
@@ -688,9 +719,9 @@ func _oda_yeni() -> void:
 	var z = KT.new()
 	z.kutu(Vector3(0, -0.1, 0), Vector3(w, 0, d + 0.2), Color.WHITE)
 	z.ekle(oda, KT.malzeme({"mz_desen": 1, "mz_r1": Color("#94683f"), "mz_r2": Color("#7a5534"), "mz_yik": 0.2, "mz_kok": kok, "mz_oda": Vector2(w, d)}), kok)
-	var kr2 = KT.new()   # evin çevresi karanlık (harita dışı yeşil düzlük görünmesin)
+	var kr2 = KT.new()   # evin çevresi: dışarının puslu görüntüsü (harita dışı yeşil düzlük görünmesin)
 	kr2.kutu(Vector3(-22, -0.035, -22), Vector3(w + 22, -0.03, d + 22), Color(0.05, 0.046, 0.044))
-	kr2.ekle(oda, KT.malzeme({}, false, Color.WHITE, 1.0), kok)
+	kr2.ekle(oda, o.ic_arka.mat, kok)
 	var k = KT.new()
 	var rng := RandomNumberGenerator.new()
 	rng.seed = 12

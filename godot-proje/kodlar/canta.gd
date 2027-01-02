@@ -42,6 +42,7 @@ var det6: PanelContainer
 var det_ic: VBoxContainer
 var kart6: VBoxContainer
 var sayi6: Label
+var vit: Control      # vitrin.gd: karakterin yakından görünümü
 var sc_p: ScrollContainer
 var sc_b: ScrollContainer
 var _acik := false
@@ -224,6 +225,9 @@ func _b6_kur() -> void:
 	ust6.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	ust6.visible = false
 	add_child(ust6)
+	vit = preload("res://kodlar/vitrin.gd").new()
+	ust6.add_child(vit)
+	vit.kur(o)
 	var h := HBoxContainer.new()
 	h.anchor_right = 1.0
 	h.offset_left = 14
@@ -379,6 +383,7 @@ func _goster() -> void:
 	kart6.visible = not Oturum.yatay or sec == ""
 	det6.self_modulate.a = 0.0 if Oturum.yatay and sec == "" else 1.0
 	det_ic.visible = not Oturum.yatay or sec != ""
+	vit.goster(ac_b6)
 
 
 var _gun_t := 1.0
@@ -423,7 +428,8 @@ func _kamera(kay: bool) -> void:
 		return
 	o.cam_x = o.px + (1.1 if kay else 0.0)
 	o.cam_z = o.pz + (2.7 if kay else 0.0)
-	o.cam.position = Vector3(o.cam_x, 12.5 * o.kamera_carpan, o.cam_z + 10.5 * o.kamera_carpan)
+	var kc: float = o.kamera_carpan * (1.0 if o.ic or Oturum.kapali(o.bolge) else o.KAM_YAKIN)
+	o.cam.position = Vector3(o.cam_x, 12.5 * kc, o.cam_z + 10.5 * kc)
 	o.cam.look_at(Vector3(o.cam_x, 0, o.cam_z), Vector3.UP)
 
 
@@ -518,6 +524,8 @@ var _son_sekme: Array = []
 
 func _ciz() -> void:
 	_goster()
+	if sekme == 0:
+		vit.yenile(str(o.aletler[secT if secT >= 0 and secT < o.aletler.size() else o.alet_i].id))
 	_kamera(sekme == 0)
 	var hedef: ScrollContainer = sc_b if sekme == 0 else sc_p
 	if icerik.get_parent() != hedef:

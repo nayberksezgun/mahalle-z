@@ -1,12 +1,13 @@
 extends CanvasLayer
-## Nehir (yalnız Sessiz Vadi): su, akıntı (boğulma), kırık köprü ve 5 bölümlük köprü inşaatı.
+## Nehir (yalnız Sessiz Vadi): su, akıntı (boğulma), kırık köprü ve 3 bölümlük köprü inşaatı.
 ## Veri: veri/sessiz_vadi_nehir.json (örnek noktalar + köprü), sessiz_vadi_nehir.bin (kara/su/kıyı ızgarası)
 
 const ESYA := preload("res://kodlar/esya.gd")
 const UI := preload("res://kodlar/ui.gd")
-const GBLOK := {"kalas": 50, "kontrplak": 30, "civi": 25, "tas": 50, "celik": 10}
-const KAMP_PAYI := {"kalas": 3, "kontrplak": 2, "tas": 3, "civi": 2}   # kamptakilerin her sabah getirdiği
-const ASAMA := 5
+const GBLOK := {"kalas": 42, "kontrplak": 24, "civi": 24, "tas": 42, "celik": 9}      # üç bölümün toplamı
+const KAMP_PAYI := {"kalas": 4, "kontrplak": 2, "tas": 4, "civi": 3}   # kamptakilerin her sabah getirdiği
+const ASAMA := 3
+const MODEL := [0, 2, 4, 5]      # bölüm -> kopru_N modeli (model dosyasında beş basamak var)
 
 var o: Node3D
 var var_mi := false
@@ -68,6 +69,18 @@ func toplam() -> float:
 	return float(a) * s / ASAMA + (s / float(ASAMA) if yapiliyor() else cur)
 
 
+## Görev yazısının altındaki liste: çantadaki / gereken
+func malzeme() -> Dictionary:
+	var m := {}
+	if asama() + (1 if yapiliyor() else 0) >= ASAMA:
+		return m
+	for k in GBLOK:
+		var e := ihtiyac(k) - (0 if yapiliyor() else int(bd().get(k, 0)))
+		if e > 0:
+			m[k] = e
+	return m
+
+
 func hepsi_tamam() -> bool:
 	for k in GBLOK:
 		if int(bd().get(k, 0)) < ihtiyac(k):
@@ -79,9 +92,24 @@ func etiket() -> String:
 	return "KIRIK KÖPRÜ" if not o._bayrak.has("brgInfo") else ("İNŞAAT SÜRÜYOR" if yapiliyor() else "KÖPRÜ İNŞAATI")
 
 
+## Köprü eskiden beş bölümdü: yarım kalmış inşaat üç bölümlük sayıma çevrilir
+func _eski_kayit() -> void:
+	if o._bayrak.has("kop3"):
+		return
+	o._bayrak["kop3"] = 1
+	if o._bayrak.has("brg") or not o._bayrak.has("brgS"):
+		return
+	var e := int(o._bayrak.brgS)
+	var y := mini(ASAMA - 1, roundi(e * 3.0 / 5.0))
+	o._bayrak["brgS"] = y
+	o._bayrak["knD"] = y + (1 if int(o._bayrak.get("knD", 0)) > e else 0)
+	o._bayrak.erase("knK")
+
+
 # ------------------------------------------------------------ kurulum
 func kur(oyun: Node3D) -> void:
 	o = oyun
+	_eski_kayit()
 	if o.bolge != "sessiz_vadi":
 		return
 	var f := FileAccess.open("res://veri/sessiz_vadi_nehir.json", FileAccess.READ)
@@ -102,7 +130,7 @@ func kur(oyun: Node3D) -> void:
 	if not B.is_empty():
 		var sx := sin(float(B.yaw))
 		var cz := cos(float(B.yaw))
-		var gE := float(B.gap) * (1.0 - float(asama()) / ASAMA)
+		var gE: float = float(B.gap) * (1.0 - MODEL[mini(asama(), ASAMA)] / 5.0)
 		for u in [gE + 1.3, -(gE + 1.3)]:
 			o.ix_liste.append({"id": "kopru", "x": float(B.x) + sx * u, "z": float(B.z) + cz * u, "r": 4.4,
 				"fn": Callable(self, "_ix_kullan"), "lab": Callable(self, "_ix_etiket")})
@@ -162,7 +190,7 @@ func _su_kur() -> void:
 func _kopru_guncelle() -> void:
 	if B.is_empty():
 		return
-	var sv := mini(asama(), 5)
+	var sv: int = MODEL[mini(asama(), ASAMA)]
 	if sv != goster_as:
 		goster_as = sv
 		if kopru_mi == null:
@@ -194,8 +222,8 @@ func _guverte(cx: float, cz: float, sv: int) -> bool:
 	var s := sin(y)
 	var ax := absf(dx * c - dz * s)
 	var az := absf(dx * s + dz * c)
-	var gE := float(B.gap) * (1.0 - sv / 5.0)
-	return ax <= float(B.bw) and az <= float(B.Lh) and (sv >= 5 or az >= gE)
+	var gE: float = float(B.gap) * (1.0 - MODEL[mini(sv, ASAMA)] / 5.0)
+	return ax <= float(B.bw) and az <= float(B.Lh) and (sv >= ASAMA or az >= gE)
 
 
 ## Kırık boşluk baştan başa kapalı, korkuluklar da geçilmez: köprüden suya düşülmez
@@ -205,8 +233,8 @@ func _bariyer() -> void:
 	for k in _bar:
 		o.engel[k] = 0
 	_bar.clear()
-	var sv := mini(asama(), 5)
-	var gE := float(B.gap) * (1.0 - sv / 5.0)
+	var sv: int = MODEL[mini(asama(), ASAMA)]
+	var gE: float = float(B.gap) * (1.0 - sv / 5.0)
 	var y := float(B.yaw)
 	var c := cos(y)
 	var s := sin(y)
@@ -240,7 +268,7 @@ func bosta(x: float, z: float) -> bool:
 
 
 func bosluk() -> float:
-	return float(B.gap) * (1.0 - mini(asama(), 5) / 5.0)
+	return float(B.gap) * (1.0 - MODEL[mini(asama(), ASAMA)] / 5.0)
 
 
 func su_icinde(x: float, z: float) -> bool:
@@ -593,16 +621,16 @@ func remzi_konus(n: Dictionary, dlg: Node, son: Callable) -> void:
 
 func _remzi_bilgi(ad: String, dlg: Node, son: Callable) -> void:
 	var ln := [
-		"Beş bölüm yaparız. Her birine 10 kalas, 6 kontrplak, 5 çivi, 10 taş, 2 çelik. Ne bulursan köprünün başına bırak, kamptakiler de her sabah bir şeyler getirir.",
+		"Üç bölümde bitiririz. Her birine 14 kalas, 8 kontrplak, 8 çivi, 14 taş, 3 çelik. Ne bulursan köprünün başına bırak, kamptakiler de her sabah bir şeyler getirir.",
 		"Kalas odundan, kontrplak kalasla kumaştan, çelik demirden çıkar; tezgâhta yaparsın. Kumaş biterse Ali odunla takas ediyor.",
-		"Çekicin sesi uzağa gider, her bölümde bir şey çıkar karşımıza. Sen onu hallet, ben o günün bölümünü bitireyim.",
+		"Çekicin sesi uzağa gider, her bölümde kalabalık gelirler. Sen onları hallet, ben o günün bölümünü bitireyim.",
 	]
 	var s: Array = []
 	for t in ln:
 		s.append([ad, t])
 	dlg.dizi(s, func() -> void:
 		o._bayrak["brgInfo"] = 1
-		o.hud.duyur("Köprü: 5 bölüm", "Her bölüm: 10 kalas · 6 kontrplak · 5 çivi · 10 taş · 2 çelik. Köprü başından bırak.", 6.0)
+		o.hud.duyur("Köprü: 3 bölüm", "Her bölüm: 14 kalas · 8 kontrplak · 8 çivi · 14 taş · 3 çelik. Köprü başından bırak.", 6.0)
 		son.call())
 
 

@@ -109,6 +109,8 @@ var gun_yon: Node      # insanların günlük hayatı
 var sav_yon: Node      # insanlar ve zombiler: savunma
 var kamp_yon: Node
 const TANIS := preload("res://kodlar/tanis.gd")
+const KAM_YAKIN := 0.9   # karakterler ekranda daha iri dursun
+var cila_yon: Node3D   # görüntü cilası (cila.gd)
 var ders_yon: Node      # kampta sapan, ağ, kapak dersi
 var cit_yon: Node
 var vahsi_yon: Node
@@ -236,6 +238,7 @@ func _ready() -> void:
 	_objeler_kur()
 	_diger_objeler()
 	_oyuncu_kur()
+	cila_yon = preload("res://kodlar/cila.gd").new()
 	_dugum_ek_hepsi.call_deferred()   # kayıt yüklenip kişiler yerleşince
 	_arayuz_kur()
 	if Oturum.devam:   # kişiler ve görevler kurulurken kayıttaki durumu bilmeli (Azra, tenekeler, köpek)
@@ -1375,7 +1378,41 @@ func hareket(dx: float, dz: float) -> bool:
 		elif not x_mi and dz != 0.0 and bos_mu(px, pz + dz, YARICAP):
 			pz += dz
 			m = true
+	if not m:
+		for x_mi in ([true, false] if ana_x else [false, true]):
+			if _dar_gec(dx if x_mi else dz, x_mi):
+				return true
 	return m
+
+
+## Yarım metrelik aralık (bankla direk, çitle kaya arası): gözle geçilir görünüyor, gövde ortaya hizalanıp sığar
+const DAR := 0.24
+
+
+func _dar_gec(d: float, x_mi: bool) -> bool:
+	if absf(d) < 0.0001 or bolge.begins_with("hapis"):      # hapishanede dar aralıklar bilerek kapalı
+		return false
+	var yan := pz if x_mi else px
+	var ileri := (px if x_mi else pz) + d
+	var en := INF
+	for h in [floorf(yan * 2.0) * 0.5 + 0.25, floorf((yan - 0.25) * 2.0) * 0.5 + 0.25, floorf((yan + 0.25) * 2.0) * 0.5 + 0.25]:
+		if absf(h - yan) < absf(en - yan) and (bos_mu(ileri, h, DAR) if x_mi else bos_mu(h, ileri, DAR)) and (bos_mu(px, h, DAR) if x_mi else bos_mu(h, pz, DAR)):
+			en = h
+	if en == INF:
+		return false
+	var k := move_toward(yan, en, absf(d))
+	if x_mi:
+		pz = k
+	else:
+		px = k
+	if absf(k - en) < 0.008:
+		if x_mi:
+			pz = en
+			px = ileri
+		else:
+			px = en
+			pz = ileri
+	return true
 
 
 ## Kesilen / kırılan ağaç, kaya, hurdanın yeri açılır
@@ -1393,6 +1430,11 @@ func _dugum_ek_ac(n: Dictionary) -> void:
 
 
 func _dugum_ek_hepsi() -> void:
+	cila_yon.kur(self)
+	preload("res://kodlar/ayrinti.gd").kur(self)
+	ic_arka = preload("res://kodlar/ic_arka.gd").new()
+	add_child(ic_arka)
+	ic_arka.kur(self)
 	for n in dugumler:
 		_dugum_ek(n)
 
@@ -1618,14 +1660,16 @@ func _gorunurluk(zorla := false) -> void:
 		return
 	_son_gx = px
 	_son_gz = pz
+	var bx := ic_orig.x if ic and ic_orig is Vector2 else px       # içerideyken kapının önü çizilir (ic_arka.gd)
+	var bz := ic_orig.y if ic and ic_orig is Vector2 else pz
 	for n in dugumler:
 		var x: float = n.x
 		var z: float = n.z
-		var gor := absf(x - px) < 13.6 and z - pz < 12.6 and pz - z < 22.6
+		var gor := absf(x - bx) < 13.6 and z - bz < 12.6 and bz - z < 22.6
 		n.mi.visible = gor and n.alive
 		if n.kutuk:
 			n.kutuk.visible = gor and not n.alive
-		n.g.visible = n.alive and absf(x - px) < 13.0 and absf(z - pz + 4.0) < 16.0
+		n.g.visible = n.alive and absf(x - bx) < 13.0 and absf(z - bz + 4.0) < 16.0
 	for p in toplananlar:
 		p.mi.visible = p.alive and absf(p.x - px) < 13.6 and p.z - pz < 12.6 and pz - p.z < 22.6
 
@@ -1695,8 +1739,8 @@ func _gruba(g: Dictionary, ad: String, t: Transform3D, renk: Color) -> void:
 		var pay := 0.75 if ad.begins_with("cali_") else 0.1
 		if pow((t.origin.x - gp.x) / (gp.rx + pay), 2) + pow((t.origin.z - gp.z) / (gp.rz + pay), 2) < 1.0:
 			return
-	if ad.begins_with("tree_"):   # üç ayrı ağaç modeli var: aynı olanlar tek çizim, küçük kare ekran dışını çizdirmez
-		ad = "tree_%d" % (int(ad.substr(5)) % 3)
+	if ad.begins_with("tree_"):   # aynı modelli olanlar tek çizim, küçük kare ekran dışını çizdirmez
+		ad = Modeller.agac_ad(ad)
 		b = 7.0
 	var k := "%s|%d|%d" % [ad, floori(t.origin.x / b), floori(t.origin.z / b)]
 	if not g.has(k):
@@ -2475,10 +2519,22 @@ func dg_goster() -> void:
 		var hd: Vector2 = ana_hedef() if not ic else Vector2.INF
 		if hd != Vector2.INF:
 			uz = " · %d m" % roundi(Vector2(hd.x - px, hd.y - pz).length())
-		dg_chip.text = ad + uz + (("\n" + str(mq.h) + "\n" + gunluk) if dg_acik else "")
+		dg_chip.text = ad + uz + _malzeme_yazi(mq.get("m", {})) + (("\n" + str(mq.h) + "\n" + gunluk) if dg_acik else "")
 	_dg_zemin(dg_acik)
 	dg_chip.size.y = 0.0
 	dg_chip.add_theme_color_override("font_color", Color("#9ad07a") if int(d.ok) == 1 and mq.is_empty() else KREM_Y)
+
+
+## Görevin istediği malzeme: "Kalas 4/10", tamam olanın yanında tik
+func _malzeme_yazi(m: Dictionary) -> String:
+	var l: Array = []
+	for k in m:
+		var v := int(envanter.get(k, 0))
+		l.append("%s %s" % [tr(str(preload("res://kodlar/esya.gd").ESYA[k][0])), "✓" if v >= int(m[k]) else "%d/%d" % [v, int(m[k])]])
+	var s := ""
+	for i in l.size():
+		s += ("\n" if i % 2 == 0 else " · ") + str(l[i])
+	return s
 
 
 var dg_acik := false
@@ -2597,7 +2653,7 @@ func ana_gorev() -> Dictionary:
 			if int(_bayrak.get("cmp", 0)) == 0:
 				return {"t": "Cansel Hanım’la konuş", "h": "Atlas hakkında bir şey biliyor. Kampta, haritada sarı işaretli."}
 			if int(_bayrak.get("cem", 0)) == 0 and _bayrak.has("evG") and insa_yon.say("home") == 0:
-				return {"t": "Baraka kur", "h": "Kampa yakın bir yere. 10 odun, 4 dal, 4 kumaş, 3 taş; tezgâh düğmesi > İnşa. Sonra Mehmet Amca’yla konuş."}
+				return {"t": "Baraka kur", "h": "Kampa yakın bir yere. 10 odun, 4 dal, 4 kumaş, 3 taş; tezgâh düğmesi > İnşa. Sonra Mehmet Amca’yla konuş.", "m": INSA.YAPILAR["home"][2]}
 			if int(_bayrak.get("cem", 0)) == 0:
 				return {"t": "Mehmet Amca ile konuş", "h": "Atlas’ın nereye gittiğini biliyor. Kampta."}
 			var ders: Dictionary = ders_yon.gorev()
@@ -2612,12 +2668,12 @@ func ana_gorev() -> Dictionary:
 				if nehir_yon.yapiliyor() and not kg_yon.nobet_gorev().is_empty():
 					return kg_yon.nobet_gorev()
 				if nehir_yon.yapiliyor():
-					return {"t": "Köprü yapılıyor (%d/5)" % nas, "h": "Bir gün sürer. Uyuyabilir ya da sıradaki malzemeyi toplayabilirsin."}
-				return {"t": "Köprüyü onar (%d/5)" % nas, "h": "Malzemeyi köprünün başına bırak. Orhan, Sabri, Kazım ve Nuray işlerini yaparsan kalas, çivi, taş ve çelik verir."}
+					return {"t": "Köprü yapılıyor (%d/3)" % nas, "h": "Bir gün sürer. Uyuyabilir ya da sıradaki malzemeyi toplayabilirsin.", "m": nehir_yon.malzeme()}
+				return {"t": "Köprüyü onar (%d/3)" % nas, "h": "Malzemeyi köprünün başına bırak. Orhan, Sabri, Kazım ve Nuray işlerini yaparsan kalas, çivi, taş ve çelik verir.", "m": nehir_yon.malzeme()}
 			if not _bayrak.has("atlas"):
 				return {"t": "Radyoyu aç" if int(envanter.get("radyo", 0)) > 0 else "Bir radyo bul", "h": ("Radyoyu çantadan aç: Atlas yayın yapıyor olabilir." if int(envanter.get("radyo", 0)) > 0 else ("%s: içindeki dolapları ara. Yeri haritada işaretli." % rq_ad() if int(_bayrak.get("rq", 0)) == 1 else "Binalardaki dolap ve raflara bak."))}
 			if not _bayrak.has("rec1"):
-				return {"t": "Belediye telsiz odası", "h": "Kasaba meydanında, çatısında kırmızı ışıklı telsiz direği olan bina. İçeri gir, telsiz masasını ara."}
+				return {"t": "Belediye telsiz odası", "h": "Köprüden düz git, kahve ile bakkalın arasındaki sokaktan meydana çık. Çatısında kırmızı ışıklı telsiz direği olan bina. Telsiz masasını ara."}
 			return arac_yon.gorev()
 	return {}
 ## Duvarın / çadırın içinde kalan kişileri yanına al, çevresi kapalı kasaların erişimini uzat
@@ -3813,6 +3869,7 @@ func _ates(dmg: float) -> void:
 
 var ic := false
 var ic_orig := Vector2.ZERO
+var ic_arka: Node      # odanın çevresindeki puslu manzara
 var yakit := 0
 var basinc := 100.0
 var _koruk_t := 0
@@ -4024,11 +4081,61 @@ func _oto_hedef() -> bool:
 	if T.has("rod") or T.has("rng") or T.has("gun") or T.has("zip") or T.has("dola") or alet().id == "kanca":
 		return false
 	var r: float = minf(float(T.get("reach", 1.35)), 1.6) + 0.05
-	for q in zombi_yon.liste:
-		if q.hp > 0.0 and absf(q.x - px) < r and absf(q.z - pz) < r and Vector2(q.x - px, q.z - pz).length() < r:
-			if not q.has("insan") or q.get("ai", "") == "hostile":
-				return true
-	return false
+	return zombi_yon.hedef(r, _istek_yon(), -0.3 if mv > 0.0 else -1.0, false, true, false) != null
+
+
+## Vuruşun hedefi: savuruş bitene kadar yüz ona dönük kalır, yürüme yönü vuruşu kaçırtmaz
+var vur_h = null
+var _halka_h: MeshInstance3D      # hedefin ayağındaki kırmızı halka
+
+
+func _istek_yon() -> Vector2:
+	return Vector2(fx, fz)
+
+
+func _hedefe_don() -> bool:
+	if vur_h == null or (vurus_t <= 0.0 and bekleme <= 0.0) or vur_h.hp <= 0.0:
+		return false
+	var u := Vector2(vur_h.x - px, vur_h.z - pz)
+	if u.length() < 0.3 or u.length() > 16.0:
+		return false
+	fx = u.normalized().x
+	fz = u.normalized().y
+	return true
+
+
+func _hedef_halka() -> void:
+	if _halka_h == null:
+		var st := SurfaceTool.new()
+		st.begin(Mesh.PRIMITIVE_TRIANGLES)
+		for k in 20:
+			if k % 5 == 4:      # dört parçalı halka
+				continue
+			var a := Vector2.from_angle(k * TAU / 20.0)
+			var b := Vector2.from_angle((k + 1) * TAU / 20.0)
+			for q in [a * 0.40, a * 0.50, b * 0.50, a * 0.40, b * 0.50, b * 0.40]:
+				st.add_vertex(Vector3(q.x, 0.0, q.y))
+		_halka_h = MeshInstance3D.new()
+		_halka_h.mesh = st.commit()
+		var m := StandardMaterial3D.new()
+		m.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+		m.albedo_color = Color(1.0, 0.27, 0.18, 0.85)
+		m.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+		m.cull_mode = BaseMaterial3D.CULL_DISABLED
+		_halka_h.material_override = m
+		_halka_h.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		add_child(_halka_h)
+	var T: Dictionary = ALETLER[alet().id]
+	var q = null
+	if not olu and not kilit and not T.has("rod"):
+		if T.has("gun") or T.has("rng"):
+			q = zombi_yon.hedef(10.0 if T.has("gun") else minf(float(T.get("uz", 9.5)), 12.0), _istek_yon(), 0.5 if T.has("gun") else 0.88, true, false, false)
+		else:
+			q = zombi_yon.hedef(float(T.get("reach", 1.35)) + 0.7, _istek_yon(), -0.3 if mv > 0.0 else -1.0, false, false, false)
+	_halka_h.visible = q != null
+	if q != null:
+		_halka_h.position = Vector3(q.x, (q.node.position.y if q.get("node") != null else 0.0) + 0.035, q.z)
+		_halka_h.rotation.y += get_process_delta_time() * 1.2
 
 
 var _izl5 := 0.0
@@ -4083,7 +4190,8 @@ func vur() -> void:
 		_ates(float(T.dmg) * mkat)
 		return
 	var rch: float = T.get("reach", 1.35)
-	var zh = zombi_yon.en_yakin(rch + 0.2)
+	var zh = zombi_yon.hedef(rch + 0.2, _istek_yon(), -0.3 if mv > 0.0 else -1.0)
+	vur_h = zh
 	if zh != null:
 		var zd := Vector2(zh.x - px, zh.z - pz).length()
 		if zd > 0.35:
@@ -4099,6 +4207,12 @@ func vur() -> void:
 		_kaynaga_don()
 	_vb = {"t": vurus_sure * SILAHB.inis(tid), "T": T, "tid": tid, "mkat": mkat, "rch": rch}
 	var agir: bool = SILAHB.hareket(tid, 0) == "agir"
+	if tid != "el":
+		var hr: String = SILAHB.hareket(tid, vurus_stil)
+		if hr != "dur":
+			get_tree().create_timer(vurus_sure * 0.34, false).timeout.connect(func() -> void:
+				if not olu:
+					EFEKT.savur(self, Vector3(px, 0.95, pz), atan2(fx, fz), rch * 0.92, -1.0 if hr == "ters" else 1.0, Color(0.95, 0.96, 1.0), hr in ["ust", "agir"]))
 	get_tree().create_timer(vurus_sure * 0.24).timeout.connect(func() -> void: Ses.cal("swing", 0.7 if agir else 0.55, 0.78 if agir else (1.25 if vurus_sure < 0.33 else 1.0)))
 
 
@@ -4127,6 +4241,7 @@ func _vur_indir() -> void:
 	_vb = {}
 	if olu or alet().id != tid:
 		return
+	_hedefe_don()
 	var agir: bool = SILAHB.hareket(tid, 0) == "agir"
 	if envanter.has("yabanDisi"):
 		mkat *= 1.2
@@ -4177,13 +4292,17 @@ func _vur_indir() -> void:
 	_harca((5 if "Balta" in tid else 8) if odun_mu else (7 if "Kazma" in tid else 8))
 	best.hit = 0.18
 	_dug_t = 0.4
+	if odun_mu:
+		EFEKT.yaprak(self, best.x, best.z)
+	else:
+		EFEKT.darbe(self, best.x, best.z, Vector2(fx, fz), false, true)
 	best.hp -= 2 if (odun_mu and Oturum.meslek_id() == "itf" and jlv() >= 3) else 1
 	if odun_mu:
 		jadd("itf", 1)
 	var id := "odun" if odun_mu else ("tas" if best.type == "rock" else "demir")
 	var sk := "odun" if odun_mu else "maden"
 	hava_yon.sk_kullan(sk)
-	var verim: int = pw + (1 if hava_yon.sk_lv(sk) >= 3 else 0)
+	var verim: int = pw + (1 if hava_yon.sk_lv(sk) >= 3 else 0) + (1 if id == "demir" else 0)      # hurdadan vuruş başına bir demir fazla
 	ver(id, verim, best.x, best.z)
 	dg_ekle("odun" if odun_mu else id, verim)
 	if best.type == "rock" and "Kazma" in tid:
@@ -4204,6 +4323,8 @@ func _vur_indir() -> void:
 	_asinma()
 	if best.hp <= 0:
 		best.alive = false
+		if odun_mu:
+			EFEKT.yaprak(self, best.x, best.z, true)
 		Ses.cal("agacDus" if odun_mu else "kayaKir", 0.8)
 		Oturum.titre(70, 0.7)
 		_dugum_ac(best)
@@ -5285,6 +5406,8 @@ func _olcek_uygula() -> void:
 			_ortu = cl
 			_ortu_n = 3
 	get_viewport().scaling_3d_scale = y
+	if cila_yon != null and cila_yon.is_inside_tree():
+		cila_yon.yumusat()
 
 
 var _yazilim := -1      # 1: tarayıcı ekran kartını kullanmıyor (her şeyi işlemci çiziyor)
@@ -5480,7 +5603,7 @@ func _process(delta: float) -> void:
 		if hareket(fx * sp, fz * sp):
 			walk += dt * (13.0 if kosuyor else (6.0 if egiliyor else 9.0)) * m
 			mv = m
-		elif not ic and not bos_mu(px, pz, YARICAP * 0.95):   # bir şeyin içinde kalmış: en yakın boşluğa çıkar
+		elif not ic and not bos_mu(px, pz, DAR - 0.01):   # bir şeyin içinde kalmış: en yakın boşluğa çıkar
 			_serbest_yer()
 		if kosuyor:
 			_toz_t -= dt
@@ -5561,6 +5684,8 @@ func _process(delta: float) -> void:
 			vur()
 	elif bekleme <= 0.0 and Oturum.ayar.get("auto", true) and _oto_hedef():
 		vur()
+	_hedefe_don()
+	_hedef_halka()
 	_vurus_pozu()
 	var hedef_y := -0.62 if yuzuyor else 0.0
 	if not yuzuyor and nehir_yon != null and nehir_yon.var_mi and nehir_yon._guverte(px, pz, nehir_yon.asama()):
@@ -5696,7 +5821,7 @@ func _kare_son(dt: float, tt: float) -> void:
 		k *= 0.35
 	cam_x = lerpf(cam_x, kh.x, k)
 	cam_z = lerpf(cam_z, kh.y, k)
-	var kc := kamera_carpan * kamera_yak
+	var kc := kamera_carpan * kamera_yak * (1.0 if ic or Oturum.kapali(bolge) else KAM_YAKIN)   # odalar ekrana tam sığsın
 	cam.position = Vector3(cam_x, 12.5 * kc, cam_z + 10.5 * kc)
 	cam.look_at(Vector3(cam_x, 0.9 * (1.0 - kamera_yak), cam_z), Vector3.UP)
 	if sarsinti > _sars_o + 0.004:   # ekranı sarsan her şey telefonu da titretir

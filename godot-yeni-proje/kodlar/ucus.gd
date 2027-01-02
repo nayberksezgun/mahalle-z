@@ -161,15 +161,16 @@ func _sahne() -> void:
 	_dunya.add_child(zemin)
 	var am := _mat(Color(0.85, 0.95, 0.88))
 	for i in 3:
-		var mesh: Mesh = Modeller._meshler_ham.get("yeniAgac_%d" % i)
+		var dg: bool = Oturum.ayar.get("dg", false)
+		var mesh: Mesh = Modeller._meshler_ham.get("yeniAgac_%d" % i if dg else "agac_%d" % [0, 1, 5][i])
 		if mesh == null:
 			continue
 		var mm := MultiMesh.new()
 		mm.transform_format = MultiMesh.TRANSFORM_3D
 		mm.mesh = mesh
-		mm.instance_count = 90
+		mm.instance_count = 90 if dg else 60
 		var yer: Array = []
-		for k in 90:
+		for k in mm.instance_count:
 			yer.append([rng.randf_range(0, 80), rng.randf_range(-50, 6), rng.randf_range(0.9, 1.6), rng.randf() * TAU])
 		var mi := MultiMeshInstance3D.new()
 		mi.multimesh = mm

@@ -359,7 +359,13 @@ func _iskelet_poz(sw: float, kol_p: float, kol_n: float, hx: float, lean: float)
 		var lb: Basis = _sk.get_bone_rest(i).basis
 		if d.has(ad):
 			lb = pb.inverse() * (d[ad] as Basis) * (_krest[i] as Basis)
-			_sk.set_bone_pose_rotation(i, lb.get_rotation_quaternion())
+			var kq := lb.get_rotation_quaternion()
+			if _akdt > 0.0 and AKIS.has(ad):
+				var ah: float = AKIS[ad]
+				if vt >= 0.0 or atk_var or iki_el or lunge > 0.0:
+					ah = 42.0      # vuruş ve nişan gecikmesin
+				kq = _sk.get_bone_pose_rotation(i).slerp(kq, 1.0 - exp(-_akdt * ah))
+			_sk.set_bone_pose_rotation(i, kq)
 		else:
 			_sk.set_bone_pose_rotation(i, lb.get_rotation_quaternion())
 		gcur[i] = pb * lb
@@ -391,15 +397,28 @@ func _yuru_poz(d: Dictionary, hx: float, lean: float) -> void:
 	var don := sin(walk) * lerpf(0.10, 0.20, k) * m
 	var yat := lean + (0.04 + 0.17 * k) * m
 	var yan := sin(walk) * (0.03 if not zombi else 0.09) * m
+	var sn := Time.get_ticks_msec() * 0.001
+	var kim := float(get_instance_id() % 97)
+	yan -= clampf(_donus * 0.035, -0.15, 0.15) * m           # dönüşe yatma
+	yat += clampf(_ivme * 0.022, -0.10, 0.13) * (1.0 if not zombi else 0.5)     # kalkışta öne, duruşta geriye
+	var bos := 1.0 - m
+	if zombi:
+		yat += 0.07 * sin(walk - 0.6) * m + 0.05 * sin(sn * 0.9 + kim) * bos       # ağır adımda öne düşer, dururken sallanır
+		yan += 0.06 * sin(sn * 0.63 + kim * 2.0) * bos
+	else:
+		yat += 0.014 * sin(sn * 1.9 + kim) * bos       # nefes, ağırlık değiştirme
+		yan += 0.022 * sin(sn * 0.47 + kim) * bos
 	if zombi:
 		yat += 0.12 + 0.30 * lunge
 		var ks := float(get_instance_id() % 7) / 7.0 - 0.5
 		yan += ks * 0.22
-		d["Head"] = Basis(Vector3.BACK, ks * 0.7 + sin(walk * 0.5) * 0.10) * Basis(Vector3.RIGHT, hx)
+		var tik := pow(maxf(0.0, sin(sn * 0.83 + kim)), 30.0) * sin(sn * 34.0) * 0.30      # arada bir seğirme
+		d["Head"] = Basis(Vector3.BACK, ks * 0.7 + sin(walk * 0.5) * 0.10 + tik) * Basis(Vector3.RIGHT, hx + (1.0 - hirs) * 0.22)
 	var g := Basis(Vector3.UP, don) * Basis(Vector3.RIGHT, yat) * Basis(Vector3.BACK, yan)
 	d["Spine"] = g
 	if not zombi:
-		d["Head"] = Basis(Vector3.UP, don * 0.25) * Basis(Vector3.RIGHT, hx + yat * 0.25)
+		var bak := clampf(angle_difference(_gyaw, yaw), -0.7, 0.7) * 0.6 + 0.16 * sin(sn * 0.37 + kim) * sin(sn * 0.71 + kim * 0.3) * bos
+		d["Head"] = Basis(Vector3.UP, don * 0.25 + bak) * Basis(Vector3.RIGHT, hx + yat * 0.25)
 	var ic := Basis(Vector3.FORWARD, _kol_acik * _kol_isaret)     # kolu gövdeye yaklaştırma
 	var id := Basis(Vector3.FORWARD, -_kol_acik * _kol_isaret)
 	if zombi:      # kollar önde, dirsek hafif kırık; vururken ileri atılır
@@ -729,12 +748,55 @@ func _yerden() -> bool:
 	return _sk != null and _bacak.x > 0.0 and not swim and tirman <= 0.0 and binek == "" and otur <= 0.0 and not sandalye and not surun
 
 
+# --- akıcılık: gövde dönüşe yumuşak girer, baş önden bakar, üst beden pozlar arasında süzülür
+const AKIS := {"Spine": 20.0, "Head": 13.0, "UpperArm.L": 18.0, "UpperArm.R": 18.0, "LowerArm.L": 14.0, "LowerArm.R": 14.0}
+var hirs := 1.0         # zombi: 0 başıboş (kollar sarkık), 1 kovalıyor (kollar önde)
+var _gyaw := 0.0        # ekranda görünen yön
+var _akf := -99         # son kare no
+var _akdt := 0.0        # 0: bu kare yumuşatma yok
+var _donus := 0.0       # dönme hızı (rad/sn, süzülmüş)
+var _ivme := 0.0
+var _hiz1 := 0.0
+var _akp := Vector3.INF
+
+
+func _akis_kare() -> void:
+	var kr := Engine.get_process_frames()
+	if kr == _akf:
+		return
+	var atla := kr - _akf > 8 or not is_inside_tree() or _akp.distance_squared_to(position) > 2.5
+	var dt := (kr - _akf) * (get_process_delta_time() if is_inside_tree() else 0.016)
+	_akf = kr
+	_akp = position
+	if atla:
+		_akdt = 0.0
+		_gyaw = yaw
+		_donus = 0.0
+		_ivme = 0.0
+		_hiz1 = _hiz
+		return
+	if binek != "" or surun or tirman > 0.0 or sandalye or otur > 0.0:      # bineğe, halata, koltuğa bağlı: yön birebir
+		_akdt = clampf(dt, 0.001, 0.12)
+		_gyaw = yaw
+		_donus = 0.0
+		_ivme = 0.0
+		return
+	_akdt = clampf(dt, 0.001, 0.12)
+	var hiz := 30.0 if atk_var or vt >= 0.0 or iki_el else (9.0 if zombi else 16.0)
+	var y0 := _gyaw
+	_gyaw = wrapf(lerp_angle(_gyaw, yaw, 1.0 - exp(-_akdt * hiz)), -PI, PI)
+	_donus = lerpf(_donus, angle_difference(y0, _gyaw) / _akdt, 1.0 - exp(-_akdt * 10.0))
+	_ivme = lerpf(_ivme, (_hiz - _hiz1) / _akdt, 1.0 - exp(-_akdt * 7.0))
+	_hiz1 = _hiz
+
+
 func poz() -> void:
 	_tool_guncelle()
 	if _tool_mi != null:
 		_tool_mi.visible = tirman < 0.3   # halattayken eller dolu
 	var s := SC * (0.95 if kadin else 1.0) * olcek
-	transform.basis = Basis(Vector3.UP, yaw).scaled(Vector3(s, s, s))
+	_akis_kare()
+	transform.basis = Basis(Vector3.UP, _gyaw).scaled(Vector3(s, s, s))
 	var cr: int = crouch
 	var yerden := cr == 0 and _yerden()
 	if yerden:
@@ -775,8 +837,12 @@ func poz() -> void:
 		la = -2.5 + sin(k) * 1.1
 		ra = -2.5 - sin(k) * 1.1
 	elif zombi:
-		la = -1.45 + sin(walk * 0.7) * 0.12 - 0.55 * lunge
-		ra = -1.35 - sin(walk * 0.7) * 0.12 - 0.55 * lunge
+		var zt: Vector2 = [Vector2(-1.45, -1.35), Vector2(-1.60, -0.55), Vector2(-1.10, -1.22), Vector2(-0.70, -1.65)][get_instance_id() % 4]      # her zombi kolunu başka tutar
+		var zs := sin(walk * 0.7) * 0.12
+		la = lerpf(-0.22 + sin(walk) * 0.20 * mv, zt.x + zs, hirs)
+		ra = lerpf(-0.30 - sin(walk) * 0.20 * mv, zt.y - zs, hirs)
+		la = lerpf(la, -2.0, lunge)
+		ra = lerpf(ra, -1.9, lunge)
 		if surun:   # sırayla uzanıp kendini çeker
 			la = -2.75 + sin(walk * 1.1) * 0.45
 			ra = -2.75 - sin(walk * 1.1) * 0.45

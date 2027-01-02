@@ -977,9 +977,8 @@ func _zincir_kg() -> void:
 			_sorun("köprü zinciri %d adımında takıldı: %s" % [s, str(o.ana_gorev())])
 			return
 		match s:
-			0, 2, 4: await _konus("cemal")
-			6: await _konus("hatice")
-			7, 9: await _konus("u3")
+			0, 2: await _konus("cemal")
+			4, 6, 7, 9: await _konus("u3")
 			1:
 				var h: Vector2 = K.EMANET_YER
 				await _git(h.x, h.y, 2.5, "emanet", true)
@@ -1060,7 +1059,7 @@ func _nobet_tut() -> void:
 	var g0: int = o.gun
 	var h: Vector2 = K.nobet_hedef()
 	match n:
-		0, 4: await _uzaktan_vur()
+		0: await _uzaktan_vur()
 		1:
 			for i in 3:
 				await _kare(10)
@@ -1073,16 +1072,14 @@ func _nobet_tut() -> void:
 								await _kare(5)
 						break
 		2:
-			o.envanter["konserve"] = maxi(2, _var("konserve"))
-			o.envanter["su"] = maxi(1, _var("su"))
-			await _kare(30)
-			await _konus("u3")
-		3:
-			await _git(h.x, h.y, 1.5, "köprü başı", true)
-			for i in 200:
-				if K._nobet() != 3:
-					break
-				await _kare(15)
+			if not o._bayrak.has("knF"):
+				await _git(h.x, h.y, 1.5, "köprü başı", true)
+				for i in 200:
+					if K._nobet() != 2 or o._bayrak.has("knF"):
+						break
+					await _kare(15)
+			if o._bayrak.has("knF"):
+				await _uzaktan_vur()
 	await _kare(40)
 	if K._nobet() == n and o.nehir_yon.yapiliyor():
 		_sv["nobet_tekrar"] = int(_sv.get("nobet_tekrar", 0)) + 1
@@ -1115,7 +1112,7 @@ func _kopru() -> void:
 		for k in eksik:
 			var kalan: int = eksik[k]
 			while kalan > 0:
-				var al := mini(kalan, {"kalas": 10, "kontrplak": 5, "tas": 15, "civi": 10, "celik": 4}[k])
+				var al := mini(kalan, {"kalas": 14, "kontrplak": 8, "tas": 14, "civi": 10, "celik": 3}[k])
 				if not await _malzeme(k, al):
 					_sorun("köprü malzemesi bulunamıyor: %s" % ESYA(k))
 					return

@@ -12,7 +12,7 @@ var _meshler_ham := {}   # ad -> içe aktarılmış ham Mesh
 
 
 func _ready() -> void:
-	for yol in ["res://varliklar/objeler.glb", "res://varliklar/karakter.glb", "res://varliklar/yeni_objeler.glb", "res://varliklar/cali.glb", "res://varliklar/ek_objeler.glb", "res://varliklar/ot.glb", "res://varliklar/hayvanlar.glb", "res://varliklar/bostan.glb", "res://varliklar/golet.glb"]:
+	for yol in ["res://varliklar/objeler.glb", "res://varliklar/karakter.glb", "res://varliklar/yeni_objeler.glb", "res://varliklar/cali.glb", "res://varliklar/agac.glb", "res://varliklar/ek_objeler.glb", "res://varliklar/ot.glb", "res://varliklar/hayvanlar.glb", "res://varliklar/bostan.glb", "res://varliklar/golet.glb"]:
 		glb_ekle(yol)
 	_meshler_ham["tool_tabanca"] = _tabanca_mesh()
 	_aletleri_kur()
@@ -227,8 +227,17 @@ func mat(dokulu: bool, occ := false, tint := Color(1, 1, 1), emit := 0.0, sal :=
 
 
 ## Rüzgârda ne kadar sallanır (tepedeki kayma = sal * yükseklik²)
+## Haritadaki ağaç adı -> model: gür çam, ladin, kızılçam, meşe, huş, genç çam. Düşük grafikte eski, hafif üç model.
+const AGACLAR := [3, 2, 5, 3, 4, 4, 5, 2, 0, 1]
+
+
+static func agac_ad(ad: String) -> String:
+	var i := int(ad.substr(5))
+	return "yeniAgac_%d" % (i % 3) if Oturum.ayar.get("dg", false) else "agac_%d" % AGACLAR[i % 10]
+
+
 static func salinim(ad: String) -> float:
-	if ad.begins_with("tree_") or ad.begins_with("yeniAgac"):
+	if ad.begins_with("tree_") or ad.begins_with("agac_") or ad.begins_with("yeniAgac"):
 		return 0.0075
 	if ad.begins_with("cali_"):
 		return 0.05
@@ -261,7 +270,7 @@ func golge_mesh(ad: String) -> Mesh:
 		_gveri = JSON.parse_string(FileAccess.get_file_as_string("res://veri/golge.json"))
 	var kay := ad
 	if ad.begins_with("tree_"):
-		kay = "yeniAgac_%d" % (int(ad.substr(5)) % 3)
+		kay = agac_ad(ad)
 	elif ad.begins_with("rock_"):
 		kay = "yeniKaya_%d" % int(ad.substr(5))
 	var m: Mesh = null
@@ -378,7 +387,7 @@ func boya(mi: MeshInstance3D, occ := false, tint := Color(1, 1, 1), emit := 0.0)
 ## Yeni voxel ağaç/kaya modelleri, eski tree_N / rock_N adlarının yerine geçer (dünya düğümleri bu adlarla yerleştirilir)
 func _yeni_dogayi_bagla() -> void:
 	for i in 10:
-		var k := "yeniAgac_%d" % (i % 3)
+		var k := agac_ad("tree_%d" % i)
 		if _meshler_ham.has(k):
 			_meshler_ham["tree_%d" % i] = _meshler_ham[k]
 	for i in 4:

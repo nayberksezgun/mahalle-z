@@ -1,6 +1,7 @@
 extends Node
 ## Kamptan köprüye giden görevler (yalnız Sessiz Vadi) ve köprü yapılırken her bölümün nöbeti.
-## _bayrak.kg: 0 yok, 1 emaneti al, 2 Mehmet'e dön, 3 köprüdeki üçler, 4 Mehmet'e dön, 5 dürbünle bak, 6 Cansel'e anlat, 7 Talha'ya git, 8 köprünün ağzını tut, 9 Talha'ya dön, 10 bitti
+## _bayrak.kg: 0 yok, 1 emaneti al, 2 Mehmet'e dön, 3 köprüdeki üçler, 4 Talha köprüye geldi, 5 dürbünle bak, 6 Talha'ya anlat, (7 eski kayıt: 6 ile aynı), 8 köprünün ağzını tut, 9 Talha'yla konuş, 10 bitti
+## 4'ten sonra Talha köprünün başında durur, kampa gidip gelmek gerekmez
 ## kgU: köprüdeki üçlerden indirilenler (bit) · knD: nöbeti bitmiş bölüm sayısı · knK: kıyıda bulunan kalas bağı (bit)
 
 const EMANET_YER := Vector2(35.5, 121.5)
@@ -15,13 +16,13 @@ const EMANET := {
 }
 const UCLER := [["SELİM", "m", "itf", "Selim’in künyesi"], ["DURSUN", "m", "ins", "Dursun’un künyesi"], ["NAZLI", "f", "cif", "Nazlı’nın künyesi"]]
 const NOBET := [
-	["Karşıdan gelenler", "Çekiç sesi karşıdakileri topladı. Barikata dayananları bu yandan vur, usta rahat çalışsın."],
-	["Suya kaçan kalaslar", "Halat koptu, üç bağ kalas akıntıya gitti. Nehir boyunca aşağı yürü, kıyıya vurmuştur."],
-	["Usta acıktı", "Talha sabahtan beri çekiç sallıyor. Ona 2 yiyecek (konserve ya da pişmiş balık) ve 1 su götür."],
-	["Arkadan gelenler", "Ses bu yakayı da uyandırdı. Ustanın yanından ayrılma, gelenleri durdur."],
-	["Son çivi", "Karşıdakiler son bölümü de duydu, içlerinde iri biri var. Köprünün ağzını tut."],
+	["Karşıdan gelenler", "Çekiç sesi karşıdakileri topladı, kalabalıklar. Barikata dayananları bu yandan vur, usta rahat çalışsın."],
+	["Suya kaçan kalaslar", "Halat koptu, üç bağ kalas akıntıya gitti. Nehir boyunca aşağı yürü, kıyıya vurmuştur. Hazırlıklı git, her bağı aldığında zombiler üstüne gelir."],
+	["Son çivi", "Ses iki yakayı da uyandırdı. Önce arkadan gelenleri durdur, sonra köprünün ağzını tut. İçlerinde iri olanlar var."],
 ]
-const YEMEK := ["konserve", "pBalik", "pHamsi", "pIstavrit", "pCipura", "pPalamut", "pLufer"]
+const KARSI := 12       # 1. nöbet: karşı barikattakiler
+const ARKA := 8         # 3. nöbet: önce arkadan, sonra karşıdan
+const SON := 12
 
 var o: Node3D
 var _hdf: Dictionary = {}       # emaneti taşıyan zombi
@@ -72,23 +73,31 @@ func gorev() -> Dictionary:
 		1: return {"t": "%s bul" % e[1], "h": "Kampın batısındaki ağaçlıkta görülmüş, haritada sarı işaretli. %s al." % e[3]}
 		2: return {"t": "Mehmet Amca’ya dön", "h": "Emaneti aldın. Kampta seni bekliyor."}
 		3: return {"t": "Köprüdeki üçler (%d/3)" % _say_bit("kgU"), "h": "Selim, Dursun ve Nazlı kırık köprünün başında dolanıyor. İndir, künyelerini al."}
-		4: return {"t": "Mehmet Amca’ya dön", "h": "Üç künyeyi de topladın. Köprüyü anlatacak."}
-		5: return {"t": "Karşı kıyıya bak", "h": "Kırık köprünün başına git, BAK düğmesine bas."}
-		6: return {"t": "Cansel Hanım’a anlat", "h": "Karşıda gördüklerini anlat. İzni o verecek."}
-		7: return {"t": "Usta Talha’yı bul", "h": "Köprüyü o yapar. Doğudaki Hayatta Kalanlar Kampı’nda, haritada sarı işaretli."}
+		4: return {"t": "Usta Talha ile konuş", "h": "Köprünün başına geldi, seni bekliyor."}
+		5: return {"t": "Karşı kıyıya bak", "h": "Kırık köprünün başında BAK düğmesine bas."}
+		6, 7: return {"t": "Usta Talha’ya anlat", "h": "Karşıda gördüklerini anlat. Köprünün başında bekliyor."}
 		8: return {"t": "Köprünün ağzını tut (%d/8)" % int(_dal.get("olen", 0)), "h": "Kırık köprünün başına git. Karşı barikata dayanan zombileri bu yandan vur."}
-		9: return {"t": "Usta Talha’ya dön", "h": "Kimse geçemedi. Şimdi sözünü tutsun."}
+		9: return {"t": "Usta Talha ile konuş", "h": "Kimse geçemedi. Şimdi sözünü tutsun. Köprünün başında."}
 	return {}
 
 
 func hedef() -> Vector2:
 	match _kg():
-		0, 2, 4: return _yer("cemal")
+		0, 2: return _yer("cemal")
 		1: return EMANET_YER
 		3, 5, 8: return o.nehir_yon.nokta(-8.6)
-		6: return _yer("hatice")
-		7, 9: return _yer("u3")
+		4, 6, 7, 9: return _talha_yer()
 	return Vector2.INF
+
+
+## Talha'nın köprü başındaki yeri
+func _talha_yer() -> Vector2:
+	return o.nehir_yon.nokta(-(float(o.nehir_yon.B.Lh) + 1.3), 2.4)
+
+
+## Köprü işi sürerken Talha kamptan ayrılıp köprünün başında durur
+func _talha_burada() -> bool:
+	return (acik() and _kg() >= 4 and not o._bayrak.has("brg")) or (o._bayrak.has("brgInfo") and not o._bayrak.has("brg"))
 
 
 func _yer(id: String) -> Vector2:
@@ -127,15 +136,8 @@ func cemal(ad: String, dlg, bitir: Callable) -> bool:
 		3:
 			dlg.soyle(ad, "Selim, Dursun, Nazlı. Köprünün başındalar. Künyelerini getir, buraya gömelim.", [], bitir)
 			return true
-		4:
-			dlg.dizi([[ad, "Selim… Dursun… Nazlı… Üçü de burada artık. Sağ ol evladım."], [ad, "Sözümü tutayım. O köprüyü biz yıktık. Sürü geliyordu; Usta Talha kirişleri kesti, bu üçü de o kesene kadar yolu tuttu."],
-				[pn, "Peki siz niye yeniden yapmıyorsunuz?"], [ad, "Kim yapsın? Benim ayağım kırık, gerisi çoluk çocuk. Eli çekiç tutan bir Talha var, o da yemin etmiş."],
-				[ad, "İzni Cansel verir. Al şu dürbünü, köprünün başından karşıya bak, gördüğünü ona anlat."]], func() -> void:
-				_gec(5, "Görev: Karşı kıyıya bak", "Dürbün sende. Kırık köprünün başına git, BAK düğmesine bas.")
-				bitir.call())
-			return true
-		5:
-			dlg.soyle(ad, "Dürbünle karşıya bak, sonra Cansel’e anlat. Yalnız kıyıya fazla yaklaşma, akıntı götürür.", [], bitir)
+		4, 5, 6, 7, 8, 9:
+			dlg.soyle(ad, "Selim, Dursun, Nazlı… Üçü de huzura kavuştu, sağ ol evladım. Künyelerini Talha getirir, buraya gömeriz. O köprünün başında, seni bekliyor.", [], bitir)
 			return true
 	return false
 
@@ -150,62 +152,47 @@ func _uclere_yolla(ad: String, dlg, bitir: Callable, once: Array) -> void:
 
 
 func hatice(ad: String, dlg, bitir: Callable) -> bool:
-	if _kg() != 6 or o._bayrak.has("brgInfo"):
+	if not _kg() in range(4, 10) or o._bayrak.has("brgInfo"):
 		return false
-	var pn: String = str(Oturum.ad).to_upper()
-	dlg.dizi([[pn, "Karşıda kalabalık var ama barikatı geçemiyorlar. Belediyenin çatısında da bir ışık yanıp sönüyor."], [ad, "Işık mı yanıyor? Demek telsiz hâlâ çalışıyor. Atlas’ın sesi oradan geliyor."],
-		[ad, "Kocam ilaç aramaya o köprüden geçmişti. Kestiğimizde karşıdaydı… Yapın evladım. Ama sürü bu yakaya geçmeyecek."],
-		[ad, "Usta Talha’ya git, doğudaki kampta. Önce ters konuşur, sen üstele."]], func() -> void:
-		_gec(7, "Görev: Usta Talha’yı bul", "Doğudaki Hayatta Kalanlar Kampı’nda. Haritada işaretli.")
-		bitir.call())
+	dlg.soyle(ad, "Talha’ya ben izin verdim. Kocam ilaç aramaya o köprüden geçmişti, kestiğimizde karşıdaydı… Yapın evladım. Ama sürü bu yakaya geçmeyecek.", [], bitir)
 	return true
 
 
 ## Talha'nın zincirdeki konuşmaları; true: karşılandı. bilgi: malzeme listesini anlatan eski konuşma
 func remzi(ad: String, dlg, bitir: Callable, bilgi: Callable) -> bool:
 	if o._bayrak.has("brgInfo"):
-		if _nobet() == 2:
-			_yemek_ver(ad, dlg, bitir)
-			return true
 		return false
 	var pn: String = str(Oturum.ad).to_upper()
 	var s := _kg()
-	if s < 7:
+	var mermi_ver := func() -> void:
+		o.ver("mermi", 10, o.px, o.pz)
+		o.ver("zipkin", 6, o.px, o.pz)
+		if not ["tabanca", "zipkinAtici", "arbalet2", "arbalet3", "sapan"].any(func(k): return o._alet_var(k)):
+			o.aletler.append({"id": "zipkinAtici", "dur": float(o.ALETLER["zipkinAtici"].max)})
+		_gec(8, "Görev: Köprünün ağzını tut", "Karşı barikattaki 8 zombiyi bu yandan vur.")
+		bitir.call()
+	if s < 4:
 		dlg.soyle(ad, "Köprü mü? O defteri kapattım ben. Cansel izin vermeden de açmam.", [], bitir)
-	elif s == 7:
-		dlg.dizi([[ad, "O köprüyü kırk yıl önce ben yaptım. Geçen ay da ben kestim. Bir daha çekiç vurmam dedim."], [pn, "Cansel Hanım izin verdi."], [ad, "Cansel izin verir de, karşıdakiler geçerse günahı benim boynuma."], [pn, "Geçemezler. Köprünün ağzını ben tutarım."],
-			[ad, "Lafla olmaz. Git köprünün başında dur, karşıdakiler barikata yüklenince bu yandan vur. Hepsini durdurursan kalkar yaparım."], [ad, "Al, bunlar sende kalsın. Yakına gitmene gerek yok, uzaktan vur."]], func() -> void:
-			o.ver("mermi", 10, o.px, o.pz)
-			o.ver("zipkin", 6, o.px, o.pz)
-			if not ["tabanca", "zipkinAtici", "arbalet2", "arbalet3", "sapan"].any(func(k): return o._alet_var(k)):
-				o.aletler.append({"id": "zipkinAtici", "dur": float(o.ALETLER["zipkinAtici"].max)})
-			_gec(8, "Görev: Köprünün ağzını tut", "Kırık köprünün başına git. Karşı barikattaki 8 zombiyi bu yandan vur.")
+	elif s == 4:
+		dlg.dizi([[ad, "Silah sesini duydum, geldim. Selim, Dursun, Nazlı… Sen indirdin demek. Künyelerini ver, Mehmet’e ben götürürüm."],
+			[ad, "Bu köprüyü kırk yıl önce ben yaptım. Geçen ay da ben kestim. Sürü geliyordu; bu üçü, ben kesene kadar yolu tuttu."],
+			[pn, "Peki yeniden yapar mısın?"], [ad, "Cansel izin verdi. Ama önce karşıda ne var, bileyim. Al şu dürbünü, buradan bak, gördüğünü bana anlat."]], func() -> void:
+			_gec(5, "Görev: Karşı kıyıya bak", "Dürbün sende. Köprünün başında BAK düğmesine bas.")
 			bitir.call())
+	elif s == 5:
+		dlg.soyle(ad, "Dürbünle karşıya bak. Yalnız kıyıya fazla yaklaşma, akıntı götürür.", [], bitir)
+	elif s == 6 or s == 7:
+		dlg.dizi([[pn, "Karşıda kalabalık var ama barikatı geçemiyorlar. Belediyenin çatısında da bir ışık yanıp sönüyor."],
+			[ad, "Işık mı yanıyor? Demek telsiz hâlâ çalışıyor. Atlas’ın sesi oradan geliyor."],
+			[ad, "Yaparım. Ama ben çakarken karşıdakiler geçerse günahı boynuma."], [pn, "Geçemezler. Köprünün ağzını ben tutarım."],
+			[ad, "Lafla olmaz. Şimdi barikata yüklenecekler, bu yandan vur. Hepsini durdurursan başlarım."], [ad, "Al, bunlar sende kalsın. Yakına gitmene gerek yok, uzaktan vur."]], mermi_ver)
 	elif s == 8:
-		dlg.soyle(ad, "Köprünün başına git, karşıdakileri durdur. Sonra konuşuruz.", [], bitir)
+		dlg.soyle(ad, "Önce karşıdakileri durdur. Sonra konuşuruz.", [], bitir)
 	else:
-		dlg.dizi([[ad, "Silah sesini buradan duydum. Bir tanesi bile geçmemiş."], [ad, "Peki. Ben keser ölçerim, malzemeyi sen getirirsin. Ben çakarken de köprünün ağzını tutarsın."]], func() -> void:
+		dlg.dizi([[ad, "Gözümle gördüm. Bir tanesi bile geçemedi."], [ad, "Peki. Ben keser ölçerim, malzemeyi sen getirirsin. Ben çakarken de köprünün ağzını tutarsın."]], func() -> void:
 			o._bayrak["kg"] = 10
 			bilgi.call())
 	return true
-
-
-func _yemek_ver(ad: String, dlg, bitir: Callable) -> void:
-	var var_ := 0
-	for k in YEMEK:
-		var_ += int(o.envanter.get(k, 0))
-	if var_ < 2 or int(o.envanter.get("su", 0)) < 1:
-		dlg.soyle(ad, "Elim titremeye başladı. İki lokma bir şeyle bir yudum su bul, sonra bu bölümü bitiririm. Konserve de olur, pişmiş balık da.", [], bitir)
-		return
-	var n := 2
-	for k in YEMEK:
-		while n > 0 and int(o.envanter.get(k, 0)) > 0:
-			o._al(k)
-			n -= 1
-	o._al("su")
-	dlg.dizi([[ad, "Oh be. Kırk yıl önce de böyle öğle yemeğini köprünün üstünde yerdik."], [ad, "Hadi, şu bölümü bitireyim."]], func() -> void:
-		_nobet_bitti()
-		bitir.call())
 
 
 # ------------------------------------------------------------ kare
@@ -286,7 +273,7 @@ func _ucler_kare() -> void:
 		Ses.cal("pick", 0.8)
 		if _say_bit("kgU") == 3:
 			o.xp_ekle(60)
-			_gec(4, "Üç künye tamam", "Mehmet Amca’ya dön.")
+			_gec(4, "Üç künye tamam", "Usta Talha köprüye geliyor, onunla konuş.")
 		else:
 			o.dg_goster()
 
@@ -307,8 +294,8 @@ func _dalga_kare(dt: float, top: int, arka: bool, iri := false) -> void:
 	if bas.distance_to(Vector2(o.px, o.pz)) > 17.0 or _dal.olen >= top:
 		return
 	_dal.t -= dt
-	if _dal.dogan < top and _karsi.size() < (5 if arka else 6) and _dal.t <= 0.0:
-		_dal.t = 1.6 if arka else 1.1
+	if _dal.dogan < top and _karsi.size() < (6 if arka else (8 if top > 8 else 6)) and _dal.t <= 0.0:
+		_dal.t = 1.4 if arka else (0.9 if top > 8 else 1.1)
 		var q: Dictionary
 		if arka:
 			var a := PI * 0.5 + randf_range(-1.1, 1.1)
@@ -317,7 +304,7 @@ func _dalga_kare(dt: float, top: int, arka: bool, iri := false) -> void:
 			q["dalgaz"] = true
 		else:
 			var g: Vector2 = N.nokta(9.5 + randf() * 2.0, randf_range(-0.8, 0.8))
-			var tur := "kiran" if iri and _dal.dogan == top - 1 else ("kosan" if randf() < 0.15 and o.zombi_yon.TUR.has("kosan") else "normal")
+			var tur := "kiran" if iri and _dal.dogan in [int(top / 2.0), top - 1] else ("kosan" if randf() < 0.15 and o.zombi_yon.TUR.has("kosan") else "normal")
 			q = _zombi(g.x, g.y, 3.0, "", "", tur)
 			var dolu := _karsi.map(func(w): return w.get("yuva", -1))
 			var y := 0
@@ -369,8 +356,10 @@ func nobet_gorev() -> Dictionary:
 		return {}
 	var h: String = NOBET[n][1]
 	var t: String = NOBET[n][0]
-	if n in [0, 3, 4]:
-		t += " (%d/%d)" % [int(_dal.get("olen", 0)), [6, 0, 0, 8, 9][n]]
+	if n == 0:
+		t += " (%d/%d)" % [int(_dal.get("olen", 0)), KARSI]
+	elif n == 2:
+		t += " · %s (%d/%d)" % ["karşıdan" if o._bayrak.has("knF") else "arkadan", int(_dal.get("olen", 0)), SON if o._bayrak.has("knF") else ARKA]
 	elif n == 1:
 		t += " (%d/3)" % _say_bit("knK")
 	return {"t": t, "h": h + " Bitince bölüm de tamamlanır."}
@@ -410,7 +399,7 @@ func _kopru_kare(dt: float) -> void:
 	if _kg() == 8 and int(_dal.get("olen", 0)) >= 8:
 		_dalga_temizle()
 		o.xp_ekle(80)
-		_gec(9, "Kimse geçemedi", "Usta Talha’ya dön, sözünü tutsun.")
+		_gec(9, "Kimse geçemedi", "Usta Talha ile konuş, sözünü tutsun.")
 		return
 	var n := _nobet()
 	if n < 0:
@@ -419,15 +408,33 @@ func _kopru_kare(dt: float) -> void:
 		_nobet_ac = n
 		get_tree().create_timer(4.6, false).timeout.connect(func() -> void:
 			if _nobet() == n:
-				o.hud.duyur("Köprü nöbeti %d/5: %s" % [n + 1, NOBET[n][0]], NOBET[n][1], 6.0)
+				o.hud.duyur("Köprü nöbeti %d/3: %s" % [n + 1, NOBET[n][0]], NOBET[n][1], 6.0)
 				o.dg_goster())
+	if n in [0, 2] and int(o._bayrak.get("knM", -1)) < n and Vector2(o.px, o.pz).distance_to(_talha_yer()) < 9.0:      # usta cephane verir
+		o._bayrak["knM"] = n
+		o.ver("mermi", 12, o.px, o.pz)
+		o.ver("zipkin", 8, o.px, o.pz)
+		o.ipucu("Usta Talha cephane verdi: 12 mermi, 8 ok.")
+	var olen := int(_dal.get("olen", 0))
 	match n:
-		0: _dalga_kare(dt, 6, false)
+		0:
+			_dalga_kare(dt, KARSI, false)
+			if olen >= KARSI:
+				_nobet_bitti()
 		1: _kalas_kare()
-		3: _dalga_kare(dt, 8, true)
-		4: _dalga_kare(dt, 9, false, true)
-	if n in [0, 3, 4] and int(_dal.get("olen", 0)) >= [6, 0, 0, 8, 9][n]:
-		_nobet_bitti()
+		2:
+			if not o._bayrak.has("knF"):
+				_dalga_kare(dt, ARKA, true)
+				if olen >= ARKA:
+					_dalga_temizle()
+					o._bayrak["knF"] = 1
+					o.hud.duyur("Arkası temiz", "Şimdi karşıdan yükleniyorlar. Köprünün ağzını tut!", 4.0)
+					o.dg_goster()
+			else:
+				_dalga_kare(dt, SON, false, true)
+				if olen >= SON:
+					o._bayrak.erase("knF")
+					_nobet_bitti()
 
 
 ## Akıntının götürdüğü üç bağ kalas: bizim kıyıda, aşağı doğru
@@ -471,9 +478,9 @@ func _kalas_kare() -> void:
 func kalas_al(p: Dictionary) -> void:
 	o._bayrak["knK"] = int(o._bayrak.get("knK", 0)) | (1 << int(p.kn))
 	o.hud.yukselen(p.x, p.z, "Kalas bağı %d/3" % _say_bit("knK"), Color("#ffe9b0"), 2.2)
-	for i in 2:   # sesi duyan gelir
+	for i in 3:   # sesi duyan gelir
 		var a := randf() * TAU
-		var q := _zombi(p.x + cos(a) * 8.0, p.z + absf(sin(a)) * 8.0 + 2.0, 3.0, "", "")
+		var q := _zombi(p.x + cos(a) * 8.0, p.z + absf(sin(a)) * 8.0 + 2.0, 3.0, "", "", "kosan" if i == 2 else "normal")
 		if q.has("x"):
 			q["ch"] = true
 			q.erase("kal")
@@ -490,15 +497,17 @@ func _remzi_kare(dt: float) -> void:
 		if _remzi.is_empty():
 			return
 	var N = o.nehir_yon
-	var basta: bool = o._bayrak.has("brgInfo") and not o._bayrak.has("brg")
+	var basta := _talha_burada()
 	if o._bayrak.has("rmzV"):
 		_veda_kare(dt)
+		return
+	if basta and _kg() == 4 and _gelis_kare(dt):
 		return
 	var y := 0.0
 	var h := Vector2(_remzi0.x, _remzi0.z)
 	if basta:
 		var ca: bool = N.yapiliyor()
-		h = N.nokta(-(N.bosluk() + 1.0) if ca and _nobet() != 2 else -(float(N.B.Lh) + 1.3), -0.8 if ca and _nobet() != 2 else 2.4)
+		h = N.nokta(-(N.bosluk() + 1.0) if ca else -(float(N.B.Lh) + 1.3), -0.8 if ca else 2.4)
 		y = 0.29 if N._guverte(h.x, h.y, N.asama()) else 0.0
 	if Vector2(_remzi.x, _remzi.z).distance_to(h) > 0.05 and (Vector2(o.px, o.pz).distance_to(Vector2(_remzi.x, _remzi.z)) > 16.0 or Vector2(o.px, o.pz).distance_to(h) > 16.0 or basta):
 		_remzi["x"] = h.x
@@ -506,7 +515,7 @@ func _remzi_kare(dt: float) -> void:
 	var k: Node3D = _remzi.node
 	k.position = Vector3(_remzi.x, y, _remzi.z)
 	_remzi.golge.position = Vector3(_remzi.x, y, _remzi.z)
-	var calis: bool = basta and N.yapiliyor() and _nobet() != 2
+	var calis: bool = basta and N.yapiliyor()
 	k.tool_id = "cekic" if calis else ""
 	k.atk_var = calis
 	if calis:   # diz çöküp çakıyor
@@ -519,6 +528,52 @@ func _remzi_kare(dt: float) -> void:
 			Ses.cal("bwood", 0.35)
 	else:
 		k.crouch = 0
+
+
+## Üçler indirilince Talha kamp yolundan yürüyerek gelir. true: hâlâ yolda
+var _gelis: Array = []
+var _gelis_bitti := false
+
+
+func _gelis_kare(dt: float) -> bool:
+	if _gelis_bitti:
+		return false
+	var h := _talha_yer()
+	if _gelis.is_empty():
+		var l: Array = o.inis_yon._yol_bul(DONUS, h) if Vector2(o.px, o.pz).distance_to(h) < 30.0 else []
+		var u := 0.0
+		for i in range(l.size() - 1, 0, -1):
+			_gelis.push_front(l[i])
+			u += (l[i] as Vector2).distance_to(l[i - 1])
+			if u > 13.0:
+				break
+		if _gelis.size() < 4:
+			_gelis_bitti = true
+			return false
+		_remzi["x"] = _gelis[0].x
+		_remzi["z"] = _gelis[0].y
+	var p := Vector2(_remzi.x, _remzi.z)
+	while not _gelis.is_empty() and p.distance_to(_gelis[0]) < 0.3:
+		_gelis.pop_front()
+	var k: Node3D = _remzi.node
+	if _gelis.is_empty():
+		_gelis_bitti = true
+		k.move = 0.0
+		return false
+	var d: Vector2 = (_gelis[0] as Vector2) - p
+	var a := p + d.normalized() * minf(d.length(), 2.1 * dt)
+	_remzi["x"] = a.x
+	_remzi["z"] = a.y
+	_remzi["yaw"] = lerp_angle(float(k.yaw), atan2(d.x, d.y), minf(1.0, dt * 7.0))
+	k.yaw = _remzi.yaw
+	k.crouch = 0
+	k.atk_var = false
+	k.move = 1.0
+	k.walk += dt * 6.0 * 2.1 / 1.25
+	k.position = Vector3(a.x, 0.0, a.y)
+	_remzi.golge.position = k.position
+	k.poz()
+	return true
 
 
 ## Köprü bitti (rmzV): 1 köprünün başında bekliyor, yanına gelince konuşur · 2 kampa yürüyor, gözden kaybolunca yerine geçer
@@ -572,7 +627,7 @@ func veda(dlg, bitir: Callable) -> void:
 	var ad: String = _remzi.ad
 	o._bayrak["sohbet"] = 1
 	o.get_tree().paused = true
-	var L := [[ad, "Son çivi bu. Kırk yıl önce de sonuncuyu ben çakmıştım, o gün de elim titremişti."], [pn, "Sağlam mı usta?"], [ad, "Üstünden kamyon geçer. Kesmesi bir gece sürmüştü, yapması beş bölüm."]]
+	var L := [[ad, "Son çivi bu. Kırk yıl önce de sonuncuyu ben çakmıştım, o gün de elim titremişti."], [pn, "Sağlam mı usta?"], [ad, "Üstünden kamyon geçer. Kesmesi bir gece sürmüştü, yapması üç bölüm."]]
 	if int(o._bayrak.get("kgU", 0)) == 7:
 		L.append([ad, "Selim, Dursun, Nazlı o gece ben keseyim diye tuttular bu yolu. Bu sefer sen tuttun, ben yaptım. İçim biraz rahatladı."])
 	L.append_array([[ad, "Ben kampa dönüyorum, karşısı gençlerin işi. Belediyedeki telsiz odasını unutma."], [ad, "Kardeşini bulursan bu köprüden yürüyerek getir. Göreyim, yeter bana."]])
@@ -591,5 +646,5 @@ func durbun() -> bool:
 	film = preload("res://kodlar/durbun.gd").new()
 	film.kur(o, func() -> void:
 		film = null
-		_gec(6, "Görev: Cansel Hanım’a anlat", "Karşıda gördüklerini anlat. İzni o verecek."))
+		_gec(6, "Görev: Usta Talha’ya anlat", "Karşıda gördüklerini anlat. Yanında bekliyor."))
 	return true

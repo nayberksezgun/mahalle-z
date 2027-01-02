@@ -5,9 +5,9 @@ extends Node
 const KARAKTER := preload("res://kodlar/karakter.gd")
 const KAPI_EN := 3.2
 
-## bölge -> [alan, çit modeli, kapılar ("k" kuzey, "g" güney), nöbetçili mi]
+## bölge -> [alan, çit modeli, kapılar ("k" kuzey, "g" güney: x · "b" batı, "d" doğu: z), nöbetçili mi]
 const KAMPLAR := {
-	"sessiz_vadi": [[Rect2(50, 107, 23, 21), "fence", {"g": 66.0, "k": 55.0}, true]],
+	"sessiz_vadi": [[Rect2(50, 107, 23, 21), "fence", {"g": 66.0, "k": 55.0, "b": 115.8, "d": 121.7}, true]],
 }
 
 var o: Node3D
@@ -23,7 +23,10 @@ func kur(oyun: Node3D) -> void:
 		var kapilar: Array = []
 		for yon in c[2]:
 			var x: float = c[2][yon]
-			kapilar.append({"p": Vector2(x, r.position.y if yon == "k" else r.end.y), "n": Vector2(0, -1 if yon == "k" else 1)})
+			if yon in ["b", "d"]:
+				kapilar.append({"p": Vector2(r.position.x if yon == "b" else r.end.x, x), "n": Vector2(-1 if yon == "b" else 1, 0)})
+			else:
+				kapilar.append({"p": Vector2(x, r.position.y if yon == "k" else r.end.y), "n": Vector2(0, -1 if yon == "k" else 1)})
 		alanlar.append({"r": r, "kapi": kapilar})
 		_cit_kur(r, str(c[1]), kapilar)
 		for k in kapilar:
@@ -46,7 +49,7 @@ func _cit_kur(r: Rect2, model: String, kapilar: Array) -> void:
 		var adim := a.distance_to(b) / n
 		for j in n:
 			var p: Vector2 = a + yon * (j + 0.5) * adim
-			if kapilar.any(func(k): return absf(p.y - k.p.y) < 0.1 and absf(p.x - k.p.x) < KAPI_EN / 2.0 + adim / 2.0 - 0.15):
+			if kapilar.any(func(k): return absf((p - k.p).dot(k.n)) < 0.1 and absf((p - k.p).dot((k.n as Vector2).orthogonal())) < KAPI_EN / 2.0 + adim / 2.0 - 0.15):
 				continue
 			if o.denizde(p.x, p.y):
 				continue
@@ -69,7 +72,8 @@ func _engel(p: Vector2) -> void:
 
 ## Kapı: iki kısa kazık, içeri açılmış tahta kanatlar (uretim-araclari/ek_objeler.py)
 func _kapi_kur(p: Vector2, n: Vector2) -> void:
-	Modeller.golge_ek(o._tek("kampKapi", Transform3D(Basis(Vector3.UP, 0.0 if n.y > 0.0 else PI), Vector3(p.x, 0, p.y)), Color.WHITE, 0.0, true), "kampKapi")
+	Modeller.golge_ek(o._tek("kampKapi", Transform3D(Basis(Vector3.UP, atan2(n.x, n.y)), Vector3(p.x, 0, p.y)), Color.WHITE, 0.0, true), "kampKapi")
+	o.bitki_temizle.call_deferred(p.x, p.y, atan2(n.x, n.y), KAPI_EN / 2.0 + 0.2, 1.6)
 
 
 func _bekci_kur(kapi: Dictionary, no: int) -> void:
@@ -114,7 +118,7 @@ func yol(ax: float, az: float, bx: float, bz: float) -> Vector2:
 		var ic: Vector2 = en.p - en.n * 1.3
 		var dis: Vector2 = en.p + en.n * 1.3
 		var f: Vector2 = a - en.p
-		if absf(f.x) < 1.0 and absf(f.y) < 1.7:   # kapı ağzında: karşıya geç
+		if absf(f.dot((en.n as Vector2).orthogonal())) < 1.0 and absf(f.dot(en.n)) < 1.7:   # kapı ağzında: karşıya geç
 			return dis if ia else ic
 		return ic if ia else dis
 	return b

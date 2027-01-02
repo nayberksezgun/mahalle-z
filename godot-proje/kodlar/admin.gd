@@ -279,7 +279,7 @@ const TESTLER := [
 		["g174", "Yağız’la ilk konuşma yeni; ayak izini gördüysen “Senin miydi?” diye soruyorsun"],
 		["g175", "Azra kampa dönünce uçak enkazından köprüye giden eski, iri ayak izleri var; yanına gelince yazı çıkıyor"],
 		["g176", "Oyun dosyası küçüldü (29 → 22 MB): menü, giriş ekranı ve karakterler eksiksiz görünüyor"],
-		["g177", "Sessiz Vadi köprüsü yeniden çizildi: eski uçlar yosunlu, onarılan orta taze tahta; 5 bölümde de doğru görünüyor"],
+		["g177", "Sessiz Vadi köprüsü yeniden çizildi: eski uçlar yosunlu, onarılan orta taze tahta; her bölümde doğru görünüyor"],
 		["g178", "Köprünün iki ucundaki fener gece yanıyor"],
 		["g179", "El düğmesinin resmi yazıya göre değişiyor: bak=göz, iç=su, doldur=şişe, ara=büyüteç, konuş=balon, gir/çık=kapı, bin=direksiyon, söküp takma=anahtar, pişir=ateş, okşa=kalp"],
 		["g207", "Azra’yı getirince Cansel Hanım’ın yanında duruyor; Mehmet Amca’nın yanında KONUŞ onu seçiyor"],
@@ -326,7 +326,7 @@ const TESTLER := [
 		["g250", "Kamp kapıları küçük ve elle yapılmış gibi, KAMP yazısı yok; çit baştan başa görünüyor, görünmez duvar yok"],
 		["g251", "Mehmet Amca’nın emaneti: mesleğe göre balta, neşter, çekiç, süngülü tüfek, tırpan ya da levye geliyor"],
 		["g252", "Neşter, Usta Çekici ve Süngülü Tüfek: ikonları ve eldeki görünüşleri"],
-		["g253", "Köprüdeki üçler: üç künye toplanıyor, Mehmet köprüyü niye yıktıklarını anlatıyor"],
+		["g253", "Köprüdeki üçler: üç künye toplanınca Usta Talha köprüye geliyor, köprüyü niye kestiğini anlatıyor"],
 		["g254", "Dürbün: köprünün karşısı, meydan, belediyenin kırmızı ışığı; dokununca geçiyor"],
 		["g255", "Köprünün ağzını tut: karşıdaki zombiler barikata dayanıyor, suya düşmüyor, bu yandan vuruluyor"],
 		["g256", "Köprü yapılırken Usta Talha köprünün başında çekiç sallıyor"],
@@ -526,6 +526,29 @@ const TESTLER := [
 		["g462", "Azra’yı bul görevinde küçük ayak izleri kamptan enkaza kadar gidiyor; büyük kanlı izler ayrı ve gerçek ayak izi şeklinde"],
 		["g463", "Kayaların ve hurdaların içine girilmiyor, kenarından kayıyorsun"],
 		["g464", "Haritanın kıyısında mini haritada çizgiler yok, dışarısı koyu orman"],
+		["g465", "Yeni ışık: gündüz gölgeler derin, gece ateşin çevresi sıcak, köşeler hafif karanlık; “düşük grafik” açıkken kapalı"],
+		["g466", "Ağaçlar yeni: gür çam, ladin, kızılçam, meşe, huş; oyuncunun önüne giren ağaç seyrelip onu gösterir"],
+		["g467", "Evlerde baca, anten, çanak, güneş enerjisi, klima, çamaşır, sarmaşık, afiş; duvar dibinde odun, çöp, saksı. Kapılar kapanmıyor"],
+		["g468", "Kaldırım ve çarşı zemini taş taş döşeli, aralarından ot çıkıyor"],
+		["g469", "Deniz koyu mavi, kıyıda sert beyaz kareler yok"],
+		["g470", "Karakter dönerken yumuşak dönüyor, koşarken dönüşe yatıyor, dururken nefes alıp etrafa bakıyor"],
+		["g471", "Başıboş zombinin kolları sarkık; seni görünce kaldırıyor, her biri farklı tutuyor"],
+		["g472", "Vuruşta silah izi, kıvılcım; ağaç keserken yaprak ve talaş"],
+		["g473", "Öğreticideki çit artık kesintisiz: aralıklı görünüp geçilmeyen yer yok, ortadaki açıklıktan geçiliyor"],
+		["g474", "Eve ya da binaya girince çevre siyah değil, dışarısı bulanık ve puslu görünüyor; gece koyulaşıyor"],
+		["g475", "Kamptaki bank direkten uzaklaştı; bütün haritalarda yarım metrelik aralıklardan geçiliyor (hapishane hariç)"],
+		["g476", "Kampın batısında ve doğusunda da kapı var"],
+		["g477", "Çantada karakter yakından görünüyor: kıyafeti ve elindeki alet, sürükleyince dönüyor, seçtiğin aleti eline alıyor"],
+		["g478", "Köprüdeki üçlerden sonra Usta Talha köprüye kendisi geliyor; dürbün, nöbet ve malzeme işleri için kampa dönülmüyor"],
+		["g479", "Köprüyü onar görevinin altında eksik malzemeler yazıyor: çantadaki / gereken (baraka görevinde de)"],
+		["g480", "Kampın güneyindeki tepenin dibinde karakter görünüyor"],
+		["g481", "Sürünen zombi ölünce arkaya fırlamıyor, olduğu yerde kalıyor"],
+		["g482", "Köprüden belediyeye: kahve ile bakkalın arasında geniş sokak, içinde 4 zombi; meydana çıkıyor"],
+		["g483", "Geliştirici paneli telefonda ekrana sığıyor, Test sekmesi dahil"],
+		["g484", "Vuruş ve nişan tek hedefe kilitleniyor (ayağında kırmızı halka): yabancı araya girince ya da yürürken kaymıyor, tabanca baktığın yöndekine gidiyor"],
+		["g485", "Köprü 3 bölümde bitiyor: her bölüm 14 kalas, 8 kontrplak, 8 çivi, 14 taş, 3 çelik; eski kayıtta bölüm sayısı doğru çevriliyor"],
+		["g486", "Köprü nöbetleri zor: 1) karşıda 12 zombi 2) 3 bağ kalas, her birinde 3 zombi 3) arkadan 8, sonra karşıdan 12 (ikisi iri)"],
+		["g487", "Demir bol: kampın çevresinde 9 yeni hurda yığını, hurdaya her vuruşta bir demir fazla, kutularda daha çok demir"],
 		["g451", "Çantada sargı, yemek ya da alet seç: altta üç hızlı yuva çıkar, dokununca atar, seçili olana dokununca çıkarır"],
 		["g452", "Dolu hızlı slota uzun bas: Slotu boşalt düğmesi var; biten eşya yuvayı boşaltır"],
 		["g453", "Otomatik vuruş çalışıyor: elde balta, sopa ya da yumruk varken yanına gelen zombiye kendiliğinden vurur (Ayarlar’dan kapanır; tabanca ateş etmez, eğilirken vurmaz)"],
@@ -768,7 +791,9 @@ func _dugme(kap: Control, yazi: String, f: Callable) -> void:
 		_topla.append([yazi, f])
 		return
 	var b := UI.dugme(yazi, false, 34, 11)
+	b.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART      # uzun yazı alta geçer, panel ekrandan taşmaz
 	b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	b.size_flags_vertical = Control.SIZE_FILL
 	b.pressed.connect(f)
 	kap.add_child(b)
 

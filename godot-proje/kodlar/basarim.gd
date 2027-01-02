@@ -24,7 +24,7 @@ const LISTE := [
 	["boss", "Yolu Açan", "Dört büyük zombiyi de yen.", 4, 250],
 	["acik", "Yıldızların Altında", "Uyku tulumunda bir gece geçir.", 1, 25],
 	["elif", "Azra Evinde", "Azra’yı kampa götür.", 1, 40],
-	["kopru", "Köprü Ayakta", "Köprünün onarımını bitir.", 5, 60],
+	["kopru", "Köprü Ayakta", "Köprünün onarımını bitir.", 3, 60],
 	["arac", "Yola Düştük", "Kamyoneti çalıştır.", 1, 50],
 	["kayit1", "Kardeşin Sesi", "Atlas’ın ilk kaydını dinle.", 1, 40],
 	["kayit4", "İz Sürücü", "Atlas’ın 4 kaydını dinle.", 4, 100],
@@ -84,7 +84,7 @@ func durum(id: String) -> int:
 		"boss": return int(b.get("bsN", 0))
 		"acik": return _s("tulum")
 		"elif": return 1 if int(b.get("elf", 0)) >= 3 else 0
-		"kopru": return 5 if b.has("brg") else int(b.get("brgS", 0))
+		"kopru": return 3 if b.has("brg") else mini(2, int(b.get("brgS", 0)))
 		"arac": return int(b.get("arc", 0))
 		"kayit1": return 1 if b.has("rec1") else 0
 		"kayit4", "kayit9": return range(1, 10).filter(func(i): return b.has("rec%d" % i)).size()

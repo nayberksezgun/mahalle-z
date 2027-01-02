@@ -303,7 +303,7 @@ func _kopru() -> void:
 		if nh.asama() != s + 1:
 			_sorun("köprünün %d. bölümü bitmiyor" % (s + 1))
 			return
-	print("BOT ok köprü 5/5")
+	print("BOT ok köprü 3/3")
 	_tara(o.px, o.pz)
 	for l in o.yagma_yon.liste:
 		if l.cont is Dictionary and l.cont.has("atlasKayit"):

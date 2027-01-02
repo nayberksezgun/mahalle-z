@@ -80,7 +80,7 @@ for x, z, y in ((35.7, 86, .1), (42.4, 85.4, -.12), (41.0, 78.4, .25)): koy('sh_
 koy('sh_itfArac', 87.8, 60.2, 1.35, 5.6, 2.2)
 # --- çarşı: Ana Cadde boyunca dükkânlar
 def cadde(x): return min(YOL[0][2], key=lambda q: abs(q[0] - x))[1]
-for ad, x in (('vdElektrik', 8.4), ('vdKasap', 25.4), ('vdFirin', 30.8), ('vdKahve', 36.6), ('vdBakkal', 42.2)): bina(ad, x, min(cadde(x - 2.6), cadde(x + 2.6)) - 3.5)
+for ad, x in (('vdElektrik', 8.4), ('vdKasap', 25.4), ('vdFirin', 30.8), ('vdKahve', 36.6), ('vdBakkal', 44.7)): bina(ad, x, min(cadde(x - 2.6), cadde(x + 2.6)) - 3.5)
 bina('vdBerber', 64.6, 66.4) if False else None
 [bina(ad, x, z, 0) for ad, x, z in (('vdCay', 66.2, 68.0), ('vdTerzi', 44.8, 41.8), ('vdManav', 50.4 + 3.4, 42.6), ('vdKirtasiye', 59.4, 43.2), ('vdBerber', 65, 42.8))]
 # --- evler: sokakların iki yanında
@@ -103,7 +103,7 @@ for q in json.load(open(BD + '/vadi_eski.json'))['yagma']['yerler']:
 koy('adMasa', 57.0, 116.9, .1, 1.9, 1.0)
 for a, b in ((31.79, 111.44), (81.14, 110.85), (111.52, 111.49), (101, 127.3)):
     for q in (.4, 2.0, 3.7, 5.2): koy('vdKutuk', a + math.cos(q) * 1.75, b + math.sin(q) * 1.6, math.pi / 2 - q, .9, .6)
-for x, z, y in ((57.6, 113.0, .5), (62.4, 113.4, -.5)): koy('vdKutuk', x, z, y, .9, .6)
+for x, z, y in ((57.0, 113.5, .5), (62.4, 113.4, -.5)): koy('vdKutuk', x, z, y, .9, .6)
 for x in range(94, 110, 2):
     if x not in (100, 102): koy('vdKazik%d' % (x // 2 % 2), x, 117.6, 0, 2, .3)
 for z in range(123, 132, 2): koy('vdKazik%d' % (z // 2 % 2), 91.4, z, math.pi / 2, .3, 2); koy('vdKazik%d' % (z // 2 % 2), 111.6, z, math.pi / 2, .3, 2)

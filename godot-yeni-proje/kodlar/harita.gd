@@ -417,7 +417,7 @@ func _isaretler(c: Control, org: Vector2, olcek: float, mi: bool) -> void:
 				pts.append(org + Vector2(float(nh.sam[q][0]), float(nh.sam[q][1])) * olcek)
 			if pts.size() > 1:
 				c.draw_polyline(pts, Color("#3f7a96"), maxf(2.0, float(nh.sam[0][4]) * olcek), true)
-		if not nh.B.is_empty() and nh.asama() < 5:
+		if not nh.B.is_empty() and nh.asama() < nh.ASAMA:
 			_simge(c, "kopru", org + Vector2(float(nh.B.x), float(nh.B.z)) * olcek, bk)
 	for y in o.insa_yon.yapilar:   # kendi yaptıkların
 		if y.ic:
